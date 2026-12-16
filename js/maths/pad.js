@@ -41,7 +41,7 @@ function Surface(cv,strokes,onChange){
   return S;
 }
 
-function open(q,html){
+function open(q,html,opt){opt=opt||{};
   close();
   let saved={};try{saved=JSON.parse(get(KEY+q.id)||'{}')||{}}catch(_){}
   const clean=a=>(Array.isArray(a)?a:[]).filter(s=>s&&Array.isArray(s.pts)).map(s=>({pts:s.pts}));
@@ -49,7 +49,7 @@ function open(q,html){
   root.innerHTML=`<div class="mx-pad-bar" role="toolbar" aria-label="Pen tools">
     <button type="button" class="mx-pad-b on" data-pad="pen" aria-pressed="true">Pen</button><button type="button" class="mx-pad-b" data-pad="erase" aria-pressed="false">Eraser</button>
     <span class="mx-pad-sep"></span><button type="button" class="mx-pad-b" data-pad="undo" disabled>Undo</button><button type="button" class="mx-pad-b" data-pad="clear">Clear</button>
-    <span class="mx-pad-sep" style="flex:1"></span><button type="button" class="mx-pad-b mx-pad-done" data-pad="close">Done</button></div>
+    <span class="mx-pad-sep" style="flex:1"></span>${opt.text?'<button type="button" class="mx-pad-b" data-pad="text" aria-pressed="false">Show text</button>':''}<button type="button" class="mx-pad-b mx-pad-done" data-pad="close">Done</button></div>
     <div class="mx-pad-q"><div class="mx-body mx-pad-qb">${html}</div><canvas class="mx-pad-cv" aria-hidden="true"></canvas></div>
     <div class="mx-pad-page"><div class="mx-pad-sheet"><canvas class="mx-pad-cv" aria-hidden="true"></canvas></div></div>`;
   document.body.appendChild(root);document.body.classList.add('mx-padding');
@@ -65,7 +65,7 @@ function open(q,html){
   const fitAll=()=>{qcv.style.height=root.querySelector('.mx-pad-qb').scrollHeight+'px';qS.fit();wS.fit()};
   requestAnimationFrame(fitAll);
   const tool=t=>{for(const S of [qS,wS])S.erasing=t==='erase';root.querySelectorAll('[data-pad="pen"],[data-pad="erase"]').forEach(b=>{const on=b.dataset.pad===t;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))})};
-  root.addEventListener('click',e=>{const b=e.target.closest('[data-pad]');if(!b)return;const a=b.dataset.pad;
+  root.addEventListener('click',e=>{const b=e.target.closest('[data-pad]');if(!b)return;const a=b.dataset.pad;if(a==='text'){const qa=root.querySelector('.mx-pad-q'),on=qa.classList.toggle('big');b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);b.textContent=on?'Back to writing':'Show text';qa.scrollTop=0;window.dispatchEvent(new Event('resize'));return}
     if(a==='pen'||a==='erase')tool(a);
     else if(a==='close')close();
     else if(a==='clear'){if(!qS.strokes.length&&!wS.strokes.length)return;changed({clear:[[qS,qS.strokes],[wS,wS.strokes]]});qS.strokes=[];wS.strokes=[];qS.redraw();wS.redraw()}
