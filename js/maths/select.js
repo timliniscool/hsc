@@ -100,7 +100,8 @@ function topicState(pick,tk,subs){
   const mine=pick.s.filter(k=>parentOf(k)===tk);
   return mine.length&&subs&&mine.length<subs.size?'some':'all';
 }
-function subOn(pick,sk){const tk=parentOf(sk);if(!pick.t)return true;if(!pick.t.includes(tk))return false;const mine=pick.s.filter(k=>parentOf(k)===tk);return !mine.length||mine.includes(sk)}
+function subOn(pick,sk){const tk=parentOf(sk);if(/\|Investigations$/.test(sk))return (pick.s||[]).includes(sk); // off until chosen
+  if(!pick.t)return true;if(!pick.t.includes(tk))return false;const mine=pick.s.filter(k=>parentOf(k)===tk);return !mine.length||mine.includes(sk)}
 // all topics chosen one by one is "all topics" again
 function tidy(pick,T){
   if(pick.t&&T.size&&[...T.keys()].every(k=>pick.t.includes(k)&&!pick.s.some(s=>parentOf(s)===k)))pick.t=null;
