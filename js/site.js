@@ -151,4 +151,13 @@ function glide(){
     if(!on||sec.hidden){if(p)p.style.opacity=0;return}
     if(!p){p=document.createElement('span');p.className='pill glass';sec.prepend(p);p.style.transition='none'}
     p.style.opacity=1;p.style.transform=`translateY(${on.offsetTop}px)`;p.style.height=on.offsetHeight+'px';
-    if(p.
+    if(p.style.transition==='none')requestAnimationFrame(()=>requestAnimationFrame(()=>p.style.transition=''));
+  })}
+
+/* ---------- start ---------- */
+engine=Promise.all([lazyStyle('css/maths.css'),lazyScript(['js/maths/select.js','js/maths/maths.js'])]);
+show();
+
+/* ---------- offline ---------- */
+if('serviceWorker' in navigator&&isSecureContext)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+})();
