@@ -295,6 +295,7 @@ function onClick(e){
     if(M.ALONE.includes(c))M.setCourses(pick,M.alone(pick)===c?[]:[c]);
     else{const nc=M.alone(pick)?[c]:toggleIn(pick.c,allCourses(),c);M.setCourses(pick,nc)}
     redraw();return}
+  if(t.dataset&&t.dataset.th!=null){e.preventDefault();const m=$('mxTh'+t.dataset.th);if(m)m.scrollIntoView({block:'start',behavior:still()?'auto':'smooth'});return}
   if(t.id==='mxCog'){hideCog=!hideCog;try{localStorage.setItem('hscqb.nocog'+KEY,hideCog?'1':'0')}catch(_){}redraw();return}
   if(t.id==='mxSrc'){showSrc=!showSrc;try{localStorage.setItem(SRC,showSrc?'1':'0')}catch(_){}root.classList.toggle('mx-nosrc',!showSrc);t.setAttribute('aria-pressed',String(showSrc));return}
   if(t.dataset.group){group=t.dataset.group;try{localStorage.setItem(GRP,group)}catch(_){}redraw();return}
@@ -368,7 +369,7 @@ const hasInk=id=>{try{return !!localStorage.getItem('essayRecall2.mathsInk.'+id)
 function tryIt(id){const q=byId.get(id);if(!q)return;if(CFG.typed&&fine){const b=root&&root.querySelector('.mx-q[data-id="'+id+'"] .mx-body');typeIt(q,b?b.innerHTML:q.body);return}padIt(q)}
 function padIt(q){const id=q.id;
   const b=root&&root.querySelector('.mx-q[data-id="'+id+'"] .mx-body');
-  lazyScript('js/maths/pad.js').then(()=>MathsPad.open(q,b?b.innerHTML:q.body,{text:CFG.typed})).catch(e=>{if(self.toast)toast('Couldn’t open the pad (offline?)')})}
+  lazyScript('js/maths/pad.js').then(()=>{MathsPad.open(q,b?b.innerHTML:q.body,{text:CFG.typed});const d=CFG.typed&&document.querySelector('.mx-pad-done');if(d)d.before(timerEl())}).catch(e=>{if(self.toast)toast('Couldn’t open the pad (offline?)')})}
 const APP={_inked:id=>{const b=root&&root.querySelector('.mx-q[data-id="'+id+'"] .mx-try');if(b)b.classList.toggle('inked',hasInk(id))},
   show(el){
     root=el;
@@ -402,23 +403,66 @@ function preload(list){
 /* theory, lesson by lesson: a lesson's text is drawn when it's opened */
 function theoryHtml(){
   if(!TH){theory().then(()=>{if(tab==='theory')render()}).catch(()=>{});return '<p class="mx-empty">Loading theory…</p>'}
-  let h='',mod=null;TH.forEach((l,i)=>{if(l.module!==mod){mod=l.module;h+=`<h3 class="mx-grph">${esc(mod)}</h3>`}
-    h+=`<details class="mx-les" data-l="${i}"><summary><span class="mx-les-n">${l.lesson!=null?l.lesson:''}</span><span>${esc(l.title.replace(/^Lesson\s*\d+\s*:?\s*/,''))}</span></summary><div class="mx-body"></div></details>`});
-  return '<div class="mx-theory">'+h+'</div>';
+  const mods=[];for(let i=0;i<TH.length;i++){const l=TH[i];let m=mods[mods.length-1];if(!m||m.name!==l.module)mods.push(m={name:l.module,ls:[]});m.ls.push(i)}
+  const KIND={homework:'Homework',exam:'Exam prep',booklet:'Booklet'};
+  const head=n=>{const x=/^Module (\d+):\s*(.*)$/.exec(n);return x?{k:'Module '+x[1],t:x[2],s:'M'+x[1]}:{k:'Investigations',t:n.replace(/\s*\/.*$/,''),s:'WS'}};
+  const clean=t=>t.replace(/^M\d+\s*[^:]*:\s*Lesson\s*\d+\s*:?\s*/,'').replace(/^Booklet\s*\d+:\s*/,'');
+  return '<div class="mx-theory"><nav class="mx-th-jump" aria-label="Modules">'+mods.map((m,j)=>`<a href="#" data-th="${j}">${esc(head(m.name).s)}<span>${esc(head(m.name).t)}</span></a>`).join('')+'</nav>'+
+    mods.map((m,j)=>{const hd=head(m.name);return `<section class="mx-th-mod" id="mxTh${j}"><header><p>${esc(hd.k)}</p><h3>${esc(hd.t)}</h3><span>${m.ls.length} ${m.ls.length===1?'part':'parts'}</span></header>`+
+      m.ls.map(i=>{const l=TH[i],n=l.kind==='exam'?'★':l.kind==='booklet'?(/Booklet\s*(\d+)/.exec(l.title)||[])[1]||'·':l.lesson!=null?l.lesson:'·';
+        return `<details class="mx-les" data-l="${i}"><summary><span class="mx-les-n">${n}</span><span class="mx-les-t">${esc(clean(l.title))}</span>${KIND[l.kind]?`<span class="mx-les-k">${KIND[l.kind]}</span>`:''}<svg class="mx-les-c" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg></summary><div class="mx-body"></div></details>`}).join('')+'</section>'}).join('')+'</div>';
 }
 function lessonOpen(e){const d=e.target;if(!d.classList||!d.classList.contains('mx-les')||!d.open)return;const b=d.querySelector('.mx-body');if(b.childNodes.length)return;b.innerHTML=TH[+d.dataset.l].html;typeset(b);sizeFigures(b);wideMaths(b)}
+/* the timer (English): any length, in the pads' top bar; it keeps going when the student switches between typing and
+   handwriting, and says when time's up */
+const TM={left:0,end:0,run:false,t:0};
+const fmt=ms=>{const t=Math.max(0,Math.ceil(ms/1000)),h=Math.floor(t/3600),m=Math.floor(t%3600/60),x=t%60;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')};
+function timerEl(){
+  const w=document.createElement('div');w.className='mx-tm';
+  const draw=()=>{const left=TM.run?TM.end-Date.now():TM.left;
+    if(!TM.run&&!TM.left&&!TM.done){w.innerHTML='<button type="button" class="mx-pad-b mx-tm-b" data-tm="set" aria-expanded="false">'+CLOCK+'Timer</button>';return}
+    const up=TM.done&&!TM.run&&!TM.left;w.innerHTML=`<button type="button" class="mx-tm-pill${up?' up':''}${TM.run?'':' paused'}" data-tm="${up?'clear':'toggle'}" aria-label="${up?'Time’s up. Clear the timer':TM.run?'Pause the timer':'Start the timer'}">${up?CLOCK:TM.run?PAUSE:PLAY}<span>${up?'Time’s up':fmt(left)}</span></button>`+(up?'':'<button type="button" class="mx-tm-x" data-tm="clear" aria-label="Clear the timer">×</button>')};
+  const tick=()=>{if(!w.isConnected||!TM.run)return;draw();if(TM.run&&TM.end-Date.now()<=0){TM.run=false;TM.left=0;TM.end=0;TM.done=1;draw();w.querySelector('.mx-tm-pill').classList.add('up');if(self.toast)toast('Time’s up');if(self.announce)announce('Time’s up')}};
+  const start=min=>{if(!(min>0))return;TM.left=min*60000;TM.end=0;TM.run=false;draw()}; // set, not started: the student starts it (after reading time, say)
+  w.addEventListener('click',e=>{const b=e.target.closest('[data-tm]');if(!b)return;const a=b.dataset.tm;
+    if(a==='set'){const open=!w.querySelector('.mx-tm-pop');if(!open){w.querySelector('.mx-tm-pop').remove();b.setAttribute('aria-expanded','false');return}b.setAttribute('aria-expanded','true');
+      const p=document.createElement('div');p.className='mx-tm-pop';p.setAttribute('role','dialog');p.setAttribute('aria-label','Set a timer');
+      p.innerHTML='<div class="mx-tm-chips">'+[5,10,15,20,30,40,45,60].map(m=>`<button type="button" data-min="${m}">${m}</button>`).join('')+'</div><form class="mx-tm-own"><input type="number" min="1" max="300" inputmode="numeric" placeholder="Minutes" aria-label="Minutes"><button type="submit" class="btn small primary">Set</button></form><p class="mx-tm-note">Then press the time to start, and again to pause.</p>';
+      w.appendChild(p);p.querySelector('input').focus();
+      p.addEventListener('click',e2=>{const c=e2.target.closest('[data-min]');if(c){e2.stopPropagation();p.querySelectorAll('[data-min]').forEach(x=>x.classList.toggle('on',x===c));const i=p.querySelector('input');i.value=c.dataset.min;i.focus()}});
+      p.querySelector('form').addEventListener('submit',e2=>{e2.preventDefault();start(+p.querySelector('input').value)});return}
+    if(a==='toggle'){if(TM.run){TM.left=TM.end-Date.now();TM.run=false}else{TM.end=Date.now()+TM.left;TM.left=0;TM.run=true}draw();return}
+    if(a==='clear'){TM.run=false;TM.left=0;TM.end=0;TM.done=0;draw()}});
+  w.addEventListener('keydown',e=>{if(e.key==='Escape'&&w.querySelector('.mx-tm-pop')){e.stopPropagation();draw()}});
+  draw();const iv=setInterval(()=>{if(!w.isConnected){clearInterval(iv);return}tick()},250);return w;
+}
+const PLAY='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>',PAUSE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.5v13M15.5 5.5v13"/></svg>';
+const CLOCK='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="7.5"/><path d="M12 9.5V13l2.5 2M9.5 3.5h5"/></svg>';
 /* the typed answer (English, on computers): the question on the left, the writing on the right; kept per question */
 function typeIt(q,html){
   const k='hscqb.typed.'+q.id,el=document.createElement('div');let v='';try{v=localStorage.getItem(k)||''}catch(_){}
   el.className='mx-type';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Type your answer');
-  el.innerHTML='<div class="mx-type-bar"><b>'+esc((q.source||'')+(q.ref?' · '+q.ref:''))+'</b><span class="mx-type-wc"></span><button type="button" class="mx-pad-b" data-t="hand">Handwrite instead</button><button type="button" class="mx-pad-b mx-pad-done" data-t="done">Done</button></div>'+
-    '<div class="mx-type-cols"><div class="mx-type-q mx-body">'+html+'</div><div class="mx-type-a"><textarea spellcheck="true" placeholder="Write your answer…" aria-label="Your answer"></textarea></div></div>';
-  document.body.appendChild(el);document.body.classList.add('mx-padding');
+  el.innerHTML='<div class="mx-type-bar"><b>'+esc((q.source||'')+(q.ref?' · '+q.ref:''))+'</b><button type="button" class="mx-pad-b mx-back-in" data-t="back" hidden>Bring text back</button><span class="mx-tm-slot"></span><button type="button" class="mx-pad-b" data-t="hand">Handwrite instead</button><button type="button" class="mx-pad-b mx-pad-done" data-t="done">Done</button></div>'+
+    '<div class="mx-type-cols"><div class="mx-type-q mx-body"><button type="button" class="mx-pop-out" data-t="pop" title="Open the text in its own window"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 4.5h6v6M19.5 4.5l-8 8M17 14v4.5a1 1 0 0 1-1 1H5.5a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1H10"/></svg>Pop out</button>'+html+'</div><div class="mx-type-a"><textarea spellcheck="true" placeholder="Write your answer…" aria-label="Your answer"></textarea><span class="mx-type-wc" aria-live="off"></span></div></div>';
+  el.querySelector('.mx-tm-slot').replaceWith(timerEl());document.body.appendChild(el);document.body.classList.add('mx-padding');
   const ta=el.querySelector('textarea'),wc=el.querySelector('.mx-type-wc'),cnt=()=>{const n=(ta.value.match(/\S+/g)||[]).length;wc.textContent=n+' word'+(n===1?'':'s')};
   ta.value=v;cnt();setTimeout(()=>ta.focus(),30);let t=0;
   ta.addEventListener('input',()=>{cnt();clearTimeout(t);t=setTimeout(()=>{try{ta.value?localStorage.setItem(k,ta.value):localStorage.removeItem(k)}catch(_){}},300)});
-  const close=()=>{try{ta.value?localStorage.setItem(k,ta.value):localStorage.removeItem(k)}catch(_){}el.remove();document.body.classList.remove('mx-padding');const c=root&&root.querySelector('.mx-q[data-id="'+q.id+'"] .mx-try');if(c){c.classList.toggle('inked',!!ta.value||hasInk(q.id));c.focus()}};
-  el.addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;close();if(b.dataset.t==='hand')padIt(q)});
+  let pop=null,watch=0;
+  const dock=()=>{clearInterval(watch);if(pop&&pop.close&&!pop.closed)pop.close();if(pop&&pop.remove)pop.remove();pop=null;el.classList.remove('popped');el.querySelector('.mx-back-in').hidden=true};
+  const popOut=()=>{const w=window.open('','qbstim','popup,width=640,height=860');if(!w){floatOut();return}
+    pop=w;const d=w.document,base=location.href.replace(/[#?].*$/,'').replace(/[^/]*$/,'');d.open();d.write('<!doctype html><html class="'+document.documentElement.className+'"><head><meta charset="utf-8"><title>'+esc((q.source||'Question')+(q.ref?' · '+q.ref:''))+'</title><base href="'+base+'"><link rel="stylesheet" href="css/site.css"><link rel="stylesheet" href="css/maths.css"><link rel="stylesheet" href="'+KX+'katex.min.css"></head><body class="mx-popwin"><div class="mx-type-q mx-body">'+el.querySelector('.mx-type-q').innerHTML.replace(/<button[^>]*class="mx-pop-out"[\s\S]*?<\/button>/,'')+'</div></body></html>');d.close();
+    el.classList.add('popped');el.querySelector('.mx-back-in').hidden=false;clearInterval(watch);watch=setInterval(()=>{if(!pop||pop.closed)dock()},400)};
+  // pop-ups blocked: the text floats in the page instead, dragged by its bar and resized from its corner
+  const floatOut=()=>{const f=document.createElement('div');f.className='mx-float';f.setAttribute('role','dialog');f.setAttribute('aria-label','The question text');
+    f.innerHTML='<div class="mx-float-bar"><span>'+esc(q.source||'Question')+'</span><button type="button" class="mx-tm-x" aria-label="Put the text back">×</button></div><div class="mx-type-q mx-body">'+el.querySelector('.mx-type-q').innerHTML.replace(/<button[^>]*class="mx-pop-out"[\s\S]*?<\/button>/,'')+'</div>';
+    el.appendChild(f);pop=f;el.classList.add('popped');el.querySelector('.mx-back-in').hidden=false;
+    f.querySelector('.mx-tm-x').onclick=dock;const bar=f.querySelector('.mx-float-bar');let sx,sy,ox,oy;
+    bar.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;bar.setPointerCapture(e.pointerId);const r=f.getBoundingClientRect();sx=e.clientX;sy=e.clientY;ox=r.left;oy=r.top});
+    bar.addEventListener('pointermove',e=>{if(sx==null)return;f.style.left=Math.max(0,Math.min(innerWidth-80,ox+e.clientX-sx))+'px';f.style.top=Math.max(0,Math.min(innerHeight-40,oy+e.clientY-sy))+'px';f.style.right='auto'});
+    bar.addEventListener('pointerup',()=>{sx=null})};
+  const close=()=>{dock();try{ta.value?localStorage.setItem(k,ta.value):localStorage.removeItem(k)}catch(_){}el.remove();document.body.classList.remove('mx-padding');const c=root&&root.querySelector('.mx-q[data-id="'+q.id+'"] .mx-try');if(c){c.classList.toggle('inked',!!ta.value||hasInk(q.id));c.focus()}};
+  el.addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;if(b.dataset.t==='pop'){popOut();return}if(b.dataset.t==='back'){dock();return}close();if(b.dataset.t==='hand')padIt(q)});
   el.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();close()}});
 }
 return APP};
