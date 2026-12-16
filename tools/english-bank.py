@@ -33,8 +33,16 @@ for b in sorted(int(m.group(1)) for f in os.listdir(src) for m in [re.match(r'ba
             pix = page.get_pixmap(matrix=fitz.Matrix(2, 2)); im = Image.frombytes('RGB', (pix.width, pix.height), pix.samples)
             g = im.convert('L'); W, H = g.size; d = ImageDraw.Draw(g); d.rectangle([0, int(H * .955), W, H], fill=255)
             box = ImageOps.invert(g).point(lambda v: 255 if v > 40 else 0).getbbox() or (0, 0, W, H)
-            m = 28; box = (max(0, box[0] - m), max(0, box[1] - m), min(W, box[2] + m), min(H, box[3] + m))
+            m = 10; box = (max(0, box[0] - m), max(0, box[1] - m), min(W, box[2] + m), min(H, box[3] + m))
             im.crop(box).save(p, 'JPEG', quality=84, optimize=True)
         with Image.open(p) as im: w, h = im.size
         cur['pages'].append((name, w, h))
-        mk = re.search(r'\((\d{1,2}) marks?\)', page.get_text()) if cur['marks'] 
+        mk = re.search(r'\((\d{1,2}) marks?\)', page.get_text()) if cur['marks'] is None else None
+        if mk: cur['marks'] = int(mk.group(1))
+for q in qs:
+    q['id'] = hashlib.sha1(('eng' + q['source'] + q['ref'] + q['pages'][0][0]).encode()).hexdigest()[:12]
+    q['body'] = ''.join(f'<p class="mq-img mq-page"><img src="english/fig/{n}" width="{w}" height="{h}" alt="Page {i + 1} of the question" loading="lazy"></p>' for i, (n, w, h) in enumerate(q['pages']))
+    del q['pages']
+json.dump({'v': 1, 'subject': 'english', 'questions': qs}, open(os.path.join(out, 'bank-eng.json'), 'w', encoding='utf-8'), ensure_ascii=False)
+from collections import Counter
+print(len(qs), Counter((q['course'], q['topic']) for q in qs), 'with marks', sum(1 for q in qs if q['marks']))

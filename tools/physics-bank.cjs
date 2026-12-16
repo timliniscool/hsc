@@ -13,7 +13,7 @@ const conv=t=>htmlOf(unwrap(unwrap(t,'adjustbox'),'resizebox').replace(/\\pfigfi
   .replace(/\\(?:sub)*section\*?\{([^{}]*)\}|\\paragraph\*?\{([^{}]*)\}/g,(_,x,y)=>'\n\n\\textbf{§§'+(x||y)+'}\n\n').replace(/\\textsuperscript\{([^{}]*)\}/g,'$^{$1}$').replace(/\\textdegree\b/g,'°').replace(/\\o\b/g,'ø').replace(/\\AA\b/g,'Å')
   .replace(/\\textcolor\{[^}]*\}\{/g,'{').replace(/\\fbox\{/g,'{').replace(/\\relax\b/g,'').replace(/\\cline\{[^}]*\}/g,'')
   .replace(/\\(pbtn|backbtn)\{[^}]*\}(\{[^}]*\})?/g,'').replace(/\\mk\{([^}]*)\}/g,' <span class="mq-mk">[$1]</span>').replace(/\\hypertarget\{[^}]*\}\{\}/g,''),
-  {drawing:()=>null,included:n=>figs.has(n)?'physics/fig/'+figs.get(n):null}).replace(/<b>§§([\s\S]*?)<\/b>/g,'<h4 class="mq-h">$1</h4>').replace(/&lt;span class="mq-mk"&gt;\[([^\]]*)\]&lt;\/span&gt;/g,'<span class="mq-mk">[$1]</span>');
+  {drawing:()=>null,included:n=>figs.has(n)?'physics/fig/'+figs.get(n):null}).replace(/<b>§§([\s\S]*?)<\/b>/g,'<h4 class="mq-h">$1</h4>').replace(/[{\[]\s*(<p class="mq-fig">[^<]*<\/p>)\s*(?:<br[^>]*>\s*)?[}\]]?/g,'$1').replace(/&lt;span class="mq-mk"&gt;\[([^\]]*)\]&lt;\/span&gt;/g,'<span class="mq-mk">[$1]</span>');
 function arg(s,i){let d=0;for(let j=i;j<s.length;j++){const c=s[j];if(c==='\\'){j++;continue}if(c==='{')d++;else if(c==='}'&&--d===0)return[s.slice(i+1,j),j+1]}return['',s.length]}
 const shape=b=>/mq-choices/.test(b)?'mc':/mq-parts/.test(b)?'multi':'short';
 const COURSE=t=>{const m=/^Module (\d)/.exec(t);if(m)return'm'+m[1];if(/Working Scientifically/.test(t))return'ws';if(/Year 11/.test(t))return'y11';if(/Former/.test(t))return'old';return null};
@@ -50,4 +50,9 @@ const flush=e=>{if(last){last.html=conv(T.slice(last.at,e).replace(/\\subsection
 while((tm=tre.exec(T))){flush(tm.index);if(tm[1]!=null){mod=tm[1].trim();continue}if(!mod)continue;
   const sec=tm[2].trim(),n=/Lesson\s*(\d+)/.exec(sec),end=T.slice(tre.lastIndex).search(/\\(chapter|section)\{/),chunk=T.slice(tre.lastIndex,end<0?undefined:tre.lastIndex+end);
   const named=/\\subsection\*\{M\d[^}]*?Lesson\s*\d+\s*:\s*([^}]+)\}/.exec(chunk),first=/\\subsection\*\{(?!M\d\s*\|)([^}]+)\}/.exec(chunk);
-  const own=sec.replace(/^Lesson\s*\d+\s*:?\s*/,'').replace(/Prerequisite Homework Questions/i,'').t
+  const own=sec.replace(/^Lesson\s*\d+\s*:?\s*/,'').replace(/Prerequisite Homework Questions/i,'').trim();
+  last={module:mod,lesson:n?+n[1]:null,title:own||(named&&named[1].trim())||(first&&first[1].trim())||sec,kind:/exam preparation/i.test(sec)?'exam':/Prerequisite Homework/i.test(sec)?'homework':/^Booklet/.test(sec)?'booklet':'lesson',at:tre.lastIndex}}
+flush(T.length);
+fs.writeFileSync(path.join(OUT,'theory.json'),JSON.stringify({v:1,lessons:th}));
+const c={};for(const q of qs)c[q.course]=(c[q.course]||0)+1;
+console.log(qs.length,'questions',c,'cognito',qs.filter(q=>q.cog).length,'with solutions',qs.filter(q=>q.sol).length,'data',qs.filter(q=>q.data).length,'lessons',th.length,'missing figs',(JSON.stringify(qs)+JSON.stringify(th)).split('[Figure').length-1);
