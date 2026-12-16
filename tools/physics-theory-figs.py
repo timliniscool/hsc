@@ -62,9 +62,16 @@ while i > 0 and j >= 0:
     else:
         if score(i - 1, j - 1) > 0: pairs[i - 1] = j - 1
         i -= 1; j -= 1
+# a diagram as vector SVG: everything outside it is redacted away, then the page is cropped to it
+def svg(pn, box, dest):
+    nd = fitz.open(); nd.insert_pdf(doc, from_page=pn, to_page=pn); pg = nd[0]; R = pg.rect; box = box & R
+    for r in (fitz.Rect(R.x0, R.y0, R.x1, box.y0), fitz.Rect(R.x0, box.y1, R.x1, R.y1), fitz.Rect(R.x0, box.y0, box.x0, box.y1), fitz.Rect(box.x1, box.y0, R.x1, box.y1)):
+        if r.width > 0 and r.height > 0: pg.add_redact_annot(r)
+    pg.apply_redactions(images=0, graphics=1, text=0); pg.set_cropbox(box)
+    open(dest, 'w', encoding='utf-8').write(pg.get_svg_image(text_as_path=True))
 made = 0; miss = []
 for i, n in enumerate(names):
     if i not in pairs: miss.append(n); continue
     pn, box = regions[pairs[i]][0], regions[pairs[i]][1]
-    doc[pn].get_pixmap(matrix=fitz.Matrix(3, 3), clip=box + (-4, -4, 4, 4), alpha=True).save(os.path.join(out, 'tikz-' + n + '.png')); made += 1
+    svg(pn, box + (-4, -4, 4, 4), os.path.join(out, 'tikz-' + n + '.svg')); made += 1
 print(len(names), 'diagrams', made, 'cut', 'unmatched', len(miss), miss[:10])

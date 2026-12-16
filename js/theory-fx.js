@@ -45,8 +45,28 @@ function scene(cv,kind){
 
 /* ---------- reveal on scroll ---------- */
 const io=FX&&new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const el=e.target;io.unobserve(el);el.classList.add('in');if(el.classList.contains('mq-sumblk'))write(el);if(el.matches('.mq-call,.mq-dp'))el.classList.add('pop')}),{rootMargin:'0px 0px -8% 0px'});
-const SUMS=new Set();let sraf=0;
-const scrub=()=>{sraf=0;for(const el of SUMS){if(!el.isConnected){SUMS.delete(el);continue}const r=el.getBoundingClientRect();if(r.bottom<-200||r.top>innerHeight+200)continue;
+const SUMS=new Set(),DRAWS=new Set(),LINES=new Set();let sraf=0,uid=0;
+const clamp=x=>x<0?0:x>1?1:x;
+/* a diagram drawn on as it's scrolled to (Manim's Create): strokes trace themselves in drawing order, fills and labels follow */
+async function inline(img){
+  let t;try{t=await (await fetch(img.src)).text()}catch(_){return}
+  const u='d'+(uid++)+'_',w=document.createElement('div');w.className='th-svg mq-img';
+  w.innerHTML=t.replace(/<\?xml[^>]*>/,'').replace(/id="([^"]+)"/g,'id="'+u+'$1"').replace(/url\(#([^)]+)\)/g,'url(#'+u+'$1)').replace(/href="#([^"]+)"/g,'href="#'+u+'$1"');
+  const svg=w.querySelector('svg');if(!svg)return;const vw=parseFloat(svg.getAttribute('width'))||300;
+  svg.removeAttribute('width');svg.removeAttribute('height');svg.style.width='min(100%,'+Math.round(vw*1.45)+'px)';svg.setAttribute('role','img');svg.setAttribute('aria-label','Diagram');
+  const box=img.closest('.mq-img');(box||img).replaceWith(w);w.addEventListener('click',()=>zoom(img));
+  const els=[...svg.querySelectorAll('path,use,image,text')].filter(e=>!e.closest('defs,clipPath,mask,pattern,symbol'));
+  for(const e of els){const st=e.getAttribute('stroke');if(e.tagName==='path'&&st&&st!=='none'){try{const L=e.getTotalLength();if(L>0){e._len=L;e.style.strokeDasharray=L+' '+L;e.style.strokeDashoffset=L}}catch(_){}}if(!e._len)e.style.opacity=0}
+  w._els=els;w._n=-1;DRAWS.add(w);scrub();
+}
+const drawDiagram=w=>{const r=w.getBoundingClientRect();if(r.bottom<-50||r.top>innerHeight+50)return;
+  const p=clamp((innerHeight*.97-r.top)/(r.height*.4+innerHeight*.3)),q=Math.round(p*400);if(q===w._n)return;w._n=q;
+  const N=w._els.length;w._els.forEach((e,i)=>{const a=clamp((p-i/N*.62)/.38);if(e._len)e.style.strokeDashoffset=(e._len*(1-a)).toFixed(1);else e.style.opacity=a<.6?0:((a-.6)/.4).toFixed(2)});
+  w.classList.toggle('drawn',p>=1)};
+/* an equation written in from the left as it's scrolled to; the line being written glows */
+const writeLine=el=>{const r=el.getBoundingClientRect();if(r.bottom<-50||r.top>innerHeight+50)return;const a=clamp((innerHeight*.96-r.top)/(innerHeight*.24));
+  if(a===el._a)return;el._a=a;el.style.clipPath=a>=1?'':'inset(-20% '+((1-a)*100).toFixed(1)+'% -20% -2%)';el.classList.toggle('writing',a>0&&a<1)};
+const scrub=()=>{sraf=0;for(const w of DRAWS){if(!w.isConnected){DRAWS.delete(w);continue}drawDiagram(w)}for(const l of LINES){if(!l.isConnected){LINES.delete(l);continue}writeLine(l)}for(const el of SUMS){if(!el.isConnected){SUMS.delete(el);continue}const r=el.getBoundingClientRect();if(r.bottom<-200||r.top>innerHeight+200)continue;
   const p=Math.max(0,Math.min(1,(innerHeight*.9-r.top)/(r.height+innerHeight*.3))),n=Math.round(p*el._w.length);
   if(n!==el._n){el._w.forEach((w,i)=>w.classList.toggle('on',i<n));el._n=n}}};
 if(FX)addEventListener('scroll',()=>{if(!sraf)sraf=requestAnimationFrame(scrub)},{passive:true});
@@ -89,7 +109,9 @@ function lesson(d){
       img.addEventListener('pointerup',()=>{dr=null});
       img.addEventListener('click',e=>{if(moved){e.stopImmediatePropagation();moved=false}},true);
       img.addEventListener('pointerleave',()=>{if(dr)return;rx=ry=0;img.style.transform=''})}});
-  if(FX)[...b.children].forEach(c=>{if(!c.classList.contains('th-toc'))io.observe(c)});
+  if(FX){[...b.children].forEach(c=>{if(!c.classList.contains('th-toc')&&!c.querySelector('.katex-display')&&!/tikz-/.test(c.innerHTML.slice(0,400)))io.observe(c);else c.classList.add('in')});
+    b.querySelectorAll('img[src*="tikz-"]').forEach(inline);
+    b.querySelectorAll('.katex-display').forEach(k=>{k.classList.add('th-line');LINES.add(k)});scrub()}
 }
 const tocIO=links=>new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id))}),{rootMargin:'-15% 0px -75% 0px'});
 function zoom(img){const o=document.createElement('div');o.className='th-zoom';o.setAttribute('role','dialog');o.setAttribute('aria-label','Diagram');o.innerHTML='<img alt="">';o.firstChild.src=img.src;

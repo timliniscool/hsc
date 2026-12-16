@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" version="1.1" width="246.77446" height="82.362857" viewBox="0 0 246.77446 82.362857">
+<defs>
+<clipPath id="clip_1">
+<path transform="matrix(1,0,0,-1,-172.43386,161.6947)" d="M172.43386 79.33185H419.2083V161.6947H172.43386Z" clip-rule="evenodd"/>
+</clipPath>
+<clipPath id="clip_2">
+<path transform="matrix(1,0,0,-1,22.828248,-110.824649)" d="M26.25415 0V74.96115L26.81502 78.92746 27.37592 82.76854 27.93678 86.44789 28.49767 89.96918 29.05856 93.3166 29.61943 96.47069 30.18033 99.44846 30.74121 102.2098 31.3021 104.79971 31.86298 107.16222 32.42387 109.35939 32.98474 111.35591 33.54523 113.1652 34.10612 114.7702 34.66699 116.205 35.22789 117.47682 35.78876 118.56874 36.34966 119.49644 36.91054 120.25154 37.47142 120.86559 38.0323 121.33128 38.5928 121.65593 39.15367 121.84196 39.71455 121.93437 40.27545 121.88332 40.83633 121.72644 41.39722 121.4699 41.95808 121.10878 42.51898 120.66252 43.07986 120.12631 43.64075 119.51349 44.20163 118.82286 44.76212 118.06776 45.323 117.2458 45.88388 116.36913 46.44478 115.4353 47.00566 114.46014 47.56654 113.43268 48.12743 112.37 48.1326 0Z"/>
+</clipPath>
+<clipPath id="clip_3">
+<path transform="matrix(1,0,0,-1,22.828248,-110.824649)" d="M26.25415 0V133.75064H48.1326V0Z"/>
+</clipPath>
+<clipPath id="clip_4">
+<path transform="matrix(.43762,0,0,-2.67534,38.140604,-43.933046)" d="M0 0H100V100H0Z"/>
+</clipPath>
+<clipPath id="clip_5">
+<path transform="matrix(1,0,0,-1,10,72.362857)" d="M0 0V62.36288H226.77448V0Z"/>
+</clipPath>
+<clipPath id="clip_6">
+<path transform="matrix(4.53604,0,0,-1.2474,-103.414768,103.55139)" d="M0 0H100V100H0Z"/>
+</clipPath>
+</defs>
+<g clip-path="url(#clip_1)">
+<g clip-path="url(#clip_2)">
+<g clip-path="url(#clip_3)">
+<g clip-path="url(#clip_4)">
+</g>
+</g>
+</g>
+<g clip-path="url(#clip_5)">
+<g clip-path="url(#clip_6)">
+<image x="10" y="10" width="227" height="63" xlink:href="data:image/png;base64,
+iVBORw0KGgoAAAANSUhEUgAAAOMAAAA/CAYAAAAScn8YAAAACXBIWXMAAA7EAAAO
+xAGVKw4bAAAFsElEQVR4nO2ceUc9URyHe2lJJIkkkSSSRJJIEkkiSSSJJJEkkqR9
+3/d93/fldczPfDljZu7M/M49c6c5c+bzx4f7Bh7Pde/3PGk/Pz/a7+8vTf+s7/v7
+29jX1xft8/PT2MfHB+39/d2yt7c32uvrq7GXlxfa8/OzsaenJ9rj46NlDw8PtPv7
+e2N3d3e029tbYzc3N7Tr62vLrq6uaJeXl8YuLi5o5+fnxs7Ozminp6eWnZycaMfH
+x5YdHR3RDg8PjR0cHND29/ct29vb03Z3dy3b2dmhbW9vG9va2qJtbm5atrGxoa2v
+r1u2trZGW11dNbayskJbXl62bGlpSVtcXLRsYWGBNj8/b2xubo42Oztr2czMjDY9
+PW3Z1NQUbXJyUpuYmKCNj4/TxsbGaKOjo7SRkRFteHiYNjQ0RBscHKQNDAxo/f39
+tL6+Plpvby+tp6eH1t3drXV1ddE6OztpHR0dtPb2dq2trY3W2tpKa2lpoTU3N9Oa
+mpq0xsZGWkNDA62+vp5WV1en1dbW0mpqamjV1dW0qqoqWmVlpVZRUUErLy+nlZWV
+0UpLS7WSkhJacXExraioiFZYWEgrKCjQ8vPzaXl5ebTc3FxaTk6Olp2dTcvKyqJl
+ZmbSMjIyaGl2GM0gisBoBlEERjOIycDoBGIyMOogusFoBtENRh1ENxjNILrBqIPo
+BqMZRDcYdRDdYDSD6AajDqIdRjOIbjCaQbTDaAbRDUYziHYYzSC6wWgG0Q6jGUQ3
+GM0gusGog+gGoxlENxh1EP8HY3p6eiKMPGZkQKpoRjuQMGMikDCjmBkZkDCjDzPy
+wKiiGRmMUTUjgxFmjKkZ7UDCjIlAipqRASlqRgakqBkZkDAjJ4wwozxmZDCqbEYG
+Y2TNyICEGRPNaAcyWTPagYQZYUaYMUkYYcZEMzIYgzQjgxFmFDQjA1LUjAxImDHR
+jDx/b3iZkQEJM8KMwmb0+6c/zBiOGRmMMpuR509/mFHQjAxImDH1ZmRAipqRASlq
+RgakqBkZkDCjombkgTEsMzIYRc3IYIQZYcZQzMiAFDUjAxJmVNyMfg/F42pGv+dw
+QZqRB0aY0d2MPOdwgZhR9GuqkxWTgdHJigxGJysmcw7nZMW/OBT3siIPjEFYkcEo
+akUGo6gVGYyiVmQwelmR51Dcy4oMRicrJnMO52RFO4zMisJfU2FG+Q7FgzQjzxOq
+IM3IcyjuZUaeQ/GwzZjSH3BgxtSfw3mZkQdGmDHmZvR7KA4zhnMoHqQZeZ5QRd2M
+Sj0u9jKj3ydUMOPfmpHnCZWXGXkOxf2akedQ3K8Zec7hYEaYMeXZjaibEdkNmDHQ
+czgvM/rNboRtxr/IbsTejH6fUMGMCFLBjDAjzKiYGSOR3ZDZjEg1wowwo8JBqqia
+Me6pxlgEqVQ2I1KNMCMeF8OMMGMI2Y3YB6lUNiNSjQhSwYyIGEuX3YiCGRGkQqox
+sOwGzAgzhm5GmVONcTUjUo3IbsTajGFnN2BGmFFqMyLViFQjzChpkEplMyJIhVRj
+6IfiSDUiSJUyMzpZMVXZDScrRiG74WVFv0GqsDKNfh8X+7UishsIUkl/KI5UY3Bm
+jEKQCqlGpBqlDFIhuwEzwowxzm6EbUakGmFGmFFlMyJIhYhxHM0o1eNimBGpRmQ3
+YEaYERFjZDdS+QMOglQwYxzNqHR2A2ZEdgNmhBmle0Ilc6oRQaoYmBGpRphRVjNG
+5lA8SDPGNUgVpBlVyW5EPkilshmRapTXjHhcHJFzOJgRqUZZHxdLHaRS2YxINSK7
+ATMi1SidGRGkioAZkWpEqhFmhBlhRgSpEKSSKUilshkRpEKQKnQzItUYTTMiSBVz
+MyLVCDPCjBKbUeZUo8xmRJAKqUakGpHdUD+7ATPKZ8a4R4yjkN1IaZAKZoQZYUbJ
+zIhUI1KNUcxuhG1GqR4XI0iFVCOyG/7M+A8mmZIziWcXeQAAAABJRU5ErkJggg=="/>
+</g>
+</g>
+<path transform="matrix(1,0,0,-1,10,72.362857)" stroke-width=".79701" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#000000" d="M0 0V62.36288H226.77448V0Z"/>
+</g>
+</svg>
