@@ -4,86 +4,122 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>HSC Question Bank</title>
-<meta name="description" content="Thousands of HSC Mathematics questions (Advanced, Extension 1, Extension 2, H3 and Integration Bee), by course, topic and difficulty.">
-<meta name="theme-color" content="#f6f5f1" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#121314" media="(prefers-color-scheme: dark)">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23234e52'/%3E%3Ctext x='16' y='23' font-family='Georgia,serif' font-style='italic' font-size='20' fill='%23fff' text-anchor='middle'%3E%E2%88%AB%3C/text%3E%3C/svg%3E">
-<style>
-:root{
-  --bg:#f6f5f1;--surface:#fff;--surface-2:#f0eee8;--surface-3:#e8e5dd;
-  --ink:#1b1d1f;--ink-2:#3a3d41;--muted:#6b6f75;--faint:#9a9ea4;
-  --line:#e4e1d9;--line-2:#d8d4ca;--line-3:#c6c1b5;
-  --accent:#234e52;--accent-strong:#173538;--accent-ink:#1d5a5f;--accent-soft:#e3eeec;--accent-line:#b9d3cf;
-  --pop:0 12px 32px rgba(20,24,28,.14),0 2px 6px rgba(20,24,28,.06);--top-h:64px;
-  --sans:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-  --serif:"STIX Two Text","Iowan Old Style","Palatino Linotype",Georgia,serif;
-  color-scheme:light;
-}
-@media (prefers-color-scheme:dark){:root{
-  --bg:#121314;--surface:#1a1c1e;--surface-2:#202326;--surface-3:#2a2d31;
-  --ink:#ecebe7;--ink-2:#cfcdc7;--muted:#9a9ca0;--faint:#6f7277;
-  --line:#2b2e32;--line-2:#363a3f;--line-3:#474c52;
-  --accent:#7cc4bc;--accent-strong:#a3dad3;--accent-ink:#8fd0c8;--accent-soft:#1b2f2e;--accent-line:#2f5552;
-  --pop:0 12px 32px rgba(0,0,0,.5);color-scheme:dark}}
-*{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 var(--sans);min-height:100vh;display:flex;flex-direction:column}
-a{color:var(--accent-ink)}
-.top{position:sticky;top:0;z-index:20;height:var(--top-h);display:flex;align-items:center;gap:16px;padding:0 max(20px,env(safe-area-inset-left));
-  background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:saturate(1.4) blur(10px);-webkit-backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--line)}
-.brand{display:flex;align-items:center;gap:11px;text-decoration:none;color:var(--ink)}
-.mark{width:32px;height:32px;border-radius:9px;background:var(--accent);color:var(--bg);display:grid;place-items:center;font:italic 400 21px/1 var(--serif)}
-.name{font:650 1rem/1.1 var(--sans);letter-spacing:-.01em}
-.name small{display:block;font:500 .75rem var(--sans);color:var(--muted);letter-spacing:0;margin-top:2px}
-.top nav{margin-left:auto;display:flex;gap:6px}
-.top nav a{font:500 .875rem var(--sans);color:var(--muted);text-decoration:none;padding:7px 12px;border-radius:999px}
-.top nav a:hover{color:var(--ink);background:var(--surface-2)}
-.hero{max-width:64ch;margin:0 auto;padding:44px 20px 4px;width:100%}
-.hero h1{font:400 clamp(2rem,5vw,2.75rem)/1.08 var(--serif);letter-spacing:-.015em;margin:0 0 10px}
-.hero h1 i{color:var(--accent-ink)}
-.hero p{margin:0;color:var(--muted);font-size:1.02rem;max-width:52ch}
-main{flex:1;width:100%;padding:8px 20px 64px}
-#mathsRoot{max-width:72rem;margin:0 auto}
-footer{border-top:1px solid var(--line);padding:22px 20px 32px;color:var(--faint);font-size:.8125rem;text-align:center}
-footer a{color:var(--muted)}
-.btn{font:500 .875rem var(--sans);border:1px solid var(--line-2);background:var(--surface);color:var(--ink);border-radius:10px;padding:8px 14px;cursor:pointer}
-.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--bg)}
-.btn.small{padding:6px 11px;font-size:.8125rem}
-#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:.875rem;transition:.2s;pointer-events:none;z-index:50}
-#toast.show{opacity:1;transform:translate(-50%,0)}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-.loading{color:var(--muted);text-align:center;padding:60px 0}
-.mx-head h2{font:600 1.05rem var(--sans);color:var(--muted)}
-@media (max-width:560px){.top nav a.hide-s{display:none}.hero{padding-top:28px}}
-</style>
+<meta name="description" content="Thousands of HSC Mathematics practice questions (Advanced, Extension 1, Extension 2, H3 and the Integration Bee), by course, topic and difficulty. Free, and works offline.">
+<meta name="theme-color" content="#f4f9ff">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="HSC Question Bank">
+<meta property="og:title" content="HSC Question Bank">
+<meta property="og:description" content="HSC Mathematics practice questions by course, topic and difficulty.">
+<meta property="og:url" content="https://timliniscool.github.io/hsc/">
+<meta property="og:image" content="https://timliniscool.github.io/hsc/icons/icon-512.png">
+<meta name="twitter:card" content="summary">
+<script>
+// the theme before anything is drawn: the student's choice, else the device's
+(function(){var t;try{t=localStorage.getItem('hscqb.theme')}catch(_){}
+  var d=t?t==='dark':matchMedia('(prefers-color-scheme:dark)').matches;
+  if(d)document.documentElement.classList.add('dark');
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)document.documentElement.classList.add('reduce')})();
+</script>
+<link rel="stylesheet" href="css/site.css">
 </head>
 <body>
-<header class="top">
-  <a class="brand" href="./" aria-label="HSC Question Bank, home"><span class="mark" aria-hidden="true">∫</span><span class="name">HSC Question Bank<small>Mathematics</small></span></a>
-  <nav><a href="#maths/flagged" class="hide-s">Flagged</a><a href="https://timliniscool.github.io/recallhsc/">RecallHSC ↗</a></nav>
-</header>
-<section class="hero">
-  <h1>Practise <i>exactly</i> what you need.</h1>
-  <p>Questions from HSC papers, school trials and textbooks, for Advanced, Extension 1 and Extension 2, plus H3 and the Integration Bee. Pick a course, topics and a difficulty, then generate.</p>
-</section>
-<main><div id="mathsRoot"><p class="loading">Loading questions…</p></div></main>
-<footer>HSC Question Bank · a companion to <a href="https://timliniscool.github.io/recallhsc/">RecallHSC</a> · ticks and flags are kept on this device</footer>
-<div id="toast" role="status"></div><div id="sr" class="sr" aria-live="polite"></div><div id="srAlert" class="sr" aria-live="assertive"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"/></symbol>
+<symbol id="i-flag" viewBox="0 0 24 24"><path d="M5.5 20.5v-16M5.5 4.5h11l-2 4 2 4h-11"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></symbol>
+<symbol id="i-right" viewBox="0 0 24 24"><path d="m10 7 5 5-5 5"/></symbol>
+<symbol id="i-out" viewBox="0 0 24 24"><path d="M9 5.5h9.5V15M18.5 5.5 6 18"/></symbol>
+<symbol id="i-maths" viewBox="0 0 24 24"><path d="M5 6.5h5M7.5 4v5M14 6.5h5M5.5 15.5l4 4M9.5 15.5l-4 4M14 16h5M14 19h5"/></symbol>
+<symbol id="i-physics" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1.6"/><ellipse cx="12" cy="12" rx="9" ry="3.6"/><ellipse cx="12" cy="12" rx="9" ry="3.6" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="9" ry="3.6" transform="rotate(120 12 12)"/></symbol>
+<symbol id="i-chem" viewBox="0 0 24 24"><path d="M9.5 3.5h5M10.5 3.5v6L5 18.5a1.5 1.5 0 0 0 1.3 2h11.4a1.5 1.5 0 0 0 1.3-2l-5.5-9v-6M7.5 14.5h9"/></symbol>
+<symbol id="i-english" viewBox="0 0 24 24"><path d="M5 5.5a2 2 0 0 1 2-2h11.5v15H7a2 2 0 0 0-2 2z"/><path d="M5 20.5a2 2 0 0 1 2-2h11.5v2H7M9 7.5h6"/></symbol>
+<symbol id="i-sigma" viewBox="0 0 24 24"><path d="M17 5.5H7l6 6.5-6 6.5h10"/></symbol>
+<symbol id="i-int" viewBox="0 0 24 24"><path d="M15.5 4.5c-1.5-1-3.5-.5-3.5 2v11c0 2.5-2 3-3.5 2"/></symbol>
+<symbol id="i-star" viewBox="0 0 24 24"><path d="m12 4 2.4 5 5.4.6-4 3.7 1.1 5.3L12 16l-4.9 2.6 1.1-5.3-4-3.7 5.4-.6z"/></symbol>
+<symbol id="i-list" viewBox="0 0 24 24"><path d="M9 7h11M9 12h11M9 17h11M4.5 7h.01M4.5 12h.01M4.5 17h.01"/></symbol>
+</svg>
+<a class="skip" href="#main">Skip to the questions</a>
+<div class="scrim" id="scrim" hidden></div>
+<aside class="side" id="side" aria-label="Subjects">
+  <div class="side-head">
+    <a class="brand" href="./" aria-label="HSC Question Bank, home">
+      <svg class="logo" viewBox="0 0 512 512" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#0369a1"/></linearGradient></defs><rect width="512" height="512" rx="144" fill="url(#lg)"/><rect x="136" y="140" width="240" height="56" rx="28" fill="#fff"/><rect x="136" y="228" width="176" height="56" rx="28" fill="#fff" opacity=".7"/><rect x="136" y="316" width="112" height="56" rx="28" fill="#fff" opacity=".42"/></svg>
+      <span class="wm"><span class="wm-a">HSC</span> Question Bank</span>
+    </a>
+    <button class="ib close-side" id="closeSide" type="button" aria-label="Close menu"><svg><use href="#i-x"/></svg></button>
+  </div>
+  <button class="side-search" id="openCmd" type="button"><svg><use href="#i-search"/></svg><span>Jump to…</span><kbd class="k-ctrl">Ctrl K</kbd></button>
+  <nav class="side-scroll">
+    <div class="side-sec">
+      <h2 class="side-h">Subjects</h2>
+      <div id="subjects"></div>
+    </div>
+    <div class="side-sec" id="mathsNav">
+      <h2 class="side-h">Mathematics</h2>
+      <a class="nav" href="./#practice" data-r="practice"><svg><use href="#i-list"/></svg><span class="nl">Practice</span></a>
+      <a class="nav" href="./#flagged" data-r="flagged"><svg><use href="#i-flag"/></svg><span class="nl">Flagged</span></a>
+      <a class="nav" href="./#ticked" data-r="ticked"><svg><use href="#i-check"/></svg><span class="nl">Ticked off</span></a>
+      <a class="nav" href="./#h3" data-r="h3"><svg><use href="#i-star"/></svg><span class="nl">H3</span></a>
+      <a class="nav" href="./#ib" data-r="ib"><svg><use href="#i-int"/></svg><span class="nl">Integration Bee</span></a>
+    </div>
+  </nav>
+  <div class="side-foot">
+    <a class="nav" href="https://timliniscool.github.io/recallhsc/"><svg viewBox="0 0 512 512" class="rl" aria-hidden="true"><rect width="512" height="512" rx="144" fill="#0ea5e9"/><rect x="160" y="128" width="48" height="256" rx="24" fill="#fff"/><rect x="240" y="232" width="112" height="48" rx="24" fill="#fff" opacity=".55"/></svg><span class="nl">RecallHSC</span><svg class="ext"><use href="#i-out"/></svg></a>
+  </div>
+</aside>
+
+<div class="col">
+  <header class="top" id="top">
+    <button class="ib menu" id="openSide" type="button" aria-label="Open menu" aria-controls="side" aria-expanded="false"><svg><use href="#i-menu"/></svg></button>
+    <a class="brand brand-top" href="./" aria-label="HSC Question Bank, home"><svg class="logo"><use href="#lgm"/></svg><span class="wm"><span class="wm-a">HSC</span> Question Bank</span></a>
+    <div class="crumb" id="crumb"></div>
+    <div class="top-r">
+      <button class="ib" id="cmdTop" type="button" aria-label="Jump to (Ctrl K)"><svg><use href="#i-search"/></svg></button>
+      <button class="ib" id="theme" type="button" aria-label="Switch theme"><svg class="t-sun"><use href="#i-sun"/></svg><svg class="t-moon"><use href="#i-moon"/></svg></button>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <section class="view" id="vMaths">
+      <div class="phead">
+        <p class="eyebrow">Mathematics</p>
+        <h1>Question bank</h1>
+        <p class="lede" id="lede">Questions from HSC papers, school trials and textbooks for Advanced, Extension 1 and Extension 2, with H3 and the Integration Bee. Choose topics and a difficulty, then generate a set.</p>
+      </div>
+      <div id="mathsRoot"><div class="skel" aria-hidden="true"><i></i><i></i><i></i></div><p class="sr">Loading questions…</p></div>
+    </section>
+    <section class="view" id="vSoon" hidden>
+      <div class="soon">
+        <div class="soon-ic"><svg><use id="soonIc" href="#i-physics"/></svg></div>
+        <p class="eyebrow">Coming soon</p>
+        <h1 id="soonH">Physics</h1>
+        <p class="lede">This subject’s question bank is being written. Mathematics is ready now.</p>
+        <a class="btn primary" href="./">Practise Mathematics</a>
+      </div>
+    </section>
+  </main>
+  <footer class="foot">
+    <span>HSC Question Bank</span><span>Ticks, flags and working are kept on this device.</span><a href="https://timliniscool.github.io/recallhsc/">RecallHSC</a>
+  </footer>
+</div>
+
+<div class="cmdk-modal" id="cmdk" hidden>
+  <div class="sheet cmdk glass gl-dense" role="dialog" aria-modal="true" aria-label="Jump to">
+    <div class="cmdk-in"><svg><use href="#i-search"/></svg><input id="cmdQ" type="text" placeholder="Jump to a course, page or setting" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="true" aria-controls="cmdList" aria-autocomplete="list"><kbd>Esc</kbd></div>
+    <div class="cmdk-list" id="cmdList" role="listbox"></div>
+  </div>
+</div>
+<div id="toast" class="toast glass" role="status"></div><div id="sr" class="sr" aria-live="polite"></div><div id="srAlert" class="sr" aria-live="assertive"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="lgm" viewBox="0 0 512 512"><rect width="512" height="512" rx="144" fill="url(#lg)"/><rect x="136" y="140" width="240" height="56" rx="28" fill="#fff"/><rect x="136" y="228" width="176" height="56" rx="28" fill="#fff" opacity=".7"/><rect x="136" y="316" width="112" height="56" rx="28" fill="#fff" opacity=".42"/></symbol></svg>
 <script src="js/lazy.js"></script>
-<script>
-// the question engine came from RecallHSC's Maths add-on: it expects a few of the app's globals, given here
-(function(){
-  const K='hscqb.marks';
-  let mq={};try{mq=JSON.parse(localStorage.getItem(K))||{}}catch(_){}
-  self.SET={view:'maths',mq};
-  self.saveSettings=()=>{try{localStorage.setItem(K,JSON.stringify(SET.mq))}catch(_){}};
-  self.toast=t=>{const el=document.getElementById('toast');el.textContent=t;el.classList.add('show');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('show'),2400)};
-  let at=0;self.announce=m=>{const el=document.getElementById('sr');clearTimeout(at);el.textContent='';at=setTimeout(()=>{el.textContent=m},60)};
-  if(!location.hash.startsWith('#maths'))history.replaceState(null,'','#maths');
-  Promise.all([lazyStyle('css/maths.css'),lazyScript(['js/maths/select.js','js/maths/maths.js'])])
-    .then(()=>MathsApp.show(document.getElementById('mathsRoot')))
-    .catch(()=>{document.getElementById('mathsRoot').innerHTML='<p class="loading">Couldn’t load the questions. Check your connection and reload.</p>'});
-})();
-</script>
+<script src="js/site.js"></script>
 </body>
 </html>
