@@ -176,18 +176,18 @@ function leave(card){
   if(still()){go();return}
   card.classList.add('mx-out');setTimeout(go,240);
 }
-/* the address names the page's own part: #maths/flagged, #maths/ticked, #maths/h3, #maths/ib (a link can open
+/* the address names the page's own part: #flagged, #ticked, #h3, #ib (old #maths/... links still work) (a link can open
    straight on one); kept up to date without adding history */
 const SUB={flagged:'flag',ticked:'done',practice:'pick'};
 function fromHash(){
-  const m=/^#maths\/([\w-]+)/.exec(location.hash);if(!m||!Q)return;const s=m[1];
+  const m=/^#(?:maths\/)?([\w-]+)/.exec(location.hash);if(!m||!Q)return;const s=m[1];
   if(SUB[s]){tab=SUB[s];return}
   if(M.ALONE.includes(s)&&Q.some(q=>q.course===s)){tab='pick';M.setCourses(pick,[s]);savePick()}
 }
 function syncHash(){
   if(typeof SET==='undefined'||SET.view!=='maths')return;
-  const a=M.alone(pick),sub=tab==='flag'?'flagged':tab==='done'?'ticked':a||'',want='#maths'+(sub?'/'+sub:'');
-  if(location.hash!==want)try{history.replaceState(history.state,'',want)}catch(_){}
+  const a=M.alone(pick),sub=tab==='flag'?'flagged':tab==='done'?'ticked':a||'',want=sub?'#'+sub:'';
+  if(location.hash!==want)try{history.replaceState(history.state,'',want||location.pathname+location.search)}catch(_){}
 }
 /* ---------- the header: course chips, Show source, how much of the selection is ticked off ---------- */
 let tip=false,fade=false,cur=-1;
@@ -213,7 +213,7 @@ function render(){
   const tabs=[['pick','Practice'],['flag','Flagged ('+fl.length+')'],['done','Ticked off ('+dn.length+')']];
   cur=-1;
   root.classList.toggle('mx-nosrc',!showSrc);
-  root.innerHTML='<header class="mx-head"><h2>Maths questions</h2><div class="mx-tabs" role="tablist">'+tabs.map(([k,l])=>`<button type="button" role="tab" class="mx-tab${tab===k?' on':''}" data-tab="${k}" aria-selected="${tab===k}">${l}</button>`).join('')+'</div></header>'+
+  root.innerHTML='<header class="mx-head"><h2 class="sr">Maths questions</h2><div class="mx-tabs" role="tablist">'+tabs.map(([k,l])=>`<button type="button" role="tab" class="mx-tab${tab===k?' on':''}" data-tab="${k}" aria-selected="${tab===k}">${l}</button>`).join('')+'</div></header>'+
     '<div class="mx-pane'+(fade?' mx-fade':'')+'">'+
     (tab==='pick'?chipsHtml()+progressHtml()+pickHtml()+(set.length?listHtml(set,''):EMPTY):tab==='flag'?listHtml(fl,'Nothing flagged yet. Flag a question to keep it here.'):listHtml(dn,'Nothing ticked off yet.'))+'</div>';
   fade=false;
