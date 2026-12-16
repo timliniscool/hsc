@@ -304,7 +304,7 @@ function onClick(e){
     if(M.ALONE.includes(c))M.setCourses(pick,M.alone(pick)===c?[]:[c]);
     else{const nc=M.alone(pick)?[c]:toggleIn(pick.c,allCourses(),c);M.setCourses(pick,nc)}
     redraw();return}
-  if(t.dataset&&t.dataset.th!=null){e.preventDefault();const m=$('mxTh'+t.dataset.th);if(m)m.scrollIntoView({block:'start',behavior:still()?'auto':'smooth'});return}
+  const thb=e.target.closest&&e.target.closest('[data-th]');if(thb){e.preventDefault();const m=$('mxTh'+thb.dataset.th);if(m)m.scrollIntoView({block:'start',behavior:still()?'auto':'smooth'});return}
   if(t.id==='mxCog'){hideCog=!hideCog;try{localStorage.setItem('hscqb.nocog'+KEY,hideCog?'1':'0')}catch(_){}redraw();return}
   if(t.id==='mxSrc'){showSrc=!showSrc;try{localStorage.setItem(SRC,showSrc?'1':'0')}catch(_){}root.classList.toggle('mx-nosrc',!showSrc);t.setAttribute('aria-pressed',String(showSrc));return}
   if(t.dataset.group){group=t.dataset.group;try{localStorage.setItem(GRP,group)}catch(_){}redraw();return}
@@ -416,7 +416,7 @@ function theoryHtml(){
   const KIND={homework:'Homework',exam:'Exam prep',booklet:'Booklet'};
   const head=n=>{const x=/^Module (\d+):\s*(.*)$/.exec(n);return x?{k:'Module '+x[1],t:x[2],s:'M'+x[1]}:{k:'Investigations',t:n.replace(/\s*\/.*$/,''),s:'WS'}};
   const clean=t=>t.replace(/^M\d+\s*[^:]*:\s*Lesson\s*\d+\s*:?\s*/,'').replace(/^Booklet\s*\d+:\s*/,'');
-  return '<div class="mx-theory"><nav class="mx-th-jump" aria-label="Modules">'+mods.map((m,j)=>`<a href="#" data-th="${j}">${esc(head(m.name).s)}<span>${esc(head(m.name).t)}</span></a>`).join('')+'</nav>'+
+  return '<div class="mx-theory"><nav class="mx-th-jump" aria-label="Modules">'+mods.map((m,j)=>`<button type="button" data-th="${j}">${esc(head(m.name).s)}<span>${esc(head(m.name).t)}</span></button>`).join('')+'</nav>'+
     mods.map((m,j)=>{const hd=head(m.name);return `<section class="mx-th-mod" id="mxTh${j}"><header><p>${esc(hd.k)}</p><h3>${esc(hd.t)}</h3><span>${m.ls.length} ${m.ls.length===1?'part':'parts'}</span></header>`+
       m.ls.map(i=>{const l=TH[i],n=l.kind==='exam'?'★':l.kind==='booklet'?(/Booklet\s*(\d+)/.exec(l.title)||[])[1]||'·':l.lesson!=null?l.lesson:'·';
         return `<details class="mx-les" data-l="${i}"><summary><span class="mx-les-n">${n}</span><span class="mx-les-t">${esc(clean(l.title))}</span>${KIND[l.kind]?`<span class="mx-les-k">${KIND[l.kind]}</span>`:''}<svg class="mx-les-c" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg></summary><div class="mx-body"></div></details>`}).join('')+'</section>'}).join('')+'</div>';

@@ -9,12 +9,15 @@ const figs=new Map();
 for(const d of [path.join(SRC,'fig'),path.join(SRC,'Cognito theory','fig')])if(fs.existsSync(d))for(const f of fs.readdirSync(d)){
   if(!/\.(jpe?g|png|svg|webp)$/i.test(f))continue;figs.set(f.replace(/\.[a-z]+$/i,''),f);const o=path.join(FIG,f);if(!fs.existsSync(o))fs.copyFileSync(path.join(d,f),o)}
 const unwrap=(t,c)=>{t=t.replace(/\\underline\{((?:[^{}]|\{[^{}]*\})+)\}/g,(m,x)=>/\{/.test(x)?'\\underline{'+x.replace(/\\text(bf|it)\{([^{}]*)\}/g,'$2')+'}':m);return unwrap0(t,c)};const unwrap0=(t,c)=>{let i;while((i=t.indexOf('\\'+c+'{'))>=0){const o=arg(t,i+c.length+1),b=arg(t,o[1]);t=t.slice(0,i)+b[0]+t.slice(b[1])}return t};
-for(const f of fs.readdirSync(FIG))if(/^tikz-.*\.svg$/.test(f))figs.set(f.replace(/\.svg$/,''),f);
-const conv=t=>htmlOf(unwrap(unwrap(unwrap(t,'adjustbox'),'resizebox'),'parbox').replace(/\{\\centering\s*([\s\S]*?)\\par\s*\}/g,'\n\n$1\n\n').replace(/\\pfigfile\{([^}]*)\}/g,'\\includegraphics{$1}').replace(/\\uline\{/g,'\\underline{').replace(/\{?\\input\{tikz\/([^}]*)\}\}?/g,(_,n)=>fs.existsSync(path.join(FIG,'tikz-'+n+'.svg'))?'\\includegraphics{tikz-'+n+'}':'').replace(/\\ctrc\b/g,'\\circ').replace(/(\\[,;:!])\s*\^/g,'$1{}^').replace(/\\underline\{\s*(?:\\(?:hspace|vspace|phantom)\*?\{[^}]*\}|~|\\quad|\\qquad|\s)*\}|\\rule\{[^}]*\}\{[^}]*\}/g,'\\_\\_\\_\\_\\_\\_\\_\\_')
+for(const f of fs.readdirSync(FIG))if(/^(tikz|bk)-.*\.svg$/.test(f))figs.set(f.replace(/\.svg$/,''),f);
+// source questions that lean on text the bank doesn't carry: the missing setup written in
+const fixSrc=t=>t.replace('Calculate the absolute uncertainty in $T$ from those three trials.','A compound pendulum with $l=0.300$ m is timed for ten oscillations in three trials: 15.17 s, 15.31 s and 15.28 s. Calculate the absolute uncertainty in the period $T$ from these three trials.');
+const post=h=>h.replace(/\\multi(?:column|row)\{[^}]*\}\{[^}]*\}\{([^{}]*)\}/g,'$1').replace(/\\textsubscript\{([^}]*)\}/g,'<sub>$1</sub>').replace(/\\textquoteleft\b\s*/g,'\u2018').replace(/\\textquoteright\b\s*/g,'\u2019').replace(/\\url\{([^}]*)\}/g,'$1');
+const conv=t=>post(htmlOf(fixSrc(unwrap(unwrap(unwrap(t,'adjustbox'),'resizebox'),'parbox').replace(/\{\\centering\s*([\s\S]*?)\\par\s*\}/g,'\n\n$1\n\n').replace(/\\pfigfile\{([^}]*)\}/g,'\\includegraphics{$1}').replace(/\\uline\{/g,'\\underline{').replace(/\{?\\input\{fig\/([^}]*)\.tikz\.tex\}\}?/g,(_,n)=>fs.existsSync(path.join(FIG,'bk-'+n+'.svg'))?'\\includegraphics{bk-'+n+'}':'').replace(/\{?\\input\{tikz\/([^}]*)\}\}?/g,(_,n)=>fs.existsSync(path.join(FIG,'tikz-'+n+'.svg'))?'\\includegraphics{tikz-'+n+'}':'').replace(/\\ctrc\b/g,'\\circ').replace(/(\\[,;:!])\s*\^/g,'$1{}^').replace(/\\underline\{\s*(?:\\(?:hspace|vspace|phantom)\*?\{[^}]*\}|~|\\quad|\\qquad|\s)*\}|\\rule\{[^}]*\}\{[^}]*\}/g,'\\_\\_\\_\\_\\_\\_\\_\\_'))
   .replace(/\\(?:sub)*section\*?\{([^{}]*)\}|\\paragraph\*?\{([^{}]*)\}/g,(_,x,y)=>'\n\n\\textbf{§§'+(x||y)+'}\n\n').replace(/\\textsuperscript\{([^{}]*)\}/g,'$^{$1}$').replace(/\\textdegree\b/g,'°').replace(/\\o\b/g,'ø').replace(/\\AA\b/g,'Å')
   .replace(/\\textcolor\{[^}]*\}\{/g,'{').replace(/\\fbox\{/g,'{').replace(/\\relax\b/g,'').replace(/\\cline\{[^}]*\}/g,'')
   .replace(/\\(pbtn|backbtn)\{[^}]*\}(\{[^}]*\})?/g,'').replace(/\\mk\{([^}]*)\}/g,' <span class="mq-mk">[$1]</span>').replace(/\\hypertarget\{[^}]*\}\{\}/g,''),
-  {drawing:()=>null,included:n=>figs.has(n)?'physics/fig/'+figs.get(n):null}).replace(/<b>§§([\s\S]*?)<\/b>/g,'<h4 class="mq-h">$1</h4>').replace(/[{\[]\s*(<p class="mq-fig">[^<]*<\/p>)\s*(?:<br[^>]*>\s*)?[}\]]?/g,'$1').replace(/&lt;span class="mq-mk"&gt;\[([^\]]*)\]&lt;\/span&gt;/g,'<span class="mq-mk">[$1]</span>');
+  {drawing:()=>null,included:n=>figs.has(n)?'physics/fig/'+figs.get(n):null}).replace(/<b>§§([\s\S]*?)<\/b>/g,'<h4 class="mq-h">$1</h4>').replace(/[{\[]\s*(<p class="mq-fig">[^<]*<\/p>)\s*(?:<br[^>]*>\s*)?[}\]]?/g,'$1').replace(/&lt;span class="mq-mk"&gt;\[([^\]]*)\]&lt;\/span&gt;/g,'<span class="mq-mk">[$1]</span>'));
 function arg(s,i){let d=0;for(let j=i;j<s.length;j++){const c=s[j];if(c==='\\'){j++;continue}if(c==='{')d++;else if(c==='}'&&--d===0)return[s.slice(i+1,j),j+1]}return['',s.length]}
 const shape=b=>/mq-choices/.test(b)?'mc':/mq-parts/.test(b)?'multi':'short';
 const COURSE=t=>{const m=/^Module (\d)/.exec(t);if(m)return'm'+m[1];if(/Working Scientifically/.test(t))return'ws';if(/Year 11/.test(t))return'y11';if(/Former/.test(t))return'old';return null};
@@ -83,6 +86,8 @@ while((tm=tre.exec(T))){flush(tm.index);if(tm[1]!=null){mod=tm[1].trim();continu
   const own=sec.replace(/^Lesson\s*\d+\s*:?\s*/,'').replace(/Prerequisite Homework Questions/i,'').trim();
   last={module:mod,lesson:n?+n[1]:null,title:own||(named&&named[1].trim())||(first&&first[1].trim())||sec,kind:/exam preparation/i.test(sec)?'exam':/Prerequisite Homework/i.test(sec)?'homework':/^Booklet/.test(sec)?'booklet':'lesson',at:tre.lastIndex}}
 flush(T.length);
+// a 'Module exam preparation' that is only a short note about harder questions: left out
+for(let i=th.length-1;i>=0;i--)if(th[i].kind==='exam')th.splice(i,1);
 fs.writeFileSync(path.join(OUT,'theory.json'),JSON.stringify({v:1,lessons:th}));
 const c={};for(const q of qs)c[q.course]=(c[q.course]||0)+1;
 console.log(qs.length,'questions',c,'cognito',qs.filter(q=>q.cog).length,'with solutions',qs.filter(q=>q.sol).length,'data',qs.filter(q=>q.data).length,'lessons',th.length,'missing figs',(JSON.stringify(qs)+JSON.stringify(th)).split('[Figure').length-1);
