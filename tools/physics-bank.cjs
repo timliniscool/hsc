@@ -9,7 +9,8 @@ const figs=new Map();
 for(const d of [path.join(SRC,'fig'),path.join(SRC,'Cognito theory','fig')])if(fs.existsSync(d))for(const f of fs.readdirSync(d)){
   if(!/\.(jpe?g|png|svg|webp)$/i.test(f))continue;figs.set(f.replace(/\.[a-z]+$/i,''),f);const o=path.join(FIG,f);if(!fs.existsSync(o))fs.copyFileSync(path.join(d,f),o)}
 const unwrap=(t,c)=>{t=t.replace(/\\underline\{((?:[^{}]|\{[^{}]*\})+)\}/g,(m,x)=>/\{/.test(x)?'\\underline{'+x.replace(/\\text(bf|it)\{([^{}]*)\}/g,'$2')+'}':m);return unwrap0(t,c)};const unwrap0=(t,c)=>{let i;while((i=t.indexOf('\\'+c+'{'))>=0){const o=arg(t,i+c.length+1),b=arg(t,o[1]);t=t.slice(0,i)+b[0]+t.slice(b[1])}return t};
-const conv=t=>htmlOf(unwrap(unwrap(t,'adjustbox'),'resizebox').replace(/\\pfigfile\{([^}]*)\}/g,'\\includegraphics{$1}').replace(/\\uline\{/g,'\\underline{').replace(/\{?\\input\{tikz\/[^}]*\}\}?/g,'\\diagram{diagram not shown yet}').replace(/\\underline\{\s*(?:\\(?:hspace|vspace|phantom)\*?\{[^}]*\}|~|\\quad|\\qquad|\s)*\}|\\rule\{[^}]*\}\{[^}]*\}/g,'\\_\\_\\_\\_\\_\\_\\_\\_')
+for(const f of fs.readdirSync(FIG))if(/^tikz-/.test(f))figs.set(f.replace(/\.png$/,''),f);
+const conv=t=>htmlOf(unwrap(unwrap(unwrap(t,'adjustbox'),'resizebox'),'parbox').replace(/\{\\centering\s*([\s\S]*?)\\par\s*\}/g,'\n\n$1\n\n').replace(/\\pfigfile\{([^}]*)\}/g,'\\includegraphics{$1}').replace(/\\uline\{/g,'\\underline{').replace(/\{?\\input\{tikz\/([^}]*)\}\}?/g,(_,n)=>fs.existsSync(path.join(FIG,'tikz-'+n+'.png'))?'\\includegraphics{tikz-'+n+'}':'').replace(/\\ctrc\b/g,'\\circ').replace(/(\\[,;:!])\s*\^/g,'$1{}^').replace(/\\underline\{\s*(?:\\(?:hspace|vspace|phantom)\*?\{[^}]*\}|~|\\quad|\\qquad|\s)*\}|\\rule\{[^}]*\}\{[^}]*\}/g,'\\_\\_\\_\\_\\_\\_\\_\\_')
   .replace(/\\(?:sub)*section\*?\{([^{}]*)\}|\\paragraph\*?\{([^{}]*)\}/g,(_,x,y)=>'\n\n\\textbf{§§'+(x||y)+'}\n\n').replace(/\\textsuperscript\{([^{}]*)\}/g,'$^{$1}$').replace(/\\textdegree\b/g,'°').replace(/\\o\b/g,'ø').replace(/\\AA\b/g,'Å')
   .replace(/\\textcolor\{[^}]*\}\{/g,'{').replace(/\\fbox\{/g,'{').replace(/\\relax\b/g,'').replace(/\\cline\{[^}]*\}/g,'')
   .replace(/\\(pbtn|backbtn)\{[^}]*\}(\{[^}]*\})?/g,'').replace(/\\mk\{([^}]*)\}/g,' <span class="mq-mk">[$1]</span>').replace(/\\hypertarget\{[^}]*\}\{\}/g,''),
@@ -28,7 +29,7 @@ const re=/\\chapter\{([^}]*)\}|\\section\{([^}]*)\}|\\subsection\{([^}]*)\}|\\be
 const body=tex.slice(0,dataAt);
 while((m=re.exec(body))){
   if(m[1]!=null){course=COURSE(m[1]);topic=course==='old'?'Former syllabus':null;sub=null;continue}
-  if(m[2]!=null){topic=m[2].trim();sub=null;continue}
+  if(m[2]!=null){topic=m[2].trim();sub=null;const y={Kinematics:'m1',Dynamics:'m2','Waves and Thermodynamics':'m3','Electricity and Magnetism':'m4'}[topic];if(y&&(course==='y11'||/^m[1-4]$/.test(course)))course=y;continue}
   if(m[3]!=null){sub=m[3].trim().replace(/:$/,'');continue}
   let i=re.lastIndex,a=[];for(let k=0;k<5;k++){while(/\s/.test(body[i]))i++;if(body[i]!=='{')break;const r=arg(body,i);a.push(r[0]);i=r[1]}
   if(a.length<5||!course)continue;
@@ -40,13 +41,41 @@ while((m=re.exec(body))){
   if(/^Cognito/.test(q.source||''))q.cog=1;
   if(sols.has(a[0])&&sols.get(a[0]).trim())q.sol=sols.get(a[0]);
   if(data.has(a[0]))q.data=data.get(a[0]);
+  q.isExp=m[4]==='experiment';q.n=a[0];
   qs.push(q);
 }
+const qn=r=>{const m=/Q\s*(\d+)/.exec(r||'');return m?+m[1]:null},task=r=>{const m=/^(\d{4}\s+(?:Task\s*\d+|Trial)|M\d+L\d+ Investigation)/.exec(r||'');return m?m[1]:null};
+const used=new Set(),out=[];let ex=0;
+for(const e of qs.filter(q=>q.isExp)){
+  const t=task(e.ref),whole=/Task\s*2|Investigation/.test(t||'')||!qn(e.ref)||/Q\s*\d+\s*-/.test(e.ref);
+  const mem=qs.filter(q=>!q.isExp&&!used.has(q)&&q.source===e.source&&t&&task(q.ref)===t&&(whole||qn(q.ref)===qn(e.ref)))
+    .sort((a,b)=>(qn(a.ref)||0)-(qn(b.ref)||0)||(a.ref||'').localeCompare(b.ref||''));
+  mem.forEach(q=>used.add(q));used.add(e);ex++;
+  const lab=q=>(q.ref||'').replace(/^.*?(Q\s*\d+.*)$/,'$1')||'';
+  const body=e.body+(mem.length?'<ol class="mq-parts mq-exp">'+mem.map(q=>`<li class="mq-l" data-l="${lab(q).replace(/"/g,'')}">${q.body}${q.marks?` <span class="mq-mk">[${q.marks}]</span>`:''}</li>`).join('')+'</ol>':'');
+  const sol=[e,...mem].filter(q=>q.sol).map(q=>(q===e?'':`<p><b>${lab(q)}</b></p>`)+q.sol).join('<br class="mq-pb">');
+  const g={id:crypto.createHash('sha1').update('exp'+e.id).digest('hex').slice(0,12),course:'ws',topic:'Investigations',subtopic:e.topic,level:null,
+    marks:mem.reduce((s,q)=>s+(q.marks||0),e.marks||0)||null,source:e.source,ref:t||e.ref,oos:false,body,shape:'exp',title:'Experiment'};
+  if(sol)g.sol=sol;const d=[e,...mem].find(q=>q.data);if(d)g.data=d.data;if(e.cog)g.cog=1;
+  out.push(g);
+  const home=/^m[1-8]$/.test(e.course)?e.course:(mem.find(q=>/^m[1-8]$/.test(q.course))||{}).course;
+  if(home)out.push(Object.assign({},g,{id:g.id+'m',dup:g.id,course:home,topic:(e.course===home?e:mem.find(q=>q.course===home)).topic,subtopic:'Investigations',inv:1}));
+}
+for(const q of qs){delete q.isExp;delete q.n}
+qs.splice(0,qs.length,...qs.filter(q=>!used.has(q)),...out);
+console.log('experiments',ex,'questions folded in',used.size-ex);
 fs.writeFileSync(path.join(OUT,'bank-phys.json'),JSON.stringify({v:1,subject:'physics',questions:qs}));
 // theory: chapter = module, section = lesson
 const T=fs.readFileSync(path.join(SRC,'Cognito theory','Cognito HSC Physics - Homework Theory.tex'),'utf8');
+// the lesson text as real paragraphs, with dot points, examples and tips set apart
+const tidy=h=>{h=h.replace(/\{\\centering\s*/g,'').replace(/(\$[^$]*\$|\\\([\s\S]*?\\\)|\\\[[\s\S]*?\\\])|(^|[\s>])[{}](?=[\s<]|$)/g,(m,x,p)=>x||p).replace(/\\par\b/g,'');
+  h=h.split(/<br class="mq-pb">|(?=<h4 class="mq-h">)|(?<=<\/h4>)|(?=<ol\b|<p class="mq-img"|<p class="mq-fig"|<div class="mq-c"|<table)|(?<=<\/ol>|<\/div>|<\/table>|<\/p>)/).map(x=>x.trim()).filter(Boolean)
+    .map(x=>/^<(h4|ol|p|div|table)\b/.test(x)?x:'<p>'+x.replace(/^(<br>\s*)+|(\s*<br>)+$/g,'')+'</p>').join('');
+  return h.replace(/<p><b>DOT POINT ([\d.]+):?<\/b>:?\s*/g,'<p class="mq-dp"><span class="mq-tag">Dot point $1</span>')
+    .replace(/<p><b>(EXAMPLE|TIP|NOTE|IMPORTANT|REMEMBER|HINT)S?:?<\/b>:?\s*/gi,(_,k)=>'<p class="mq-call mq-'+k.toLowerCase()+'"><span class="mq-tag">'+k[0]+k.slice(1).toLowerCase()+'</span>')
+    .replace(/_{4,}|(?:\\_){4,}/g,'<span class="mq-blank"></span>').replace(/<p>\s*<\/p>/g,'')};
 const th=[];let mod=null;const tre=/\\chapter\{([^}]*)\}|\\section\{([^}]*)\}/g;let last=null,tm;
-const flush=e=>{if(last){last.html=conv(T.slice(last.at,e).replace(/\\subsection\*\{M\d\s*\|[^}]*\}/g,'').replace(/\\end\{document\}[\s\S]*/,'').replace(/\\begin\{problem\}\{[^}]*\}\{[^}]*\}\{[^}]*\}\{[^}]*\}\{[^}]*\}|\\end\{problem\}/g,''));delete last.at;th.push(last);last=null}};
+const flush=e=>{if(last){last.html=conv(T.slice(last.at,e).replace(/\\subsection\*\{M\d\s*\|[^}]*\}/g,'').replace(/\\end\{document\}[\s\S]*/,'').replace(/\\begin\{problem\}\{[^}]*\}\{[^}]*\}\{[^}]*\}\{[^}]*\}\{[^}]*\}|\\end\{problem\}/g,''));last.html=tidy(last.html);delete last.at;th.push(last);last=null}};
 while((tm=tre.exec(T))){flush(tm.index);if(tm[1]!=null){mod=tm[1].trim();continue}if(!mod)continue;
   const sec=tm[2].trim(),n=/Lesson\s*(\d+)/.exec(sec),end=T.slice(tre.lastIndex).search(/\\(chapter|section)\{/),chunk=T.slice(tre.lastIndex,end<0?undefined:tre.lastIndex+end);
   const named=/\\subsection\*\{M\d[^}]*?Lesson\s*\d+\s*:\s*([^}]+)\}/.exec(chunk),first=/\\subsection\*\{(?!M\d\s*\|)([^}]+)\}/.exec(chunk);

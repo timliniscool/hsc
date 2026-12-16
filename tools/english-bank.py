@@ -7,7 +7,7 @@ from PIL import Image, ImageDraw, ImageOps
 REDO = '--redo' in sys.argv
 src = sys.argv[1]; out = os.path.join(os.path.dirname(__file__), '..', 'english'); fig = os.path.join(out, 'fig')
 os.makedirs(fig, exist_ok=True)
-MOD = {'Common Module': 'cm', 'Module A': 'ma', 'Module B': 'mb', 'Module C': 'mc'}
+NAME = {'Common Module': 'Texts and Human Experiences', 'Module A': 'Textual Conversations', 'Module B': 'Critical Study of Literature', 'Module C': 'The Craft of Writing'}
 qs = []
 for b in sorted(int(m.group(1)) for f in os.listdir(src) for m in [re.match(r'batch-(\d+)\.tex$', f)] if m):
     tex = open(os.path.join(src, f'batch-{b}.tex'), encoding='utf-8').read()
@@ -20,8 +20,7 @@ for b in sorted(int(m.group(1)) for f in os.listdir(src) for m in [re.match(r'ba
         if '1' in bm: l1 = bm['1']
         if '2' in bm or ('1' in bm and l0.startswith('Extended')):
             kind, _, where = l0.partition(' · ')
-            course = 'cm' if kind == 'Short answer' else MOD.get(where, 'cm')
-            cur = {'course': course, 'topic': kind, 'subtopic': None, 'level': None, 'marks': None,
+            cur = {'course': 'adv', 'topic': kind, 'subtopic': None if kind == 'Short answer' else NAME.get(where, 'Texts and Human Experiences'), 'level': None, 'marks': None,
                    'source': l1.replace(' · ', ' '), 'ref': bm.get('2') or 'Extended response', 'oos': False, 'pages': [],
                    'shape': 'short' if kind == 'Short answer' else 'long'}
             qs.append(cur)
@@ -32,6 +31,13 @@ for b in sorted(int(m.group(1)) for f in os.listdir(src) for m in [re.match(r'ba
             # cropped to what's printed (the bank's footer and the page's empty margins go), so the words read at a useful size
             pix = page.get_pixmap(matrix=fitz.Matrix(2, 2)); im = Image.frombytes('RGB', (pix.width, pix.height), pix.samples)
             g = im.convert('L'); W, H = g.size; d = ImageDraw.Draw(g); d.rectangle([0, int(H * .955), W, H], fill=255)
+            # the bank's own labels go: the header ("School | 2022 trial | PAPER 1", "Section I / Question 2 / Source PDF page 9") and "Stimulus: …"
+            top = 0
+            for b0 in page.get_text('blocks'):
+                t = b0[4]
+                if b0[1] < page.rect.height * .3 and (re.search(r'Source PDF page|Original stimulus|\|\s*(PAPER|Paper)|\b(trial|HSC)\s*\|', t)): top = max(top, b0[3] * 2 + 6)
+                if re.match(r'\s*Stimulus\s*:', t): d.rectangle([b0[0] * 2 - 4, b0[1] * 2 - 4, b0[2] * 2 + 4, b0[3] * 2 + 4], fill=255); im.paste((255, 255, 255), (int(b0[0] * 2 - 4), int(b0[1] * 2 - 4), int(b0[2] * 2 + 4), int(b0[3] * 2 + 4)))
+            if top: d.rectangle([0, 0, W, int(top)], fill=255)
             box = ImageOps.invert(g).point(lambda v: 255 if v > 40 else 0).getbbox() or (0, 0, W, H)
             m = 10; box = (max(0, box[0] - m), max(0, box[1] - m), min(W, box[2] + m), min(H, box[3] + m))
             im.crop(box).save(p, 'JPEG', quality=84, optimize=True)
@@ -45,4 +51,4 @@ for q in qs:
     del q['pages']
 json.dump({'v': 1, 'subject': 'english', 'questions': qs}, open(os.path.join(out, 'bank-eng.json'), 'w', encoding='utf-8'), ensure_ascii=False)
 from collections import Counter
-print(len(qs), Counter((q['course'], q['topic']) for q in qs), 'with marks', sum(1 for q in qs if q['marks']))
+print(len(qs), Counter((q['topic'], q['subtopic']) for q in qs), 'with marks', sum(1 for q in qs if q['marks']))

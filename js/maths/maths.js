@@ -28,6 +28,7 @@ const ICON={pen:'<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M13.5 3.5l
 
 let Q=null,byId=new Map(),loading=null,root=null,tab='pick',set=[];
 let pick=M.load((()=>{try{return JSON.parse(localStorage.getItem(PICK))}catch(_){return null}})());
+if(CFG.defaultC&&!localStorage.getItem(PICK))pick.c=CFG.defaultC.slice();
 const savePick=()=>{try{localStorage.setItem(PICK,JSON.stringify(pick))}catch(_){}};
 let open=null,query='';const expanded=new Set(); // the dropdown open ('c', 't', 'l'), the topic search, topics opened
 
@@ -63,7 +64,7 @@ const aloneCourses=()=>M.ALONE.filter(c=>Q.some(q=>q.course===c));
 function levelText(){const a=M.alone(pick);return(a?LEVELS[a]:LEVELS[pick.c[0]]||LEVELS.adv||LEVELS.mx1||LEVELS.mx2)||{}}
 
 /* ---------- the dropdowns ---------- */
-function courseLabel(){if(!pick.c.length)return CFG.all||'All HSC courses';if(pick.c.length===1)return COURSE[pick.c[0]]||pick.c[0];return pick.c.map(c=>SHORT[c]||c).join(' + ')}
+function courseLabel(){if(CFG.label)return CFG.label(pick.c.length?pick.c:allCourses());if(!pick.c.length)return CFG.all||'All HSC courses';if(pick.c.length===1)return COURSE[pick.c[0]]||pick.c[0];return pick.c.map(c=>SHORT[c]||c).join(' + ')}
 function levelLabel(){if(!pick.l.length)return'All levels';const l=pick.l.slice().sort();return(l.length===1?'Level ':'Levels ')+l.join(', ')}
 const row=(attr,v,label,n,on,sub)=>`<label class="mx-opt${sub?' mx-sub':''}"><input type="checkbox" ${attr}="${esc(v)}"${on?' checked':''}><span class="mx-opt-l">${label}</span><span class="mx-n">${n}</span></label>`;
 function popover(kind,title,body,foot){
@@ -75,7 +76,9 @@ function coursePop(){
   const n=counts('ct',q=>q.course);
   const a=M.alone(pick),own=c=>Q.filter(q=>q.course===c&&!done(q.id)).length;
   const al=aloneCourses();
-  return popover('c','Course',allCourses().map(c=>row('data-cc',c,esc(COURSE[c]),a?'':n.get(c)||0,!a&&(!pick.c.length||pick.c.includes(c)))).join('')+
+  const rw=c=>row('data-cc',c,esc(COURSE[c]),a?'':n.get(c)||0,!a&&(!pick.c.length||pick.c.includes(c)));
+  if(CFG.groups)return popover('c',CFG.courseTitle||'Course',CFG.groups.map(([h,cs])=>'<div class="mx-ch">'+esc(h)+'</div>'+cs.filter(c=>allCourses().includes(c)).map(rw).join('')).join(''));
+  return popover('c','Course',allCourses().map(rw).join('')+
     (al.length?'<div class="mx-ch">On their own</div>'+al.map(c=>row('data-cx',c,esc(COURSE[c]),own(c),a===c)).join('')+'<p class="mx-note">Not mixed with the HSC courses.</p>':''));
 }
 function levelPop(){
@@ -111,7 +114,7 @@ function pickHtml(){
   const a=M.alone(pick),lv=Q.some(q=>q.level),off={t:!!a,l:a&&!Q.some(q=>q.course===a&&q.level)};
   const dd=(k,label)=>`<div class="mx-dd"><button type="button" class="mx-ddb${!off[k]&&pick[k==='t'?'t':k]&&(k==='t'?pick.t:pick[k].length)?' set':''}" id="mxB${k}" aria-haspopup="dialog" aria-expanded="${open===k}"${off[k]?' disabled':''}><span>${esc(label)}</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg></button>`+
     (open===k?(k==='c'?coursePop():k==='t'?topicPop():levelPop()):'')+'</div>';
-  return '<div class="mx-pick">'+dd('c',courseLabel())+dd('t',off.t?'No topics':M.topicSummary(pick,T))+(lv?dd('l',off.l?'No levels':levelLabel()):'')+'</div>'+
+  return '<div class="mx-pick">'+(allCourses().length>1?dd('c',courseLabel()):'')+dd('t',off.t?'No topics':M.topicSummary(pick,T))+(lv?dd('l',off.l?'No levels':levelLabel()):'')+'</div>'+
     `<div class="mx-gen"><div class="mx-step" role="group" aria-label="How many questions"><button type="button" class="mx-pm" id="mxMinus" aria-label="Fewer"${pick.n<=1?' disabled':''}>−</button><output id="mxN" aria-live="polite">${pick.n}</output><button type="button" class="mx-pm" id="mxPlus" aria-label="More"${pick.n>=50?' disabled':''}>+</button></div>`+
     `<button type="button" class="btn primary" id="mxGo"${n?'':' disabled'}>Generate</button><span class="mx-left" role="status">${n} available`+
     (pick.t||a?'':' <span class="mx-infow"><button type="button" class="mx-info" id="mxInfo" aria-expanded="'+tip+'" aria-controls="mxTip" aria-label="About out-of-syllabus questions">i</button>'+
@@ -126,11 +129,11 @@ function sourceLine(q){
 }
 // where the question sits, from the bank's own labels (so moving a question updates it)
 const catLine=q=>[...new Set([COURSE[q.course]||q.course.toUpperCase(),q.topic,q.subtopic,q.level?'Level '+q.level:''].filter(Boolean))].map(esc).join(' · ');
-function qHtml(q,i){
-  return `<article class="mx-q${done(q.id)?' done':''}${flagged(q.id)?' flag':''}" data-id="${q.id}"><header><h3>Question ${i+1}</h3>${q.oos?'<span class="mx-oos">Out of syllabus</span>':''}${q.marks?'<span class="mx-mk">'+q.marks+' mark'+(q.marks>1?'s':'')+'</span>':''}<span class="mx-acts">`+
-    `<button type="button" class="mx-try${hasInk(q.id)?' inked':''}" aria-label="Try it by hand" title="Try it: work it out by hand">${ICON.pen}Try</button>`+
-    `<button type="button" class="mx-ic mx-done" aria-pressed="${done(q.id)}" aria-label="Tick off" title="Tick off: never shown again">${ICON.tick}</button>`+
-    `<button type="button" class="mx-ic mx-flag" aria-pressed="${flagged(q.id)}" aria-label="Flag" title="Flag: keep under Flagged">${ICON.flag}</button></span></header>`+
+function qHtml(q,i){const id=q.dup||q.id;
+  return `<article class="mx-q${done(id)?' done':''}${flagged(id)?' flag':''}" data-id="${id}"><header><h3>${q.title||'Question'} ${i+1}</h3>${q.oos?'<span class="mx-oos">Out of syllabus</span>':''}${q.marks?'<span class="mx-mk">'+q.marks+' mark'+(q.marks>1?'s':'')+'</span>':''}<span class="mx-acts">`+
+    `<button type="button" class="mx-try${hasInk(id)?' inked':''}" aria-label="Try it by hand" title="Try it: work it out by hand">${ICON.pen}Try</button>`+
+    `<button type="button" class="mx-ic mx-done" aria-pressed="${done(id)}" aria-label="Tick off" title="Tick off: never shown again">${ICON.tick}</button>`+
+    `<button type="button" class="mx-ic mx-flag" aria-pressed="${flagged(id)}" aria-label="Flag" title="Flag: keep under Flagged">${ICON.flag}</button></span></header>`+
     `<div class="mx-body">${q.body}</div>${q.data?'<details class="mx-sol"><summary>Data</summary><div class="mx-body">'+q.data+'</div></details>':''}${q.sol?'<details class="mx-sol"><summary>Solution</summary><div class="mx-body">'+q.sol+'</div></details>':''}${sourceLine(q)?`<p class="mx-src">${sourceLine(q)}</p>`:''}${catLine(q)?`<p class="mx-cat">${catLine(q)}</p>`:''}</article>`;
 }
 /* a long, mixed list can be grouped by topic or by difficulty (kept between visits); numbering follows the order shown */
@@ -198,7 +201,8 @@ let showSrc=(()=>{try{return localStorage.getItem(SRC)!=='0'}catch(_){return tru
 function chipsHtml(){
   const a=M.alone(pick),hsc=allCourses(),al=aloneCourses();
   const on=c=>a?a===c:!M.ALONE.includes(c)&&(!pick.c.length||pick.c.includes(c));
-  return '<div class="mx-chips" role="group" aria-label="Course">'+hsc.concat(al).map(c=>`<button type="button" class="mx-chip${M.ALONE.includes(c)?' alone':''}" data-chip="${c}" aria-pressed="${on(c)}">${esc(SHORT[c]||COURSE[c])}</button>`).join('')+
+  const one=hsc.length+al.length<2,grp=CFG.chips,eff=pick.c.length?pick.c:hsc;
+  return '<div class="mx-chips" role="group" aria-label="Course">'+(grp?grp.map(g=>`<button type="button" class="mx-chip" data-grp="${g.k}" aria-pressed="${g.c.every(c=>eff.includes(c))}">${esc(g.l)}</button>`).join(''):'')+(grp||one?[]:hsc.concat(al)).map(c=>`<button type="button" class="mx-chip${M.ALONE.includes(c)?' alone':''}" data-chip="${c}" aria-pressed="${on(c)}">${esc(SHORT[c]||COURSE[c])}</button>`).join('')+
     `<span class="mx-chips-sep"></span>${CFG.cog?`<button type="button" class="mx-chip mx-srcchip" id="mxCog" aria-pressed="${hideCog}" title="For students who’ve seen Cognito’s questions">Hide Cognito</button>`:''}<button type="button" class="mx-chip mx-srcchip" id="mxSrc" aria-pressed="${showSrc}">Show source</button></div>`;
 }
 function progressHtml(){
@@ -291,6 +295,8 @@ function close(back){if(!open)return;const k=open;open=null;query='';redraw();if
 function onClick(e){
   const t=e.target.closest('button');if(!t||!root.contains(t))return;
   if(t.dataset.tab){if(t.dataset.tab!==tab)fade=!still();tab=t.dataset.tab;open=null;tip=false;render();return}
+  if(t.dataset.grp){const g=CFG.chips.find(x=>x.k===t.dataset.grp),all=allCourses(),eff=pick.c.length?pick.c.slice():all.slice(),on=g.c.every(c=>eff.includes(c));
+    let nc=on?eff.filter(c=>!g.c.includes(c)):[...new Set(eff.concat(g.c))];if(!nc.length)return;nc=all.filter(c=>nc.includes(c));M.setCourses(pick,nc.length===all.length?[]:nc);redraw();return}
   if(t.dataset.chip){const c=t.dataset.chip;
     if(M.ALONE.includes(c))M.setCourses(pick,M.alone(pick)===c?[]:[c]);
     else{const nc=M.alone(pick)?[c]:toggleIn(pick.c,allCourses(),c);M.setCourses(pick,nc)}
@@ -441,7 +447,7 @@ const CLOCK='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13"
 /* the typed answer (English, on computers): the question on the left, the writing on the right; kept per question */
 function typeIt(q,html){
   const k='hscqb.typed.'+q.id,el=document.createElement('div');let v='';try{v=localStorage.getItem(k)||''}catch(_){}
-  el.className='mx-type'+(q.topic==='Extended response'&&q.course!=='mc'?' essay':''); // essays (not Module C): the question across the topel.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Type your answer');
+  el.className='mx-type'+(q.topic==='Extended response'&&q.subtopic!=='The Craft of Writing'?' essay':''); // essays (not Module C): the question across the topel.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Type your answer');
   el.innerHTML='<div class="mx-type-bar"><b>'+esc((q.source||'')+(q.ref?' · '+q.ref:''))+'</b><button type="button" class="mx-pad-b mx-back-in" data-t="back" hidden>Bring text back</button><span class="mx-tm-slot"></span><button type="button" class="mx-pad-b" data-t="hand">Handwrite instead</button><button type="button" class="mx-pad-b mx-pad-done" data-t="done">Done</button></div>'+
     '<div class="mx-type-cols"><div class="mx-type-q mx-body"><button type="button" class="mx-pop-out" data-t="pop" title="Open the text in its own window"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 4.5h6v6M19.5 4.5l-8 8M17 14v4.5a1 1 0 0 1-1 1H5.5a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1H10"/></svg>Pop out</button>'+html+'</div><div class="mx-type-a"><textarea spellcheck="true" placeholder="Write your answer…" aria-label="Your answer"></textarea><span class="mx-type-wc" aria-live="off"></span></div></div>';
   el.querySelector('.mx-tm-slot').replaceWith(timerEl());document.body.appendChild(el);document.body.classList.add('mx-padding');

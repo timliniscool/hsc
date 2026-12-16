@@ -20,7 +20,9 @@ const ALONE=['h3','ib'];
 const alone=pick=>pick.c.length===1&&ALONE.includes(pick.c[0])?pick.c[0]:null;
 function passes(q,pick,skip,done){
   skip=skip||'';
-  if(done&&done(q.id))return false;
+  if(done&&done(q.dup||q.id))return false;
+  // an experiment's copy under its module's Investigations: only when that dot point itself is chosen
+  if(q.inv&&!skip.includes('t')&&!(pick.s||[]).includes(subKey(q)))return false;
   const a=alone(pick);
   if(a)return q.course===a&&(skip.includes('l')||!pick.l.length||pick.l.includes(q.level));
   if(ALONE.includes(q.course))return false;

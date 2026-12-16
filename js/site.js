@@ -14,14 +14,21 @@ const SUBJECTS=[
     lede:n=>n+' questions from HSC papers, school trials and textbooks: Advanced, Extension 1 and Extension 2, with H3 and the Integration Bee. Choose topics and a difficulty, then generate a set.',cfg:{hash:'maths'}},
   {id:'physics',name:'Physics',icon:'i-physics',live:true,nav:['practice','theory','flagged','ticked'],
     lede:n=>n+' questions from HSC papers, trials and Cognito, with marks and worked solutions, and Cognito’s theory lesson by lesson. Choose modules and topics, then generate a set.',
-    cfg:{hash:'physics',key:'.phys',name:'Physics',dir:'physics/',files:['bank-phys.json'],theory:'theory.json',cog:true,all:'All modules',hello:'modules and topics',
-      order:['m5','m6','m7','m8','ws','y11','old'],course:{m5:'Module 5',m6:'Module 6',m7:'Module 7',m8:'Module 8',ws:'Working Scientifically',y11:'Year 11',old:'Former syllabus'},
-      short:{m5:'Mod 5',m6:'Mod 6',m7:'Mod 7',m8:'Mod 8',ws:'Working Scientifically',y11:'Year 11',old:'Former syllabus'}}},
+    cfg:{hash:'physics',key:'.phys2',name:'Physics',dir:'physics/',files:['bank-phys.json'],theory:'theory.json',cog:true,hello:'modules and dot points',courseTitle:'Modules',
+      order:['m1','m2','m3','m4','m5','m6','m7','m8','ws','old'],defaultC:['m5','m6','m7','m8'],
+      course:{m1:'Module 1: Kinematics',m2:'Module 2: Dynamics',m3:'Module 3: Waves and Thermodynamics',m4:'Module 4: Electricity and Magnetism',m5:'Module 5: Advanced Mechanics',m6:'Module 6: Electromagnetism',m7:'Module 7: The Nature of Light',m8:'Module 8: From the Universe to the Atom',ws:'Working Scientifically',old:'Former syllabus'},
+      short:{m1:'Mod 1',m2:'Mod 2',m3:'Mod 3',m4:'Mod 4',m5:'Mod 5',m6:'Mod 6',m7:'Mod 7',m8:'Mod 8',ws:'WS',old:'Former syllabus'},
+      groups:[['Year 11',['m1','m2','m3','m4']],['Year 12',['m5','m6','m7','m8']],['Also',['ws','old']]],
+      chips:[{k:'y11',l:'Y11',c:['m1','m2','m3','m4']},{k:'y12',l:'Y12',c:['m5','m6','m7','m8']},{k:'ws',l:'WS',c:['ws']},{k:'old',l:'Former syllabus',c:['old']}],
+      label:c=>{const Y1=['m1','m2','m3','m4'],Y2=['m5','m6','m7','m8'],has=a=>a.every(x=>c.includes(x)),mods=c.filter(x=>/^m\d$/.test(x));
+        if(has(Y1)&&has(Y2)&&c.includes('ws')&&c.includes('old'))return'All';
+        const m=has(Y1)&&has(Y2)?['All modules']:has(Y1)&&mods.length===4?['Y11']:has(Y2)&&mods.length===4?['Y12']:mods.length?['Mod '+mods.map(x=>x[1]).join(', ')]:[];
+        return m.concat(c.includes('ws')?['WS']:[],c.includes('old')?['Former syllabus']:[]).join(' + ')||'No modules'}}},
   {id:'chemistry',name:'Chemistry',icon:'i-chem'},
   {id:'english',name:'English',icon:'i-english',live:true,nav:['practice','flagged','ticked'],
     lede:n=>n+' short-answer and extended-response questions from HSC papers and trials, by module. Try one by typing beside it on a computer, or by hand on a tablet.',
-    cfg:{hash:'english',key:'.eng',name:'English',dir:'english/',files:['bank-eng.json'],typed:true,all:'All modules',hello:'modules and question types',
-      order:['cm','ma','mb','mc'],course:{cm:'Common Module',ma:'Module A',mb:'Module B',mc:'Module C'},short:{cm:'Common Module',ma:'Module A',mb:'Module B',mc:'Module C'}}}];
+    cfg:{hash:'english',key:'.eng',name:'English',dir:'english/',files:['bank-eng.json'],typed:true,all:'All modules',hello:'short answer or extended response, and the module',
+      order:['adv'],course:{adv:'English Advanced'},short:{adv:'English Advanced'}}}];
 $('subjects').innerHTML=SUBJECTS.map(s=>s.live
   ?`<a class="nav" href="./#${s.id}" data-s="${s.id}"><svg><use href="#${s.icon}"/></svg><span class="nl">${s.name}</span></a>`
   :`<a class="nav soon-nav" href="./#${s.id}" data-s="${s.id}"><svg><use href="#${s.icon}"/></svg><span class="nl">${s.name}</span><span class="tag">Soon</span></a>`).join('');
@@ -48,6 +55,8 @@ function show(){
     shown=v;if(s.live)mount(s);
   }
   const lb=LABEL[sub]?LABEL[sub]+' · ':'';
+  const th=s.live&&sub==='theory';document.body.classList.toggle('on-theory',th);document.querySelector('#vMaths .phead h1').textContent=th?'Theory':'Question bank';
+  if(th)$('lede').textContent='Cognito’s notes, module by module and lesson by lesson, with their diagrams. Open a lesson to read it.';else if(s.live&&APPS[s.id]&&APPS[s.id].questions)$('lede').textContent=s.lede(APPS[s.id].questions.length.toLocaleString('en-AU'));
   document.title=s.live?lb+s.name+' · HSC Question Bank':s.name+' (coming soon) · HSC Question Bank';
   if(!s.live){$('soonH').textContent=s.name;$('soonIc').setAttribute('href','#'+s.icon)}
   document.querySelectorAll('#subjects .nav').forEach(a=>a.classList.toggle('on',a.dataset.s===s.id));
@@ -142,13 +151,4 @@ function glide(){
     if(!on||sec.hidden){if(p)p.style.opacity=0;return}
     if(!p){p=document.createElement('span');p.className='pill glass';sec.prepend(p);p.style.transition='none'}
     p.style.opacity=1;p.style.transform=`translateY(${on.offsetTop}px)`;p.style.height=on.offsetHeight+'px';
-    if(p.style.transition==='none')requestAnimationFrame(()=>requestAnimationFrame(()=>p.style.transition=''));
-  })}
-
-/* ---------- start ---------- */
-engine=Promise.all([lazyStyle('css/maths.css'),lazyScript(['js/maths/select.js','js/maths/maths.js'])]);
-show();
-
-/* ---------- offline ---------- */
-if('serviceWorker' in navigator&&isSecureContext)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
-})();
+    if(p.
