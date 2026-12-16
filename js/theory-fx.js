@@ -110,6 +110,8 @@ function lesson(d){
       img.addEventListener('click',e=>{if(moved){e.stopImmediatePropagation();moved=false}},true);
       img.addEventListener('pointerleave',()=>{if(dr)return;rx=ry=0;img.style.transform=''})}});
   if(FX){[...b.children].forEach(c=>{if(!c.classList.contains('th-toc')&&!c.querySelector('.katex-display')&&!/tikz-/.test(c.innerHTML.slice(0,400)))io.observe(c);else c.classList.add('in')});
+    // experiments: a live simulation beside every diagram on a concept (computers only)
+    const ttl=(d.querySelector('summary')||{}).textContent||'';(self.TheorySims?Promise.resolve():new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='js/theory-sims.js?v=1';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)})).then(()=>self.TheorySims.attach(b,ttl)).catch(()=>{});
     b.querySelectorAll('img[src*="tikz-"]').forEach(inline);
     b.querySelectorAll('.katex-display').forEach(k=>{k.classList.add('th-line');LINES.add(k)});scrub()}
 }
