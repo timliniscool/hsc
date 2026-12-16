@@ -114,7 +114,8 @@ function pickHtml(){
   const a=M.alone(pick),lv=Q.some(q=>q.level),off={t:!!a,l:a&&!Q.some(q=>q.course===a&&q.level)};
   const dd=(k,label)=>`<div class="mx-dd"><button type="button" class="mx-ddb${!off[k]&&pick[k==='t'?'t':k]&&(k==='t'?pick.t:pick[k].length)?' set':''}" id="mxB${k}" aria-haspopup="dialog" aria-expanded="${open===k}"${off[k]?' disabled':''}><span>${esc(label)}</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg></button>`+
     (open===k?(k==='c'?coursePop():k==='t'?topicPop():levelPop()):'')+'</div>';
-  return '<div class="mx-pick">'+(allCourses().length>1?dd('c',courseLabel()):'')+dd('t',off.t?'No topics':M.topicSummary(pick,T))+(lv?dd('l',off.l?'No levels':levelLabel()):'')+'</div>'+
+  const tc=CFG.topicChips,extOn=!tc||!pick.t||pick.t.some(k=>k.endsWith('|'+tc[tc.length-1].t));
+  return '<div class="mx-pick">'+(allCourses().length>1?dd('c',courseLabel()):'')+(!extOn?'':dd('t',off.t?'No topics':tc?(()=>{const k=HSC[0]+'|'+tc[tc.length-1].t,m=pick.s.filter(x=>x.startsWith(k+'|'));return m.length?m.map(x=>x.split('|')[2]).join(', '):'All modules'})():M.topicSummary(pick,T)))+(lv?dd('l',off.l?'No levels':levelLabel()):'')+'</div>'+
     `<div class="mx-gen"><div class="mx-step" role="group" aria-label="How many questions"><button type="button" class="mx-pm" id="mxMinus" aria-label="Fewer"${pick.n<=1?' disabled':''}>−</button><output id="mxN" aria-live="polite">${pick.n}</output><button type="button" class="mx-pm" id="mxPlus" aria-label="More"${pick.n>=50?' disabled':''}>+</button></div>`+
     `<button type="button" class="btn primary" id="mxGo"${n?'':' disabled'}>Generate</button><span class="mx-left" role="status">${n} available`+
     (pick.t||a?'':' <span class="mx-infow"><button type="button" class="mx-info" id="mxInfo" aria-expanded="'+tip+'" aria-controls="mxTip" aria-label="About out-of-syllabus questions">i</button>'+
@@ -134,7 +135,7 @@ function qHtml(q,i){const id=q.dup||q.id;
     `<button type="button" class="mx-try${hasInk(id)?' inked':''}" aria-label="Try it by hand" title="Try it: work it out by hand">${ICON.pen}Try</button>`+
     `<button type="button" class="mx-ic mx-done" aria-pressed="${done(id)}" aria-label="Tick off" title="Tick off: never shown again">${ICON.tick}</button>`+
     `<button type="button" class="mx-ic mx-flag" aria-pressed="${flagged(id)}" aria-label="Flag" title="Flag: keep under Flagged">${ICON.flag}</button></span></header>`+
-    `<div class="mx-body">${q.body}</div>${q.data?'<details class="mx-sol"><summary>Data</summary><div class="mx-body">'+q.data+'</div></details>':''}${q.sol?'<details class="mx-sol"><summary>Solution</summary><div class="mx-body">'+q.sol+'</div></details>':''}${sourceLine(q)?`<p class="mx-src">${sourceLine(q)}</p>`:''}${catLine(q)?`<p class="mx-cat">${catLine(q)}</p>`:''}</article>`;
+    `<div class="mx-body">${q.body}</div>${q.data?'<details class="mx-sol"><summary>Sample data</summary><div class="mx-body">'+q.data+'</div></details>':''}${q.sol?'<details class="mx-sol"><summary>Solution</summary><div class="mx-body">'+q.sol+'</div></details>':''}${sourceLine(q)?`<p class="mx-src">${sourceLine(q)}</p>`:''}${catLine(q)?`<p class="mx-cat">${catLine(q)}</p>`:''}</article>`;
 }
 /* a long, mixed list can be grouped by topic or by difficulty (kept between visits); numbering follows the order shown */
 const GRP='essayRecall2.mathsGroup'+KEY;
@@ -202,7 +203,7 @@ function chipsHtml(){
   const a=M.alone(pick),hsc=allCourses(),al=aloneCourses();
   const on=c=>a?a===c:!M.ALONE.includes(c)&&(!pick.c.length||pick.c.includes(c));
   const one=hsc.length+al.length<2,grp=CFG.chips,eff=pick.c.length?pick.c:hsc;
-  return '<div class="mx-chips" role="group" aria-label="Course">'+(grp?grp.map(g=>`<button type="button" class="mx-chip" data-grp="${g.k}" aria-pressed="${g.c.every(c=>eff.includes(c))}">${esc(g.l)}</button>`).join(''):'')+(grp||one?[]:hsc.concat(al)).map(c=>`<button type="button" class="mx-chip${M.ALONE.includes(c)?' alone':''}" data-chip="${c}" aria-pressed="${on(c)}">${esc(SHORT[c]||COURSE[c])}</button>`).join('')+
+  return '<div class="mx-chips" role="group" aria-label="Course">'+(CFG.topicChips?CFG.topicChips.map(g=>{const k=HSC[0]+'|'+g.t;return `<button type="button" class="mx-chip" data-tch="${esc(k)}" aria-pressed="${!pick.t||pick.t.includes(k)}">${esc(g.l)}</button>`}).join(''):'')+(grp?grp.map(g=>`<button type="button" class="mx-chip" data-grp="${g.k}" aria-pressed="${g.c.every(c=>eff.includes(c))}">${esc(g.l)}</button>`).join(''):'')+(grp||one?[]:hsc.concat(al)).map(c=>`<button type="button" class="mx-chip${M.ALONE.includes(c)?' alone':''}" data-chip="${c}" aria-pressed="${on(c)}">${esc(SHORT[c]||COURSE[c])}</button>`).join('')+
     `<span class="mx-chips-sep"></span>${CFG.cog?`<button type="button" class="mx-chip mx-srcchip" id="mxCog" aria-pressed="${hideCog}" title="For students who’ve seen Cognito’s questions">Hide Cognito</button>`:''}<button type="button" class="mx-chip mx-srcchip" id="mxSrc" aria-pressed="${showSrc}">Show source</button></div>`;
 }
 function progressHtml(){
@@ -295,6 +296,8 @@ function close(back){if(!open)return;const k=open;open=null;query='';redraw();if
 function onClick(e){
   const t=e.target.closest('button');if(!t||!root.contains(t))return;
   if(t.dataset.tab){if(t.dataset.tab!==tab)fade=!still();tab=t.dataset.tab;open=null;tip=false;render();return}
+  if(t.dataset.tch){const all=CFG.topicChips.map(g=>HSC[0]+'|'+g.t),k=t.dataset.tch,cur=pick.t?pick.t.slice():all.slice(),on=cur.includes(k);
+    const nt=on?cur.filter(x=>x!==k):all.filter(x=>cur.includes(x)||x===k);if(!nt.length)return;pick.t=nt.length===all.length?null:nt;pick.s=pick.s.filter(x=>nt.includes(x.split('|').slice(0,2).join('|')));redraw();return}
   if(t.dataset.grp){const g=CFG.chips.find(x=>x.k===t.dataset.grp),all=allCourses(),eff=pick.c.length?pick.c.slice():all.slice(),on=g.c.every(c=>eff.includes(c));
     let nc=on?eff.filter(c=>!g.c.includes(c)):[...new Set(eff.concat(g.c))];if(!nc.length)return;nc=all.filter(c=>nc.includes(c));M.setCourses(pick,nc.length===all.length?[]:nc);redraw();return}
   if(t.dataset.chip){const c=t.dataset.chip;
@@ -418,7 +421,7 @@ function theoryHtml(){
       m.ls.map(i=>{const l=TH[i],n=l.kind==='exam'?'★':l.kind==='booklet'?(/Booklet\s*(\d+)/.exec(l.title)||[])[1]||'·':l.lesson!=null?l.lesson:'·';
         return `<details class="mx-les" data-l="${i}"><summary><span class="mx-les-n">${n}</span><span class="mx-les-t">${esc(clean(l.title))}</span>${KIND[l.kind]?`<span class="mx-les-k">${KIND[l.kind]}</span>`:''}<svg class="mx-les-c" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg></summary><div class="mx-body"></div></details>`}).join('')+'</section>'}).join('')+'</div>';
 }
-function lessonOpen(e){const d=e.target;if(!d.classList||!d.classList.contains('mx-les')||!d.open)return;const b=d.querySelector('.mx-body');if(b.childNodes.length)return;b.innerHTML=TH[+d.dataset.l].html;typeset(b);sizeFigures(b);wideMaths(b)}
+function lessonOpen(e){const d=e.target;if(d.classList&&d.classList.contains('mx-sol')&&d.open){sizeFigures(d);wideMaths(d);return}if(!d.classList||!d.classList.contains('mx-les')||!d.open)return;const b=d.querySelector('.mx-body');if(b.childNodes.length)return;b.innerHTML=TH[+d.dataset.l].html;typeset(b);sizeFigures(b);wideMaths(b)}
 /* the timer (English): any length, in the pads' top bar; it keeps going when the student switches between typing and
    handwriting, and says when time's up */
 const TM={left:0,end:0,run:false,t:0};

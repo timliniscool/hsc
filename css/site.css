@@ -415,3 +415,6 @@ body.reduce .qb-root .mx-th-mod,body.reduce .qb-root .mx-les[open]>.mx-body>*{an
   .qb-root .mx-les[open]>.mx-body{max-width:78ch;margin:0 auto;padding:10px 32px 36px}
 }
 body.on-theory .phead{padding-bottom:18px}
+#lede:empty{display:none}.phead h1{margin-bottom:0}
+.mq-fig{display:none!important} /* a picture the source didn't have: nothing rather than a note */
+.qb-root .mx-sol .katex-display,.qb-root .mx-sol .mq-tab{max-width:100%;overflow-x:auto}

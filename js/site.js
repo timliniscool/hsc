@@ -24,10 +24,9 @@ const SUBJECTS=[
         if(has(Y1)&&has(Y2)&&c.includes('ws')&&c.includes('old'))return'All';
         const m=has(Y1)&&has(Y2)?['All modules']:has(Y1)&&mods.length===4?['Y11']:has(Y2)&&mods.length===4?['Y12']:mods.length?['Mod '+mods.map(x=>x[1]).join(', ')]:[];
         return m.concat(c.includes('ws')?['WS']:[],c.includes('old')?['Former syllabus']:[]).join(' + ')||'No modules'}}},
-  {id:'chemistry',name:'Chemistry',icon:'i-chem'},
   {id:'english',name:'English',icon:'i-english',live:true,nav:['practice','flagged','ticked'],
     lede:n=>n+' short-answer and extended-response questions from HSC papers and trials, by module. Try one by typing beside it on a computer, or by hand on a tablet.',
-    cfg:{hash:'english',key:'.eng',name:'English',dir:'english/',files:['bank-eng.json'],typed:true,all:'All modules',hello:'short answer or extended response, and the module',
+    cfg:{hash:'english',key:'.eng',topicChips:[{l:'SAQ',t:'Short answer'},{l:'Extended response',t:'Extended response'}],name:'English',dir:'english/',files:['bank-eng.json'],typed:true,all:'All modules',hello:'short answer or extended response, and the module',
       order:['adv'],course:{adv:'English Advanced'},short:{adv:'English Advanced'}}}];
 $('subjects').innerHTML=SUBJECTS.map(s=>s.live
   ?`<a class="nav" href="./#${s.id}" data-s="${s.id}"><svg><use href="#${s.icon}"/></svg><span class="nl">${s.name}</span></a>`
@@ -56,7 +55,7 @@ function show(){
   }
   const lb=LABEL[sub]?LABEL[sub]+' · ':'';
   const th=s.live&&sub==='theory';document.body.classList.toggle('on-theory',th);document.querySelector('#vMaths .phead h1').textContent=th?'Theory':'Question bank';
-  if(th)$('lede').textContent='Cognito’s notes, module by module and lesson by lesson, with their diagrams. Open a lesson to read it.';else if(s.live&&APPS[s.id]&&APPS[s.id].questions)$('lede').textContent=s.lede(APPS[s.id].questions.length.toLocaleString('en-AU'));
+
   document.title=s.live?lb+s.name+' · HSC Question Bank':s.name+' (coming soon) · HSC Question Bank';
   if(!s.live){$('soonH').textContent=s.name;$('soonIc').setAttribute('href','#'+s.icon)}
   document.querySelectorAll('#subjects .nav').forEach(a=>a.classList.toggle('on',a.dataset.s===s.id));
@@ -68,11 +67,11 @@ function show(){
   glide();
 }
 function mount(s){
-  $('eyebrow').textContent=s.name;$('lede').textContent=s.lede('').replace(/^ questions/,'Questions');
+  $('eyebrow').textContent=s.name;$('lede').textContent='';
   let r=ROOTS[s.id];if(!r){r=ROOTS[s.id]=document.createElement('div');r.className='qb-root';r.id='root-'+s.id;$('roots').appendChild(r)}
   r.hidden=false;r.innerHTML='<div class="skel" aria-hidden="true"><i></i><i></i><i></i></div><p class="sr">Loading questions…</p>';
   engine.then(()=>{if(SET.view!==s.id)return;const a=APPS[s.id]||(APPS[s.id]=QBEngine(s.cfg));if(s.id==='maths')self.MathsApp=a;a.show(r);
-    const t=()=>{if(SET.view!==s.id)return;const Q=a.questions;if(!Q){setTimeout(t,200);return}$('lede').textContent=s.lede(Q.length.toLocaleString('en-AU'));setTimeout(show,0)};t()})
+    const t=()=>{if(SET.view!==s.id)return;const Q=a.questions;if(!Q){setTimeout(t,200);return}setTimeout(show,0)};t()})
    .catch(()=>{r.innerHTML='<p class="mx-empty">Couldn’t load the questions. Check your connection and reload.</p>'});
 }
 addEventListener('hashchange',()=>{show();closeSide()});
