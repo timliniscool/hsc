@@ -111,9 +111,9 @@ function lesson(d){
       img.addEventListener('pointerleave',()=>{if(dr)return;rx=ry=0;img.style.transform=''})}});
   if(FX){[...b.children].forEach(c=>{if(!c.classList.contains('th-toc')&&!c.querySelector('.katex-display')&&!/tikz-/.test(c.innerHTML.slice(0,400)))io.observe(c);else c.classList.add('in')});
     // experiments: a live simulation beside every diagram on a concept (computers only)
-    const ttl=(d.querySelector('summary')||{}).textContent||'';(self.TheorySims?Promise.resolve():new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='js/theory-sims.js?v=1';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)})).then(()=>self.TheorySims.attach(b,ttl)).catch(()=>{});
+    if(/^#physics/.test(location.hash))(self.TheorySims?Promise.resolve():new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='js/theory-sims.js?v=1';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)})).then(()=>self.TheorySims.attach(b,+li)).catch(()=>{});
     b.querySelectorAll('img[src*="tikz-"]').forEach(inline);
-    b.querySelectorAll('.katex-display').forEach(k=>{k.classList.add('th-line');LINES.add(k)});scrub()}
+    const inD=derivs(b);b.querySelectorAll('.katex-display').forEach(k=>{if(inD.has(k))return;k.classList.add('th-line');LINES.add(k)});scrub()}
 }
 const tocIO=links=>new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id))}),{rootMargin:'-15% 0px -75% 0px'});
 function zoom(img){const o=document.createElement('div');o.className='th-zoom';o.setAttribute('role','dialog');o.setAttribute('aria-label','Diagram');o.innerHTML='<img alt="">';o.firstChild.src=img.src;
@@ -131,6 +131,31 @@ function cards(root){
 /* watch the page: theory drawn, lessons opened */
 const mo=new MutationObserver(()=>{const th=document.querySelector('.mx-theory');if(th)cards(th)});
 mo.observe(document.getElementById('roots')||body,{childList:true,subtree:true});
-document.addEventListener('toggle',e=>{const d=e.target;if(d.classList&&d.classList.contains('mx-les')&&d.open)setTimeout(()=>lesson(d),0)},true);
+/* one lesson open at a time: opening one closes the rest, and the opened lesson stays where it was on screen */
+document.addEventListener('toggle',e=>{const d=e.target;if(!d.classList||!d.classList.contains('mx-les')||!d.open)return;
+  const others=[...document.querySelectorAll('.mx-les[open]')].filter(x=>x!==d);if(others.length){const t0=d.getBoundingClientRect().top;others.forEach(x=>x.open=false);const dy=d.getBoundingClientRect().top-t0;if(Math.abs(dy)>1)scrollBy(0,dy)}
+  setTimeout(()=>lesson(d),0)},true);
+
+/* ---------- derivations: the page holds still and each scroll writes the next line ---------- */
+const DER=[];let dAct=null,dLast=0,dAcc=0,dHint=null;
+function rowsOf(k){const t=k.querySelector('.mtable');if(!t||t.closest('.mord.mtight'))return null;const cols=[...t.children].filter(c=>/col-align/.test(c.className)).map(c=>c.querySelector('.vlist'));if(!cols.length||cols.some(v=>!v))return null;
+  const n=Math.min(...cols.map(v=>v.children.length));if(n<2)return null;return Array.from({length:n},(_,i)=>cols.map(v=>v.children[i]))}
+function derivs(b){const seen=new Set();if(!FX)return seen;const ks=[...b.querySelectorAll('.katex-display')].filter(k=>!k.closest('.sim,.mx-sol,.th-toc'));let run=[];
+  const between=(a,z)=>{const r=document.createRange();r.setStartAfter(a);r.setEndBefore(z);const f=r.cloneContents();if(f.querySelector&&f.querySelector('img,svg:not(.katex svg),h3,h4,.mq-img,.mq-call,.mq-dp,table'))return 1e9;return f.textContent.replace(/\s+/g,'').length};
+  const flush=()=>{const lines=[];run.forEach(k=>{const r=rowsOf(k);if(r)r.forEach(x=>lines.push({els:x}));else lines.push({els:[k]})});
+    if(lines.length>=2){run.forEach(k=>seen.add(k));run[0].classList.add('th-der');const D={box:run[0],run:run.slice(),lines,n:0};DER.push(D);lines.forEach(l=>l.els.forEach(e=>e.classList.add('th-dl')));setN(D,0)}run=[]};
+  ks.forEach((k,i)=>{if(run.length&&between(run[run.length-1],k)>30)flush();run.push(k)});flush();return seen}
+function setN(D,n){D.n=n;D.lines.forEach((l,i)=>l.els.forEach(e=>{e.classList.toggle('on',i<n);e.classList.toggle('now',i===n-1)}));}
+const centre=D=>{const a=D.run[0].getBoundingClientRect(),z=D.run[D.run.length-1].getBoundingClientRect(),mid=(a.top+z.bottom)/2;return{top:a.top,bottom:z.bottom,mid}};
+function hint(D){if(!dHint){dHint=document.createElement('div');dHint.className='th-dhint';document.body.appendChild(dHint)}
+  if(!D){dHint.classList.remove('on');return}dHint.innerHTML='<b>Derivation</b> line '+D.n+' of '+D.lines.length+'<span>'+(D.n<D.lines.length?'scroll for the next line':'scroll on')+'</span>';dHint.classList.add('on')}
+function pickD(dir){for(const D of DER){if(!D.box.isConnected)continue;const c=centre(D);const band=dir>0?(c.top<innerHeight*.72&&c.bottom>innerHeight*.2):(c.top<innerHeight*.8&&c.bottom>innerHeight*.15);if(band&&(dir>0?D.n<D.lines.length:D.n>0))return D}return null}
+function stepD(dir,e){const D=dAct&&dAct.box.isConnected&&(dir>0?dAct.n<dAct.lines.length:dAct.n>0)?dAct:pickD(dir);if(!D){if(dAct){dAct=null;hint(null)}return false}
+  e.preventDefault();const now=performance.now();if(now-dLast<420)return true;dLast=now;dAct=D;setN(D,D.n+dir);
+  const c=centre(D);window.scrollBy({top:c.mid-innerHeight*.5,behavior:'smooth'});hint(D);if(D.n===D.lines.length||D.n===0)setTimeout(()=>{if(dAct===D&&(D.n===D.lines.length||D.n===0)){dAct=null;setTimeout(()=>hint(null),900)}},500);return true}
+if(FX){addEventListener('wheel',e=>{if(e.ctrlKey||!DER.length||Math.abs(e.deltaY)<Math.abs(e.deltaX))return;if(Math.abs(e.deltaY)<2)return;stepD(e.deltaY>0?1:-1,e)},{passive:false});
+  addEventListener('keydown',e=>{if(!DER.length||e.target.closest&&e.target.closest('input,textarea,[contenteditable]'))return;const k=e.key,dir=(k==='ArrowDown'||k==='PageDown'||(k===' '&&!e.shiftKey))?1:(k==='ArrowUp'||k==='PageUp'||(k===' '&&e.shiftKey))?-1:0;if(dir)stepD(dir,e)});
+  // jumped past one (scrollbar, a contents link): it is shown whole
+  addEventListener('scroll',()=>{for(const D of DER){if(D.n<D.lines.length&&D.box.isConnected&&centre(D).bottom<0)setN(D,D.lines.length)}},{passive:true})}
 const th=document.querySelector('.mx-theory');if(th)cards(th);document.querySelectorAll('.mx-les[open]').forEach(d=>setTimeout(()=>lesson(d),0));
 })();
