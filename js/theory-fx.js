@@ -78,8 +78,10 @@ function write(el){
 }
 
 /* ---------- a lesson, once it's drawn ---------- */
+const toolsP=new Promise(ok=>{const sc=document.createElement('script');sc.src='js/theory-tools.js?v=1';sc.onload=ok;document.head.appendChild(sc)});
 function lesson(d){
-  const b=d.querySelector('.mx-body');if(!b||b.dataset.th)return;b.dataset.th=1;const li=d.dataset.l;
+  const b=d.querySelector('.mx-body');if(!b||b.dataset.thfx)return;b.dataset.thfx=1;const li=d.dataset.l;
+  toolsP.then(()=>self.TheoryTools.enhance(b,li));
   // blanks to fill in, kept per lesson
   let k=0;b.querySelectorAll('.mq-blank').forEach(s=>{const key='hscqb.fill.'+li+'.'+(k++),i=document.createElement('input');i.className='mq-fill';i.type='text';i.placeholder=' ';i.setAttribute('aria-label','Fill in the blank');i.spellcheck=false;
     try{i.value=localStorage.getItem(key)||''}catch(_){}const fit=()=>{i.style.width=Math.max(6,i.value.length+1.5)+'ch'};fit();
@@ -129,7 +131,7 @@ function cards(root){
       m.addEventListener('pointerleave',()=>{m.style.removeProperty('--tx');m.style.removeProperty('--ty')})}});
 }
 /* watch the page: theory drawn, lessons opened */
-const mo=new MutationObserver(()=>{const th=document.querySelector('.mx-theory');if(th)cards(th)});
+const mo=new MutationObserver(()=>{const th=document.querySelector('.mx-theory');if(th){cards(th);if(self.TheoryTools&&!th.querySelector('.th-prog'))TheoryTools.marks(th)}});
 mo.observe(document.getElementById('roots')||body,{childList:true,subtree:true});
 /* one lesson open at a time: opening one closes the rest, and the opened lesson stays where it was on screen */
 document.addEventListener('toggle',e=>{const d=e.target;if(!d.classList||!d.classList.contains('mx-les')||!d.open)return;
