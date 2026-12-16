@@ -62,14 +62,7 @@
       <h2 class="side-h">Subjects</h2>
       <div id="subjects"></div>
     </div>
-    <div class="side-sec" id="mathsNav">
-      <h2 class="side-h">Mathematics</h2>
-      <a class="nav" href="./#practice" data-r="practice"><svg><use href="#i-list"/></svg><span class="nl">Practice</span></a>
-      <a class="nav" href="./#flagged" data-r="flagged"><svg><use href="#i-flag"/></svg><span class="nl">Flagged</span></a>
-      <a class="nav" href="./#ticked" data-r="ticked"><svg><use href="#i-check"/></svg><span class="nl">Ticked off</span></a>
-      <a class="nav" href="./#h3" data-r="h3"><svg><use href="#i-star"/></svg><span class="nl">H3</span></a>
-      <a class="nav" href="./#ib" data-r="ib"><svg><use href="#i-int"/></svg><span class="nl">Integration Bee</span></a>
-    </div>
+    <div class="side-sec" id="subNav"></div>
   </nav>
   <div class="side-foot">
     <a class="nav" href="https://timliniscool.github.io/recallhsc/"><svg viewBox="0 0 512 512" class="rl" aria-hidden="true"><rect width="512" height="512" rx="144" fill="#0ea5e9"/><rect x="160" y="128" width="48" height="256" rx="24" fill="#fff"/><rect x="240" y="232" width="112" height="48" rx="24" fill="#fff" opacity=".55"/></svg><span class="nl">RecallHSC</span><svg class="ext"><use href="#i-out"/></svg></a>
@@ -90,18 +83,18 @@
   <main id="main" tabindex="-1">
     <section class="view" id="vMaths">
       <div class="phead">
-        <p class="eyebrow">Mathematics</p>
+        <p class="eyebrow" id="eyebrow">Mathematics</p>
         <h1>Question bank</h1>
-        <p class="lede" id="lede">Questions from HSC papers, school trials and textbooks for Advanced, Extension 1 and Extension 2, with H3 and the Integration Bee. Choose topics and a difficulty, then generate a set.</p>
+        <p class="lede" id="lede"></p>
       </div>
-      <div id="mathsRoot"><div class="skel" aria-hidden="true"><i></i><i></i><i></i></div><p class="sr">Loading questions…</p></div>
+      <div id="roots"></div>
     </section>
     <section class="view" id="vSoon" hidden>
       <div class="soon">
         <div class="soon-ic"><svg><use id="soonIc" href="#i-physics"/></svg></div>
         <p class="eyebrow">Coming soon</p>
         <h1 id="soonH">Physics</h1>
-        <p class="lede">This subject’s question bank is being written. Mathematics is ready now.</p>
+        <p class="lede">This subject’s question bank is being written. Mathematics, Physics and English are ready now.</p>
         <a class="btn primary" href="./">Practise Mathematics</a>
       </div>
     </section>

@@ -8,13 +8,22 @@ const isDark=()=>doc.classList.contains('dark');
 const syncDark=()=>{body.classList.toggle('dark',isDark());document.querySelector('meta[name=theme-color]').content=isDark()?'#131312':'#f4f9ff'};syncDark();
 
 /* ---------- subjects: add one here (and its bank) to bring it to life ---------- */
+const NAV={practice:['Practice','i-list'],theory:['Theory','i-english'],flagged:['Flagged','i-flag'],ticked:['Ticked off','i-check'],h3:['H3','i-star'],ib:['Integration Bee','i-int']};
 const SUBJECTS=[
-  {id:'maths',name:'Mathematics',icon:'i-maths',live:true},
-  {id:'physics',name:'Physics',icon:'i-physics'},
+  {id:'maths',name:'Mathematics',icon:'i-maths',live:true,nav:['practice','flagged','ticked','h3','ib'],
+    lede:n=>n+' questions from HSC papers, school trials and textbooks: Advanced, Extension 1 and Extension 2, with H3 and the Integration Bee. Choose topics and a difficulty, then generate a set.',cfg:{hash:'maths'}},
+  {id:'physics',name:'Physics',icon:'i-physics',live:true,nav:['practice','theory','flagged','ticked'],
+    lede:n=>n+' questions from HSC papers, trials and Cognito, with marks and worked solutions, and Cognito’s theory lesson by lesson. Choose modules and topics, then generate a set.',
+    cfg:{hash:'physics',key:'.phys',name:'Physics',dir:'physics/',files:['bank-phys.json'],theory:'theory.json',cog:true,all:'All modules',hello:'modules and topics',
+      order:['m5','m6','m7','m8','ws','y11','old'],course:{m5:'Module 5',m6:'Module 6',m7:'Module 7',m8:'Module 8',ws:'Working Scientifically',y11:'Year 11',old:'Former syllabus'},
+      short:{m5:'Mod 5',m6:'Mod 6',m7:'Mod 7',m8:'Mod 8',ws:'Working Scientifically',y11:'Year 11',old:'Former syllabus'}}},
   {id:'chemistry',name:'Chemistry',icon:'i-chem'},
-  {id:'english',name:'English',icon:'i-english'}];
+  {id:'english',name:'English',icon:'i-english',live:true,nav:['practice','flagged','ticked'],
+    lede:n=>n+' short-answer and extended-response questions from HSC papers and trials, by module. Try one by typing beside it on a computer, or by hand on a tablet.',
+    cfg:{hash:'english',key:'.eng',name:'English',dir:'english/',files:['bank-eng.json'],typed:true,all:'All modules',hello:'modules and question types',
+      order:['cm','ma','mb','mc'],course:{cm:'Common Module',ma:'Module A',mb:'Module B',mc:'Module C'},short:{cm:'Common Module',ma:'Module A',mb:'Module B',mc:'Module C'}}}];
 $('subjects').innerHTML=SUBJECTS.map(s=>s.live
-  ?`<a class="nav" href="./" data-s="${s.id}"><svg><use href="#${s.icon}"/></svg><span class="nl">${s.name}</span></a>`
+  ?`<a class="nav" href="./#${s.id}" data-s="${s.id}"><svg><use href="#${s.icon}"/></svg><span class="nl">${s.name}</span></a>`
   :`<a class="nav soon-nav" href="./#${s.id}" data-s="${s.id}"><svg><use href="#${s.icon}"/></svg><span class="nl">${s.name}</span><span class="tag">Soon</span></a>`).join('');
 
 /* ---------- the engine's globals ---------- */
@@ -25,32 +34,42 @@ self.toast=t=>{const el=$('toast');el.textContent=t;el.classList.add('show');cle
 let at=0;self.announce=m=>{const el=$('sr');clearTimeout(at);el.textContent='';at=setTimeout(()=>{el.textContent=m},60)};
 
 /* ---------- routes: ./ (practice), #flagged, #ticked, #h3, #ib, #physics … (old #maths/… links still work) ---------- */
-const route=()=>{const m=/^#(?:maths\/)?([\w-]+)/.exec(location.hash);return m?m[1]:''};
-const soonOf=r=>SUBJECTS.find(s=>s.id===r&&!s.live);
-const LABEL={flagged:'Flagged',ticked:'Ticked off',h3:'H3',ib:'Integration Bee'};
-let shown='';
+// #maths, #maths/flagged, #physics/theory, #english …; a bare #flagged, #h3 or #ib (and old #maths links) is Mathematics
+const parse=()=>{const m=/^#([\w-]+)(?:\/([\w-]+))?/.exec(location.hash)||[];const s=SUBJECTS.find(x=>x.id===m[1]);return s?{s,sub:m[2]||''}:{s:SUBJECTS[0],sub:m[1]||''}};
+const LABEL={flagged:'Flagged',ticked:'Ticked off',h3:'H3',ib:'Integration Bee',theory:'Theory'};
+const APPS={},ROOTS={};let shown='',engine=null;
 function show(){
-  const r=route(),s=soonOf(r),v=s?'soon':'maths';
-  SET.view=v;
+  const {s,sub}=parse(),v=s.live?s.id:'soon';
+  SET.view=s.id;
   if(v!==shown){
-    const el=$(v==='soon'?'vSoon':'vMaths');$('vSoon').hidden=v!=='soon';$('vMaths').hidden=v!=='maths';
+    const el=$(v==='soon'?'vSoon':'vMaths');$('vSoon').hidden=v!=='soon';$('vMaths').hidden=v==='soon';
     if(shown&&!reduce){el.classList.remove('fade');void el.offsetWidth;el.classList.add('fade')}
-    shown=v;
+    for(const k in ROOTS)if(k!==v){ROOTS[k].innerHTML='';ROOTS[k].hidden=true}
+    shown=v;if(s.live)mount(s);
   }
-  if(s){$('soonH').textContent=s.name;$('soonIc').setAttribute('href','#'+s.icon);document.title=s.name+' · HSC Question Bank'}
-  else document.title=(LABEL[r]?LABEL[r]+' · ':'')+'HSC Question Bank';
-  const sub=s?s.id:'maths';
-  document.querySelectorAll('#subjects .nav').forEach(a=>a.classList.toggle('on',a.dataset.s===sub));
-  $('mathsNav').hidden=!!s;
-  const mr=LABEL[r]?r:'practice';
-  document.querySelectorAll('#mathsNav .nav').forEach(a=>{const on=a.dataset.r===mr;a.classList.toggle('on',on);on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
-  $('crumb').innerHTML=s?`<span>${s.name}</span>`:`<span>Mathematics</span>${LABEL[r]?'<svg><use href="#i-right"/></svg><b>'+LABEL[r]+'</b>':''}`;
+  const lb=LABEL[sub]?LABEL[sub]+' · ':'';
+  document.title=s.live?lb+s.name+' · HSC Question Bank':s.name+' (coming soon) · HSC Question Bank';
+  if(!s.live){$('soonH').textContent=s.name;$('soonIc').setAttribute('href','#'+s.icon)}
+  document.querySelectorAll('#subjects .nav').forEach(a=>a.classList.toggle('on',a.dataset.s===s.id));
+  const sn=$('subNav');sn.hidden=!s.live;
+  if(s.live&&sn.dataset.s!==s.id){sn.dataset.s=s.id;sn.innerHTML=`<h2 class="side-h">${s.name}</h2>`+s.nav.map(r=>`<a class="nav" href="./#${s.id}${r==='practice'?'':'/'+r}" data-r="${r}"><svg><use href="#${NAV[r][1]}"/></svg><span class="nl">${NAV[r][0]}</span></a>`).join('')}
+  const mr=LABEL[sub]?sub:'practice';
+  sn.querySelectorAll('.nav').forEach(a=>{const on=a.dataset.r===mr;a.classList.toggle('on',on);on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
+  $('crumb').innerHTML=`<span>${s.name}</span>${s.live&&LABEL[sub]?'<svg><use href="#i-right"/></svg><b>'+LABEL[sub]+'</b>':''}`;
   glide();
+}
+function mount(s){
+  $('eyebrow').textContent=s.name;$('lede').textContent=s.lede('').replace(/^ questions/,'Questions');
+  let r=ROOTS[s.id];if(!r){r=ROOTS[s.id]=document.createElement('div');r.className='qb-root';r.id='root-'+s.id;$('roots').appendChild(r)}
+  r.hidden=false;r.innerHTML='<div class="skel" aria-hidden="true"><i></i><i></i><i></i></div><p class="sr">Loading questions…</p>';
+  engine.then(()=>{if(SET.view!==s.id)return;const a=APPS[s.id]||(APPS[s.id]=QBEngine(s.cfg));if(s.id==='maths')self.MathsApp=a;a.show(r);
+    const t=()=>{if(SET.view!==s.id)return;const Q=a.questions;if(!Q){setTimeout(t,200);return}$('lede').textContent=s.lede(Q.length.toLocaleString('en-AU'));setTimeout(show,0)};t()})
+   .catch(()=>{r.innerHTML='<p class="mx-empty">Couldn’t load the questions. Check your connection and reload.</p>'});
 }
 addEventListener('hashchange',()=>{show();closeSide()});
 // the engine rewrites the address without a hashchange (replaceState): follow it after each tap
-$('mathsRoot').addEventListener('click',()=>setTimeout(show,0));
-document.addEventListener('keyup',()=>{if(SET.view==='maths')setTimeout(show,0)});
+$('roots').addEventListener('click',()=>setTimeout(show,0));
+document.addEventListener('keyup',()=>setTimeout(show,0));
 
 /* ---------- the drawer (phones and tablets) ---------- */
 const side=$('side'),scrim=$('scrim'),mq1=matchMedia('(max-width:1023px)');
@@ -73,11 +92,7 @@ const onScroll=()=>body.classList.toggle('scrolled',scrollY>4);addEventListener(
 
 /* ---------- Jump to (Ctrl K) ---------- */
 const CMDS=[
-  {l:'Practice',d:'Mathematics',h:'./#practice',i:'i-list'},
-  {l:'Flagged questions',d:'Mathematics',h:'./#flagged',i:'i-flag'},
-  {l:'Ticked off',d:'Mathematics',h:'./#ticked',i:'i-check'},
-  {l:'H3',d:'Mathematics · standalone',h:'./#h3',i:'i-star'},
-  {l:'Integration Bee',d:'Mathematics · 4,690 integrals',h:'./#ib',i:'i-int'},
+  ...SUBJECTS.filter(s=>s.live).flatMap(s=>s.nav.map(r=>({l:r==='practice'?s.name:NAV[r][0],d:r==='practice'?'Practice':s.name,h:'./#'+s.id+(r==='practice'?'':'/'+r),i:r==='practice'?s.icon:NAV[r][1]}))),
   ...SUBJECTS.filter(s=>!s.live).map(s=>({l:s.name,d:'Coming soon',h:'./#'+s.id,i:s.icon})),
   {l:'Switch theme',d:'Light or dark',f:()=>$('theme').click(),i:'i-moon'},
   {l:'RecallHSC',d:'Opens the sister app',h:'https://timliniscool.github.io/recallhsc/',i:'i-out'}];
@@ -131,13 +146,8 @@ function glide(){
   })}
 
 /* ---------- start ---------- */
+engine=Promise.all([lazyStyle('css/maths.css'),lazyScript(['js/maths/select.js','js/maths/maths.js'])]);
 show();
-const root=$('mathsRoot');
-Promise.all([lazyStyle('css/maths.css'),lazyScript(['js/maths/select.js','js/maths/maths.js'])])
-  .then(()=>{MathsApp.show(root);show();
-    const t=()=>{const Q=MathsApp.questions;if(!Q){setTimeout(t,200);return}
-      $('lede').textContent=Q.length.toLocaleString('en-AU')+' questions from HSC papers, school trials and textbooks: Advanced, Extension 1 and Extension 2, with H3 and the Integration Bee. Choose topics and a difficulty, then generate a set.'};t()})
-  .catch(()=>{root.innerHTML='<p class="mx-empty">Couldn’t load the questions. Check your connection and reload.</p>'});
 
 /* ---------- offline ---------- */
 if('serviceWorker' in navigator&&isSecureContext)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
