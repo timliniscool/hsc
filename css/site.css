@@ -352,3 +352,7 @@ body.mx-popwin .mx-type-q{padding:8px}
 .mx-float-bar:active{cursor:grabbing}
 .mx-float-bar span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:600 var(--t2)/1 var(--sans);color:var(--muted)}
 .mx-float .mx-type-q{display:block!important;flex:1;overflow-y:auto;border:0;padding:10px}
+.mx-type.essay .mx-type-cols{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}
+.mx-type.essay .mx-type-q{max-height:34vh;border-right:0;border-bottom:1px solid var(--line);padding:12px 14px}
+.mx-type.essay .mx-type-q>*{max-width:900px}
+.mx-type.essay .mx-pop-out{display:none}
