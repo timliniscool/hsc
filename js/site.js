@@ -3,7 +3,7 @@
 (function(){
 const $=id=>document.getElementById(id),doc=document.documentElement,body=document.body;
 const fine=matchMedia('(hover:hover) and (pointer:fine)').matches,reduce=doc.classList.contains('reduce');
-body.classList.toggle('fx-pc',fine);if(reduce)body.classList.add('reduce');
+body.classList.toggle('fx-pc',fine);if(reduce||!fine)body.classList.add('reduce'); // phones and iPads: no motion at all (as RecallHSC)
 const isDark=()=>doc.classList.contains('dark');
 const syncDark=()=>{body.classList.toggle('dark',isDark());document.querySelector('meta[name=theme-color]').content=isDark()?'#131312':'#f4f9ff'};syncDark();
 
@@ -54,7 +54,7 @@ function show(){
     shown=v;if(s.live)mount(s);
   }
   const lb=LABEL[sub]?LABEL[sub]+' · ':'';
-  const th=s.live&&sub==='theory';document.body.classList.toggle('on-theory',th);document.querySelector('#vMaths .phead h1').textContent=th?'Theory':'Question bank';
+  const th=s.live&&sub==='theory';if(th&&!self.__thfx){self.__thfx=1;lazyScript('js/theory-fx.js').catch(()=>{self.__thfx=0})}document.body.classList.toggle('on-theory',th);document.querySelector('#vMaths .phead h1').textContent=th?'Theory':'Question bank';
 
   document.title=s.live?lb+s.name+' · HSC Question Bank':s.name+' (coming soon) · HSC Question Bank';
   if(!s.live){$('soonH').textContent=s.name;$('soonIc').setAttribute('href','#'+s.icon)}

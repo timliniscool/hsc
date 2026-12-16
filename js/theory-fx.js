@@ -1,0 +1,112 @@
+/* HSC Question Bank · the theory, alive. On computers (a fine pointer, no reduced motion): a 3D scene on each module
+   card, lessons that rise in as they're read, section summaries that write themselves in, diagrams that tilt and
+   open full-size. On every device: blanks to fill in (kept per lesson), a reading bar and the lesson's contents.
+   Phones and iPads get no motion at all. */
+(function(){
+'use strict';
+const body=document.body,FX=body.classList.contains('fx-pc')&&!body.classList.contains('reduce')&&'IntersectionObserver' in self;
+if(FX)body.classList.add('th-fx');
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim()||'#0ea5e9';
+
+/* ---------- 3D scenes on the module cards ---------- */
+function scene(cv,kind){
+  const ctx=cv.getContext('2d');let W=0,H=0,t=0,on=false,raf=0,last=0,dy=0,dx=0,vy=0,drag=null;
+  cv.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY,dy,dx];cv.setPointerCapture(e.pointerId);cv.classList.add('grab')});
+  cv.addEventListener('pointermove',e=>{if(!drag)return;const ny=drag[2]+(e.clientX-drag[0])*.012;vy=ny-dy;dy=ny;dx=Math.max(-.9,Math.min(.9,drag[3]+(e.clientY-drag[1])*.01))});
+  cv.addEventListener('pointerup',()=>{drag=null;cv.classList.remove('grab')});
+  const size=()=>{const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0)};
+  const P=(x,y,z,ry,rx)=>{ry+=dy;rx+=dx;const cy=Math.cos(ry),sy=Math.sin(ry),cx=Math.cos(rx),sx=Math.sin(rx);let X=x*cy+z*sy,Z=-x*sy+z*cy,Y=y*cx-Z*sx;Z=y*sx+Z*cx;const f=260/(260+Z);return[W/2+X*f,H/2+Y*f,f,Z]};
+  const line=(pts,col,w)=>{ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.strokeStyle=col;ctx.lineWidth=w;ctx.stroke()};
+  const ball=(p,r,c1,c2)=>{const g=ctx.createRadialGradient(p[0]-r*.35,p[1]-r*.35,r*.1,p[0],p[1],r);g.addColorStop(0,c1);g.addColorStop(1,c2);ctx.fillStyle=g;ctx.beginPath();ctx.arc(p[0],p[1],r,0,7);ctx.fill()};
+  const A=css('--accent'),dark=document.documentElement.classList.contains('dark'),INK=dark?'rgba(237,236,231,.55)':'rgba(11,19,36,.35)',RED='#f97362';
+  const draw={
+    m5(){const ry=t*.25,rx=-.45;ball(P(0,0,0,ry,rx),26,'#9fd5f4','#0369a1');
+      const orb=[];for(let a=0;a<=6.3;a+=.12)orb.push(P(Math.cos(a)*78,0,Math.sin(a)*78,ry,rx));line(orb,INK,1);
+      const a=t*1.1,s=P(Math.cos(a)*78,0,Math.sin(a)*78,ry,rx);ball(s,5*s[2],'#fff',A);
+      const tr=[];for(let k=0;k<14;k++){const b=a-k*.09;tr.push(P(Math.cos(b)*78,0,Math.sin(b)*78,ry,rx))}ctx.globalAlpha=.5;line(tr,A,2.5);ctx.globalAlpha=1},
+    m6(){const ry=t*.35,rx=-.35,pts=[];for(let k=0;k<=160;k++){const s=k/160,a=s*6.28*4+t*2;pts.push(P(Math.cos(a)*26,(s-.5)*-120+0,Math.sin(a)*26,ry,rx).concat())}
+      for(let i=-2;i<=2;i++){const a=P(i*28,-62,0,ry,rx),b=P(i*28,62,0,ry,rx);ctx.globalAlpha=.35;line([a,b],INK,1);ctx.globalAlpha=1}
+      for(let k=1;k<pts.length;k++){ctx.globalAlpha=.25+.75*(pts[k][2]-.6);line([pts[k-1],pts[k]],A,2)}ctx.globalAlpha=1;const e=pts[pts.length-1];ball(e,5,'#fff',RED)},
+    m7(){const ry=-.7+Math.sin(t*.3)*.25,rx=-.3,E=[],B=[];for(let k=0;k<=120;k++){const x=(k/120-.5)*200,ph=x*.07-t*3;E.push(P(x,Math.sin(ph)*-38,0,ry,rx));B.push(P(x,0,Math.sin(ph)*38,ry,rx))}
+      line([P(-100,0,0,ry,rx),P(100,0,0,ry,rx)],INK,1);line(E,A,2.4);line(B,RED,2.4)},
+    m8(){const ry=t*.3,rx=-.2;ball(P(0,0,0,ry,rx),11,'#ffd7c2','#c2410c');
+      [[0,1],[1.05,1.4],[-1.05,.8]].forEach(([inc,sp],i)=>{const o=[];const pt=a=>{const x=Math.cos(a)*70,z=Math.sin(a)*30;return P(x,z*Math.sin(inc),z*Math.cos(inc),ry+i*.5,rx)};
+        for(let a=0;a<=6.3;a+=.1)o.push(pt(a));line(o,INK,1);const e=pt(t*sp*1.6+i*2);ball(e,4.5*e[2],'#fff',A)})},
+    ws(){const L=78,a=Math.sin(t*1.6)*.7,px=W/2,py=14,bx=px+Math.sin(a)*L,by=py+Math.cos(a)*L;
+      ctx.globalAlpha=.25;for(let k=1;k<10;k++){const b=Math.sin((t-k*.05)*1.6)*.7;ctx.beginPath();ctx.arc(px+Math.sin(b)*L,py+Math.cos(b)*L,9,0,7);ctx.fillStyle=A;ctx.fill()}ctx.globalAlpha=1;
+      line([[px-24,py],[px+24,py]],INK,2);line([[px,py],[bx,by]],INK,1.4);ball([bx,by],10,'#fff',A)}
+  }[kind]||(()=>{});
+  const frame=n=>{raf=0;if(!on)return;t+=Math.min(.05,(n-(last||n))/1000);last=n;if(!drag&&Math.abs(vy)>.0005){dy+=vy;vy*=.94}ctx.clearRect(0,0,W,H);draw();raf=requestAnimationFrame(frame)};
+  size();addEventListener('resize',size);
+  new IntersectionObserver(es=>{on=es[0].isIntersecting&&!document.hidden;last=0;if(on&&!raf)raf=requestAnimationFrame(frame)}).observe(cv);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)on=false});
+  t=Math.random()*10;ctx.clearRect(0,0,W,H);draw();
+}
+
+/* ---------- reveal on scroll ---------- */
+const io=FX&&new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const el=e.target;io.unobserve(el);el.classList.add('in');if(el.classList.contains('mq-sumblk'))write(el);if(el.matches('.mq-call,.mq-dp'))el.classList.add('pop')}),{rootMargin:'0px 0px -8% 0px'});
+const SUMS=new Set();let sraf=0;
+const scrub=()=>{sraf=0;for(const el of SUMS){if(!el.isConnected){SUMS.delete(el);continue}const r=el.getBoundingClientRect();if(r.bottom<-200||r.top>innerHeight+200)continue;
+  const p=Math.max(0,Math.min(1,(innerHeight*.9-r.top)/(r.height+innerHeight*.3))),n=Math.round(p*el._w.length);
+  if(n!==el._n){el._w.forEach((w,i)=>w.classList.toggle('on',i<n));el._n=n}}};
+if(FX)addEventListener('scroll',()=>{if(!sraf)sraf=requestAnimationFrame(scrub)},{passive:true});
+// a summary writes itself in, word by word
+function write(el){
+  const w=[];const walk=n=>{for(const c of [...n.childNodes]){if(c.nodeType===3&&c.textContent.trim()){const f=document.createDocumentFragment();c.textContent.split(/(\s+)/).forEach(s=>{if(!s.trim()){f.append(s);return}const sp=document.createElement('span');sp.className='th-w';sp.textContent=s;w.push(sp);f.append(sp)});c.replaceWith(f)}
+    else if(c.nodeType===1&&!c.classList.contains('katex')&&c.tagName!=='INPUT')walk(c)}};
+  walk(el);el.classList.add('th-writing');el._w=w;el._n=-1;SUMS.add(el);scrub();
+}
+
+/* ---------- a lesson, once it's drawn ---------- */
+function lesson(d){
+  const b=d.querySelector('.mx-body');if(!b||b.dataset.th)return;b.dataset.th=1;const li=d.dataset.l;
+  // blanks to fill in, kept per lesson
+  let k=0;b.querySelectorAll('.mq-blank').forEach(s=>{const key='hscqb.fill.'+li+'.'+(k++),i=document.createElement('input');i.className='mq-fill';i.type='text';i.placeholder=' ';i.setAttribute('aria-label','Fill in the blank');i.spellcheck=false;
+    try{i.value=localStorage.getItem(key)||''}catch(_){}const fit=()=>{i.style.width=Math.max(6,i.value.length+1.5)+'ch'};fit();
+    i.addEventListener('input',()=>{fit();try{i.value?localStorage.setItem(key,i.value):localStorage.removeItem(key)}catch(_){}});s.replaceWith(i)});
+  // notes and tips: a 'Got it' tick, remembered
+  b.querySelectorAll('.mq-call,.mq-dp').forEach((c,j)=>{const key='hscqb.got.'+li+'.'+j,g=document.createElement('button');g.type='button';g.className='th-got';
+    const set=v=>{c.classList.toggle('got',v);g.setAttribute('aria-pressed',v);g.innerHTML=(v?'✓ Got it':'Got it?')};let v=false;try{v=localStorage.getItem(key)==='1'}catch(_){}set(v);
+    g.addEventListener('click',()=>{v=!v;set(v);try{v?localStorage.setItem(key,'1'):localStorage.removeItem(key)}catch(_){}});c.appendChild(g)});
+  // section summaries
+  let inSum=false;[...b.children].forEach(c=>{if(c.matches('h4.mq-h'))inSum=/summary/i.test(c.textContent);else if(inSum)c.classList.add('mq-sumblk')});
+  // the lesson's contents and reading bar
+  const hs=[...b.querySelectorAll('h4.mq-h')];hs.forEach((h,i)=>h.id='th'+li+'-'+i);
+  const bar=document.createElement('div');bar.className='th-bar';bar.innerHTML='<span></span>';d.insertBefore(bar,b);
+  if(hs.length>2){const nav=document.createElement('nav');nav.className='th-toc';nav.setAttribute('aria-label','In this lesson');
+    nav.innerHTML='<p>In this lesson</p>'+hs.map(h=>`<a href="#${h.id}">${h.textContent}</a>`).join('');b.prepend(nav);
+    nav.addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();document.getElementById(a.getAttribute('href').slice(1)).scrollIntoView({behavior:FX?'smooth':'auto',block:'start'})});
+    const links=[...nav.querySelectorAll('a')],tio=tocIO(links);hs.forEach(h=>tio.observe(h))}
+  const upd=()=>{if(!d.open)return;const r=b.getBoundingClientRect(),p=Math.min(1,Math.max(0,(innerHeight*.35-r.top)/Math.max(1,r.height-innerHeight*.3)));bar.firstChild.style.transform='scaleX('+p.toFixed(3)+')'};
+  addEventListener('scroll',upd,{passive:true});upd();
+  // diagrams: tilt, and full size on a click
+  b.querySelectorAll('.mq-img img').forEach(img=>{img.addEventListener('click',()=>zoom(img));img.title='Open full size';
+    if(FX){const box=img.parentElement;box.classList.add('th-3d');let rx=0,ry=0,dr=null,moved=false;
+      const put=()=>{img.style.transform=`perspective(900px) rotateX(${rx}deg) rotateY(${ry}deg) translateZ(30px)`;box.style.setProperty('--sx',(50+ry*2)+'%');box.style.setProperty('--sy',(50-rx*2)+'%')};
+      img.addEventListener('pointerdown',e=>{dr=[e.clientX,e.clientY,rx,ry];moved=false;img.setPointerCapture(e.pointerId);e.preventDefault()});
+      img.addEventListener('pointermove',e=>{if(dr){const dxp=e.clientX-dr[0],dyp=e.clientY-dr[1];if(Math.abs(dxp)+Math.abs(dyp)>4)moved=true;ry=Math.max(-40,Math.min(40,dr[3]+dxp*.35));rx=Math.max(-30,Math.min(30,dr[2]-dyp*.3));put();return}
+        const r=img.getBoundingClientRect();ry=((e.clientX-r.left)/r.width-.5)*16;rx=-((e.clientY-r.top)/r.height-.5)*16;put()});
+      img.addEventListener('pointerup',()=>{dr=null});
+      img.addEventListener('click',e=>{if(moved){e.stopImmediatePropagation();moved=false}},true);
+      img.addEventListener('pointerleave',()=>{if(dr)return;rx=ry=0;img.style.transform=''})}});
+  if(FX)[...b.children].forEach(c=>{if(!c.classList.contains('th-toc'))io.observe(c)});
+}
+const tocIO=links=>new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id))}),{rootMargin:'-15% 0px -75% 0px'});
+function zoom(img){const o=document.createElement('div');o.className='th-zoom';o.setAttribute('role','dialog');o.setAttribute('aria-label','Diagram');o.innerHTML='<img alt="">';o.firstChild.src=img.src;
+  const close=()=>{o.classList.remove('on');setTimeout(()=>o.remove(),FX?220:0);removeEventListener('keydown',k,true)},k=e=>{if(e.key==='Escape'){e.stopPropagation();close()}};
+  o.addEventListener('click',close);addEventListener('keydown',k,true);body.appendChild(o);requestAnimationFrame(()=>o.classList.add('on'))}
+
+/* ---------- module cards ---------- */
+function cards(root){
+  root.querySelectorAll('.mx-th-mod:not([data-th])').forEach(m=>{m.dataset.th=1;
+    const k=(/Module (\d)/.exec(m.querySelector('header p')?.textContent||'')||[])[1],kind=k?'m'+k:'ws';
+    if(FX){const cv=document.createElement('canvas');cv.className='th-scene';cv.setAttribute('aria-hidden','true');m.querySelector('header').appendChild(cv);scene(cv,kind);
+      m.addEventListener('pointermove',e=>{if(e.target.closest('.mx-les[open]'))return;const r=m.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=Math.min(.5,(e.clientY-r.top)/Math.min(r.height,500)-.5);m.style.setProperty('--tx',(x*3).toFixed(2)+'deg');m.style.setProperty('--ty',(-y*3).toFixed(2)+'deg')});
+      m.addEventListener('pointerleave',()=>{m.style.removeProperty('--tx');m.style.removeProperty('--ty')})}});
+}
+/* watch the page: theory drawn, lessons opened */
+const mo=new MutationObserver(()=>{const th=document.querySelector('.mx-theory');if(th)cards(th)});
+mo.observe(document.getElementById('roots')||body,{childList:true,subtree:true});
+document.addEventListener('toggle',e=>{const d=e.target;if(d.classList&&d.classList.contains('mx-les')&&d.open)setTimeout(()=>lesson(d),0)},true);
+const th=document.querySelector('.mx-theory');if(th)cards(th);document.querySelectorAll('.mx-les[open]').forEach(d=>setTimeout(()=>lesson(d),0));
+})();
