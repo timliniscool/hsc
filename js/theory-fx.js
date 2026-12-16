@@ -50,21 +50,21 @@ const clamp=x=>x<0?0:x>1?1:x;
 /* a diagram drawn on as it's scrolled to (Manim's Create): strokes trace themselves in drawing order, fills and labels follow */
 async function inline(img){
   let t;try{t=await (await fetch(img.src)).text()}catch(_){return}
-  const u='d'+(uid++)+'_',w=document.createElement('div');w.className='th-svg mq-img';
+  const u='d'+(uid++)+'_',w=document.createElement('div');w.className='th-svg mq-img in';
   w.innerHTML=t.replace(/<\?xml[^>]*>/,'').replace(/id="([^"]+)"/g,'id="'+u+'$1"').replace(/url\(#([^)]+)\)/g,'url(#'+u+'$1)').replace(/href="#([^"]+)"/g,'href="#'+u+'$1"');
   const svg=w.querySelector('svg');if(!svg)return;const vw=parseFloat(svg.getAttribute('width'))||300;
   svg.removeAttribute('width');svg.removeAttribute('height');svg.style.width='min(100%,'+Math.round(vw*1.45)+'px)';svg.setAttribute('role','img');svg.setAttribute('aria-label','Diagram');
   const box=img.closest('.mq-img');(box||img).replaceWith(w);w.addEventListener('click',()=>zoom(img));
   const els=[...svg.querySelectorAll('path,use,image,text')].filter(e=>!e.closest('defs,clipPath,mask,pattern,symbol'));
-  for(const e of els){const st=e.getAttribute('stroke');if(e.tagName==='path'&&st&&st!=='none'){try{const L=e.getTotalLength();if(L>0){e._len=L;e.style.strokeDasharray=L+' '+L;e.style.strokeDashoffset=L}}catch(_){}}if(!e._len)e.style.opacity=0}
+  for(const e of els){const cs=getComputedStyle(e);if(e.tagName==='path'&&cs.stroke&&cs.stroke!=='none'&&parseFloat(cs.strokeWidth)>0){try{const L=e.getTotalLength();if(L>0){e._len=L;e.style.strokeDasharray=L+' '+L;e.style.strokeDashoffset=L}}catch(_){}}if(!e._len)e.style.opacity=0}
   w._els=els;w._n=-1;DRAWS.add(w);scrub();
 }
 const drawDiagram=w=>{const r=w.getBoundingClientRect();if(r.bottom<-50||r.top>innerHeight+50)return;
-  const p=clamp((innerHeight*.97-r.top)/(r.height*.4+innerHeight*.3)),q=Math.round(p*400);if(q===w._n)return;w._n=q;
+  const p=clamp((innerHeight*.88-r.top)/(r.height*.45+innerHeight*.42)),q=Math.round(p*400);if(q===w._n)return;w._n=q;
   const N=w._els.length;w._els.forEach((e,i)=>{const a=clamp((p-i/N*.62)/.38);if(e._len)e.style.strokeDashoffset=(e._len*(1-a)).toFixed(1);else e.style.opacity=a<.6?0:((a-.6)/.4).toFixed(2)});
   w.classList.toggle('drawn',p>=1)};
 /* an equation written in from the left as it's scrolled to; the line being written glows */
-const writeLine=el=>{const r=el.getBoundingClientRect();if(r.bottom<-50||r.top>innerHeight+50)return;const a=clamp((innerHeight*.96-r.top)/(innerHeight*.24));
+const writeLine=el=>{const r=el.getBoundingClientRect();if(r.bottom<-50||r.top>innerHeight+50)return;const a=clamp((innerHeight*.82-r.top)/(innerHeight*.3));
   if(a===el._a)return;el._a=a;el.style.clipPath=a>=1?'':'inset(-20% '+((1-a)*100).toFixed(1)+'% -20% -2%)';el.classList.toggle('writing',a>0&&a<1)};
 const scrub=()=>{sraf=0;for(const w of DRAWS){if(!w.isConnected){DRAWS.delete(w);continue}drawDiagram(w)}for(const l of LINES){if(!l.isConnected){LINES.delete(l);continue}writeLine(l)}for(const el of SUMS){if(!el.isConnected){SUMS.delete(el);continue}const r=el.getBoundingClientRect();if(r.bottom<-200||r.top>innerHeight+200)continue;
   const p=Math.max(0,Math.min(1,(innerHeight*.9-r.top)/(r.height+innerHeight*.3))),n=Math.round(p*el._w.length);

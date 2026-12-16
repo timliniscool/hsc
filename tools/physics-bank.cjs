@@ -72,7 +72,8 @@ const tidy=h=>{h=h.replace(/\{\\centering\s*/g,'').replace(/(\$[^$]*\$|\\\([\s\S
   h=h.split(/<br class="mq-pb">|(?=<h4 class="mq-h">)|(?<=<\/h4>)|(?=<ol\b|<p class="mq-img"|<p class="mq-fig"|<div class="mq-c"|<table)|(?<=<\/ol>|<\/div>|<\/table>|<\/p>)/).map(x=>x.trim()).filter(Boolean)
     .map(x=>/^<(h4|ol|p|div|table)\b/.test(x)?x:'<p>'+x.replace(/^(<br>\s*)+|(\s*<br>)+$/g,'')+'</p>').join('');
   return h.replace(/<p><b>DOT POINT ([\d.]+):?<\/b>:?\s*/g,'<p class="mq-dp"><span class="mq-tag">Dot point $1</span>')
-    .replace(/<p><b>(EXAMPLE|TIP|NOTE|IMPORTANT|REMEMBER|HINT)S?:?<\/b>:?\s*/gi,(_,k)=>'<p class="mq-call mq-'+k.toLowerCase()+'"><span class="mq-tag">'+k[0]+k.slice(1).toLowerCase()+'</span>')
+    .replace(/<h4 class="mq-h">\s*(Examples?|Tips?|Notes?|Important|Remember|Hints?)\s*[.:]?\s*<\/h4>\s*<p>/gi,(_,k)=>'<p><b>'+k.replace(/s$/i,'').toUpperCase()+':</b> ')
+    .replace(/<p><b>(EXAMPLE|TIP|NOTE|IMPORTANT|REMEMBER|HINT)S?\s*[:.]?<\/b>\s*[:.]?\s*/gi,(_,k)=>'<p class="mq-call mq-'+k.toLowerCase()+'"><span class="mq-tag">'+k[0]+k.slice(1).toLowerCase()+'</span>')
     .replace(/(\$[^$]*\$|\\\([\s\S]*?\\\)|\\\[[\s\S]*?\\\])|_{4,}|(?:\\_){4,}/g,(m,x)=>x?x.replace(/(?:\\_){4,}/g,'\\underline{\\hspace{3em}}'):'<span class="mq-blank"></span>').replace(/<p>\s*<\/p>/g,'')};
 const th=[];let mod=null;const tre=/\\chapter\{([^}]*)\}|\\section\{([^}]*)\}/g;let last=null,tm;
 const flush=e=>{if(last){last.html=conv(T.slice(last.at,e).replace(/\\subsection\*\{M\d\s*\|[^}]*\}/g,'').replace(/\\end\{document\}[\s\S]*/,'').replace(/\\begin\{problem\}\{[^}]*\}\{[^}]*\}\{[^}]*\}\{[^}]*\}\{[^}]*\}|\\end\{problem\}/g,''));last.html=tidy(last.html);delete last.at;th.push(last);last=null}};

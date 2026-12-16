@@ -487,3 +487,8 @@ body.th-fx .th-3d img:active{cursor:grabbing}
 :root.dark .th-svg.drawn svg{filter:invert(1) hue-rotate(180deg) brightness(.95)}
 .th-line{transition:color .3s;will-change:clip-path}
 .th-line.writing{color:var(--accent-ink);text-shadow:0 0 18px color-mix(in srgb,var(--accent) 35%,transparent)}
+/* inlined diagrams keep SVG's own defaults (the site's icon style must not reach them) */
+.th-svg svg{fill:#000;stroke:none;stroke-width:1;stroke-linecap:butt;stroke-linejoin:miter}
+/* callouts: the label on its own line, room to breathe */
+.qb-root .mx-body .mq-tag,body.th-fx .qb-root .mx-les>.mx-body>:is(.mq-call,.mq-dp).pop .mq-tag{display:block;width:max-content;margin-bottom:8px}
+.qb-root .mx-body .mq-dp,.qb-root .mx-body .mq-call{padding:14px 96px 14px 18px}
