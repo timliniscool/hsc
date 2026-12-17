@@ -554,3 +554,56 @@ mark.th-hl{color:inherit;border-radius:3px;padding:0 1px;cursor:pointer}mark.c1{
 .th-ldone-b button[aria-pressed=true]{background:var(--ok,#16884a);border-color:transparent;color:#fff}
 .mx-les.th-ldone>summary .mx-les-n{background:var(--ok,#16884a);color:#fff;font-size:0}.mx-les.th-ldone>summary .mx-les-n::after{content:'✓';font-size:13px}
 .th-prog{display:inline-flex;align-items:center;gap:6px;margin-top:6px;font:600 12px var(--sans);color:var(--muted)}.th-prog svg{width:18px;height:18px;transform:rotate(-90deg)}.th-prog circle{fill:none;stroke:var(--line-2);stroke-width:4}.th-prog .fg{stroke:var(--ok,#16884a);stroke-linecap:round}
+.qb-root .mx-th-mod>header>.th-prog{grid-column:2;grid-row:3;justify-self:end;margin-top:6px}
+
+/* update bar */
+.updbar{position:fixed;left:50%;bottom:18px;z-index:90;display:flex;align-items:center;gap:10px;padding:10px 12px 10px 16px;border-radius:14px;font:500 var(--t2,14px)/1.3 var(--sans);color:var(--ink);background:var(--surface);box-shadow:0 0 0 1px var(--line),0 12px 32px -12px rgba(15,40,80,.35);transform:translate(-50%,140%);opacity:0;transition:transform .3s var(--ease),opacity .3s var(--ease);max-width:calc(100vw - 24px)}
+.updbar.on{transform:translate(-50%,0);opacity:1}
+.updbar button{border:0;border-radius:10px;padding:7px 12px;font:600 13px var(--sans);cursor:pointer;background:var(--hover);color:var(--ink)}
+.updbar .ub-go{background:var(--accent);color:var(--on-accent,#fff)}
+@media (max-width:560px){.updbar{flex-wrap:wrap;bottom:12px}.updbar span{flex-basis:100%}}
+body.reduce .updbar{transition:none}
+/* margin notes ("(sidebar)" in the original): in the right margin on wide screens, in the text on phones */
+@media (min-width:900px){.qb-root .mx-body>.mq-side{float:right;clear:right;width:min(40%,290px);margin:4px 0 16px 24px;font-size:.93em}
+  .qb-root .mx-body>:is(.sim,.sim-orig,table,.th-tab,h3,h4,.th-deck){clear:right}.qb-root .mx-body::after{content:"";display:block;clear:both}}
+/* interactive concept maps and flowcharts (js/theory-maps.js) */
+.qb-root .mx-body .tm,.tm.full{margin:18px 0 10px;border-radius:16px;background:var(--surface);box-shadow:0 0 0 1px var(--line),0 10px 30px -18px rgba(15,40,80,.3);overflow:hidden;clear:both}
+.tm-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;padding:10px 12px;border-bottom:1px solid var(--line);font:500 13px/1.35 var(--sans);color:var(--muted)}
+.tm-hint{flex:1 1 220px}.tm-hint b{color:var(--ink)}
+.tm-tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.tm-z{display:inline-flex;border-radius:10px;box-shadow:0 0 0 1px var(--line-2);overflow:hidden}
+.tm button{border:0;border-radius:10px;padding:6px 10px;font:600 12.5px var(--sans);color:var(--ink);background:var(--hover);cursor:pointer}
+.tm .tm-z button{border-radius:0;background:transparent;min-width:34px}.tm .tm-z button+button{box-shadow:-1px 0 0 var(--line-2)}
+.tm button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent,#fff)}.tm button:focus-visible{outline:2px solid var(--focus,var(--accent));outline-offset:1px}
+.tm-walk{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line);font:600 13px var(--sans);color:var(--ink)}.tm-walk .tm-step{min-width:9em;text-align:center}
+.tm-vp{position:relative;overflow-x:auto;overflow-y:hidden;cursor:grab;outline:none;background:var(--bg);overscroll-behavior-x:contain}
+.tm.grab .tm-vp{cursor:grabbing;user-select:none}
+.tm-size{position:relative}.tm-stage{position:absolute;left:0;top:0;transform-origin:0 0;font-family:'KaTeX_Main','STIX Two Text',var(--serif),serif;color:var(--ink)}
+.tm-svg{position:absolute;inset:0;overflow:visible}.tm-svg path{fill:none;stroke:var(--ink-2);stroke-width:1.3;transition:opacity .25s,stroke .25s}
+.tm-svg path.dash{stroke-dasharray:6 4}.tm-svg path.dot{stroke-dasharray:1.5 3.5}.tm-svg path.grey{stroke:var(--line-3)}
+.tm-n{position:absolute;box-sizing:border-box;line-height:1.22;text-align:center;padding:.18em .3em;transition:opacity .25s,box-shadow .25s,transform .25s}
+.tm-n.box{border:1px solid color-mix(in srgb,var(--ink) 70%,transparent);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.tm-n.box:hover{box-shadow:0 0 0 2px var(--accent-line)}
+.tm-n.pill{border-radius:999px}.tm-n.b{font-weight:700}.tm-n.i{font-style:italic}.tm-n .katex{font-size:1.05em}
+.tm-n.lab{pointer-events:none}
+/* tracing */
+.tm.tracing .tm-n.box:not(.on):not(.src):not(.dst),.tm.tracing .tm-n.lab{opacity:.22}.tm.tracing .tm-svg path:not(.on){opacity:.12}
+.tm.tracing .tm-svg path.on{stroke:var(--accent);stroke-width:2}
+.tm-n.on{box-shadow:0 0 0 3px var(--accent),0 8px 20px -8px rgba(3,105,161,.5);z-index:2}
+.tm-n.src{box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 55%,transparent)}.tm-n.dst{box-shadow:0 0 0 2px var(--ok,#16884a)}
+/* walk through */
+.tm.walking .tm-n.ghost{opacity:.08}.tm.walking .tm-svg path.ghost{opacity:0}
+.tm-n.now{box-shadow:0 0 0 3px var(--accent);z-index:2}
+body:not(.reduce) .tm-n.now{animation:tm-pop .45s var(--ease)}
+@keyframes tm-pop{from{opacity:0;filter:blur(2px)}to{opacity:1;filter:none}}
+/* hide formulas */
+.tm-n.hid{background:repeating-linear-gradient(135deg,var(--hover) 0 6px,var(--surface) 6px 12px)!important}.tm-n.hid .tm-t{visibility:hidden}
+.tm-n.hid::after{content:"?";position:absolute;inset:0;display:grid;place-items:center;font:700 1.2em var(--sans);color:var(--accent-ink)}
+/* full screen */
+html.tm-lock,html.tm-lock body{overflow:hidden}
+.tm.full{position:fixed;inset:12px;z-index:200;margin:0;display:flex;flex-direction:column;box-shadow:0 0 0 100vmax var(--scrim,rgba(0,0,0,.45)),0 20px 60px -20px rgba(0,0,0,.5)}
+.tm.full .tm-vp{flex:1;overflow:auto;touch-action:pan-x pan-y}
+.tm-orig{margin:0 0 14px;font:500 13px var(--sans);color:var(--muted)}.tm-orig>summary{cursor:pointer;padding:4px 2px}
+body.reduce .tm-n,body.reduce .tm-svg path{transition:none}
+@media (max-width:600px){.tm-hint{font-size:12px}.tm.full{inset:0;border-radius:0}}
+.tm-svg marker path{fill:var(--ink-2)}
+@media (min-width:900px){.qb-root .mx-body>.mq-side{padding-right:14px!important}.qb-root .mx-body>.mq-side .mq-tag{display:block;margin-bottom:4px;padding-right:72px}}

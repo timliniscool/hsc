@@ -121,6 +121,9 @@ function marks(root){const S=done();(root||D).querySelectorAll('.mx-les').forEac
 function doneBtn(b,li){const w=D.createElement('div');w.className='th-ldone-b in';const set=()=>{const on=done().has(li);w.innerHTML=`<button type="button" aria-pressed="${on}">${on?'✓ Lesson done':'Mark this lesson as done'}</button>`};set();
   w.addEventListener('click',()=>{const S=done();S.has(li)?S.delete(li):S.add(li);ls.set(DK,[...S]);set();marks()});b.appendChild(w)}
 
-self.TheoryTools={marks,enhance(b,li){li=String(li);b.querySelectorAll('.katex-display').forEach(k=>{if(!k.closest('.sim'))inspector(k)});highlighter(b,li);tables(b);deck(b,li);doneBtn(b,li);formulas(b);sync()}};
+/* concept maps and flowcharts: drawn large and interactive by theory-maps.js */
+let mapsP=null;function maps(b){if(!b.querySelector('img[src*="tikz-t190_1"],img[src*="tikz-t191_0"],img[src*="tikz-t191_1"],img[src*="tikz-t192_1"],img[src*="tikz-t210_04"]'))return;
+  mapsP=mapsP||new Promise((ok,no)=>{const s=D.createElement('script');s.src='js/theory-maps.js?v=1';s.onload=ok;s.onerror=no;D.head.appendChild(s)});mapsP.then(()=>self.TheoryMaps.attach(b)).catch(()=>{})}
+self.TheoryTools={marks,enhance(b,li){li=String(li);b.querySelectorAll('.katex-display').forEach(k=>{if(!k.closest('.sim'))inspector(k)});highlighter(b,li);tables(b);deck(b,li);doneBtn(b,li);formulas(b);sync();maps(b)}};
 marks();
 })();

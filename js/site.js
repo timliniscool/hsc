@@ -157,6 +157,27 @@ function glide(){
 engine=Promise.all([lazyStyle('css/maths.css'),lazyScript(['js/maths/select.js','js/maths/maths.js'])]);
 show();
 
+/* the skip link: focus the main column without changing the address (the hash is the route). main is focusable only
+   for that moment, so a click on a part of a lesson that can't take focus (an experiment's canvas, its readouts) never
+   moves focus to main, which some browsers answer by scrolling main's top into view */
+{const sk=document.querySelector('a.skip'),mn=$('main');if(sk&&mn)sk.addEventListener('click',e=>{e.preventDefault();mn.tabIndex=-1;mn.focus();mn.addEventListener('blur',()=>mn.removeAttribute('tabindex'),{once:true})})}
 /* ---------- offline ---------- */
 if('serviceWorker' in navigator&&isSecureContext)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+/* ---------- updates: when a new version is published, a bar offers "Update now" (it never reloads by itself) ----------
+   The page asks the server for the version stamp of index.html and sw.js (no download) as it opens, when the tab comes
+   back, and every half hour. If either changed since this page loaded, a new version is live. */
+(()=>{const FILES=['index.html','sw.js'];let base=null,shownBar=false;
+  const stamp=()=>Promise.all(FILES.map(u=>fetch(u,{method:'HEAD',cache:'no-store'}).then(r=>r.ok?(r.headers.get('etag')||r.headers.get('last-modified')||''):'').catch(()=>''))).then(a=>a.join('|'));
+  const check=()=>stamp().then(v=>{if(!v.replace(/\|/g,''))return;if(base==null){base=v;return}if(v!==base)offer()});
+  function offer(){if(shownBar)return;shownBar=true;const bar=document.createElement('div');bar.className='updbar glass';bar.setAttribute('role','status');
+    bar.innerHTML='<span>A new version of the HSC Question Bank is ready.</span><button type="button" class="ub-go">Update now</button><button type="button" class="ub-no">Later</button>';
+    document.body.appendChild(bar);requestAnimationFrame(()=>bar.classList.add('on'));if(self.announce)announce('A new version is ready. Use Update now when you’re ready.');
+    bar.querySelector('.ub-no').onclick=()=>{bar.classList.remove('on');setTimeout(()=>bar.remove(),300)};
+    bar.querySelector('.ub-go').onclick=async()=>{bar.querySelector('.ub-go').textContent='Updating…';
+      try{if(self.caches)for(const k of await caches.keys())if(k.startsWith('hscqb-'))await caches.delete(k);
+        const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();if(reg)await reg.update().catch(()=>{})}catch(_){}
+      location.reload()}}
+  if(location.protocol.startsWith('http')){addEventListener('load',()=>setTimeout(check,1500));setInterval(check,30*60*1000);
+    document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check()})}
+})();
 })();
