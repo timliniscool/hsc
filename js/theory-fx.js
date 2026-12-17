@@ -57,8 +57,8 @@ const clamp=x=>x<0?0:x>1?1:x;
 /* a diagram drawn on as it's scrolled to (Manim's Create): strokes trace themselves in drawing order, fills and labels follow */
 const MAPRE=/tikz-t(?:190_1[12]|191_0[78]|191_1[12]|192_1[678]|210_04)\.svg/; // drawn as interactive maps by theory-maps.js
 async function inline(img){
-  let t;try{t=await (await fetch(img.src)).text()}catch(_){return}
-  const u='d'+(uid++)+'_',w=document.createElement('div');w.className='th-svg mq-img in';if(/tikz-t(196_|197_08|199_04|204_05|205_0[2-8]|207_02)/.test(img.getAttribute('src')))w.classList.add('th-spec');
+  let t;try{t=await (await fetch(img.src,{cache:"no-cache"})).text()}catch(_){return}
+  const u='d'+(uid++)+'_',w=document.createElement('div');w.className='th-svg mq-img in';if(/tikz-t(187_04|188_0[34]|196_|197_08|199_04|204_05|205_0[2-8]|207_02)/.test(img.getAttribute('src')))w.classList.add('th-spec');
   w.innerHTML=t.replace(/<\?xml[^>]*>/,'').replace(/id="([^"]+)"/g,'id="'+u+'$1"').replace(/url\(#([^)]+)\)/g,'url(#'+u+'$1)').replace(/href="#([^"]+)"/g,'href="#'+u+'$1"');
   const svg=w.querySelector('svg');if(!svg)return;const vw=parseFloat(svg.getAttribute('width'))||300;
   svg.removeAttribute('width');svg.removeAttribute('height');svg.style.width='min(100%,'+Math.round(vw*1.45)+'px)';svg.setAttribute('role','img');svg.setAttribute('aria-label','Diagram');
@@ -86,7 +86,7 @@ function write(el){
 }
 
 /* ---------- a lesson, once it's drawn ---------- */
-const toolsP=new Promise(ok=>{const sc=document.createElement('script');sc.src='js/theory-tools.js?v=20261217g';sc.onload=ok;document.head.appendChild(sc)});
+const toolsP=new Promise(ok=>{const sc=document.createElement('script');sc.src='js/theory-tools.js?v=20261217i';sc.onload=ok;document.head.appendChild(sc)});
 function lesson(d){
   const b=d.querySelector('.mx-body');if(!b||b.dataset.thfx)return;b.dataset.thfx=1;const li=d.dataset.l;
   toolsP.then(()=>self.TheoryTools.enhance(b,li));
@@ -121,7 +121,7 @@ function lesson(d){
       img.addEventListener('pointerleave',()=>{if(dr)return;rx=ry=0;img.style.transform=''})}});
   if(FX){let sec=[];[...b.children].forEach(c=>{if(c.classList.contains('th-toc'))return;if(c.matches('h4.mq-h'))sec=[];if(c.classList.contains('in')||/tikz-/.test(c.innerHTML.slice(0,400))){c.classList.add('in');return}sec.push(c);c._sec=sec;io.observe(c)});
     // experiments: a live simulation beside every diagram on a concept (computers only)
-    if(/^#physics/.test(location.hash))(self.TheorySims?Promise.resolve():new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='js/theory-sims.js?v=20261217g';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)})).then(()=>self.TheorySims.attach(b,+li)).catch(()=>{});
+    if(/^#physics/.test(location.hash))(self.TheorySims?Promise.resolve():new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='js/theory-sims.js?v=20261217i';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)})).then(()=>self.TheorySims.attach(b,+li)).catch(()=>{});
     b.querySelectorAll('img[src*="tikz-"]').forEach(i=>{if(!MAPRE.test(i.getAttribute('src')))inline(i)});
     const inD=derivs(b);scrub()}
 }
