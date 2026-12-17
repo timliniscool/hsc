@@ -44,7 +44,9 @@ function scene(cv,kind){
 }
 
 /* ---------- reveal on scroll ---------- */
-const io=FX&&new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const el=e.target;io.unobserve(el);el.classList.add('in');if(el.classList.contains('mq-sumblk'))write(el);if(el.matches('.mq-call,.mq-dp'))el.classList.add('pop')}),{rootMargin:'0px 0px -8% 0px'});
+/* a whole section (heading to the next heading) appears at once as it comes near, not block by block */
+const show=el=>{io.unobserve(el);el.classList.add('in');if(el.classList.contains('mq-sumblk'))write(el);if(el.matches('.mq-call,.mq-dp'))el.classList.add('pop')};
+const io=FX&&new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const sec=e.target._sec||[e.target];sec.forEach((x,i)=>{if(x.classList.contains('in')&&!x._pend)return;x.style.transitionDelay=Math.min(i*30,180)+'ms';show(x)})}),{rootMargin:'0px 0px 25% 0px'});
 const SUMS=new Set(),DRAWS=new Set(),LINES=new Set();let sraf=0,uid=0;
 const clamp=x=>x<0?0:x>1?1:x;
 /* a diagram drawn on as it's scrolled to (Manim's Create): strokes trace themselves in drawing order, fills and labels follow */
@@ -60,9 +62,9 @@ async function inline(img){
   for(const e of els){const cs=getComputedStyle(e);if(e.tagName==='path'&&cs.stroke&&cs.stroke!=='none'&&parseFloat(cs.strokeWidth)>0){try{const L=e.getTotalLength();if(L>0){e._len=L;e.style.strokeDasharray=L+' '+L;e.style.strokeDashoffset=L}}catch(_){}}if(!e._len)e.style.opacity=0}
   w._els=els;w._n=-1;DRAWS.add(w);scrub();
 }
-const drawDiagram=w=>{const r=w.getBoundingClientRect();if(r.bottom<-50||r.top>innerHeight+50)return;
-  const p=clamp((innerHeight*.88-r.top)/(r.height*.45+innerHeight*.42)),q=Math.round(p*400);if(q===w._n)return;w._n=q;
-  const N=w._els.length;w._els.forEach((e,i)=>{const a=clamp((p-i/N*.62)/.38);if(e._len)e.style.strokeDashoffset=(e._len*(1-a)).toFixed(1);else e.style.opacity=a<.6?0:((a-.6)/.4).toFixed(2)});
+const drawDiagram=w=>{if(w._t0!=null)return;const r=w.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight*.95)return;w._t0=performance.now();
+  const tick=t=>{const p=clamp((t-w._t0)/1100);drawAt(w,1-(1-p)*(1-p));if(p<1)requestAnimationFrame(tick);else DRAWS.delete(w)};requestAnimationFrame(tick)};
+const drawAt=(w,p)=>{const N=w._els.length;w._els.forEach((e,i)=>{const a=clamp((p-i/N*.62)/.38);if(e._len)e.style.strokeDashoffset=(e._len*(1-a)).toFixed(1);else e.style.opacity=a<.6?0:((a-.6)/.4).toFixed(2)});
   w.classList.toggle('drawn',p>=1)};
 /* an equation written in from the left as it's scrolled to; the line being written glows */
 const writeLine=el=>{const r=el.getBoundingClientRect();if(r.bottom<-50||r.top>innerHeight+50)return;const a=clamp((innerHeight*.82-r.top)/(innerHeight*.3));
@@ -112,11 +114,11 @@ function lesson(d){
       img.addEventListener('pointerup',()=>{dr=null});
       img.addEventListener('click',e=>{if(moved){e.stopImmediatePropagation();moved=false}},true);
       img.addEventListener('pointerleave',()=>{if(dr)return;rx=ry=0;img.style.transform=''})}});
-  if(FX){[...b.children].forEach(c=>{if(!c.classList.contains('th-toc')&&!c.querySelector('.katex-display')&&!/tikz-/.test(c.innerHTML.slice(0,400)))io.observe(c);else c.classList.add('in')});
+  if(FX){let sec=[];[...b.children].forEach(c=>{if(c.classList.contains('th-toc'))return;if(c.matches('h4.mq-h'))sec=[];if(c.classList.contains('in')||/tikz-/.test(c.innerHTML.slice(0,400))){c.classList.add('in');return}sec.push(c);c._sec=sec;io.observe(c)});
     // experiments: a live simulation beside every diagram on a concept (computers only)
     if(/^#physics/.test(location.hash))(self.TheorySims?Promise.resolve():new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='js/theory-sims.js?v=1';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)})).then(()=>self.TheorySims.attach(b,+li)).catch(()=>{});
     b.querySelectorAll('img[src*="tikz-"]').forEach(i=>{if(!MAPRE.test(i.getAttribute('src')))inline(i)});
-    const inD=derivs(b);b.querySelectorAll('.katex-display').forEach(k=>{if(inD.has(k))return;k.classList.add('th-line');LINES.add(k)});scrub()}
+    const inD=derivs(b);scrub()}
 }
 const tocIO=links=>new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id))}),{rootMargin:'-15% 0px -75% 0px'});
 function zoom(img){const o=document.createElement('div');o.className='th-zoom';o.setAttribute('role','dialog');o.setAttribute('aria-label','Diagram');o.innerHTML='<img alt="">';o.firstChild.src=img.src;
