@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" version="1.1" width="296.8828" height="210.42316" viewBox="0 0 296.8828 210.42316">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" version="1.1" width="291.2813" height="210.42316" viewBox="0 0 291.2813 210.42316">
 <defs>
 <clipPath id="clip_1">
-<path transform="matrix(1,0,0,-1,-151.99852,322.92549)" d="M151.99852 112.50232H448.88133V322.92549H151.99852Z" clip-rule="evenodd"/>
+<path transform="matrix(1,0,0,-1,-151.99852,322.92549)" d="M151.99852 112.50232H443.27983V322.92549H151.99852Z" clip-rule="evenodd"/>
 </clipPath>
 <clipPath id="clip_2">
 <path transform="matrix(1,0,0,-1,23.2574,183.66919)" d="M30.33127 168.66342C30.33127 172.10768 27.53922 174.89974 24.09494 174.89974 20.65068 174.89974 17.85863 172.10768 17.85863 168.66342 17.85863 165.21915 20.65068 162.4271 24.09494 162.4271 27.53922 162.4271 30.33127 165.21915 30.33127 168.66342Z"/>
@@ -60,18 +60,7 @@
 <path transform="matrix(1,0,0,-1,23.2574,183.66919)" stroke-width=".79701" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#000000" d="M2.83484 162.99414 14.17339 168.66342"/>
 <g clip-path="url(#clip_2)">
 <g clip-path="url(#clip_3)">
-<image x="41" y="8" width="13" height="14" xlink:href="data:image/png;base64,
-iVBORw0KGgoAAAANSUhEUgAAAA0AAAAOCAYAAAD0f5bSAAAACXBIWXMAAA7EAAAO
-xAGVKw4bAAABw0lEQVR4nGVSzavxYRD9/VN3cZeUUvJRkq9ICslXRBEWFKLsLAhZ
-2OiulET+AHakpMRaEoVc2Z3bmdtdvL2L6Zk550wzz8woZrMZPp8PkUgE6XQahUJB
-LJfLSUzObrfDYDBArVbj4+MDit/vRzKZRLVaRbvdRr/fF6NPLJvNIhaLgTqLxQKN
-RgMln8+j0WhgPB5jsVhguVzKy5jJ5KgJhUJwOBzQ6XRQer0eZrMZNpsNrter2Pl8
-lpg4+VqthlQqJdVsNhuU0WiEw+GA2+2G1+uF5/MpPhNXqxXIt1otFItFRKNRuN1u
-KF9fX9hutyJ8v9/4/v4W/3Q6Sat/SaVSSf7m8XigENjtdtLW4/HA/X4X/3g8Cj6d
-Tv+v1Ol0MJ/Psd/vcblcJIFVGBMfDoegplwuIx6Pw+v1/laaTCYysfV6La3yZUyc
-PAeRyWQQDod/K7FXjnUwGEj/nBhfxt1uVzhq/pket85+6/U6ms2mCGn0iZGjJhgM
-wul0wmg0QmGPvAhunoJKpSJGnxg5LpY6VtHr9VDoEAgEAnJ/iURCjONlTPwvgfen
-Uqmg8JZMJhNcLpfsgII/I2a1WoXXarWS8Pn5iR+/8OukFtD/awAAAABJRU5ErkJggg=="/>
+<image x="41" y="8" width="13" height="14" xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA0AAAAOCAYAAAD0f5bSAAAB6UlEQVR4nEXR2W7UMBhA4WPHmSSztTMwRSoqtFQCCXEHPBwvwEuiitJFU9R2ljqLE/u3uaiAc/9dHXX6/VsavTkmm03JF4fkswkAYRhIvcdd3RAeNoTNDv+4xd8/Yoq3r8lfrXh5dMRJUTHLcgCseK77jm1u8IdzZG/Rt3eo3GDK9+84nxzwdbbkpKiYakMdA9d9xyzLuTMjLkxG6j26LNDjCvPlcMWn8ZyP4wM+TA8AGFJi1TxRak2fIsuy4n4xJ3eOJII5KyZ8XhxxnleMdYakRE/kbDLHRaERoZOAXS6IdUtmG/RePL4fAKi8oJQCQFIipcTfcqVAKzAZ+rZvSUWOJ7Ezij5FPIlAYjoeU2oNgE8JYoIg6Fxp1vaJS+9oozCkSBcjj+JZ2yesBHKlKZRG5QZVjDA+RdbeoWqozYhKZXRJ2IWBtXf86Cxr77DWEl1P6gfMz77BxchpOWFpRkyyjEaETRjYhAEXIy4KcRiIbYd0HabZW67miToGlmZEqTMAXPwPh6ea8LAlbHbI3mK6i0viyTG/J2M2VUmlnlGXBN85pGmRvUWalhjC86ew2wOgy4JhXNGVBQDJe5JEYtsRXU/Y7ZHtnvCwxfS/bhBbk69eoJoWlWX/3kTniK1DmgaxDbFuEVvzByOcM6/0158YAAAAAElFTkSuQmCC"/>
 </g>
 </g>
 <path transform="matrix(1,0,0,-1,23.2574,183.66919)" stroke-width=".3985" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#000000" d="M-7.08669 158.44342V99.5127"/>

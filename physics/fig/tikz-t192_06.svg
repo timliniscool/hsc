@@ -1,11 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" version="1.1" width="424.66294" height="227.20691" viewBox="0 0 424.66294 227.20691">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" version="1.1" width="413.85847" height="216.40247" viewBox="0 0 413.85847 216.40247">
 <defs>
 <clipPath id="clip_1">
-<path transform="matrix(1,0,0,-1,-83.491,764.2599)" d="M83.491 537.053H508.15394V764.2599H83.491Z" clip-rule="evenodd"/>
+<path transform="matrix(1,0,0,-1,-88.893238,758.85769)" d="M88.893238 542.4552H502.7517V758.85769H88.893238Z" clip-rule="evenodd"/>
 </clipPath>
 </defs>
 <g clip-path="url(#clip_1)">
-<path transform="matrix(1,0,0,-1,-7.0640947,-9.501831)" stroke-width="1.19553" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#000000" d="M17.06409-19.50182V-226.70874"/>
-<path transform="matrix(1,0,0,-1,-7.0640947,-9.501831)" stroke-width="1.19553" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#000000" d="M17.06409-123.7147H421.72703"/>
+<path transform="matrix(1,0,0,-1,-12.4663319,-14.904053)" stroke-width="1.19553" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#000000" d="M17.06409-19.50182V-226.70874"/>
+<path transform="matrix(1,0,0,-1,-12.4663319,-14.904053)" stroke-width="1.19553" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#000000" d="M17.06409-123.7147H421.72703"/>
 </g>
 </svg>

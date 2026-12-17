@@ -54,13 +54,13 @@ function show(){
     shown=v;if(s.live)mount(s);
   }
   const lb=LABEL[sub]?LABEL[sub]+' · ':'';
-  const th=s.live&&sub==='theory';if(th&&!self.__thfx){self.__thfx=1;lazyScript('js/theory-fx.js').catch(()=>{self.__thfx=0})}document.body.classList.toggle('on-theory',th);document.querySelector('#vMaths .phead h1').textContent=th?'Theory':'Question bank';
+  const th=s.live&&sub==='theory';if(th&&!self.__thfx){self.__thfx=1;lazyScript('js/theory-fx.js?v=20261217b').catch(()=>{self.__thfx=0})}document.body.classList.toggle('on-theory',th);document.querySelector('#vMaths .phead h1').textContent=th?'Theory':'Question bank';
 
   document.title=s.live?lb+s.name+' · HSC Question Bank':s.name+' (coming soon) · HSC Question Bank';
   if(!s.live){$('soonH').textContent=s.name;$('soonIc').setAttribute('href','#'+s.icon)}
   document.querySelectorAll('#subjects .nav').forEach(a=>a.classList.toggle('on',a.dataset.s===s.id));
   const sn=$('subNav');sn.hidden=!s.live;
-  if(s.live&&sn.dataset.s!==s.id){sn.dataset.s=s.id;sn.innerHTML=`<h2 class="side-h">${s.name}</h2>`+s.nav.map(r=>`<a class="nav" href="./#${s.id}${r==='practice'?'':'/'+r}" data-r="${r}"><svg><use href="#${NAV[r][1]}"/></svg><span class="nl">${NAV[r][0]}</span></a>`).join('')}
+  if(s.live&&sn.dataset.s!==s.id){sn.dataset.s=s.id;sn.innerHTML=`<h2 class="side-h">${s.name}</h2>`+s.nav.map(r=>`<a class="nav" href="./#${s.id}${r==='practice'?'':'/'+r}" data-r="${r}"><svg><use href="#${NAV[r][1]}"/></svg><span class="nl">${NAV[r][0]}</span></a>`).join('')+(s.id==='physics'?'<a class="nav" href="https://d-arora.github.io/VisualPhysics/" target="_blank" rel="noopener"><svg><use href="#i-physics"/></svg><span class="nl">Visual Physics</span><svg class="ext"><use href="#i-out"/></svg></a>':'')}
   const mr=LABEL[sub]?sub:'practice';
   sn.querySelectorAll('.nav').forEach(a=>{const on=a.dataset.r===mr;a.classList.toggle('on',on);on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
   $('crumb').innerHTML=`<span>${s.name}</span>${s.live&&LABEL[sub]?'<svg><use href="#i-right"/></svg><b>'+LABEL[sub]+'</b>':''}`;
@@ -154,7 +154,7 @@ function glide(){
   })}
 
 /* ---------- start ---------- */
-engine=Promise.all([lazyStyle('css/maths.css'),lazyScript(['js/maths/select.js','js/maths/maths.js'])]);
+engine=Promise.all([lazyStyle('css/maths.css?v=20261217b'),lazyScript(['js/maths/select.js?v=20261217b','js/maths/maths.js?v=20261217b'])]);
 show();
 
 /* the skip link: focus the main column without changing the address (the hash is the route). main is focusable only
