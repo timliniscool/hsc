@@ -48,6 +48,7 @@ const io=FX&&new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)re
 const SUMS=new Set(),DRAWS=new Set(),LINES=new Set();let sraf=0,uid=0;
 const clamp=x=>x<0?0:x>1?1:x;
 /* a diagram drawn on as it's scrolled to (Manim's Create): strokes trace themselves in drawing order, fills and labels follow */
+const MAPRE=/tikz-t(?:190_1[12]|191_0[78]|191_1[12]|192_1[678]|210_04)\.svg/; // drawn as interactive maps by theory-maps.js
 async function inline(img){
   let t;try{t=await (await fetch(img.src)).text()}catch(_){return}
   const u='d'+(uid++)+'_',w=document.createElement('div');w.className='th-svg mq-img in';
@@ -78,7 +79,7 @@ function write(el){
 }
 
 /* ---------- a lesson, once it's drawn ---------- */
-const toolsP=new Promise(ok=>{const sc=document.createElement('script');sc.src='js/theory-tools.js?v=1';sc.onload=ok;document.head.appendChild(sc)});
+const toolsP=new Promise(ok=>{const sc=document.createElement('script');sc.src='js/theory-tools.js?v=2';sc.onload=ok;document.head.appendChild(sc)});
 function lesson(d){
   const b=d.querySelector('.mx-body');if(!b||b.dataset.thfx)return;b.dataset.thfx=1;const li=d.dataset.l;
   toolsP.then(()=>self.TheoryTools.enhance(b,li));
@@ -102,7 +103,7 @@ function lesson(d){
   const upd=()=>{if(!d.open)return;const r=b.getBoundingClientRect(),p=Math.min(1,Math.max(0,(innerHeight*.35-r.top)/Math.max(1,r.height-innerHeight*.3)));bar.firstChild.style.transform='scaleX('+p.toFixed(3)+')'};
   addEventListener('scroll',upd,{passive:true});upd();
   // diagrams: tilt, and full size on a click
-  b.querySelectorAll('.mq-img img').forEach(img=>{img.addEventListener('click',()=>zoom(img));img.title='Open full size';
+  b.querySelectorAll('.mq-img img').forEach(img=>{if(MAPRE.test(img.getAttribute('src')))return;img.addEventListener('click',()=>zoom(img));img.title='Open full size';
     if(FX){const box=img.parentElement;box.classList.add('th-3d');let rx=0,ry=0,dr=null,moved=false;
       const put=()=>{img.style.transform=`perspective(900px) rotateX(${rx}deg) rotateY(${ry}deg) translateZ(30px)`;box.style.setProperty('--sx',(50+ry*2)+'%');box.style.setProperty('--sy',(50-rx*2)+'%')};
       img.addEventListener('pointerdown',e=>{dr=[e.clientX,e.clientY,rx,ry];moved=false;img.setPointerCapture(e.pointerId);e.preventDefault()});
@@ -114,7 +115,7 @@ function lesson(d){
   if(FX){[...b.children].forEach(c=>{if(!c.classList.contains('th-toc')&&!c.querySelector('.katex-display')&&!/tikz-/.test(c.innerHTML.slice(0,400)))io.observe(c);else c.classList.add('in')});
     // experiments: a live simulation beside every diagram on a concept (computers only)
     if(/^#physics/.test(location.hash))(self.TheorySims?Promise.resolve():new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='js/theory-sims.js?v=1';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)})).then(()=>self.TheorySims.attach(b,+li)).catch(()=>{});
-    b.querySelectorAll('img[src*="tikz-"]').forEach(inline);
+    b.querySelectorAll('img[src*="tikz-"]').forEach(i=>{if(!MAPRE.test(i.getAttribute('src')))inline(i)});
     const inD=derivs(b);b.querySelectorAll('.katex-display').forEach(k=>{if(inD.has(k))return;k.classList.add('th-line');LINES.add(k)});scrub()}
 }
 const tocIO=links=>new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id))}),{rootMargin:'-15% 0px -75% 0px'});

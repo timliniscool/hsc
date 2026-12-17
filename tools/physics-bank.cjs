@@ -74,17 +74,31 @@ const T=fs.readFileSync(path.join(SRC,'Cognito theory','Cognito HSC Physics - Ho
 const tidy=h=>{h=h.replace(/\{\\centering\s*/g,'').replace(/(\$[^$]*\$|\\\([\s\S]*?\\\)|\\\[[\s\S]*?\\\])|(^|[\s>])[{}](?=[\s<]|$)/g,(m,x,p)=>x||p).replace(/\\par\b/g,'');
   h=h.split(/<br class="mq-pb">|(?=<h4 class="mq-h">)|(?<=<\/h4>)|(?=<ol\b|<p class="mq-img"|<p class="mq-fig"|<div class="mq-c"|<table)|(?<=<\/ol>|<\/div>|<\/table>|<\/p>)/).map(x=>x.trim()).filter(Boolean)
     .map(x=>/^<(h4|ol|p|div|table)\b/.test(x)?x:'<p>'+x.replace(/^(<br>\s*)+|(\s*<br>)+$/g,'')+'</p>').join('');
+  h=sidebars(h);
   return h.replace(/<p><b>DOT POINT ([\d.]+):?<\/b>:?\s*/g,'<p class="mq-dp"><span class="mq-tag">Dot point $1</span>')
     .replace(/<h4 class="mq-h">\s*(Examples?|Tips?|Notes?|Important|Remember|Hints?)\s*[.:]?\s*<\/h4>\s*<p>/gi,(_,k)=>'<p><b>'+k.replace(/s$/i,'').toUpperCase()+':</b> ')
     .replace(/<p><b>(EXAMPLE|TIP|NOTE|IMPORTANT|REMEMBER|HINT)S?\s*[:.]?<\/b>\s*[:.]?\s*/gi,(_,k)=>'<p class="mq-call mq-'+k.toLowerCase()+'"><span class="mq-tag">'+k[0]+k.slice(1).toLowerCase()+'</span>')
     .replace(/(\$[^$]*\$|\\\([\s\S]*?\\\)|\\\[[\s\S]*?\\\])|_{4,}|(?:\\_){4,}/g,(m,x)=>x?x.replace(/(?:\\_){4,}/g,'\\underline{\\hspace{3em}}'):'<span class="mq-blank"></span>').replace(/<p>\s*<\/p>/g,'')};
+/* "\item[] \textbf{WARNING} (sidebar): ..." in the Cognito notes: margin notes in the original. Each becomes a note box
+   (class mq-side), set in the right margin on wide screens and in the text on phones */
+function sidebars(h){const nest=[];h=h.replace(/(<ol class="mq-bullets"><li class="mq-l"[^>]*><b>[^<]*<\/b>\s*\(sidebar\)[^<]*?)(<ol\b(?:(?!<\/?ol\b)[\s\S])*<\/ol>)/g,(_,a,o)=>a+'\u0001'+(nest.push(o)-1)+'\u0001');
+  const back=x=>x.replace(/\u0001(\d+)\u0001/g,(_,i)=>nest[i].replace(/<li>/g,'<li class="mq-l" data-l="">'));
+  return h.replace(/<ol class="mq-bullets">((?:(?!<\/?ol\b)[\s\S])*?\(sidebar\)[\s\S]*?)<\/ol>/g,(all,inner)=>{
+  const items=inner.split(/<li\b[^>]*>/).slice(1).map(x=>back(x.replace(/<\/li>\s*$/,'').trim()));
+  if(!items.length||items.some(x=>!/\(sidebar\)/.test(x)))return all;
+  return items.map(x=>{const m=/^<b>([^<]*)<\/b>\s*\(sidebar\)\s*:?\s*([\s\S]*)$/.exec(x);if(!m)return '<p>'+x.replace(/\s*\(sidebar\)/,'')+'</p>';
+    const lab=m[1].trim(),t=m[2].trim(),dp=/^dot point/i.test(lab);
+    const tag=dp?lab.replace(/^dot point/i,'Dot point').replace(/\(CONT'D\)/i,"(cont'd)"):lab[0]+lab.slice(1).toLowerCase();
+    const k=/warn/i.test(lab)?'warning':/note/i.test(lab)?'note':/tip/i.test(lab)?'tip':'note';
+    const P=/<ol\b/.test(t)?'div':'p';if(P==='div')return '<div class="'+(dp?'mq-dp':'mq-call mq-'+k)+' mq-side"><span class="mq-tag">'+tag+'</span>'+t+'</div>';
+    return dp?'<p class="mq-dp mq-side"><span class="mq-tag">'+tag+'</span>'+t+'</p>':'<p class="mq-call mq-'+k+' mq-side"><span class="mq-tag">'+tag+'</span>'+t+'</p>'}).join('')}).replace(/\u0001(\d+)\u0001/g,(_,i)=>nest[i]).replace(/<p>\s*<\/div>\s*<\/p>/g,'</div>')}
 const th=[];let mod=null;const tre=/\\chapter\{([^}]*)\}|\\section\{([^}]*)\}/g;let last=null,tm;
 const flush=e=>{if(last){last.html=conv(T.slice(last.at,e).replace(/\\subsection\*\{M\d\s*\|[^}]*\}/g,'').replace(/\\end\{document\}[\s\S]*/,'').replace(/\\begin\{problem\}\{[^}]*\}\{[^}]*\}\{[^}]*\}\{[^}]*\}\{[^}]*\}|\\end\{problem\}/g,''));last.html=tidy(last.html);delete last.at;th.push(last);last=null}};
 while((tm=tre.exec(T))){flush(tm.index);if(tm[1]!=null){mod=tm[1].trim();continue}if(!mod)continue;
   const sec=tm[2].trim(),n=/Lesson\s*(\d+)/.exec(sec),end=T.slice(tre.lastIndex).search(/\\(chapter|section)\{/),chunk=T.slice(tre.lastIndex,end<0?undefined:tre.lastIndex+end);
   const named=/\\subsection\*\{M\d[^}]*?Lesson\s*\d+\s*:\s*([^}]+)\}/.exec(chunk),first=/\\subsection\*\{(?!M\d\s*\|)([^}]+)\}/.exec(chunk);
   const own=sec.replace(/^Lesson\s*\d+\s*:?\s*/,'').replace(/Prerequisite Homework Questions/i,'').trim();
-  last={module:mod,lesson:n?+n[1]:null,title:own||(named&&named[1].trim())||(first&&first[1].trim())||sec,kind:/exam preparation/i.test(sec)?'exam':/Prerequisite Homework/i.test(sec)?'homework':/^Booklet/.test(sec)?'booklet':'lesson',at:tre.lastIndex}}
+  last={module:mod,lesson:n?+n[1]:null,title:(own||(named&&named[1].trim())||(first&&first[1].trim())||sec).replace(/^M\d[^:]*:\s*Lesson\s*\d+\s*:?\s*/,''),kind:/exam preparation/i.test(sec)?'exam':/^Booklet/.test(sec)?'booklet':'lesson',at:tre.lastIndex}}
 flush(T.length);
 // a 'Module exam preparation' that is only a short note about harder questions: left out
 for(let i=th.length-1;i>=0;i--)if(th[i].kind==='exam')th.splice(i,1);
