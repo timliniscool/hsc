@@ -133,9 +133,9 @@
 <use data-text="i" xlink:href="#font_2_54" transform="matrix(8.966376,0,0,-8.966376,302.21986,11.748688)"/>
 <use data-text="o" xlink:href="#font_2_59" transform="matrix(8.966376,0,0,-8.966376,304.78425,11.748688)"/>
 <use data-text="n" xlink:href="#font_2_58" transform="matrix(8.966376,0,0,-8.966376,309.39295,11.748688)"/>
-<path transform="matrix(1,0,0,-1,26.570527,173.2616)" stroke-width="1.19553" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#5d6d7e" d="M289.13737 161.5767 315.16343 166.30869"/>
-<path transform="matrix(.98383,-.17886,-.17886,-.98383,338.52308,7.536667)" d="M6.76762 0 1.95845 1.78264 3.56253 0 1.95845-1.78264Z" fill="#5d6d7e"/>
-<path transform="matrix(.98383,-.17886,-.17886,-.98383,338.52308,7.536667)" stroke-width="1.19553" stroke-linecap="round" stroke-miterlimit="10" stroke-linejoin="miter" fill="none" stroke="#5d6d7e" d="M6.76762 0 1.95845 1.78264 3.56253 0 1.95845-1.78264Z"/>
+<path transform="matrix(1,0,0,-1,26.570527,173.2616)" stroke-width="1.19553" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#1d67b5" d="M289.13737 161.5767 315.16343 166.30869"/>
+<path transform="matrix(.98383,-.17886,-.17886,-.98383,338.52308,7.536667)" d="M6.76762 0 1.95845 1.78264 3.56253 0 1.95845-1.78264Z" fill="#1d67b5"/>
+<path transform="matrix(.98383,-.17886,-.17886,-.98383,338.52308,7.536667)" stroke-width="1.19553" stroke-linecap="round" stroke-miterlimit="10" stroke-linejoin="miter" fill="none" stroke="#1d67b5" d="M6.76762 0 1.95845 1.78264 3.56253 0 1.95845-1.78264Z"/>
 <path transform="matrix(1,0,0,-1,26.570527,173.2616)" stroke-width=".3985" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#000000" d="M102.3242-5.55354 203.82181 37.07518"/>
 <path transform="matrix(-.92194,.3872,.3872,.92194,128.80292,178.85372)" stroke-width=".3985" stroke-linecap="butt" stroke-miterlimit="10" stroke-linejoin="miter" fill="none" stroke="#000000" d="M0 2.83466V-2.83466"/>
 <path transform="matrix(.92194,-.3872,-.3872,-.92194,230.48418,136.14785)" stroke-width=".3985" stroke-linecap="butt" stroke-miterlimit="10" stroke-linejoin="miter" fill="none" stroke="#000000" d="M0 2.83466V-2.83466"/>

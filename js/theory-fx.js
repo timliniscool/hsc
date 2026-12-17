@@ -53,7 +53,7 @@ const clamp=x=>x<0?0:x>1?1:x;
 const MAPRE=/tikz-t(?:190_1[12]|191_0[78]|191_1[12]|192_1[678]|210_04)\.svg/; // drawn as interactive maps by theory-maps.js
 async function inline(img){
   let t;try{t=await (await fetch(img.src)).text()}catch(_){return}
-  const u='d'+(uid++)+'_',w=document.createElement('div');w.className='th-svg mq-img in';
+  const u='d'+(uid++)+'_',w=document.createElement('div');w.className='th-svg mq-img in';if(/tikz-t(196_|197_08|199_04|205_0[2-6]|207_02)/.test(img.getAttribute('src')))w.classList.add('th-spec');
   w.innerHTML=t.replace(/<\?xml[^>]*>/,'').replace(/id="([^"]+)"/g,'id="'+u+'$1"').replace(/url\(#([^)]+)\)/g,'url(#'+u+'$1)').replace(/href="#([^"]+)"/g,'href="#'+u+'$1"');
   const svg=w.querySelector('svg');if(!svg)return;const vw=parseFloat(svg.getAttribute('width'))||300;
   svg.removeAttribute('width');svg.removeAttribute('height');svg.style.width='min(100%,'+Math.round(vw*1.45)+'px)';svg.setAttribute('role','img');svg.setAttribute('aria-label','Diagram');
