@@ -15,11 +15,11 @@ const COURSES=[['adv','Mathematics Advanced'],['mx1','Mathematics Extension 1'],
 const banks=JSON.parse(fs.readFileSync(path.join(ROOT,'maths/banks.json'),'utf8')).banks;
 const Q=[],seen=new Set();for(const b of banks)for(const q of JSON.parse(fs.readFileSync(path.join(ROOT,'maths',b.file),'utf8')).questions)if(!seen.has(q.id)){seen.add(q.id);Q.push(q)}
 const LV=banks.find(b=>b.course==='adv').levels||{};
-let body='',toc='',ch=0,total=0;
+let body='',toc='',ch=0,total=0,cnt=0;const chunks=[];const cut=()=>{if(body){chunks.push(body);body='';cnt=0}}; // printed in pieces of ~600 problems: one browser page for the whole book needs 7 GB+
 for(const [c,name] of COURSES){
   const qs=Q.filter(q=>q.course===c);if(!qs.length)continue;
   const topics=[...new Set(qs.map(q=>q.topic||name))];
-  body+=`<section class="part" id="p-${c}"><p class="part-k">Part</p><h1>${esc(name)}</h1><p class="part-n">${qs.length.toLocaleString('en-AU')} problems</p></section>`;
+  cut();body+=`<section class="part" id="p-${c}"><p class="part-k">Part</p><h1>${esc(name)}</h1><p class="part-n">${qs.length.toLocaleString('en-AU')} problems</p></section>`;
   toc+=`<li class="t-part"><a href="#p-${c}">${esc(name)}</a></li>`;
   for(const t of topics){
     ch++;const tq=qs.filter(q=>(q.topic||name)===t);
@@ -33,15 +33,16 @@ for(const [c,name] of COURSES){
         body+=`<div class="prob"><p class="ph"><b>Problem ${ch}.${n}</b><span>(${esc(s.replace(/\\(?=[#&%_$])/g,''))})${q.oos?' <i class="oos">oos</i>':''} <small>${esc((q.ref||'').replace(/\\(?=[#&%_$])/g,''))}</small></span></p><div class="pb">${maths(q.body)}</div></div>`;
       }
     }
-    body+='</section>';
+    body+='</section>';cnt+=tq.length;if(cnt>=600)cut();
   }
+  cut();
 }
 const lv=Object.entries(LV).map(([k,v])=>`<tr><td>${k}</td><td>${esc(v)}</td></tr>`).join('');
 const KX=path.join(ROOT,'js/vendor/katex-0.16.11').replace(/\\/g,'/');
-const html=`<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Problems in HSC Mathematics</title>
+
+const HEAD=`<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Problems in HSC Mathematics</title>
 <link rel="stylesheet" href="file:///${KX}/katex.min.css"><script src="file:///${KX}/katex.min.js"></script><script src="file:///${KX}/auto-render.min.js"></script><style>
-@page{size:A4;margin:17mm 16mm 18mm;@bottom-center{content:counter(page);font:10pt KaTeX_Main,serif}}
-@page:first{@bottom-center{content:none}}
+@page{size:A4;margin:17mm 16mm 18mm}
 html{font:12.5pt/1.45 KaTeX_Main,'Latin Modern Roman','CMU Serif',Georgia,serif;color:#111}
 body{margin:0}
 .title{height:240mm;display:flex;flex-direction:column;justify-content:center;text-align:center;break-after:page}
@@ -65,13 +66,31 @@ h3{font-size:15pt;margin:7mm 0 3mm;break-after:avoid}
 .pb .mq-pb{display:block;content:"";margin-top:1.2mm}.pb table{border-collapse:collapse;margin:1.5mm auto}.pb td{border:.3mm solid #999;padding:.6mm 2.5mm}
 .katex{font-size:1.07em}.katex-display{margin:1.4mm 0}
 </style></head><body>
-<section class="title"><h1>Problems in HSC Mathematics</h1><p class="sub">Advanced · Extension 1 · Extension 2</p><p>${total.toLocaleString('en-AU')} problems</p><p style="margin-top:20mm">HSC Question Bank</p></section>
+`,SCRIPT=`<script>const KO={delimiters:[{left:'\\\\[',right:'\\\\]',display:true},{left:'$',right:'$',display:false}],macros:${JSON.stringify(MACROS)},throwOnError:false,strict:'ignore'};let bad=0;document.querySelectorAll('.pb').forEach(el=>{try{renderMathInElement(el,KO)}catch(_){bad++}});document.body.dataset.bad=bad</script>`;
+const page=b=>HEAD+b+SCRIPT+'</body></html>';
+const br=['C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe','C:/Program Files/Google/Chrome/Application/chrome.exe'].find(f=>fs.existsSync(f));
+const docs=[`<section class="title"><h1>Problems in HSC Mathematics</h1><p class="sub">Advanced · Extension 1 · Extension 2</p><p>${total.toLocaleString('en-AU')} problems</p><p style="margin-top:20mm">HSC Question Bank</p></section>
 <section class="front"><h2>Difficulty levels</h2><table>${lv}</table></section>
 <section class="toc"><h2>Contents</h2><ol>${toc}</ol></section>
-${body}<script>const KO={delimiters:[{left:'\\\\[',right:'\\\\]',display:true},{left:'$',right:'$',display:false}],macros:${JSON.stringify(MACROS)},throwOnError:false,strict:'ignore'};let bad=0;document.querySelectorAll('.pb').forEach(el=>{try{renderMathInElement(el,KO)}catch(_){bad++}});document.body.dataset.bad=bad</script></body></html>`;
-const hf=path.join(OUT,'Problems in HSC Mathematics.html');fs.writeFileSync(hf,html);
-console.log(total,'problems,',ch,'chapters; html',(html.length/1e6).toFixed(1),'MB');
-const br=['C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe','C:/Program Files/Google/Chrome/Application/chrome.exe'].find(f=>fs.existsSync(f));
+`,...chunks],parts=[];
+docs.forEach((b,i)=>{const hf=path.join(OUT,`_part${i}.html`),pf=path.join(OUT,`_part${i}.pdf`);fs.writeFileSync(hf,page(b));
+  execFileSync(br,['--headless=new','--disable-gpu','--no-pdf-header-footer','--run-all-compositor-stages-before-draw','--virtual-time-budget=300000','--print-to-pdf='+pf,'file:///'+hf.replace(/\\/g,'/')],{stdio:'ignore',timeout:1800000});
+  parts.push(pf);console.log('piece',i+1,'of',docs.length,(fs.statSync(pf).size/1e6).toFixed(1),'MB')});
+// one PDF: the pieces joined, page numbers stamped (not on the title page), a bookmark per Part and Chapter
 const pdf=path.join(OUT,'Problems in HSC Mathematics.pdf');
-execFileSync(br,['--headless=new','--disable-gpu','--no-pdf-header-footer','--run-all-compositor-stages-before-draw','--virtual-time-budget=600000','--print-to-pdf='+pdf,'file:///'+hf.replace(/\\/g,'/')],{stdio:'inherit',timeout:3600000});
-console.log('pdf',(fs.statSync(pdf).size/1e6).toFixed(1),'MB');
+execFileSync('python',['-W','ignore','-c',`
+import fitz,sys,json,re
+parts=json.loads(sys.argv[1]);out=fitz.open()
+for p in parts: out.insert_pdf(fitz.open(p))
+toc=[]
+for i,pg in enumerate(out):
+  if i: pg.insert_text((pg.rect.width/2-8,pg.rect.height-22),str(i+1),fontsize=10,fontname='tiro')
+  t=pg.get_text()
+  m=re.match(r'\\s*Part\\s*\\n(.+?)\\n',t)
+  if m and 'problems' in t[:200]: toc.append([1,m.group(1).strip(),i+1])
+  m=re.match(r'\\s*Chapter (\\d+)\\s*\\n(.+?)\\n',t)
+  if m: toc.append([2 if toc else 1,'Chapter '+m.group(1)+': '+m.group(2).strip(),i+1])
+out.set_toc(toc);out.save(sys.argv[2],garbage=3,deflate=True);print(len(out),'pages',len(toc),'bookmarks')
+`,JSON.stringify(parts),pdf],{stdio:'inherit'});
+for(const f of fs.readdirSync(OUT))if(/^_part\d+\.(pdf|html)$/.test(f))fs.unlinkSync(path.join(OUT,f));
+console.log(total,'problems,',ch,'chapters, pdf',(fs.statSync(pdf).size/1e6).toFixed(1),'MB');
