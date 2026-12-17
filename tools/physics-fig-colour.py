@@ -34,9 +34,11 @@ def run():
 # Spectrum strips are grey shadings (embedded images): each column takes the colour of its wavelength, violet on the
 # left to red on the right as the diagrams are drawn, and the grey stays as its brightness, so dark ends and absorption
 # lines stay dark. Emission lines (thin strokes on a black strip) take the colour of the wavelength where they sit.
-RANGE = {'t207_02': (366, 703)}  # nm at the strip's two ends, where the drawing's labelled lines put them
-FORCE = ['t196_01']  # the prism's fan of light: a near-square picture that is still a spectrum
-SPECTRA = ['t196_01', 't196_03', 't196_10', 't196_11', 't196_12', 't196_13', 't196_14', 't196_15', 't196_18', 't196_19',
+RANGE = {'t207_02': (366, 703), 't196_09': (328, 737)}  # t196_09: its scale reads 7, 6, 5, 4 (x100 nm)  # nm at the strip's two ends, where the drawing's labelled lines put them
+FORCE = ['t196_01']
+REVERSED = ['t196_04', 't196_08', 't196_09', 't204_05']  # drawn red on the left (700 nm) to violet on the right
+STARS = ['t205_08']  # the H-R diagram: hot blue stars on the left to cool red ones on the right  # the prism's fan of light: a near-square picture that is still a spectrum
+SPECTRA = ['t196_01', 't196_03', 't196_04', 't196_08', 't196_09', 't204_05', 't196_10', 't196_11', 't196_12', 't196_13', 't196_14', 't196_15', 't196_18', 't196_19',
            't197_08', 't199_04', 't205_02', 't205_03', 't205_04', 't205_05', 't205_06', 't207_02']
 
 def wl_rgb(w):
@@ -50,14 +52,14 @@ def wl_rgb(w):
     f = .35 + .65 * (w - 380) / 40 if w < 420 else .35 + .65 * (750 - w) / 50 if w > 700 else 1
     return tuple(max(0, min(1, c * f)) for c in (r, g, b))
 
-def colour_strip(data, force=False):
+def colour_strip(data, force=False, rev=False):
     from PIL import Image
     im = Image.open(io.BytesIO(data)).convert('RGB'); w, h = im.size
     if w < 4 or (not force and .85 < w / h < 1.18): return None  # a glow or a dot, not a strip or band
     px = im.load(); grey = all(abs(px[x, y][0] - px[x, y][1]) < 12 and abs(px[x, y][1] - px[x, y][2]) < 12 for x in range(0, w, max(1, w // 20)) for y in range(0, h, max(1, h // 6)))
     if not grey: return None
     for x in range(w):
-        c = wl_rgb(380 + 370 * x / max(1, w - 1))
+        f = x / max(1, w - 1); c = wl_rgb(380 + 370 * ((1 - f) if rev else f))
         for y in range(h):
             v = px[x, y][0] / 255
             px[x, y] = tuple(round(255 * min(1, ch * (v * 1.25) + max(0, v - .85) * .9)) for ch in c)
@@ -88,21 +90,22 @@ def spectra():
         if not os.path.exists(f): continue
         t = open(f, encoding='utf-8').read(); t0 = t
         def img(m):
-            new = colour_strip(base64.b64decode(re.sub(r'\s', '', m.group(2))), name in FORCE)
+            new = colour_strip(base64.b64decode(re.sub(r'\s', '', m.group(2))), name in FORCE, name in REVERSED)
             return m.group(1) + base64.b64encode(new).decode() if new else m.group(0)
         t = re.sub(r'(href="data:image/(?:png|jpeg);base64,)\s*([A-Za-z0-9+/=\s]+)', img, t)
         tags = re.findall(r'<path\b[^>]*>', t)
         body = re.sub(r'<clipPath\b.*?</clipPath>|<defs\b.*?</defs>', '', t, flags=re.S)  # a clipping box is not a strip
-        strips = [bb for tg in re.findall(r'<path\b[^>]*>', body) if ('fill="#000000"' in tg or ('fill=' not in tg and 'stroke=' not in tg)) and (bb := bbox(tg)) and bb[2] - bb[0] > 60 and (bb[2] - bb[0]) > 3 * (bb[3] - bb[1]) > 30]
+        strips = [bb for tg in re.findall(r'<path\b[^>]*>', body) if ('fill="#000000"' in tg or ('fill=' not in tg and 'stroke=' not in tg)) and (bb := bbox(tg)) and bb[2] - bb[0] > 60 and (bb[2] - bb[0]) > (2 if name in SPECTRA else 3) * (bb[3] - bb[1]) > 30]
         for tg in tags:
             fillc = re.search(r'fill="(#[0-9a-fA-F]{6})"', tg)
-            filled = fillc and fillc.group(1).lower() not in ('#000000', '#ffffff') and 'stroke="' not in tg
+            filled = fillc and fillc.group(1).lower() != '#000000' and (fillc.group(1).lower() != '#ffffff' or name == 't196_09') and 'stroke="' not in tg
             if not filled and ('stroke="' not in tg or 'stroke="#000000"' in tg): continue
             bb = bbox(tg)
-            if not bb or bb[2] - bb[0] > (8 if filled else 3): continue
+            if not bb or bb[2] - bb[0] > (12 if filled else 3): continue
             for x0, y0, x1, y1 in strips:
-                if x0 <= bb[0] <= x1 and y0 - 2 <= bb[1] and bb[3] <= y1 + 2 and bb[3] - bb[1] > .6 * (y1 - y0):
+                if x0 <= bb[0] <= x1 and y0 - 2 <= bb[1] and bb[3] <= y1 + 2 and bb[3] - bb[1] > (.35 if name == 't196_09' else .6) * (y1 - y0):
                     lo, hi = RANGE.get(name, (380, 750))
+                    if name in REVERSED: lo, hi = hi, lo
                     r, g, b = wl_rgb(lo + (hi - lo) * ((bb[0] + bb[2]) / 2 - x0) / (x1 - x0))
                     c = '#%02x%02x%02x' % (round(r * 255), round(g * 255), round(b * 255))
                     if filled:
@@ -113,6 +116,52 @@ def spectra():
         if t != t0: open(f, 'w', encoding='utf-8').write(t); done += 1
     print(done, 'spectrum diagrams in colour')
 
+# ---------- every other grey picture inside a diagram: balls, spheres, nuclei, glows, plates ----------
+# Each takes one colour chosen by how dark its grey is (so particles drawn in different greys stay different), with its
+# own shading kept as lightness: dark - red, mid - blue, light - teal, pale - amber. The H-R diagram's background
+# becomes the star-colour scale.
+def star_rgb(f):
+    stops = [(0, (0.45, 0.6, 1)), (.3, (0.75, 0.85, 1)), (.45, (1, 1, 1)), (.65, (1, .9, .55)), (.82, (1, .65, .3)), (1, (.95, .35, .2))]
+    for (a, ca), (b, cb) in zip(stops, stops[1:]):
+        if f <= b: t = (f - a) / (b - a); return tuple(ca[i] + (cb[i] - ca[i]) * t for i in range(3))
+    return stops[-1][1]
+
+def colour_other(data, name):
+    from PIL import Image
+    im = Image.open(io.BytesIO(data)); mode = im.mode; im = im.convert('RGBA'); w, h = im.size; px = im.load()
+    pts = [px[x, y] for x in range(0, w, max(1, w // 12)) for y in range(0, h, max(1, h // 12)) if px[x, y][3] > 40]
+    if not pts or any(abs(p[0] - p[1]) > 12 or abs(p[1] - p[2]) > 12 for p in pts): return None
+    if name in STARS and w > 60:
+        for x in range(w):
+            c = star_rgb(x / max(1, w - 1))
+            for y in range(h):
+                v = px[x, y][0] / 255; px[x, y] = tuple(round(255 * min(1, ch * (.35 + .75 * v))) for ch in c) + (px[x, y][3],)
+    else:
+        L = sum(p[0] for p in pts) / len(pts) / 255
+        hue = 4 if L < .36 else 211 if L < .56 else 172 if L < .76 else 38
+        for x in range(w):
+            for y in range(h):
+                q = px[x, y]
+                if q[3] == 0: continue
+                l = q[0] / 255
+                if l > .97 or l < .04: continue  # pure white highlights and black stay
+                rr, gg, bb = colorsys.hls_to_rgb(hue / 360, l, .62 if l < .85 else .75)
+                px[x, y] = (round(rr * 255), round(gg * 255), round(bb * 255), q[3])
+    out = io.BytesIO(); im.save(out, 'PNG'); return out.getvalue()
+
+def others():
+    n = 0
+    for f in glob.glob(os.path.join(FIG, 'tikz-*.svg')) + glob.glob(os.path.join(FIG, 'bk-*.svg')):
+        name = os.path.basename(f)[5:-4] if os.path.basename(f).startswith('tikz-') else os.path.basename(f)[:-4]
+        t = open(f, encoding='utf-8').read()
+        def img(m):
+            new = colour_other(base64.b64decode(re.sub(r'\s', '', m.group(2))), name)
+            return 'href="data:image/png;base64,' + base64.b64encode(new).decode() if new else m.group(0)
+        t2 = re.sub(r'(href="data:image/(?:png|jpeg);base64,)\s*([A-Za-z0-9+/=\s]+)', img, t)
+        if t2 != t: open(f, 'w', encoding='utf-8').write(t2); n += 1
+    print(n, 'diagrams with shaded pictures coloured')
+
 if __name__ == '__main__':
     run()
     spectra()
+    others()
