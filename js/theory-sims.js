@@ -522,7 +522,7 @@ const MAP=[
 const match=t=>{for(const[re,id,pre]of MAP)if(re.test(t))return[id,pre];return null};
 /* each experiment appears once in the whole theory: at the first diagram whose heading fits it, else the first whose lesson does */
 let plan=null;
-function getPlan(){return plan||(plan=fetch('physics/theory.json?v=20261217g').then(r=>r.json()).then(j=>{const Ls=j.lessons||j,dp=new DOMParser(),slots=[];
+function getPlan(){return plan||(plan=fetch('physics/theory.json?v=20261217i').then(r=>r.json()).then(j=>{const Ls=j.lessons||j,dp=new DOMParser(),slots=[];
   Ls.forEach((l,li)=>{const doc=dp.parseFromString('<div>'+l.html+'</div>','text/html');let head='',fi=0;doc.querySelectorAll('h4.mq-h,h3,.mq-img').forEach(c=>{if(c.matches('h4.mq-h,h3')){head=c.textContent.trim();return}if(!/tikz-/.test(c.innerHTML))return;slots.push({k:li+':'+(fi++),head,title:l.title||''})})});
   const got=new Set(),out=new Map();for(const pass of[0,1])for(const sl of slots){if(out.has(sl.k))continue;const m=match(pass?sl.title:sl.head);if(!m||got.has(m[0]))continue;got.add(m[0]);out.set(sl.k,m)}return out}))}
 
