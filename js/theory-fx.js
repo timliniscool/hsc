@@ -29,9 +29,14 @@ function scene(cv,kind){
       for(let k=1;k<pts.length;k++){ctx.globalAlpha=.25+.75*(pts[k][2]-.6);line([pts[k-1],pts[k]],A,2)}ctx.globalAlpha=1;const e=pts[pts.length-1];ball(e,5,'#fff',RED)},
     m7(){const ry=-.7+Math.sin(t*.3)*.25,rx=-.3,E=[],B=[];for(let k=0;k<=120;k++){const x=(k/120-.5)*200,ph=x*.07-t*3;E.push(P(x,Math.sin(ph)*-38,0,ry,rx));B.push(P(x,0,Math.sin(ph)*38,ry,rx))}
       line([P(-100,0,0,ry,rx),P(100,0,0,ry,rx)],INK,1);line(E,A,2.4);line(B,RED,2.4)},
-    m8(){const ry=t*.3,rx=-.2;ball(P(0,0,0,ry,rx),11,'#ffd7c2','#c2410c');
-      [[0,1],[1.05,1.4],[-1.05,.8]].forEach(([inc,sp],i)=>{const o=[];const pt=a=>{const x=Math.cos(a)*70,z=Math.sin(a)*30;return P(x,z*Math.sin(inc),z*Math.cos(inc),ry+i*.5,rx)};
-        for(let a=0;a<=6.3;a+=.1)o.push(pt(a));line(o,INK,1);const e=pt(t*sp*1.6+i*2);ball(e,4.5*e[2],'#fff',A)})},
+    /* a free electron's wave function travelling in 3D: Re(psi) up, Im(psi) out of the page, so psi turns as a helix
+       inside its |psi| envelope; the packet moves along x and spreads as it goes (dispersion) */
+    m8(){const ry=-.55+Math.sin(t*.25)*.2,rx=-.32,T=(t*.16)%1,c=-110+T*220,sg=18+T*16,k=.32,am=40*Math.sqrt(18/sg),N=200,H=[],U=[],D=[];
+      line([P(-120,0,0,ry,rx),P(120,0,0,ry,rx)],INK,1);
+      for(let n=0;n<=N;n++){const x=-120+240*n/N,e=am*Math.exp(-((x-c)*(x-c))/(2*sg*sg)),ph=k*x-t*4-((x-c)*(x-c))*T*.004;
+        H.push(P(x,-e*Math.cos(ph),e*Math.sin(ph),ry,rx));U.push(P(x,-e,0,ry,rx));D.push(P(x,e,0,ry,rx))}
+      ctx.globalAlpha=.4;line(U,INK,1);line(D,INK,1);ctx.globalAlpha=1;
+      for(let n=1;n<H.length;n++){ctx.globalAlpha=Math.max(.15,Math.min(1,.2+1.4*(H[n][2]-.75)));line([H[n-1],H[n]],A,2.2)}ctx.globalAlpha=1},
     ws(){const L=78,a=Math.sin(t*1.6)*.7,px=W/2,py=14,bx=px+Math.sin(a)*L,by=py+Math.cos(a)*L;
       ctx.globalAlpha=.25;for(let k=1;k<10;k++){const b=Math.sin((t-k*.05)*1.6)*.7;ctx.beginPath();ctx.arc(px+Math.sin(b)*L,py+Math.cos(b)*L,9,0,7);ctx.fillStyle=A;ctx.fill()}ctx.globalAlpha=1;
       line([[px-24,py],[px+24,py]],INK,2);line([[px,py],[bx,by]],INK,1.4);ball([bx,by],10,'#fff',A)}
@@ -81,7 +86,7 @@ function write(el){
 }
 
 /* ---------- a lesson, once it's drawn ---------- */
-const toolsP=new Promise(ok=>{const sc=document.createElement('script');sc.src='js/theory-tools.js?v=20261217b';sc.onload=ok;document.head.appendChild(sc)});
+const toolsP=new Promise(ok=>{const sc=document.createElement('script');sc.src='js/theory-tools.js?v=20261217g';sc.onload=ok;document.head.appendChild(sc)});
 function lesson(d){
   const b=d.querySelector('.mx-body');if(!b||b.dataset.thfx)return;b.dataset.thfx=1;const li=d.dataset.l;
   toolsP.then(()=>self.TheoryTools.enhance(b,li));
@@ -116,7 +121,7 @@ function lesson(d){
       img.addEventListener('pointerleave',()=>{if(dr)return;rx=ry=0;img.style.transform=''})}});
   if(FX){let sec=[];[...b.children].forEach(c=>{if(c.classList.contains('th-toc'))return;if(c.matches('h4.mq-h'))sec=[];if(c.classList.contains('in')||/tikz-/.test(c.innerHTML.slice(0,400))){c.classList.add('in');return}sec.push(c);c._sec=sec;io.observe(c)});
     // experiments: a live simulation beside every diagram on a concept (computers only)
-    if(/^#physics/.test(location.hash))(self.TheorySims?Promise.resolve():new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='js/theory-sims.js?v=20261217b';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)})).then(()=>self.TheorySims.attach(b,+li)).catch(()=>{});
+    if(/^#physics/.test(location.hash))(self.TheorySims?Promise.resolve():new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='js/theory-sims.js?v=20261217g';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)})).then(()=>self.TheorySims.attach(b,+li)).catch(()=>{});
     b.querySelectorAll('img[src*="tikz-"]').forEach(i=>{if(!MAPRE.test(i.getAttribute('src')))inline(i)});
     const inD=derivs(b);scrub()}
 }

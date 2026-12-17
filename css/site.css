@@ -564,8 +564,8 @@ mark.th-hl{color:inherit;border-radius:3px;padding:0 1px;cursor:pointer}mark.c1{
 @media (max-width:560px){.updbar{flex-wrap:wrap;bottom:12px}.updbar span{flex-basis:100%}}
 body.reduce .updbar{transition:none}
 /* margin notes ("(sidebar)" in the original): in the right margin on wide screens, in the text on phones */
-@media (min-width:900px){.qb-root .mx-body>.mq-side{float:right;clear:right;width:min(40%,290px);margin:4px 0 16px 24px;font-size:.93em}
-  .qb-root .mx-body>:is(.sim,.sim-orig,table,.th-tab,h3,h4,.th-deck){clear:right}.qb-root .mx-body::after{content:"";display:block;clear:both}}
+@media (min-width:900px){.qb-root .mx-body>.mq-side.mq-oldfloat{float:right}
+  .qb-root .mx-body::after{content:"";display:block;clear:both}}
 /* interactive concept maps and flowcharts (js/theory-maps.js) */
 .qb-root .mx-body .tm,.tm.full{margin:18px 0 10px;border-radius:16px;background:var(--surface);box-shadow:0 0 0 1px var(--line),0 10px 30px -18px rgba(15,40,80,.3);overflow:hidden;clear:both}
 .tm-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;padding:10px 12px;border-bottom:1px solid var(--line);font:500 13px/1.35 var(--sans);color:var(--muted)}
@@ -606,10 +606,28 @@ html.tm-lock,html.tm-lock body{overflow:hidden}
 body.reduce .tm-n,body.reduce .tm-svg path{transition:none}
 @media (max-width:600px){.tm-hint{font-size:12px}.tm.full{inset:0;border-radius:0}}
 .tm-svg marker path{fill:var(--ink-2)}
-@media (min-width:900px){.qb-root .mx-body>.mq-side{padding-right:14px!important}.qb-root .mx-body>.mq-side .mq-tag{display:block;margin-bottom:4px;padding-right:72px}}
+
 /* spectra keep their real colours in dark mode: no inversion, on a light card */
 :root.dark .th-svg.th-spec svg,:root.dark .th-svg.th-spec.drawn svg{filter:none}
 :root.dark .th-svg.th-spec,:root.dark .qb-root .mx-les>.mx-body .mq-img:has(img[src*="tikz-t196_"],img[src*="tikz-t205_0"],img[src*="tikz-t207_02"],img[src*="tikz-t199_04"],img[src*="tikz-t197_08"],img[src*="tikz-t204_05"]){background:#fbfbfd;border-radius:14px;padding:12px}
 :root.dark .qb-root .mx-les>.mx-body .mq-img img:is([src*="tikz-t196_"],[src*="tikz-t205_0"],[src*="tikz-t207_02"],[src*="tikz-t199_04"],[src*="tikz-t197_08"],[src*="tikz-t204_05"]){filter:none}
 /* photographs are in colour now: shown as they are in dark mode */
 :root.dark .qb-root .mx-les>.mx-body .mq-img img[src$=".jpg"]{filter:none}
+
+/* margin notes: when the lesson is wide enough, a gutter is kept on the right and each note sits in it beside the text
+   it belongs to; the text keeps its full width. Narrower than that, the notes sit in the text as normal callouts */
+.qb-root .mx-les{container-type:inline-size}
+@container (min-width:860px){
+.qb-root .mx-les[open]>.mx-body:has(>.mq-side){padding-right:282px;max-width:calc(78ch + 250px)}
+.qb-root .mx-les>.mx-body>.mq-side.mq-side{float:right;clear:right;width:226px;margin:2px -250px 14px 24px;font-size:.88em;line-height:1.5}
+.qb-root .mx-body>.mq-side .mq-tag{display:block;margin-bottom:3px}
+.qb-root .mx-body>.mq-side .gotit,.qb-root .mx-body>.mq-side .th-got{transform:scale(.9);transform-origin:top right}
+.qb-root .mx-body>.mq-side ol,.qb-root .mx-body>.mq-side ul{padding-left:1.1em;margin:4px 0}
+}
+@container (min-width:860px){.qb-root .mx-body .tm{clear:none}}
+
+@media (min-width:1280px){
+.qb-root .mx-les[open]>.mx-body.has-side{grid-template-columns:minmax(0,66ch) 230px 200px;column-gap:30px;padding-right:32px;max-width:none}
+.qb-root .mx-les[open]>.mx-body.has-side>.th-toc{grid-column:3!important}
+.qb-root .mx-les[open]>.mx-body.has-side>.mq-side.mq-side{grid-column:2;float:none;width:auto;margin:2px 0 14px;align-self:start}
+.qb-root .mx-les[open]>.mx-body.has-side::after{display:none}}

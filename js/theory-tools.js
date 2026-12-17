@@ -122,8 +122,12 @@ function doneBtn(b,li){const w=D.createElement('div');w.className='th-ldone-b in
   w.addEventListener('click',()=>{const S=done();S.has(li)?S.delete(li):S.add(li);ls.set(DK,[...S]);set();marks()});b.appendChild(w)}
 
 /* concept maps and flowcharts: drawn large and interactive by theory-maps.js */
+/* margin notes on wide screens: the lesson is a grid (text, notes, contents), so each note is given the row of the
+   paragraph it follows and runs down beside the next few; two notes in a row stack instead of overlapping */
+function sideRows(b){if(!b.querySelector(':scope>.mq-side'))return;b.classList.add('has-side');let r=1,free=1;
+  [...b.children].forEach(x=>{if(x.classList.contains('th-toc'))return;if(x.classList.contains('mq-side')){const st=Math.max(r>1?r-1:1,free);x.style.gridRow=st+' / span 4';free=st+4}else x.style.gridRow=String(r++)})}
 let mapsP=null;function maps(b){if(!b.querySelector('img[src*="tikz-t190_1"],img[src*="tikz-t191_0"],img[src*="tikz-t191_1"],img[src*="tikz-t192_1"],img[src*="tikz-t210_04"]'))return;
-  mapsP=mapsP||new Promise((ok,no)=>{const s=D.createElement('script');s.src='js/theory-maps.js?v=20261217b';s.onload=ok;s.onerror=no;D.head.appendChild(s)});mapsP.then(()=>self.TheoryMaps.attach(b)).catch(()=>{})}
-self.TheoryTools={marks,enhance(b,li){li=String(li);b.querySelectorAll('.katex-display').forEach(k=>{if(!k.closest('.sim'))inspector(k)});highlighter(b,li);tables(b);deck(b,li);doneBtn(b,li);formulas(b);sync();maps(b)}};
+  mapsP=mapsP||new Promise((ok,no)=>{const s=D.createElement('script');s.src='js/theory-maps.js?v=20261217g';s.onload=ok;s.onerror=no;D.head.appendChild(s)});mapsP.then(()=>self.TheoryMaps.attach(b)).catch(()=>{})}
+self.TheoryTools={marks,enhance(b,li){li=String(li);b.querySelectorAll('.katex-display').forEach(k=>{if(!k.closest('.sim'))inspector(k)});highlighter(b,li);tables(b);sideRows(b);deck(b,li);doneBtn(b,li);formulas(b);sync();maps(b)}};
 marks();
 })();
