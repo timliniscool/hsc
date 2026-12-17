@@ -138,6 +138,7 @@ body.dark .mx-oos{color:#fda29b;background:rgba(240,68,56,.16);border-color:rgba
 .mx-chip[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent-line);color:var(--accent-ink)}
 .mx-chip.alone{border-style:dashed}.mx-chip.alone[aria-pressed="true"]{border-style:solid}
 .mx-chips-sep{flex:1}
+.mx-srcsel select{height:30px;max-width:min(260px,70vw);padding:0 28px 0 12px;border-radius:999px;border:1px solid var(--line-2);background:var(--surface);color:var(--ink,inherit);font:500 .8125rem var(--sans);cursor:pointer;text-overflow:ellipsis}
 .mx-srcchip{padding-left:10px}.mx-srcchip::before{content:"";display:inline-block;width:7px;height:7px;margin-right:7px;border-radius:50%;background:currentColor;opacity:.35;vertical-align:1px}
 .mx-srcchip[aria-pressed="true"]::before{opacity:1}
 #mathsRoot.mx-nosrc .mx-src,#mathsRoot.mx-nosrc .mx-cat{display:none}

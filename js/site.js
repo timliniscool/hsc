@@ -14,7 +14,7 @@ const SUBJECTS=[
     lede:n=>n+' questions from HSC papers, school trials and textbooks: Advanced, Extension 1 and Extension 2, with H3 and the Integration Bee. Choose topics and a difficulty, then generate a set.',cfg:{hash:'maths'}},
   {id:'physics',name:'Physics',icon:'i-physics',live:true,nav:['practice','theory','flagged','ticked'],
     lede:n=>n+' questions from HSC papers, trials and Cognito, with marks and worked solutions, and Cognito’s theory lesson by lesson. Choose modules and topics, then generate a set.',
-    cfg:{hash:'physics',key:'.phys2',name:'Physics',dir:'physics/',files:['bank-phys.json'],theory:'theory.json?v=20261217i',cog:true,hello:'modules and dot points',courseTitle:'Modules',
+    cfg:{hash:'physics',key:'.phys2',name:'Physics',dir:'physics/',files:['bank-phys.json'],theory:'theory.json?v=20261217j',cog:true,hello:'modules and dot points',courseTitle:'Modules',
       order:['m1','m2','m3','m4','m5','m6','m7','m8','ws','old'],defaultC:['m5','m6','m7','m8'],
       course:{m1:'Module 1: Kinematics',m2:'Module 2: Dynamics',m3:'Module 3: Waves and Thermodynamics',m4:'Module 4: Electricity and Magnetism',m5:'Module 5: Advanced Mechanics',m6:'Module 6: Electromagnetism',m7:'Module 7: The Nature of Light',m8:'Module 8: From the Universe to the Atom',ws:'Working Scientifically',old:'Former syllabus'},
       short:{m1:'Mod 1',m2:'Mod 2',m3:'Mod 3',m4:'Mod 4',m5:'Mod 5',m6:'Mod 6',m7:'Mod 7',m8:'Mod 8',ws:'WS',old:'Former syllabus'},
@@ -54,7 +54,7 @@ function show(){
     shown=v;if(s.live)mount(s);
   }
   const lb=LABEL[sub]?LABEL[sub]+' · ':'';
-  const th=s.live&&sub==='theory';if(th&&!self.__thfx){self.__thfx=1;lazyScript('js/theory-fx.js?v=20261217i').catch(()=>{self.__thfx=0})}document.body.classList.toggle('on-theory',th);document.querySelector('#vMaths .phead h1').textContent=th?'Theory':'Question bank';
+  const th=s.live&&sub==='theory';if(th&&!self.__thfx){self.__thfx=1;lazyScript('js/theory-fx.js?v=20261217j').catch(()=>{self.__thfx=0})}document.body.classList.toggle('on-theory',th);document.querySelector('#vMaths .phead h1').textContent=th?'Theory':'Question bank';
 
   document.title=s.live?lb+s.name+' · HSC Question Bank':s.name+' (coming soon) · HSC Question Bank';
   if(!s.live){$('soonH').textContent=s.name;$('soonIc').setAttribute('href','#'+s.icon)}
@@ -154,7 +154,7 @@ function glide(){
   })}
 
 /* ---------- start ---------- */
-engine=Promise.all([lazyStyle('css/maths.css?v=20261217i'),lazyScript(['js/maths/select.js?v=20261217i','js/maths/maths.js?v=20261217i'])]);
+engine=Promise.all([lazyStyle('css/maths.css?v=20261217j'),lazyScript(['js/maths/select.js?v=20261217j','js/maths/maths.js?v=20261217j'])]);
 show();
 
 /* the skip link: focus the main column without changing the address (the hash is the route). main is focusable only
