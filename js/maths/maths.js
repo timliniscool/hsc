@@ -54,9 +54,23 @@ function setMark(id,bit,v){
 }
 
 /* ---------- the selection ---------- */
-const passes=(q,skip)=>!(hideCog&&q.cog)&&M.passes(q,pick,skip,done);
+/* the source dropdown: only for the Integration Bee and for Extension 1 and 2 (not Advanced, not the other subjects).
+   An Integration Bee source is grouped by the part before its first comma (one entry for a contest's rounds). */
+const SRCK='hscqb.srcsel'+KEY;let srcSel=(()=>{try{return localStorage.getItem(SRCK)||''}catch(_){return''}})();
+const srcOf=q=>q.course==='ib'?String(q.source||'').split(',')[0].trim():(q.source||'');
+const srcOn=()=>!KEY&&(M.alone(pick)==='ib'||!M.alone(pick)&&pick.c.length>0&&pick.c.every(c=>c==='mx1'||c==='mx2'));
+const srcPass=q=>!srcSel||!srcOn()||srcOf(q)===srcSel;
+const passes=(q,skip)=>!(hideCog&&q.cog)&&srcPass(q)&&M.passes(q,pick,skip,done);
 const pool=()=>Q.filter(q=>passes(q));
-const draw=n=>M.mix(pool(),pick,n); // a balanced mix of shapes (select.js)
+/* a balanced mix of shapes (select.js). Never repeats what is on screen now: the questions just shown are left out,
+   and only come back to fill the count when too few others are left (or when the selection has one question only). */
+function draw(n){
+  const all=pool(),prev=new Set(set.map(q=>q.id)),fresh=all.filter(q=>!prev.has(q.id));
+  if(!fresh.length)return M.mix(all,pick,n);
+  const out=M.mix(fresh,pick,n);
+  if(out.length<n)out.push(...M.mix(all.filter(q=>prev.has(q.id)),pick,n-out.length));
+  return out;
+}
 function counts(skip,keyOf){const m=new Map();for(const q of Q){if(!passes(q,skip))continue;const k=keyOf(q);if(k!=null)m.set(k,(m.get(k)||0)+1)}return m}
 const allCourses=()=>HSC.filter(c=>Q.some(q=>q.course===c));
 const aloneCourses=()=>M.ALONE.filter(c=>Q.some(q=>q.course===c));
@@ -204,10 +218,16 @@ function chipsHtml(){
   const on=c=>a?a===c:!M.ALONE.includes(c)&&(!pick.c.length||pick.c.includes(c));
   const one=hsc.length+al.length<2,grp=CFG.chips,eff=pick.c.length?pick.c:hsc;
   return '<div class="mx-chips" role="group" aria-label="Course">'+(CFG.topicChips?CFG.topicChips.map(g=>{const k=HSC[0]+'|'+g.t;return `<button type="button" class="mx-chip" data-tch="${esc(k)}" aria-pressed="${!pick.t||pick.t.includes(k)}">${esc(g.l)}</button>`}).join(''):'')+(grp?grp.map(g=>`<button type="button" class="mx-chip" data-grp="${g.k}" aria-pressed="${g.c.every(c=>eff.includes(c))}">${esc(g.l)}</button>`).join(''):'')+(grp||one?[]:hsc.concat(al)).map(c=>`<button type="button" class="mx-chip${M.ALONE.includes(c)?' alone':''}" data-chip="${c}" aria-pressed="${on(c)}">${esc(SHORT[c]||COURSE[c])}</button>`).join('')+
-    `<span class="mx-chips-sep"></span>${CFG.cog?`<button type="button" class="mx-chip mx-srcchip" id="mxCog" aria-pressed="${hideCog}" title="For students who’ve seen Cognito’s questions">Hide Cognito</button>`:''}<button type="button" class="mx-chip mx-srcchip" id="mxSrc" aria-pressed="${showSrc}">Show source</button></div>`;
+    `<span class="mx-chips-sep"></span>${srcHtml()}${CFG.cog?`<button type="button" class="mx-chip mx-srcchip" id="mxCog" aria-pressed="${hideCog}" title="For students who’ve seen Cognito’s questions">Hide Cognito</button>`:''}<button type="button" class="mx-chip mx-srcchip" id="mxSrc" aria-pressed="${showSrc}">Show source</button></div>`;
+}
+function srcHtml(){
+  if(!srcOn())return'';
+  const m=new Map();for(const q of Q)if(!(hideCog&&q.cog)&&M.passes(q,pick,'',null)){const k=srcOf(q);if(k)m.set(k,(m.get(k)||0)+1)}
+  const a=[...m].sort((x,y)=>y[1]-x[1]||x[0].localeCompare(y[0]));if(srcSel&&!m.has(srcSel))srcSel='';
+  return `<label class="mx-srcsel"><span class="sr">Source</span><select id="mxSrcSel"><option value="">All sources</option>${a.map(([k,n])=>`<option value="${esc(k)}"${k===srcSel?' selected':''}>${esc(k)} (${n})</option>`).join('')}</select></label>`;
 }
 function progressHtml(){
-  let all=0,ticked=0;for(const q of Q)if(!(hideCog&&q.cog)&&M.passes(q,pick,'',null)){all++;if(done(q.id))ticked++}
+  let all=0,ticked=0;for(const q of Q)if(!(hideCog&&q.cog)&&srcPass(q)&&M.passes(q,pick,'',null)){all++;if(done(q.id))ticked++}
   const r=all?ticked/all:0;
   return `<div class="mx-prog"><div class="mx-bar" role="progressbar" aria-label="Ticked off in this selection" aria-valuemin="0" aria-valuemax="${all}" aria-valuenow="${ticked}"><span style="transform:scaleX(${r.toFixed(4)})"></span></div>`+
     `<span class="mx-prog-l">${ticked} of ${all} ticked off</span></div>`;
@@ -331,7 +351,8 @@ function onClick(e){
 // checkboxes in the dropdowns ([] = all for courses and levels; never none)
 function toggleIn(list,all,v){const cur=list.length?list.slice():all.slice(),i=cur.indexOf(v);if(i>=0)cur.splice(i,1);else cur.push(v);return !cur.length?list:cur.length===all.length?[]:cur}
 function onChange(e){
-  const i=e.target;if(i.type!=='checkbox')return;
+  const i=e.target;if(i.id==='mxSrcSel'){srcSel=i.value;try{srcSel?localStorage.setItem(SRCK,srcSel):localStorage.removeItem(SRCK)}catch(_){}redraw();return}
+  if(i.type!=='checkbox')return;
   if(i.dataset.cc){const c=M.alone(pick)?[i.dataset.cc]:toggleIn(pick.c,allCourses(),i.dataset.cc);M.setCourses(pick,c)}
   else if(i.dataset.cx){M.setCourses(pick,i.checked?[i.dataset.cx]:[])}
   else if(i.dataset.ll){pick.l=toggleIn(pick.l,[1,2,3,4,5,6],+i.dataset.ll)}

@@ -86,7 +86,7 @@ function write(el){
 }
 
 /* ---------- a lesson, once it's drawn ---------- */
-const toolsP=new Promise(ok=>{const sc=document.createElement('script');sc.src='js/theory-tools.js?v=20261217i';sc.onload=ok;document.head.appendChild(sc)});
+const toolsP=new Promise(ok=>{const sc=document.createElement('script');sc.src='js/theory-tools.js?v=20261217j';sc.onload=ok;document.head.appendChild(sc)});
 function lesson(d){
   const b=d.querySelector('.mx-body');if(!b||b.dataset.thfx)return;b.dataset.thfx=1;const li=d.dataset.l;
   toolsP.then(()=>self.TheoryTools.enhance(b,li));
@@ -121,7 +121,7 @@ function lesson(d){
       img.addEventListener('pointerleave',()=>{if(dr)return;rx=ry=0;img.style.transform=''})}});
   if(FX){let sec=[];[...b.children].forEach(c=>{if(c.classList.contains('th-toc'))return;if(c.matches('h4.mq-h'))sec=[];if(c.classList.contains('in')||/tikz-/.test(c.innerHTML.slice(0,400))){c.classList.add('in');return}sec.push(c);c._sec=sec;io.observe(c)});
     // experiments: a live simulation beside every diagram on a concept (computers only)
-    if(/^#physics/.test(location.hash))(self.TheorySims?Promise.resolve():new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='js/theory-sims.js?v=20261217i';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)})).then(()=>self.TheorySims.attach(b,+li)).catch(()=>{});
+    if(/^#physics/.test(location.hash))(self.TheorySims?Promise.resolve():new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='js/theory-sims.js?v=20261217j';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)})).then(()=>self.TheorySims.attach(b,+li)).catch(()=>{});
     b.querySelectorAll('img[src*="tikz-"]').forEach(i=>{if(!MAPRE.test(i.getAttribute('src')))inline(i)});
     const inD=derivs(b);scrub()}
 }
