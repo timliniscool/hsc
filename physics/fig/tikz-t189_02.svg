@@ -14,7 +14,7 @@
 <path transform="matrix(0,-1,-1,-0,77.2372,15.667757)" stroke-width="1.19553" stroke-linecap="round" stroke-miterlimit="10" stroke-linejoin="miter" fill="none" stroke="#1f5fa8" d="M5.66776 0 1.93039 1.42111 3.18628 0 1.93039-1.42111Z"/>
 <use data-text="&#x20d7;" xlink:href="#font_2_65" transform="matrix(9.96264,0,0,-9.96264,89.08772,14.112976)" fill="#1f5fa8"/>
 <use data-text="A" xlink:href="#font_2_19" transform="matrix(9.96264,0,0,-9.96264,87.22487,16.631318)" fill="#1f5fa8"/>
-<path transform="matrix(1,0,0,-1,-.98646548,-1.3705139)" stroke-width=".3985" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#5d6d7e" d="M78.22366-64.60043H87.01283V-72.5107"/>
-<path transform="matrix(1,0,0,-1,-.98646548,-1.3705139)" stroke-width=".79701" stroke-linecap="round" stroke-dasharray="2.98883,2.98883" stroke-linejoin="round" fill="none" stroke="#5d6d7e" d="M90.08905-72.5107H107.66739"/>
+<path transform="matrix(1,0,0,-1,-.98646548,-1.3705139)" stroke-width=".3985" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#1d67b5" d="M78.22366-64.60043H87.01283V-72.5107"/>
+<path transform="matrix(1,0,0,-1,-.98646548,-1.3705139)" stroke-width=".79701" stroke-linecap="round" stroke-dasharray="2.98883,2.98883" stroke-linejoin="round" fill="none" stroke="#1d67b5" d="M90.08905-72.5107H107.66739"/>
 </g>
 </svg>

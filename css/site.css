@@ -607,3 +607,7 @@ body.reduce .tm-n,body.reduce .tm-svg path{transition:none}
 @media (max-width:600px){.tm-hint{font-size:12px}.tm.full{inset:0;border-radius:0}}
 .tm-svg marker path{fill:var(--ink-2)}
 @media (min-width:900px){.qb-root .mx-body>.mq-side{padding-right:14px!important}.qb-root .mx-body>.mq-side .mq-tag{display:block;margin-bottom:4px;padding-right:72px}}
+/* spectra keep their real colours in dark mode: no inversion, on a light card */
+:root.dark .th-svg.th-spec svg,:root.dark .th-svg.th-spec.drawn svg{filter:none}
+:root.dark .th-svg.th-spec,:root.dark .qb-root .mx-les>.mx-body .mq-img:has(img[src*="tikz-t196_"],img[src*="tikz-t205_0"],img[src*="tikz-t207_02"],img[src*="tikz-t199_04"],img[src*="tikz-t197_08"]){background:#fbfbfd;border-radius:14px;padding:12px}
+:root.dark .qb-root .mx-les>.mx-body .mq-img img:is([src*="tikz-t196_"],[src*="tikz-t205_0"],[src*="tikz-t207_02"],[src*="tikz-t199_04"],[src*="tikz-t197_08"]){filter:none}

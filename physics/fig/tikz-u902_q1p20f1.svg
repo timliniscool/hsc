@@ -23,7 +23,7 @@
 <path transform="matrix(1,0,0,-1,.9970093,6.0162355)" stroke-width=".79698" stroke-linecap="butt" stroke-miterlimit="10" stroke-linejoin="miter" fill="none" stroke="#5388dd" d="M138.83116-52.78108 158.76219-69.5111"/>
 <path transform="matrix(1,0,0,-1,.9970093,6.0162355)" d="M162.2352-72.4261C161.8972-71.9621 160.5262-69.7901 159.9012-68.1541L157.6232-70.86809C159.3422-71.20009 161.71921-72.17409 162.2352-72.4261" fill="#5388dd"/>
 <path transform="matrix(1,0,0,-1,.9970093,6.0162355)" stroke-width=".60999" stroke-linecap="butt" stroke-miterlimit="10" stroke-linejoin="miter" fill="none" stroke="#5388dd" d="M162.2352-72.4261C161.8972-71.9621 160.5262-69.7901 159.9012-68.1541L157.6232-70.86809C159.3422-71.20009 161.71921-72.17409 162.2352-72.4261"/>
-<path transform="matrix(1,0,0,-1,.9970093,6.0162355)" stroke-width=".39798" stroke-linecap="butt" stroke-dasharray="2.98901,2.98901" stroke-miterlimit="10" stroke-linejoin="miter" fill="none" stroke="#4f6469" d="M138.83116-52.78108H166.32822"/>
+<path transform="matrix(1,0,0,-1,.9970093,6.0162355)" stroke-width=".39798" stroke-linecap="butt" stroke-dasharray="2.98901,2.98901" stroke-miterlimit="10" stroke-linejoin="miter" fill="none" stroke="#195698" d="M138.83116-52.78108H166.32822"/>
 <use data-text="u" xlink:href="#font_2_36" transform="matrix(8.965996,0,0,-8.965996,61.94307,11.007271)" fill="#5388dd"/>
 <use data-text="x" xlink:href="#font_3_28" transform="matrix(5.977995,0,0,-5.977995,67.07208,13.222237)" fill="#5388dd"/>
 <use data-text="?" xlink:href="#font_4_25" transform="matrix(8.965996,0,0,-8.965996,21.514023,40.967294)" fill="#77dece"/>

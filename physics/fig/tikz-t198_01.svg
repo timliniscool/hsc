@@ -43,7 +43,7 @@
 <path transform="matrix(1,0,0,-1,10,10)" stroke-width=".79701" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#000000" d="M13.89125 0V-148.83496"/>
 <path transform="matrix(1,0,0,-1,10,10)" stroke-width=".79701" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#000000" d="M69.45631 0V-148.83496"/>
 <path transform="matrix(1,0,0,-1,10,10)" stroke-width=".79701" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#000000" d="M214.81847 0V-148.83496"/>
-<path transform="matrix(1,0,0,-1,10,10)" stroke-width=".3985" stroke-linecap="round" stroke-dasharray="2.98883,2.98883" stroke-linejoin="round" fill="none" stroke="#5d6d7e" d="M0-74.41748H214.81847"/>
+<path transform="matrix(1,0,0,-1,10,10)" stroke-width=".3985" stroke-linecap="round" stroke-dasharray="2.98883,2.98883" stroke-linejoin="round" fill="none" stroke="#1d67b5" d="M0-74.41748H214.81847"/>
 <path transform="matrix(1,0,0,-1,10,10)" stroke-width=".3985" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#000000" d="M13.89125-74.41748 69.45631-48.61942M13.89125-74.41748 69.45631-100.71165"/>
 <path transform="matrix(1,0,0,-1,10,10)" stroke-width=".3985" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#000000" d="M69.45631-48.61942H214.81847"/>
 <use data-text="D" xlink:href="#font_2_22" transform="matrix(9.96264,0,0,-9.96264,145.77858,53.289766)"/>

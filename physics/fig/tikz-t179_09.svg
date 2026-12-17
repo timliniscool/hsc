@@ -29,11 +29,11 @@
 <use data-text="0" xlink:href="#font_4_10" transform="matrix(10.909088,0,0,-10.909088,102.646579,14.880402)"/>
 <use data-text="&#x25e6;" xlink:href="#font_5_3" transform="matrix(7.970112,0,0,-7.970112,108.10739,10.376129)"/>
 <path transform="matrix(1,0,0,-1,78.03215,98.75229)" stroke-width=".79701" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#000000" d="M68.03217 0C68.03217 37.5736 37.5736 68.03217 0 68.03217-37.5736 68.03217-68.03217 37.5736-68.03217 0-68.03217-37.5736-37.5736-68.03217 0-68.03217 37.5736-68.03217 68.03217-37.5736 68.03217 0Z"/>
-<path transform="matrix(1,0,0,-1,78.03215,98.75229)" stroke-width="1.19553" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#5d6d7e" d="M17.60774 65.71375C41.08203 59.42398 59.42403 41.08199 65.71379 17.6077"/>
+<path transform="matrix(1,0,0,-1,78.03215,98.75229)" stroke-width="1.19553" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#1d67b5" d="M17.60774 65.71375C41.08203 59.42398 59.42403 41.08199 65.71379 17.6077"/>
 <path transform="matrix(1,0,0,-1,78.03215,98.75229)" stroke-width=".79701" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#000000" d="M0 0 17.60774 65.71375"/>
 <use data-text="r" xlink:href="#font_2_57" transform="matrix(9.96264,0,0,-9.96264,78.02998,68.04019)"/>
 <path transform="matrix(1,0,0,-1,78.03215,98.75229)" stroke-width=".79701" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#000000" d="M0 0 65.71375 17.60774"/>
-<use data-text="&#x03b8;" xlink:href="#font_2_4" transform="matrix(9.96264,0,0,-9.96264,94.59691,83.16997)" fill="#5d6d7e"/>
-<use data-text="&#x2113;" xlink:href="#font_2_42" transform="matrix(9.96264,0,0,-9.96264,124.242069,44.66803)" fill="#5d6d7e"/>
+<use data-text="&#x03b8;" xlink:href="#font_2_4" transform="matrix(9.96264,0,0,-9.96264,94.59691,83.16997)" fill="#1d67b5"/>
+<use data-text="&#x2113;" xlink:href="#font_2_42" transform="matrix(9.96264,0,0,-9.96264,124.242069,44.66803)" fill="#1d67b5"/>
 </g>
 </svg>

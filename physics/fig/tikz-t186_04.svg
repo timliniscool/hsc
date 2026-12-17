@@ -16,13 +16,13 @@
 <path transform="matrix(1,0,0,-1,207.29413,45.672578)" stroke-width=".79701" stroke-linecap="round" stroke-miterlimit="10" stroke-linejoin="miter" fill="none" stroke="#000000" d="M5.66826 0 1.28693 1.65607 2.73836 0 1.28693-1.65607Z"/>
 <path transform="matrix(1,0,0,-1,112.048679,28.664338)" stroke-width=".3985" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#000000" d="M-66.61517 0C-66.61517 3.91391-69.78795 7.08669-73.70186 7.08669-77.61577 7.08669-80.78854 3.91391-80.78854 0-80.78854-3.91391-77.61577-7.08669-73.70186-7.08669-69.78795-7.08669-66.61517-3.91391-66.61517 0Z"/>
 <path transform="matrix(1,0,0,-1,112.048679,28.664338)" stroke-width=".3985" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#000000" d="M80.78854 0C80.78854 3.91391 77.61577 7.08669 73.70186 7.08669 69.78795 7.08669 66.61517 3.91391 66.61517 0 66.61517-3.91391 69.78795-7.08669 73.70186-7.08669 77.61577-7.08669 80.78854-3.91391 80.78854 0Z"/>
-<use data-text="A" xlink:href="#font_2_35" transform="matrix(9.96264,0,0,-9.96264,16.918869,32.095857)" fill="#5d6d7e"/>
-<use data-text="B" xlink:href="#font_2_36" transform="matrix(9.96264,0,0,-9.96264,164.73805,32.095857)" fill="#5d6d7e"/>
+<use data-text="A" xlink:href="#font_2_35" transform="matrix(9.96264,0,0,-9.96264,16.918869,32.095857)" fill="#1d67b5"/>
+<use data-text="B" xlink:href="#font_2_36" transform="matrix(9.96264,0,0,-9.96264,164.73805,32.095857)" fill="#1d67b5"/>
 <path transform="matrix(1,0,0,-1,112.048679,28.664338)" stroke-width=".3985" stroke-linecap="round" stroke-dasharray="2.98883,2.98883" stroke-linejoin="round" fill="none" stroke="#000000" d="M-64.36935-11.33855H64.36935"/>
 <path transform="matrix(-1,-0,0,1,49.685869,40.002889)" d="M5.10188 0 .64343 1.67842 2.10616 0 .64343-1.67842Z"/>
 <path transform="matrix(-1,-0,0,1,49.685869,40.002889)" stroke-width=".3985" stroke-linecap="round" stroke-miterlimit="10" stroke-linejoin="miter" fill="none" stroke="#000000" d="M5.10188 0 .64343 1.67842 2.10616 0 .64343-1.67842Z"/>
 <path transform="matrix(1,0,0,-1,174.41149,40.002889)" d="M5.10188 0 .64343 1.67842 2.10616 0 .64343-1.67842Z"/>
 <path transform="matrix(1,0,0,-1,174.41149,40.002889)" stroke-width=".3985" stroke-linecap="round" stroke-miterlimit="10" stroke-linejoin="miter" fill="none" stroke="#000000" d="M5.10188 0 .64343 1.67842 2.10616 0 .64343-1.67842Z"/>
-<use data-text="d" xlink:href="#font_3_46" transform="matrix(9.96264,0,0,-9.96264,109.45593,50.756715)" fill="#5d6d7e"/>
+<use data-text="d" xlink:href="#font_3_46" transform="matrix(9.96264,0,0,-9.96264,109.45593,50.756715)" fill="#1d67b5"/>
 </g>
 </svg>

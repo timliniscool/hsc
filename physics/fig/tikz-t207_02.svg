@@ -27,19 +27,19 @@
 </defs>
 <g clip-path="url(#clip_1)">
 <path transform="matrix(1,0,0,-1,10,44.016054)" d="M0 0V34.01608H283.4681V0Z"/>
-<path transform="matrix(1,0,0,-1,10,44.016054)" d="M34.86644 0V34.01608H38.8354V0Z" fill="#737373"/>
+<path transform="matrix(1,0,0,-1,10,44.016054)" d="M34.86644 0V34.01608H38.8354V0Z" fill="#6b00d5"/>
 <use data-text="4" xlink:href="#font_2_17" transform="matrix(0,-7.970112,-7.970112,-0,49.41907,63.388666)"/>
 <use data-text="1" xlink:href="#font_2_14" transform="matrix(0,-7.970112,-7.970112,-0,49.41907,59.156534)"/>
 <use data-text="0" xlink:href="#font_2_13" transform="matrix(0,-7.970112,-7.970112,-0,49.41907,54.9244)"/>
-<path transform="matrix(1,0,0,-1,10,44.016054)" d="M60.37839 0V34.01608H64.34737V0Z" fill="#737373"/>
+<path transform="matrix(1,0,0,-1,10,44.016054)" d="M60.37839 0V34.01608H64.34737V0Z" fill="#0001ff"/>
 <use data-text="4" xlink:href="#font_2_17" transform="matrix(0,-7.970112,-7.970112,-0,74.93103,63.388666)"/>
 <use data-text="3" xlink:href="#font_2_16" transform="matrix(0,-7.970112,-7.970112,-0,74.93103,59.156534)"/>
 <use data-text="4" xlink:href="#font_2_17" transform="matrix(0,-7.970112,-7.970112,-0,74.93103,54.9244)"/>
-<path transform="matrix(1,0,0,-1,10,44.016054)" d="M102.8986 0V34.01608H106.86757V0Z" fill="#b2b3b2"/>
+<path transform="matrix(1,0,0,-1,10,44.016054)" d="M102.8986 0V34.01608H106.86757V0Z" fill="#00fff6"/>
 <use data-text="4" xlink:href="#font_2_17" transform="matrix(0,-7.970112,-7.970112,-0,117.45123,63.388666)"/>
 <use data-text="8" xlink:href="#font_2_21" transform="matrix(0,-7.970112,-7.970112,-0,117.45123,59.156534)"/>
 <use data-text="6" xlink:href="#font_2_19" transform="matrix(0,-7.970112,-7.970112,-0,117.45123,54.9244)"/>
-<path transform="matrix(1,0,0,-1,10,44.016054)" d="M241.79824 0V34.01608H245.7672V0Z" fill="#7f807f"/>
+<path transform="matrix(1,0,0,-1,10,44.016054)" d="M241.79824 0V34.01608H245.7672V0Z" fill="#ff0000"/>
 <use data-text="6" xlink:href="#font_2_19" transform="matrix(0,-7.970112,-7.970112,-0,256.35087,63.388666)"/>
 <use data-text="5" xlink:href="#font_2_18" transform="matrix(0,-7.970112,-7.970112,-0,256.35087,59.156534)"/>
 <use data-text="6" xlink:href="#font_2_19" transform="matrix(0,-7.970112,-7.970112,-0,256.35087,54.9244)"/>
