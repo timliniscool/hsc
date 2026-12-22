@@ -1,4 +1,4 @@
-/* Copied from RecallHSC by tools/music-copy.cjs: change it there, then run the tool. */
+/* From RecallHSC’s Music add-on, which moved here: this is the original now. */
 /* RecallHSC Music · Aural: sight-singing and melodic dictation (the "Aural" page, #aural).
    Four tabs:
      Sight-singing  a generated melody (js/aural/melody.js) engraved with Verovio; key, starting note and count-in on the

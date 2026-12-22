@@ -1,4 +1,4 @@
-/* Copied from RecallHSC by tools/music-copy.cjs: change it there, then run the tool. */
+/* From RecallHSC’s Music add-on, which moved here: this is the original now. */
 /* RecallHSC Music · Verovio worker. Loads the Verovio toolkit (LGPL-3.0, js/vendor/verovio/, WebAssembly) off the page's
    thread and answers {id, op, data, opts}:
      op 'mei'  MusicXML or MEI text -> Verovio's MEI (with an xml:id on every element)

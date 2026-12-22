@@ -1,4 +1,4 @@
-/* Copied from RecallHSC by tools/music-copy.cjs: change it there, then run the tool. */
+/* From RecallHSC’s Music add-on, which moved here: this is the original now. */
 /* RecallHSC Music · the writing pad for recalling a figure by hand.
    MusicPad.create(host, figure, {hint}) -> {hasInk, read(), snapshot(), undo(), clear(), setStrokes(), destroy()}
    The staves (with clefs, key and time, or lines only, or nothing, by hint level) are drawn underneath and the student

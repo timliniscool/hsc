@@ -1,8 +1,8 @@
 /* HSC Question Bank · anonymous visit counts (GoatCounter, the same site as RecallHSC's), with no cookies and no third-party
    script. One small request for each page opened (Physics, Quant …), once a visit, and a few events ("generate"). Nothing
    about the questions done or anything typed is sent.
-   Off on localhost, under automated browsers, with Do Not Track or Global Privacy Control, and when turned off in the
-   footer or in RecallHSC's settings (one switch for both). */
+   Off on localhost, under automated browsers, with Do Not Track or Global Privacy Control, and when turned off in
+   Settings here or in RecallHSC (one switch for both). */
 (function(){
 'use strict';
 const CODE='timliniscool',OPT='essayRecall2.noStats',off=()=>{try{return localStorage.getItem(OPT)==='1'}catch(_){return false}};
@@ -16,6 +16,6 @@ function hit(p,t,ev){
   try{if(!(navigator.sendBeacon&&navigator.sendBeacon(u)))fetch(u,{mode:'no-cors',keepalive:true,credentials:'omit'}).catch(()=>{})}catch(_){}
 }
 self.QBStats={page:(path,title)=>hit('/hsc/'+path,title),event:n=>hit('hsc-'+n,n,true)};
-const b=document.getElementById('stats'),show=()=>{b.textContent='Visit counts: '+(off()?'off':'on')};
-if(b){b.title='Anonymous visit counts with GoatCounter: no cookies, nothing about your work';show();b.onclick=()=>{try{off()?localStorage.removeItem(OPT):localStorage.setItem(OPT,'1')}catch(_){}show();if(self.toast)toast(off()?'Visit counts are off':'Anonymous visit counts are on')}}
+const b=document.getElementById('stats');
+if(b){b.checked=!off();b.onchange=()=>{try{b.checked?localStorage.removeItem(OPT):localStorage.setItem(OPT,'1')}catch(_){}}}
 })();

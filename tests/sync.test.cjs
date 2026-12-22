@@ -1,0 +1,18 @@
+// node tests/sync.test.cjs · two pretend devices and one account
+const C=require('../js/sync/core.js'),assert=require('assert');let now=1000,n=0;
+const dev=()=>({ls:{},sh:undefined}),acct={rows:{}};
+function sync(d,a=acct){now+=10;const L=C.collect(d.ls,d.sh,now,!d.sh),G=C.merge(L,a.rows);let up=0;for(const k of['marks','notes','aural'])if(G[k].up){a.rows[k]=JSON.parse(JSON.stringify(G[k].out));up++}
+  const W=C.writes(d.ls,G,L.shadow);for(const k in W.w)if(W.w[k]==null)delete d.ls[k];else d.ls[k]=W.w[k];d.sh=JSON.parse(JSON.stringify(W.shadow));return up+Object.keys(W.w).length}
+const mk=(d,id,s)=>{now+=5;const m=JSON.parse(d.ls['hscqb.marks']||'{}');m[id]=[s,now];d.ls['hscqb.marks']=JSON.stringify(m)},st=(d,id)=>(JSON.parse(d.ls['hscqb.marks']||'{}')[id]||[])[0];
+const t=(name,f)=>{acct.rows={};f();n++;console.log('ok',name)};
+t('ticks from two devices meet',()=>{const a=dev(),b=dev();mk(a,'q1',1);mk(b,'q2',2);sync(a);sync(b);sync(a);for(const d of[a,b]){assert.equal(st(d,'q1'),1);assert.equal(st(d,'q2'),2)}});
+t('a tick taken off stays off',()=>{const a=dev(),b=dev();mk(a,'q1',1);sync(a);sync(b);mk(b,'q1',0);sync(b);sync(a);assert.equal(st(a,'q1'),0)});
+t('an older device does not undo newer work',()=>{const a=dev(),b=dev();mk(a,'q1',1);sync(a);sync(b);mk(a,'q1',3);mk(b,'q1',2);sync(b);sync(a);sync(b);assert.equal(st(a,'q1'),2);assert.equal(st(b,'q1'),2)});
+t('syncing again changes nothing',()=>{const a=dev(),b=dev();mk(a,'q1',1);a.ls['hscqb.typed.x']='hi';a.ls['hscqb.lessondone']='["3","mu4"]';a.ls['essayRecall2.aural.hist']='[{"at":5,"m":"lib","pct":80}]';sync(a);sync(b);sync(a);sync(b);assert.equal(sync(a),0);assert.equal(sync(b),0);assert.deepEqual(JSON.parse(b.ls['hscqb.lessondone']).sort(),['3','mu4'])});
+t('an edited note reaches the other device, a cleared one clears',()=>{const a=dev(),b=dev();a.ls['hscqb.fill.1.2']='mass';sync(a);sync(b);assert.equal(b.ls['hscqb.fill.1.2'],'mass');b.ls['hscqb.fill.1.2']='weight';sync(b);sync(a);assert.equal(a.ls['hscqb.fill.1.2'],'weight');delete a.ls['hscqb.fill.1.2'];sync(a);sync(b);assert(!('hscqb.fill.1.2' in b.ls))});
+t('a lesson un-marked stays un-marked',()=>{const a=dev(),b=dev();a.ls['hscqb.lessondone']='["1","2"]';sync(a);sync(b);b.ls['hscqb.lessondone']='["2"]';sync(b);sync(a);assert.equal(a.ls['hscqb.lessondone'],'["2"]')});
+t('two answers typed before the first sync are both kept',()=>{const a=dev(),b=dev();a.ls['hscqb.typed.q']='My first answer';b.ls['hscqb.typed.q']='My other answer';sync(a);sync(b);sync(a);for(const d of[a,b]){assert(d.ls['hscqb.typed.q'].includes('first'));assert(d.ls['hscqb.typed.q'].includes('other'))}assert.equal(sync(b),0)});
+t('a new device never blanks the account',()=>{const a=dev(),b=dev();mk(a,'q1',1);a.ls['hscqb.typed.q']='text';sync(a);sync(b);sync(a);assert.equal(a.ls['hscqb.typed.q'],'text');assert.equal(b.ls['hscqb.typed.q'],'text')});
+t('aural scores add up, best is kept, cleared stays cleared',()=>{const a=dev(),b=dev(),H='essayRecall2.aural.hist',L='essayRecall2.aural.lib';a.ls[H]='[{"at":5,"m":"lib","pct":80}]';a.ls[L]='{"x":{"best":80,"att":1,"last":5}}';b.ls[H]='[{"at":7,"m":"sing","pct":60}]';b.ls[L]='{"x":{"best":60,"att":3,"last":7}}';sync(a);sync(b);sync(a);assert.equal(JSON.parse(a.ls[H]).length,2);assert.equal(JSON.parse(a.ls[L]).x.best,80);a.ls[H]='[]';sync(a);sync(b);assert.equal(JSON.parse(b.ls[H]).length,0);sync(a);assert.equal(JSON.parse(a.ls[H]).length,0)});
+t('damaged data in the account does no harm',()=>{const a=dev();mk(a,'q1',1);acct.rows={marks:{q9:'x'},notes:[],aural:{hist:'no',lib:5}};sync(a);assert.equal(st(a,'q1'),1)});
+console.log(n+' passed');

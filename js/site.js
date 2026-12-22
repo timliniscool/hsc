@@ -113,6 +113,7 @@ $('theme').onclick=ev=>{
 };
 matchMedia('(prefers-color-scheme:dark)').addEventListener('change',e=>{let t;try{t=localStorage.getItem('hscqb.theme')}catch(_){}if(!t){doc.classList.toggle('dark',e.matches);syncDark()}});
 
+self.setTheme=d=>{doc.classList.toggle('dark',d);syncDark()}; // Settings
 /* ---------- the header gains a line once the page scrolls ---------- */
 const onScroll=()=>body.classList.toggle('scrolled',scrollY>4);addEventListener('scroll',onScroll,{passive:true});onScroll();
 
@@ -123,6 +124,8 @@ const CMDS=[
   {l:'Share this page',d:'Copies its link',f:()=>shareLink(),i:'i-share'},
   {l:'English guide',d:'Opens in RecallHSC',h:'https://timliniscool.github.io/recallhsc/#guide',i:'i-guide'},
   {l:'Train the music reader on my writing',d:'Aural',f:()=>music().then(()=>MusicPage.train()),i:'i-music'},
+  {l:'Settings',d:'Theme, text size, data',f:()=>Settings.open('look'),i:'i-gear'},
+  {l:'Account and sync',d:'Settings',f:()=>Settings.open('sync'),i:'i-gear'},
   {l:'Back up my progress',d:'Saves a file',f:()=>$('bkSave').click(),i:'i-check'},
   {l:'Restore my progress',d:'From a backup file',f:()=>$('bkLoad').click(),i:'i-check'},
   {l:'Switch theme',d:'Light or dark',f:()=>$('theme').click(),i:'i-moon'},
@@ -153,7 +156,7 @@ $('cmdQ').addEventListener('keydown',e=>{
 });
 document.addEventListener('keydown',e=>{
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();$('cmdk').hidden?openCmd():closeCmd();return}
-  if(e.key==='Escape'&&side.classList.contains('open')){closeSide();$('openSide').focus()}
+  if(e.key==='Escape'&&$('setm').hidden&&side.classList.contains('open')){closeSide();$('openSide').focus()}
 },true);
 if(/Mac|iPhone|iPad/.test(navigator.platform))document.querySelectorAll('.k-ctrl').forEach(k=>k.textContent='⌘ K');
 

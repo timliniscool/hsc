@@ -1,4 +1,4 @@
-/* Copied from RecallHSC by tools/music-copy.cjs: change it there, then run the tool. */
+/* From RecallHSC’s Music add-on, which moved here: this is the original now. */
 /* RecallHSC Music · matcher: marks a recalled figure against the expected one.
    Both are figures in the same format (from tap entry, or from reading the student's handwriting). For each stave and
    bar, the two event lists are aligned left to right by dynamic programming (substitute / insert / delete), so one

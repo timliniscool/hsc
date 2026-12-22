@@ -1,4 +1,4 @@
-/* Copied from RecallHSC by tools/music-copy.cjs: change it there, then run the tool. */
+/* From RecallHSC’s Music add-on, which moved here: this is the original now. */
 /* RecallHSC Music · engraving with Verovio (www.verovio.org, LGPL-3.0; js/vendor/verovio/).
    Nothing loads with the page: the first figure that is shown starts a worker (js/music/vrv.worker.js) that loads the
    toolkit (~7.4 MB, ~2.4 MB compressed; cached by the service worker for offline use). Every engraving is cached by its

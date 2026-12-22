@@ -1,4 +1,4 @@
-/* Copied from RecallHSC by tools/music-copy.cjs: change it there, then run the tool. */
+/* From RecallHSC’s Music add-on, which moved here: this is the original now. */
 /* RecallHSC Music · bar decoder for Aural dictation answers (global MusicBarDec, or module.exports).
    Used only on the Aural answer sheet (recog.js, opts.hint 'a' with opts.dictation): the sheet prints exactly the
    excerpt's bars, one melody line, and how long the writing in each bar is. The reader (recog.js / symnet.js) groups and

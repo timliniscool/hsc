@@ -1,4 +1,4 @@
-/* Copied from RecallHSC by tools/music-copy.cjs: change it there, then run the tool. */
+/* From RecallHSC’s Music add-on, which moved here: this is the original now. */
 /* RecallHSC Music · Aural: melodies for sight-singing and melodic dictation, made up on the device.
    Pure functions shared by the page and the Node tests (global RecallAural, or module.exports). Needs RecallMusic
    (js/music/figure.js) for the note helpers. Every melody is original: generated from a seed by the rules below, never

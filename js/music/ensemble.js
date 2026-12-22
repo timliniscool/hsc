@@ -1,4 +1,4 @@
-/* Copied from RecallHSC by tools/music-copy.cjs: change it there, then run the tool. */
+/* From RecallHSC’s Music add-on, which moved here: this is the original now. */
 /* RecallHSC Music · the ensemble for the guide's examples: real recorded instruments, one note every minor third,
    pitch-shifted for the notes between (smplr's Sampler, js/vendor/smplr/).
    Strings and the recorder stand-in (a non-vibrato flute) are from the University of Iowa Musical Instrument Samples
