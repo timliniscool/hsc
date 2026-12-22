@@ -1,5 +1,6 @@
 """Builds english/bank-eng.json and english/fig/ (one image per source page) from the English Advanced batches.
-python tools/english-bank.py <folder with batch-N.tex and batch-N-source-pages.pdf>"""
+python tools/english-bank.py <folder with batch-N.tex and batch-N-source-pages.pdf>
+It writes page images only; tools/english-text/ then turns them into text."""
 import sys, os, re, json, hashlib, warnings
 warnings.filterwarnings('ignore')
 import fitz

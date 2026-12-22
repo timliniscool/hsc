@@ -462,6 +462,116 @@ SIMS.measure={name:'Accuracy and precision',hint:'Bias moves every result the sa
   read(S){const n=S.s.length;if(!n)return[['Readings','0']];const mx=S.s.reduce((a,p)=>a+p[0],0)/n,my=S.s.reduce((a,p)=>a+p[1],0)/n,sd=Math.sqrt(S.s.reduce((a,p)=>a+(p[0]-mx)**2+(p[1]-my)**2,0)/n);
     return[['Readings',n+''],['Bias of the mean (accuracy)',f2(Math.hypot(mx,my),1)],['Spread (precision)',f2(sd,1)],['Uncertainty of the mean ≈ s/√n',f2(sd/Math.sqrt(n),1)]]}};
 
+SIMS.hr={name:'Life of a star',hint:'Choose a mass and watch the star cross the Hertzsprung–Russell diagram. Mass decides everything: how hot, how bright, how long and how it ends.',
+  p:[{k:'M',l:'Mass',min:.2,max:40,st:.1,v:1,u:' M☉'}],btn:[{l:'Replay',f:S=>{S.t=0}}],init:S=>{S.t=0},change(S){S.t=0},step(S,dt){S.t+=dt/9;if(S.t>1.25)S.t=0},
+  path(M){const T=Math.min(42000,5772*Math.pow(M,.55)),Lm=Math.pow(M,M<.43?2.3:3.5)*(M<.43?.23:1)/(M>20?Math.pow(M/20,1.2):1),P=[[0,T,Lm],[.45,T*.97,Lm*1.6]];
+    if(M<.5)P.push([.8,T*1.25,Lm*1.2],[1,9000,.002]);else if(M<8)P.push([.6,4600,Lm*3+4],[.75,3300,Math.min(6e4,1800*Math.pow(M,1.2))],[.82,9000,Math.min(6e4,1500*Math.pow(M,1.2))],[.88,42000,800],[1,16000,.006]);else P.push([.65,12000,Lm*1.8],[.85,3600,Lm*2],[1,3700,Lm*2.1]);return P},
+  at(S){const P=this.path(S.M),t=Math.min(1,S.t);let i=1;while(i<P.length-1&&P[i][0]<t)i++;const a=P[i-1],b=P[i],k=cl((t-a[0])/(b[0]-a[0]),0,1);return[Math.exp(Math.log(a[1])+(Math.log(b[1])-Math.log(a[1]))*k),Math.exp(Math.log(a[2])+(Math.log(b[2])-Math.log(a[2]))*k)]},
+  stage(S){const t=S.t,M=S.M;return t<.45?'Main sequence':M<.5?(t<.9?'Slowly using up its hydrogen':'White dwarf'):M<8?(t<.62?'Leaving the main sequence':t<.79?'Red giant':t<.9?'Planetary nebula':'White dwarf'):t<.7?'Leaving the main sequence':t<1?'Red supergiant':M<25?'Supernova → neutron star':'Supernova → black hole'},
+  draw(g,S,W,H){const gx=52,gy=22,gw=W*.66-52,gh=H-64,X=T=>gx+(Math.log(45000)-Math.log(T))/(Math.log(45000)-Math.log(2200))*gw,Y=l=>gy+(6-Math.log10(l))/(6+4)*gh;graph(g,gx,gy,gw,gh,'temperature (K), hotter to the left','luminosity (L☉)');
+    [40000,20000,10000,5000,3000].forEach(T0=>T(g,(T0/1000)+'k',X(T0),gy+gh-9,C.mut,'center',10));[1e4,1e2,1,1e-2].forEach(l=>T(g,l>=1?''+l:'0.01',gx-6,Y(l),C.mut,'right',10));
+    for(let m=.22;m<40;m*=1.13){const p=this.path(m)[0];O(g,X(p[1]),Y(p[2]),3+Math.log10(m+1)*3,alpha(C.dk?'#9fb4c8':'#64748b',.3))}
+    T(g,'main sequence',X(9500),Y(9)+26,C.mut,'right',11);T(g,'giants',X(3600),Y(1500)-20,C.mut,'center',11);T(g,'supergiants',X(6500),Y(3e5),C.mut,'center',11);T(g,'white dwarfs',X(13000),Y(.0012),C.mut,'center',11);
+    L(g,this.path(S.M).map(p=>[X(p[1]),Y(p[2])]),alpha(C.acc,.55),1.6,[5,4]);const[Tn,l]=this.at(S),boom=S.M>=8&&S.t>=1,c=kcol(cl(Tn,1500,40000));
+    O(g,X(Tn),Y(l),7,c,C.ink,1.4);const cx=W*.84,cy=H*.46,r=cl(6+13*Math.log10(1+Math.sqrt(l)*Math.pow(5772/Tn,2)*4),5,Math.min(W*.14,H*.34));
+    if(boom){const k=Math.min(1,(S.t-1)*6);O(g,cx,cy,k*H*.4,alpha('#ffb86b',.35*(1-k*.6)));O(g,cx,cy,k*H*.26,alpha('#ffffff',.5*(1-k)));if(S.M<25)O(g,cx,cy,5,'#a5d8ff',C.ink,1);else{O(g,cx,cy,9,'#000',C.orange,2)}}
+    else{const G=g.createRadialGradient(cx,cy,r*.5,cx,cy,r*1.6);G.addColorStop(0,c);G.addColorStop(1,'rgba(255,255,255,0)');O(g,cx,cy,r*1.6,G);O(g,cx,cy,r,c)}
+    T(g,this.stage(S),cx,H-34,C.ink,'center',12.5,1);T(g,'size not to scale',cx,H-16,C.mut,'center',10)},
+  read(S){const[Tn,l]=this.at(S),y=1e10*Math.pow(S.M,-2.5);return[['Time on the main sequence',y>=1e9?f2(y/1e9)+' billion years':f2(y/1e6,0)+' million years'],['Main fusion process',S.M<1.3?'proton–proton chain':'CNO cycle'],['Surface now',S.M>=8&&S.t>=1?'gone':Math.round(Tn/100)*100+' K'],['Ends as',S.M<8?'a white dwarf':S.M<25?'a neutron star':'a black hole']]}};
+
+SIMS.chain={name:'Fission chain reaction',hint:'Hold the reaction steady (k = 1). Control rods absorb neutrons; the moderator slows them so uranium-235 can catch them.',
+  p:[{k:'rod',l:'Control rods in',min:0,max:100,st:1,v:36,u:'%'}],t:[{k:'mod',l:'Moderator (water)',v:1}],btn:[{l:'Fire neutrons',f:S=>{for(let i=0;i<6;i++)SIMS.chain.add(S)}}],
+  init(S,W,H){S.n=[];S.f=[];S.h=[];S.T=0;S.hot=0;S.w=W*.6;S.hh=H;for(let i=0;i<14;i++)this.add(S)},
+  add(S,x,y){const a=rnd(0,TAU);S.n.push({x:x??rnd(30,S.w-30),y:y??rnd(30,S.hh-30),a,l:rnd(.5,1.3)})},
+  k(S){return 2.43*(S.mod?.57:.2)*(1-S.rod/100*.78)},
+  step(S,dt){S.T+=dt;const pf=this.k(S)/2.43,sp=S.mod?90:190,born=[];S.n=S.n.filter(n=>{n.x+=Math.cos(n.a)*sp*dt;n.y+=Math.sin(n.a)*sp*dt;if(n.x<8||n.x>S.w-8)n.a=PI-n.a;if(n.y<8||n.y>S.hh-8)n.a=-n.a;n.x=cl(n.x,8,S.w-8);n.y=cl(n.y,8,S.hh-8);
+      if((n.l-=dt)>0)return true;if(Math.random()<pf){S.f.push({x:n.x,y:n.y,t:0});S.hot++;const c=Math.random()<.43?3:2;for(let i=0;i<c;i++)born.push([n.x,n.y])}return false});
+    for(const b of born)if(S.n.length<320)this.add(S,b[0],b[1]);S.f=S.f.filter(f=>(f.t+=dt)<.5);if((S.lh=(S.lh||0)+dt)>.12){S.lh=0;S.h.push(S.n.length);if(S.h.length>110)S.h.shift()}},
+  draw(g,S,W,H){const w=S.w;R(g,4,4,w-8,H-8,S.mod?alpha(C.blue,.1):alpha(C.grey,.1),C.line,10);for(let i=0;i<9;i++)for(let j=0;j<6;j++)O(g,28+i*(w-56)/8,26+j*(H-52)/5,7,alpha(C.green,.4));
+    const rh=(H-8)*S.rod/100;for(let i=0;i<4;i++)R(g,w*(.17+i*.22)-5,4,10,rh,C.dk?'#5b6b7d':'#475569',null,3);for(const f of S.f){O(g,f.x,f.y,8+f.t*50,alpha(C.orange,.55*(1-f.t*2)))}for(const n of S.n)O(g,n.x,n.y,2.6,C.blue);
+    const gx=w+34,gw=W-gx-12,gy=30,gh=H*.52;graph(g,gx,gy,gw,gh,'time','neutrons');L(g,S.h.map((v,i)=>[gx+i/110*gw,gy+gh-Math.min(1,v/320)*gh]),C.blue,2);const k=this.k(S),s=k>1.03?'supercritical':k<.97?'subcritical':'critical';
+    T(g,s,gx+gw/2,gy+gh+38,k>1.03?C.red:k<.97?C.blue:C.green,'center',16,1);T(g,k>1.03?'each generation is bigger':k<.97?'the reaction dies out':'steady power',gx+gw/2,gy+gh+60,C.mut,'center',11.5)},
+  read(S){const k=this.k(S);return[['Free neutrons',S.n.length+''],['Multiplication factor k',f2(k,2)],['Energy so far',f2(S.hot*200,0)+' MeV'],['Fission','U-235 + n → 2 nuclei + 2 or 3 n + ~200 MeV']]}};
+
+SIMS.relmom={name:'Why nothing reaches light speed',hint:'Push the speed towards c. The momentum and the energy needed climb without limit.',
+  m:{k:'mode',v:'p',list:[['p','Momentum'],['ke','Kinetic energy']]},p:[{k:'b',l:'Speed',min:0,max:.999,st:.001,v:.8,u:' c'}],change(){},
+  draw(g,S,W,H){const gx=50,gy=24,gw=W*.62-50,gh=H-68,mx=S.mode==='p'?6:5,X=b=>gx+b/1.02*gw,Y=v=>gy+gh-Math.min(1,v/mx)*gh,ga=b=>1/Math.sqrt(1-b*b),rel=S.mode==='p'?b=>b*ga(b):b=>ga(b)-1,cla=S.mode==='p'?b=>b:b=>b*b/2;
+    graph(g,gx,gy,gw,gh,'speed v (as a fraction of c)',S.mode==='p'?'p (in units of m₀c)':'K (in units of m₀c²)');L(g,[[X(1),gy],[X(1),gy+gh]],C.red,1.4,[5,4]);T(g,'c',X(1)-4,gy+12,C.red,'right',13,1);
+    const P=[];for(let b=0;b<.9995;b+=.0025){if(rel(b)>mx)break;P.push([X(b),Y(rel(b))])}L(g,[0,.25,.5,.75,1].map(b=>[X(b),Y(cla(b))]).length?Array.from({length:41},(_,i)=>[X(i/40),Y(cla(i/40))]):[],C.mut,1.8,[6,4]);L(g,P,C.acc,2.8);
+    T(g,'relativity',X(.62),Y(rel(.62))-26,C.acc,'right',12,1);T(g,'classical',X(.55),Y(cla(.55))+20,C.mut,'left',12,1);O(g,X(S.b),Y(cla(S.b)),4.5,C.mut);const over=rel(S.b)>mx;if(over)A(g,X(S.b),gy+30,X(S.b),gy+4,C.orange,2.4);else O(g,X(S.b),Y(rel(S.b)),6,C.orange);
+    const cx=W*.82,cy=H*.44;S.ph=(S.ph||0)+S.b*.045;const x=W*.68+((S.ph*60)%(W*.28));L(g,[[W*.68,cy],[W*.97,cy]],C.line,2);B(g,x,cy,9,C.red);A(g,cx-40,cy+48,cx-40+Math.min(100,14*rel(S.b)),cy+48,C.orange,3);T(g,S.mode==='p'?'momentum':'energy put in',cx,cy+70,C.mut,'center',11.5)},
+  read(S){const g=1/Math.sqrt(1-S.b*S.b),b=S.b,m=1.673e-27,c=2.998e8;return S.mode==='p'?[['Lorentz factor γ',f2(g,3)],['Classical p = m₀v',f2(b,3)+' m₀c'],['p = γm₀v',f2(b*g,3)+' m₀c'],['For a proton',sci(g*m*b*c)+' kg m/s']]:[['Lorentz factor γ',f2(g,3)],['Classical ½m₀v²',f2(b*b/2,3)+' m₀c²'],['K = (γ − 1)m₀c²',f2(g-1,3)+' m₀c²'],['For a proton',f2((g-1)*938.3,0)+' MeV']]}};
+
+SIMS.refract={name:'Newton’s and Huygens’ light',hint:'Both models bend light towards the normal in water. They disagree about its speed there, and Foucault’s 1850 measurement decided it.',
+  m:{k:'mode',v:'wave',list:[['wave','Huygens: waves'],['part','Newton: particles']]},p:[{k:'i',l:'Angle of incidence',min:0,max:80,st:1,v:45,u:'°'},{k:'n',l:'Refractive index',min:1,max:2.4,st:.01,v:1.33,u:''}],init:S=>{S.t=0},change(){},step(S,dt){S.t+=dt},
+  draw(g,S,W,H){const cx=W*.5,cy=H*.48,i=S.i*PI/180,r=Math.asin(Math.sin(i)/S.n),l=Math.max(W,H);R(g,0,cy,W,H-cy,alpha(C.blue,.13));L(g,[[0,cy],[W,cy]],C.mut,1.4);L(g,[[cx,12],[cx,H-12]],C.mut,1,[5,5]);T(g,'air',12,cy-14,C.mut);T(g,'medium, n = '+f2(S.n,2),12,cy+16,C.mut);T(g,'normal',cx+8,18,C.mut,'left',11);
+    const d1=[Math.sin(i),Math.cos(i)],d2=[Math.sin(r),Math.cos(r)];
+    if(S.mode==='wave'){const lam=26,ph=(S.t*46)%lam;for(const top of[1,0]){g.save();g.beginPath();g.rect(0,top?0:cy,W,top?cy:H-cy);g.clip();const d=top?d1:d2,L1=top?lam:lam/S.n,off=top?ph:ph/S.n;for(let k=-30;k<30;k++){const s=k*L1+off,x=cx+d[0]*s,y=cy+d[1]*s;L(g,[[x-d[1]*l,y+d[0]*l],[x+d[1]*l,y-d[0]*l]],alpha(C.acc,.6),1.6)}g.restore()}}
+    else for(let k=0;k<9;k++){const s=((S.t*70+k*46)%414)-207,v=s<0?s:s*S.n;const d=s<0?d1:d2;if(Math.abs(v)<l)B(g,cx+d[0]*v,cy+d[1]*v,5,C.orange)}
+    A(g,cx-d1[0]*cy*.9,cy-d1[1]*cy*.9,cx,cy,C.red,2.4);const q=(H-cy)*.88;A(g,cx,cy,cx+d2[0]*q,cy+d2[1]*q,C.red,2.4);T(g,'θ₁ = '+S.i+'°',cx+12,cy-34,C.ink,'left',13,1);T(g,'θ₂ = '+f2(r*180/PI,1)+'°',cx-12,cy+40,C.ink,'right',13,1)},
+  read(S){const w=S.mode==='wave',v=w?1/S.n:S.n;return[['θ₂ (sinθ₁ = n sinθ₂)',f2(Math.asin(Math.sin(S.i*PI/180)/S.n)*180/PI,1)+'°'],['Speed in the medium, this model',f2(v,2)+' c'],['Why it bends',w?'each wavefront slows on entering, so it turns':'the medium pulls particles in, so they speed up'],['Measured',S.n>1?'slower than in air: '+(w?'this model fits':'this model fails'):'no change']]}};
+
+SIMS.orbitE={name:'Energy of a satellite',hint:'Move a 1000 kg satellite further out. It slows down, yet its total energy rises.',
+  p:[{k:'r',l:'Orbital radius',min:6.6,max:50,st:.1,v:12,u:' ×10⁶ m'}],init:S=>{S.a=0},change(){},GM:3.986e14,
+  step(S,dt){S.a+=dt*2.2*Math.pow(12/S.r,1.5)},
+  draw(g,S,W,H){const gx=58,gy=24,gw=W*.58-58,gh=H-68,X=r=>gx+(r-6)/(50-6)*gw,mx=6.4,Y=e=>gy+gh*(3.4-e)/(3.4+mx),E=r=>this.GM*1000/(r*1e6)/1e10;graph(g,gx,gy,gw,gh,'orbital radius','energy (×10¹⁰ J)');L(g,[[gx,Y(0)],[gx+gw,Y(0)]],C.mut,1,[4,4]);T(g,'0',gx-6,Y(0),C.mut,'right',11);
+    [[r=>E(r)/2,C.green,'K'],[r=>-E(r)/2,C.orange,'total'],[r=>-E(r),C.blue,'U']].forEach(([f,c,n])=>{const P=[];for(let r=6.6;r<=50;r+=.4)P.push([X(r),Y(f(r))]);L(g,P,c,2.4);O(g,X(S.r),Y(f(S.r)),5,c);T(g,n,X(20),Y(f(20))+(n==='U'?16:-12),c,'left',12,1)});L(g,[[X(S.r),gy],[X(S.r),gy+gh]],alpha(C.mut,.5),1,[3,3]);
+    const cx=W*.8,cy=H*.48,k=Math.min(W*.18,H*.42)/50,rr=S.r*k+8;B(g,cx,cy,6.4*k+8,'#3b82c4');O(g,cx,cy,rr+6,null,alpha(C.mut,.5),1.2);const x=cx+Math.cos(S.a)*(rr+6),y=cy-Math.sin(S.a)*(rr+6);O(g,x,y,5,C.orange);const v=26*Math.sqrt(12/S.r);A(g,x,y,x-Math.sin(S.a)*v,y-Math.cos(S.a)*v,C.green,2)},
+  read(S){const E=this.GM*1000/(S.r*1e6);return[['Speed v = √(GM/r)',f2(Math.sqrt(this.GM/(S.r*1e6))/1000)+' km/s'],['K = GMm/2r',sci(E/2)+' J'],['U = −GMm/r',sci(-E)+' J'],['Total = −GMm/2r',sci(-E/2)+' J']]}};
+
+SIMS.cyclotron={name:'Cyclotron',hint:'The electric field in the gap speeds the proton up; the magnetic field only turns it. Each half turn takes the same time.',
+  p:[{k:'B',l:'Magnetic field',min:.4,max:2,st:.05,v:1.2,u:' T'},{k:'V',l:'Gap voltage',min:20,max:200,st:5,v:80,u:' kV'}],btn:[{l:'New proton',f:S=>{SIMS.cyclotron.init(S)}}],init:S=>{S.n=1;S.a=0;S.tr=[];S.out=0},change(S){this.init(S)},Rm:.5,
+  r(S,n){return Math.sqrt(2*1.673e-27*n*S.V*1e3*1.6e-19)/(1.6e-19*S.B)},
+  step(S,dt){if(S.out){if((S.out+=dt)>1.8)this.init(S);return}S.a+=dt*(3+3*S.B);if(S.a>=PI){S.a-=PI;S.n++;if(this.r(S,S.n)>this.Rm)S.out=1e-3}},
+  draw(g,S,W,H){const cx=W*.42,cy=H/2,k=Math.min(W*.36,H*.44)/this.Rm,R0=this.Rm*k;for(const s of[-1,1]){g.beginPath();g.arc(cx+s*7,cy,R0,s<0?PI/2:-PI/2,s<0?PI*1.5:PI/2);g.closePath();g.fillStyle=alpha(C.purple,.12);g.fill();g.strokeStyle=C.mut;g.lineWidth=1.6;g.stroke()}
+    for(let y=-R0+18;y<R0;y+=34)for(let x=-R0+18;x<R0;x+=34)if(Math.hypot(x,y)<R0-8&&Math.abs(x)>12)T(g,'×',cx+x,cy+y,alpha(C.purple,.45),'center',11);
+    const up=S.n%2;A(g,up?cx-6:cx+6,cy-R0-12,up?cx+8:cx-8,cy-R0-12,C.red,2.2);T(g,'E in the gap',cx+18,cy-R0-12,C.red,'left',11,1);
+    // each half turn is a half circle, whose centre steps along the gap so the path stays joined
+    const cen=[];let y0=cy,s=1;const N=Math.min(S.n,400),pts=[];let yy=cy;for(let n=1;n<=N;n++){const r=this.r(S,n)*k,c=yy-(s>0?-r:r)*1,e=n===N?S.a:PI,m=n===N?16:16;for(let j=0;j<=m;j++){const t=j/m*e;pts.push([cx+s*(7+Math.sin(t)*r),s>0?yy+r-Math.cos(t)*r:yy-r+Math.cos(t)*r])}yy=s>0?yy+2*r:yy-2*r;s=-s}
+    L(g,pts.slice(-1400),alpha(C.acc,.7),1.5);const p=pts[pts.length-1];if(!S.out)B(g,p[0],p[1],6,C.red);else{A(g,p[0],p[1],p[0]+(S.n%2?1:-1)*0+0,p[1]-70,C.orange,2.4);T(g,'out to the target',cx,cy+R0+4,C.orange,'center',12,1)}},
+  read(S){const r=this.r(S,S.n),E=S.n*S.V/1000,Em=(1.6e-19*S.B*this.Rm)**2/(2*1.673e-27)/1.6e-13;return[['Times across the gap',S.n+''],['Energy now',f2(E,2)+' MeV'],['Radius r = mv/qB',f2(r*100,1)+' cm'],['Frequency qB/2πm',f2(1.6e-19*S.B/(TAU*1.673e-27)/1e6,1)+' MHz'],['Top energy (set by B and size)',f2(Em,1)+' MeV']]}};
+
+SIMS.rotfield={name:'AC induction motor',hint:'Three currents, a third of a cycle apart, add to one field that turns. The rotor chases it and never quite catches up.',
+  p:[{k:'f',l:'Supply frequency',min:10,max:60,st:1,v:50,u:' Hz'},{k:'ld',l:'Load on the motor',min:0,max:100,st:1,v:30,u:'%'}],init:S=>{S.a=0;S.ro=0},change(){},slip:S=>.01+S.ld/100*.09,
+  step(S,dt){const w=S.f/50*2.2;S.a+=w*dt;S.ro+=w*(1-this.slip(S)*3)*dt},
+  draw(g,S,W,H){const cx=W*.33,cy=H/2,r=Math.min(W*.28,H*.42),cs=[C.red,C.orange,C.blue];O(g,cx,cy,r+8,alpha(C.grey,.12),C.mut,1.5);O(g,cx,cy,r*.62,C.bg,C.mut,1.2);
+    let bx=0,by=0;for(let i=0;i<3;i++){const th=i*TAU/3+PI/2,I=Math.cos(S.a-i*TAU/3),x=Math.cos(th),y=-Math.sin(th);for(const s of[1,-1]){R(g,cx+s*x*r*.82-13,cy+s*y*r*.82-13,26,26,alpha(cs[i],.15+.7*Math.abs(I)),cs[i],6);T(g,'ABC'[i],cx+s*x*r*.82,cy+s*y*r*.82,C.ink,'center',12,1)}bx+=x*I;by+=y*I;A(g,cx,cy,cx+x*I*r*.33,cy+y*I*r*.33,alpha(cs[i],.7),1.8)}
+    A(g,cx,cy,cx+bx/1.5*r*.58,cy+by/1.5*r*.58,C.green,4);for(let i=0;i<8;i++){const a=S.ro+i*TAU/8;O(g,cx+Math.cos(a)*r*.5,cy-Math.sin(a)*r*.5,5,i?C.grey:C.purple)}T(g,'turning field',cx,cy+r+22>H-6?H-8:cy+r+20,C.green,'center',11.5,1);
+    const gx=W*.67,gw=W-gx-12,gy=30,gh=H*.42;graph(g,gx,gy,gw,gh,'time','current');for(let i=0;i<3;i++)L(g,Array.from({length:60},(_,k)=>[gx+k/59*gw,gy+gh/2-Math.cos(S.a+(k/59-.5)*TAU*1.2-i*TAU/3)*gh*.42]),cs[i],2);L(g,[[gx+gw/2,gy],[gx+gw/2,gy+gh]],C.mut,1,[3,3]);
+    T(g,'The field sweeps past the rotor bars,',gx,gy+gh+36,C.mut,'left',11.5);T(g,'inducing currents that drag them round.',gx,gy+gh+53,C.mut,'left',11.5)},
+  read(S){const ns=S.f*60,s=this.slip(S);return[['Field speed',f2(ns,0)+' rpm'],['Rotor speed',f2(ns*(1-s),0)+' rpm'],['Slip',f2(s*100,1)+'%'],['If there were no slip','no changing flux, no current, no torque']]}};
+
+SIMS.quarks={name:'Build a hadron',hint:'Click a quark to change it. Three quarks make a baryon; a quark and an antiquark make a meson. The charge always comes out whole.',
+  m:{k:'mode',v:'b',list:[['b','Baryon (3 quarks)'],['m','Meson (quark + antiquark)']]},F:[['u',2,'up'],['d',-1,'down'],['s',-1,'strange']],init(S){S.q=S.mode==='m'?[0,1]:[0,0,1];S.t=0},change(S){this.init(S)},step(S,dt){S.t+=dt},
+  pos(S,W,H){const n=S.q.length,cx=W*.36,cy=H*.48,r=Math.min(W*.13,H*.24);return S.q.map((_,i)=>{const a=-PI/2+i*TAU/n+(n===2?PI/2:0)+Math.sin(S.t*.8+i)*.05;return[cx+Math.cos(a)*r,cy+Math.sin(a)*r]})},
+  drag(S,e,W,H){if(e.ph!=='down')return true;const i=this.pos(S,W,H).findIndex(p=>Math.hypot(p[0]-e.x,p[1]-e.y)<34);if(i<0)return false;S.q[i]=(S.q[i]+1)%3;return true},
+  called(S){const k=S.mode==='m'?S.q.join(''):S.q.slice().sort().join('');return S.mode==='b'?({'000':'Δ⁺⁺ (delta)','001':'proton','011':'neutron','111':'Δ⁻ (delta)','002':'Σ⁺ (sigma)','012':'Λ⁰ (lambda) or Σ⁰','112':'Σ⁻ (sigma)','022':'Ξ⁰ (xi)','122':'Ξ⁻ (xi)','222':'Ω⁻ (omega)'})[k]:({'00':'π⁰ (pion, part of)','11':'π⁰ (pion, part of)','01':'π⁺ (pion)','10':'π⁻ (pion)','02':'K⁺ (kaon)','20':'K⁻ (kaon)','12':'K⁰ (kaon)','21':'K̄⁰ (kaon)','22':'φ (phi)'})[k]},
+  draw(g,S,W,H){const P=this.pos(S,W,H),cx=W*.36,cy=H*.48,col=[C.red,C.blue,C.green];O(g,cx,cy,Math.min(W*.24,H*.44),alpha(C.acc,.08),alpha(C.acc,.4),1.5);
+    P.forEach((p,i)=>{const q=P[(i+1)%P.length];if(P.length===2&&i)return;const n=26,pts=[];for(let k=0;k<=n;k++){const t=k/n,dx=q[0]-p[0],dy=q[1]-p[1],l=Math.hypot(dx,dy),w=Math.sin(t*PI*10+S.t*9)*5*Math.sin(t*PI);pts.push([p[0]+dx*t-dy/l*w,p[1]+dy*t+dx/l*w])}L(g,pts,C.orange,1.8)});
+    P.forEach((p,i)=>{const f=this.F[S.q[i]],an=S.mode==='m'&&i===1,c=an?-f[1]:f[1];B(g,p[0],p[1],25,col[S.q[i]]);T(g,f[0]+(an?'\u0304':''),p[0],p[1]-3,'#fff','center',18,1);T(g,(c>0?'+':'−')+(Math.abs(c)===2?'⅔':'⅓'),p[0],p[1]+13,'#fff','center',10.5,1)});
+    const Q=this.Q(S);T(g,this.called(S)||'',W*.78,H*.4,C.ink,'center',19,1);T(g,'charge '+(Q>0?'+'+Q:Q<0?'−'+-Q:'0'),W*.78,H*.4+28,C.mut,'center',13);T(g,'gluons (orange) carry the strong force',cx,H-12,C.mut,'center',11)},
+  Q:S=>S.q.reduce((a,q,i)=>a+SIMS.quarks.F[q][1]*(S.mode==='m'&&i===1?-1:1),0)/3,
+  read(S){return[['Quarks',S.q.map((q,i)=>this.F[q][2]+(S.mode==='m'&&i===1?' antiquark':'')).join(', ')],['Total charge',f2(this.Q(S),0)+' e'],['Family',S.mode==='b'?'baryon: feels the strong force':'meson: feels the strong force'],['Leptons','electrons and neutrinos have no quarks inside']]}};
+
+SIMS.starspec={name:'Reading a star’s spectrum',hint:'Move the star towards or away from us and spin it. The hydrogen lines shift and widen; the laboratory lines above don’t.',
+  m:{k:'mode',v:'abs',list:[['abs','Absorption (a star)'],['em','Emission (hot gas)']]},p:[{k:'v',l:'Speed (away is +)',min:-12,max:12,st:.1,v:4,u:'% of c'},{k:'sp',l:'Spin',min:0,max:100,st:1,v:10,u:'%'},{k:'T',l:'Surface temperature',min:3000,max:20000,st:100,v:9000,u:' K',when:'abs'}],change(){},H:[656.3,486.1,434.0,410.2],
+  draw(g,S,W,H){const x0=20,w=W-40,X=n=>x0+(n-380)/(750-380)*w,z=1+S.v/100,wd=1+S.sp*.09;const band=(y,h,em,k,s)=>{for(let i=0;i<w;i++){const n=380+i/w*370;let a=0;for(const l0 of this.H){const d=(n-l0*k)/s;a=Math.max(a,Math.exp(-d*d)*(s>3?.55+.45*3/s:1))}g.fillStyle=em?'#050608':(wl(n)||'#000');g.fillRect(x0+i,y,1.4,h);g.fillStyle=em?(wl(n)||'#000'):'#000';g.globalAlpha=em?a:a*.92;g.fillRect(x0+i,y,1.4,h);g.globalAlpha=1}};
+    T(g,'Hydrogen in the laboratory',x0,14,C.mut,'left',11.5,1);band(24,34,true,1,1.1);T(g,S.mode==='abs'?'The star':'The gas cloud',x0,76,C.ink,'left',11.5,1);band(86,54,S.mode==='em',z,wd);
+    for(const l0 of this.H){const a=X(l0),b=X(l0*z);if(b>x0&&b<x0+w)L(g,[[a,58],[b,86]],alpha(C.mut,.8),1,[3,3])}[400,500,600,700].forEach(n=>T(g,n+' nm',X(n),152,C.mut,'center',10));
+    const gy=172,gh=H-gy-22;graph(g,x0,gy,w,gh,'','intensity');const pl=n=>{const x=1.4388e7/(n*S.T);return Math.pow(n/500,-5)/(Math.exp(x)-1)};let m=0;for(let n=380;n<=750;n+=5)m=Math.max(m,pl(n));const P=[];for(let n=380;n<=750;n+=.8){let a=0;for(const l0 of this.H){const d=(n-l0*z)/wd;a=Math.max(a,Math.exp(-d*d)*.6*Math.min(1,2/Math.sqrt(wd)))}P.push([X(n),gy+gh-(S.mode==='em'?.03+a*1.4:pl(n)/m*(1-a)*.92)*gh])}L(g,P,C.acc,1.8)},
+  read(S){const z=1+S.v/100;return[['H-alpha: 656.3 nm seen at',f2(656.3*z,1)+' nm'],['Shift',S.v>0?'redshift: moving away':S.v<0?'blueshift: coming closer':'none'],['Line width',S.sp>40?'broad: one edge approaches, the other recedes':'narrow: slow spin'],[S.mode==='abs'?'Peak wavelength (Wien)':'Source',S.mode==='abs'?f2(2.898e6/S.T,0)+' nm':'hot, thin gas']]}};
+
+SIMS.mm={name:'Michelson and Morley',hint:'Turn the apparatus. If Earth moved through an ether, the fringes would slide. They never did.',
+  m:{k:'mode',v:'pred',list:[['pred','With an ether (predicted)'],['obs','What was seen']]},p:[{k:'v',l:'Speed through the ether',min:0,max:60,st:1,v:30,u:' km/s'},{k:'L',l:'Arm length',min:1,max:22,st:1,v:11,u:' m'}],t:[{k:'spin',l:'Keep turning',v:1}],init:S=>{S.a=0;S.t=0},change(){},
+  step(S,dt){S.t+=dt;if(S.spin)S.a+=dt*.5},drag(S,e,W,H){const cx=W*.36,cy=H/2;if(e.ph==='down'&&Math.hypot(e.x-cx,e.y-cy)>H*.48)return false;S.spin=0;if(e.ph==='down'&&S.ui)S.ui.sync();S.a=-Math.atan2(e.y-cy,e.x-cx);return true},
+  sh(S){return S.mode==='obs'?0:S.L*(S.v*1e3)**2/(5.5e-7*8.988e16)*Math.cos(2*S.a)},
+  draw(g,S,W,H){const cx=W*.36,cy=H/2,r=Math.min(W*.26,H*.38);if(S.mode==='pred')for(let y=24;y<H;y+=44){const o=(S.t*S.v*1.2)%60;for(let x=-60+o;x<W*.68;x+=60)A(g,x,y,x+26,y,alpha(C.purple,.28),1.4)}
+    O(g,cx,cy,r*1.16,C.bg,C.mut,1.4);const c=Math.cos(S.a),s=-Math.sin(S.a),P=(x,y)=>[cx+(x*c-y*s)*r,cy+(x*s+y*c)*r];const M=(x1,y1,x2,y2,col,w)=>L(g,[P(x1,y1),P(x2,y2)],col,w);M(-1,0,.92,0,alpha(C.orange,.9),2.2);M(0,-.92,0,.9,alpha(C.orange,.9),2.2);M(.94,-.16,.94,.16,C.ink,5);M(-.16,-.94,.16,-.94,C.ink,5);M(-.15,.15,.15,-.15,C.blue,4);
+    const a=P(-1,0),d=P(0,.92);O(g,a[0],a[1],8,C.orange);O(g,d[0],d[1],8,C.green);T(g,'light source',a[0],a[1]+18,C.mut,'center',10.5);T(g,'eyepiece',d[0],d[1]+18,C.mut,'center',10.5);
+    const fx=W*.7,fw=W*.27,fy=40,fh=H*.42,q=this.sh(S);for(let i=0;i<fw;i++){const v=.5+.5*Math.cos(TAU*(i/fw*4.5-q));g.fillStyle=`rgba(250,204,60,${v})`;g.fillRect(fx+i,fy,1.3,fh)}g.strokeStyle=C.mut;g.lineWidth=1;g.strokeRect(fx,fy,fw,fh);L(g,[[fx+fw/2,fy-6],[fx+fw/2,fy+fh+6]],C.red,1.6);T(g,'fringes in the eyepiece',fx+fw/2,fy-16,C.mut,'center',11);
+    T(g,S.mode==='obs'?'no shift at any angle':'shift '+(q>=0?'+':'−')+f2(Math.abs(q),2)+' fringe',fx+fw/2,fy+fh+28,S.mode==='obs'?C.green:C.orange,'center',14,1)},
+  read(S){const n=2*S.L*(S.v*1e3)**2/(5.5e-7*8.988e16);return[['Predicted shift on a 90° turn',f2(n,2)+' fringe'],['Smallest shift they could see','about 0.01 fringe'],['Seen in 1887','none that fits an ether'],['Einstein’s answer','light travels at c in every inertial frame']]}};
+
 /* ---------- the shell around a simulation ---------- */
 const live=new Set();let raf=0,lt=0;
 function loop(n){raf=0;const dt=Math.min(.05,(n-(lt||n))/1000);lt=n;for(const s of live)s.frame(dt);if(live.size)raf=requestAnimationFrame(loop);else lt=0}
@@ -497,6 +607,10 @@ function make(id,pre){const def=SIMS[id];if(!def)return null;pal();
 
 /* ---------- which simulation belongs to which heading ---------- */
 const MAP=[
+  [/hertzsprung|stellar evolution|classifying stars|nuclear reactions in stars/i,'hr'],[/spectra of stars|emission spectra by stars|light spectra/i,'starspec'],
+  [/fission/i,'chain'],[/relativistic momentum|speed limit|kinetic energy in special/i,'relmom'],[/michelson|frames of reference/i,'mm'],
+  [/huygens|newton's model/i,'refract'],[/total energy of sat|gravitational potential energy|work done in grav|further analysis of gravity/i,'orbitE'],
+  [/particle accelerator|testing the standard/i,'cyclotron'],[/three phase|induction motor|^ac motors?$|further applications of electro/i,'rotfield'],[/standard model|fundamental parti|subatomic particles$|^spin$/i,'quarks'],
   [/launch height|which height/i,'projectile',{h:15}],[/projectile|launch angle|horizontal range|final velocity|vertical and horizontal|one ball/i,'projectile'],
   [/hanging mass|conical/i,'circular',{mode:'cone'}],[/uniform circular|mass on a string|angular quantit|point inward|horizontal circle|circular motion$/i,'circular'],
   [/banked/i,'banked'],[/torque in dc|back emf|dc motor|ac motor|induction motor|how simple dc|max speed and loads|motor effect\)/i,'machine',{mode:'motor'}],[/torque|line of action/i,'torque'],
@@ -522,7 +636,7 @@ const MAP=[
 const match=t=>{for(const[re,id,pre]of MAP)if(re.test(t))return[id,pre];return null};
 /* each experiment appears once in the whole theory: at the first diagram whose heading fits it, else the first whose lesson does */
 let plan=null;
-function getPlan(){return plan||(plan=fetch('physics/theory.json?v=20261217j').then(r=>r.json()).then(j=>{const Ls=j.lessons||j,dp=new DOMParser(),slots=[];
+function getPlan(){return plan||(plan=fetch('physics/theory.json?v='+self.QBV).then(r=>r.json()).then(j=>{const Ls=j.lessons||j,dp=new DOMParser(),slots=[];
   Ls.forEach((l,li)=>{const doc=dp.parseFromString('<div>'+l.html+'</div>','text/html');let head='',fi=0;doc.querySelectorAll('h4.mq-h,h3,.mq-img').forEach(c=>{if(c.matches('h4.mq-h,h3')){head=c.textContent.trim();return}if(!/tikz-/.test(c.innerHTML))return;slots.push({k:li+':'+(fi++),head,title:l.title||''})})});
   const got=new Set(),out=new Map();for(const pass of[0,1])for(const sl of slots){if(out.has(sl.k))continue;const m=match(pass?sl.title:sl.head);if(!m||got.has(m[0]))continue;got.add(m[0]);out.set(sl.k,m)}return out}))}
 

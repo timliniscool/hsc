@@ -24,7 +24,7 @@ function lazyScript(list){
 function lazyStyle(href){
   if(done.has(href))return done.get(href);
   const p=new Promise((res,rej)=>{
-    if(document.querySelector('link[href="'+href+'"]')){res();return}
+    if(document.querySelector('link[rel="stylesheet"][href="'+href+'"]')){res();return}
     const l=document.createElement('link');l.rel='stylesheet';l.href=href;
     l.onload=()=>res();l.onerror=()=>{done.delete(href);rej(new Error('Couldn’t load '+href))};
     document.head.appendChild(l);

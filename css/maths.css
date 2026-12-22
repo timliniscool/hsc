@@ -68,7 +68,7 @@ button.mx-exp:hover{background:var(--surface-3)}
 .mx-list{max-width:64ch;margin:0 auto;min-width:0}
 .mx-q{position:relative;padding:2.2em 0 2em;border-top:1px solid var(--line);min-width:0}
 .mx-q:first-child{border-top:0;padding-top:8px}
-.mx-q.done{opacity:.5}
+.mx-q.done{opacity:1}
 .mx-q.flag::before{content:"";position:absolute;left:-14px;top:30px;bottom:28px;width:2px;border-radius:2px;background:var(--accent)}
 .mx-q>header{display:flex;align-items:center;gap:10px;margin-bottom:10px}
 .mx-q h3{margin:0;font:600 .9375rem var(--sans);letter-spacing:.01em;color:var(--ink)}
@@ -214,3 +214,31 @@ body.mx-padding{overflow:hidden}
 .mx-grp+.mx-grp{margin-top:8px}
 .mx-grph{font:600 .8125rem var(--sans);letter-spacing:.02em;text-transform:uppercase;color:var(--muted);margin:26px 0 2px;padding-bottom:6px;border-bottom:1px solid var(--line)}
 .mx-grph span{font-weight:500;opacity:.7;margin-left:4px}
+
+/* links, printing, progress by topic */
+.mx-cat{display:flex;align-items:baseline;gap:4px 12px;flex-wrap:wrap}
+.mx-link{border:0;background:none;padding:6px 0;margin:-6px 0;font:500 .75rem/1.4 var(--sans);color:var(--muted);cursor:pointer;text-decoration:underline;text-decoration-color:var(--line-2);text-underline-offset:3px}
+.mx-link:hover{color:var(--accent-ink,var(--accent));text-decoration-color:currentColor}
+.mx-tools{max-width:64ch;margin:14px auto -6px;display:flex;justify-content:flex-end}
+.mx-tools button{border:0;background:none;padding:8px 0;font:500 .8125rem var(--sans);color:var(--muted);cursor:pointer}
+.mx-tools button:hover{color:var(--ink)}
+.mx-ic{opacity:.75}
+.mx-wait{color:var(--faint);font:400 .875rem var(--sans)}
+.mx-tp{max-width:64ch;margin:18px auto 26px}
+.mx-tp-h{margin:0 0 12px;font:400 .9375rem var(--sans);color:var(--muted)}.mx-tp-h b{color:var(--ink);font-variant-numeric:tabular-nums}
+.mx-tp ul{list-style:none;margin:0;padding:0}
+.mx-tp li{display:grid;grid-template-columns:minmax(0,1fr) minmax(60px,180px) 5.5em;gap:14px;align-items:center;padding:9px 0;border-top:1px solid var(--line);font:400 .875rem/1.35 var(--sans)}
+.mx-tp .mx-bar{max-width:none}.mx-tp-t i{font-style:normal;color:var(--faint);margin-left:8px;font-size:.75rem}
+.mx-tp-n{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums;font-size:.8125rem}
+.mx-moreb{text-align:center;margin:20px 0}
+@media (max-width:520px){.mx-tp li{grid-template-columns:minmax(0,1fr) auto;gap:6px 12px}.mx-tp .mx-bar{grid-column:1/-1;grid-row:2}}
+
+/* a printed set: the questions only, black on white, none split across pages where that can be helped */
+@media print{
+@page{margin:16mm 15mm}
+.side,.top,.foot,.phead,.mx-head,.mx-chips,.mx-prog,.mx-pick,.mx-gen,.mx-groupbar,.mx-tools,.mx-acts,.mx-link,.mx-sol,.mx-tp,.mx-moreb,.updbar,.toast,.skip,#sr,#srAlert,.scrim,.cmdk-modal,.eq-orig{display:none!important}
+html,body{background:#fff!important}body::before,body::after,.mx-q::after{display:none!important}
+.col,.view,main,#roots,.qb-root,.mx-pane,.mx-list{display:block!important;margin:0!important;padding:0!important;max-width:none!important}
+.mx-q{break-inside:avoid;margin:0 0 26px!important;padding:0!important;border:0!important;box-shadow:none!important;background:none!important;animation:none!important;opacity:1!important}
+.mx-q.done{opacity:1!important}.mx-body,.mx-q h3{color:#000!important}.mx-src,.mx-cat{color:#555!important}
+}

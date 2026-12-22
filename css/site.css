@@ -497,13 +497,13 @@ body.th-fx .th-3d img:active{cursor:grabbing}
 .sim{margin:1.4em 0;padding:14px 16px 12px;border:1px solid var(--line-2);border-radius:16px;background:var(--surface);box-shadow:0 18px 40px -30px rgba(3,40,80,.5)}
 .sim figcaption{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin-bottom:10px;font-family:var(--sans)}
 .sim figcaption b{font-size:15px;color:var(--ink)}.sim-hint{flex-basis:100%;font-size:13px;color:var(--muted);line-height:1.45}
-.sim-badge{font:700 10.5px/1 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:#fff;background:var(--accent);padding:4px 7px;border-radius:999px}
+.sim-badge{font:700 10.5px/1 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--surface);background:var(--accent-ink);padding:4px 7px;border-radius:999px}
 .sim-stage{border-radius:12px;overflow:hidden;background:color-mix(in srgb,var(--surface) 92%,var(--accent) 8%);border:1px solid var(--line)}
 .sim-stage canvas{display:block;width:100%;touch-action:none}
 .sim-seg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
 .sim-seg button,.sim-btn{height:30px;padding:0 12px;border:1px solid var(--line-2);border-radius:999px;background:var(--surface);color:var(--ink);font:600 12.5px/1 var(--sans);cursor:pointer;transition:background-color .15s,color .15s,transform .15s}
 .sim-seg button[aria-pressed=true]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
-.sim-btn{background:var(--accent);border-color:transparent;color:#fff}.sim-btn:active,.sim-seg button:active{transform:scale(.96)}
+.sim-btn{background:var(--accent-ink);border-color:transparent;color:var(--surface)}.sim-btn:active,.sim-seg button:active{transform:scale(.96)}
 .sim-ctl{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin-top:12px;font-family:var(--sans)}
 .sim-sl{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;flex:1 1 240px;font-size:12.5px;color:var(--muted)}
 .sim-sl input{width:100%;accent-color:var(--accent)}.sim-sl output{min-width:70px;text-align:right;font-variant-numeric:tabular-nums;color:var(--ink);font-weight:600}
@@ -541,7 +541,7 @@ mark.th-hl{color:inherit;border-radius:3px;padding:0 1px;cursor:pointer}mark.c1{
 .th-card{min-height:96px;padding:16px 18px;border-radius:14px;background:var(--surface);border:1px solid var(--line);box-shadow:0 12px 26px -22px rgba(3,40,80,.6);font-family:var(--serif,inherit);font-size:16px;line-height:1.55}
 .th-card .th-a{margin:.6em 0 0;font:700 18px/1.3 var(--sans);color:var(--accent-ink,var(--accent))}body.th-fx .th-card.flip{animation:th-flip .45s cubic-bezier(.2,.8,.2,1)}@keyframes th-flip{0%{transform:perspective(800px) rotateX(-70deg);opacity:.2}100%{transform:none;opacity:1}}
 .th-deck-b{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.th-deck-b button{height:34px;padding:0 16px;border:1px solid var(--line-2);border-radius:999px;background:var(--surface);color:var(--ink);font:600 13px var(--sans);cursor:pointer}
-.th-deck-b .pri{background:var(--accent);border-color:transparent;color:#fff}.th-deck-b .ghost{border-color:transparent;color:var(--muted)}
+.th-deck-b .pri{background:var(--accent-ink);border-color:transparent;color:var(--surface)}.th-deck-b .ghost{border-color:transparent;color:var(--muted)}
 .th-dots{display:flex;flex-wrap:wrap;gap:5px;margin-top:12px}.th-dots i{width:8px;height:8px;border-radius:50%;background:var(--line-2)}.th-dots i.k{background:var(--ok,#16884a)}.th-dots i.cur{outline:2px solid var(--accent);outline-offset:1px}
 .th-fab{position:fixed;right:22px;bottom:22px;z-index:55;display:flex;align-items:center;gap:8px;height:42px;padding:0 16px;border:0;border-radius:999px;background:var(--ink);color:var(--surface);font:600 13.5px var(--sans);box-shadow:0 14px 30px -12px rgba(0,0,0,.45);cursor:pointer}
 .th-fab b{font-size:17px}.th-fab span{padding:2px 7px;border-radius:999px;background:color-mix(in srgb,var(--surface) 20%,transparent);font-size:11.5px}.th-fab[hidden]{display:none}
@@ -631,3 +631,23 @@ body.reduce .tm-n,body.reduce .tm-svg path{transition:none}
 .qb-root .mx-les[open]>.mx-body.has-side>.th-toc{grid-column:3!important}
 .qb-root .mx-les[open]>.mx-body.has-side>.mq-side.mq-side{grid-column:2;float:none;width:auto;margin:2px 0 14px;align-self:start}
 .qb-root .mx-les[open]>.mx-body.has-side::after{display:none}}
+/* questions found in Jump to; the footer's backup buttons */
+.co-h{margin:8px 10px 4px;font-size:var(--t2);font-weight:600;color:var(--muted)}
+.co-q .co-l{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:450}
+.co-q .co-d{max-width:40%;overflow:hidden;text-overflow:ellipsis;padding-left:12px}
+.foot button{border:0;background:none;padding:0;font:inherit;color:var(--muted);text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+@media (max-width:767px){.foot button{min-height:36px}.co-q .co-d{display:none}}
+/* English questions as text: prose at a reading width, verse with its own lines, pictures, the original page underneath */
+.eq p{margin:0 0 .85em}.eq>:last-child{margin-bottom:0}
+.eq .eq-v{line-height:1.55}
+.eq .eq-c{text-align:center}
+.eq sup{font-size:.7em;line-height:0}
+.eq .eq-fig{margin:1.1em 0;text-align:center}
+.eq .eq-fig img{max-width:100%;height:auto;border-radius:6px}
+:root.dark .eq .eq-fig img{background:#fff}
+.qb-root .eq-orig>.mx-body{padding:4px 12px 14px}
+.cmdk.sheet.gl-dense{background:color-mix(in srgb,var(--surface) 96%,transparent)}
+/* touch screens: small controls get a full-size tap area without growing on the page */
+@media (hover:none),(max-width:1023px){.mx-info{position:relative}.mx-info::after{content:"";position:absolute;inset:-13px}.foot a,.foot button{display:inline-flex;align-items:center;min-height:40px}}
+
+:root.dark{--ok:#6fd39b;--warn:#e8b65a}

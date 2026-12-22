@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>HSC Question Bank</title>
-<meta name="description" content="Thousands of HSC Mathematics practice questions (Advanced, Extension 1, Extension 2, H3 and the Integration Bee), by course, topic and difficulty. Free, and works offline.">
+<meta name="description" content="Thousands of HSC Mathematics, Physics and English practice questions by course, topic and difficulty, with physics theory and experiments. Free.">
 <meta name="theme-color" content="#f4f9ff">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
@@ -13,18 +13,24 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="HSC Question Bank">
 <meta property="og:title" content="HSC Question Bank">
-<meta property="og:description" content="HSC Mathematics practice questions by course, topic and difficulty.">
+<meta property="og:description" content="HSC Mathematics, Physics and English practice questions by course, topic and difficulty.">
 <meta property="og:url" content="https://timliniscool.github.io/hsc/">
 <meta property="og:image" content="https://timliniscool.github.io/hsc/icons/icon-512.png">
 <meta name="twitter:card" content="summary">
 <script>
+// the version stamp of every script, style and bank (set by tools/stamp.cjs): the service worker keeps a stamped file for good
+self.QBV='8b0666b445';
+// the first subject's questions start downloading at once, beside the scripts
+(function(){var h=location.hash,s=/^#physics/.test(h)?['physics/bank-phys.json']:/^#english/.test(h)?['english/bank-eng.json']:['maths/banks.json','maths/bank-adv.json','maths/bank-mx1.json','maths/bank-mx2.json'];
+  s.forEach(function(u){var l=document.createElement('link');l.rel='preload';l.as='fetch';l.crossOrigin='anonymous';l.href=u+'?v='+QBV;document.head.appendChild(l)});
+  ['css/maths.css','js/maths/select.js','js/maths/maths.js','js/vendor/katex-0.16.11/katex.min.js'].forEach(function(u){var l=document.createElement('link');l.rel='preload';l.as=/css$/.test(u)?'style':'script';l.href=u+(/vendor/.test(u)?'':'?v='+QBV);document.head.appendChild(l)})})();
 // the theme before anything is drawn: the student's choice, else the device's
 (function(){var t;try{t=localStorage.getItem('hscqb.theme')}catch(_){}
   var d=t?t==='dark':matchMedia('(prefers-color-scheme:dark)').matches;
   if(d)document.documentElement.classList.add('dark');
   if(matchMedia('(prefers-reduced-motion:reduce)').matches)document.documentElement.classList.add('reduce')})();
 </script>
-<link rel="stylesheet" href="css/site.css?v=20261217j">
+<link rel="stylesheet" href="css/site.css?v=8b0666b445">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -100,19 +106,19 @@
     </section>
   </main>
   <footer class="foot">
-    <span>HSC Question Bank</span><span>Ticks, flags and working are kept on this device.</span><a href="https://timliniscool.github.io/recallhsc/">RecallHSC</a>
+    <span>HSC Question Bank</span><span>Ticks, flags and working are kept on this device.</span><button type="button" id="bkSave">Back up</button><button type="button" id="bkLoad">Restore</button><input type="file" id="bkFile" accept="application/json,.json" hidden><a href="https://timliniscool.github.io/recallhsc/">RecallHSC</a>
   </footer>
 </div>
 
 <div class="cmdk-modal" id="cmdk" hidden>
   <div class="sheet cmdk glass gl-dense" role="dialog" aria-modal="true" aria-label="Jump to">
-    <div class="cmdk-in"><svg><use href="#i-search"/></svg><input id="cmdQ" type="text" placeholder="Jump to a course, page or setting" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="true" aria-controls="cmdList" aria-autocomplete="list"><kbd>Esc</kbd></div>
+    <div class="cmdk-in"><svg><use href="#i-search"/></svg><input id="cmdQ" type="text" placeholder="Jump to a page, or search the questions" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="true" aria-controls="cmdList" aria-autocomplete="list"><kbd>Esc</kbd></div>
     <div class="cmdk-list" id="cmdList" role="listbox"></div>
   </div>
 </div>
 <div id="toast" class="toast glass" role="status"></div><div id="sr" class="sr" aria-live="polite"></div><div id="srAlert" class="sr" aria-live="assertive"></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="lgm" viewBox="0 0 512 512"><rect width="512" height="512" rx="144" fill="url(#lg)"/><rect x="136" y="140" width="240" height="56" rx="28" fill="#fff"/><rect x="136" y="228" width="176" height="56" rx="28" fill="#fff" opacity=".7"/><rect x="136" y="316" width="112" height="56" rx="28" fill="#fff" opacity=".42"/></symbol></svg>
-<script src="js/lazy.js?v=20261217j"></script>
-<script src="js/site.js?v=20261217j"></script>
+<script src="js/lazy.js?v=8b0666b445"></script>
+<script src="js/site.js?v=8b0666b445"></script>
 </body>
 </html>

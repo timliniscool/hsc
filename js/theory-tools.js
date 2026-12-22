@@ -105,7 +105,7 @@ function formulas(b){if(!fab){fab=D.createElement('button');fab.type='button';fa
     fab.addEventListener('click',()=>sheet.classList.toggle('on'));sheet.addEventListener('click',e=>{if(e.target.closest('.th-x')){sheet.classList.remove('on');return}const it=e.target.closest('[data-i]');if(!it)return;const k=sheet._ks[+it.dataset.i];if(k){k.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches||!D.body.classList.contains('fx-pc')?'auto':'smooth'});k.classList.add('th-flash');setTimeout(()=>k.classList.remove('th-flash'),1600)}});
     addEventListener('keydown',e=>{if(e.key==='Escape')sheet.classList.remove('on')})}
   const ks=[...b.querySelectorAll('.katex-display')].filter(k=>!k.closest('.th-eq-pop,.sim'));sheet._ks=ks;fab.hidden=!ks.length;fab.innerHTML='<b>∑</b> Formulas <span>'+ks.length+'</span>';
-  sheet.innerHTML='<header><b>Formula sheet</b><span>this lesson</span><button type="button" class="th-x" aria-label="Close">×</button></header>'+ks.map((k,j)=>{const a=k.querySelector('annotation');return`<button type="button" data-i="${j}">${a?kx(a.textContent):''}</button>`}).join('')}
+  sheet.innerHTML='<header><b>Formula sheet</b><span>this lesson</span><button type="button" class="th-x" aria-label="Close">×</button></header>'+ks.map((k,j)=>{const a=k.querySelector('annotation');return`<button type="button" data-i="${j}" aria-label="Go to formula ${j+1}${a?': '+a.textContent.replace(/[\\{}$]/g,' ').replace(/\s+/g,' ').replace(/["<>&]/g,''):''}">${a?kx(a.textContent):''}</button>`}).join('')}
 function sync(){const open=D.querySelector('.mx-les[open] .mx-body');if(fab){fab.hidden=!open||!sheet._ks||!sheet._ks.length||!open.contains(sheet._ks[0]);if(fab.hidden)sheet.classList.remove('on')}}
 D.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('mx-les'))setTimeout(sync,0)},true);
 
@@ -127,7 +127,7 @@ function doneBtn(b,li){const w=D.createElement('div');w.className='th-ldone-b in
 function sideRows(b){if(!b.querySelector(':scope>.mq-side'))return;b.classList.add('has-side');let r=1,free=1;
   [...b.children].forEach(x=>{if(x.classList.contains('th-toc'))return;if(x.classList.contains('mq-side')){const st=Math.max(r>1?r-1:1,free);x.style.gridRow=st+' / span 4';free=st+4}else x.style.gridRow=String(r++)})}
 let mapsP=null;function maps(b){if(!b.querySelector('img[src*="tikz-t190_1"],img[src*="tikz-t191_0"],img[src*="tikz-t191_1"],img[src*="tikz-t192_1"],img[src*="tikz-t210_04"]'))return;
-  mapsP=mapsP||new Promise((ok,no)=>{const s=D.createElement('script');s.src='js/theory-maps.js?v=20261217j';s.onload=ok;s.onerror=no;D.head.appendChild(s)});mapsP.then(()=>self.TheoryMaps.attach(b)).catch(()=>{})}
+  mapsP=mapsP||new Promise((ok,no)=>{const s=D.createElement('script');s.src='js/theory-maps.js?v='+self.QBV;s.onload=ok;s.onerror=no;D.head.appendChild(s)});mapsP.then(()=>self.TheoryMaps.attach(b)).catch(()=>{})}
 self.TheoryTools={marks,enhance(b,li){li=String(li);b.querySelectorAll('.katex-display').forEach(k=>{if(!k.closest('.sim'))inspector(k)});highlighter(b,li);tables(b);sideRows(b);deck(b,li);doneBtn(b,li);formulas(b);sync();maps(b)}};
 marks();
 })();
