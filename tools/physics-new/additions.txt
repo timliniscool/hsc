@@ -1,0 +1,706 @@
+@@ 1.11 | m5-projectiles | Advanced mechanics
+# Projectiles Used by Aboriginal and Torres Strait Islander Peoples
+> Analyse the motion of projectiles used by Aboriginal and Torres Strait Islander Peoples.
+Aboriginal and Torres Strait Islander Peoples have long applied an understanding of projectile motion in the design and use of hunting tools such as spears.
+A **woomera** is a spear thrower used by many Aboriginal Peoples. The end of the spear is held by a hook or peg on the end of the woomera, which __acts as an extension of the thrower's arm__.
+FIG ns-woomera
+As the arm and woomera rotate together with an angular velocity, $\omega$, the speed of the spear when it is released is given by:
+$$ u = r\omega
+Where $r$ is the distance from the shoulder to the end of the spear. The woomera increases $r$, hence, for the same angular velocity the spear has a __greater launch velocity__.
+Once released, the spear is a projectile. If we ignore air resistance, the greater launch velocity has the following effects:
+- The horizontal velocity, $u_x = u\cos\theta$, is greater, hence, the spear travels further for the same time of flight.
+- The initial vertical velocity, $u_y = u\sin\theta$, is greater, hence, the maximum height and time of flight increase for the same launch angle.
+- For a target at a fixed distance, a smaller launch angle can be used. The spear follows a flatter path and reaches the target in a shorter time.
+- The kinetic energy, $K = \tfrac{1}{2}mu^2$, is greater, hence, the spear has more energy on impact.
+E: If a woomera doubles the launch velocity of a spear thrown at the same angle from ground level, the horizontal range becomes four times greater as $R \propto u^2$.
+W: A returning boomerang can not be modelled with the equations of projectile motion. Its arms are shaped to produce lift, thus, gravity is not the only force acting on it.
+N: Tools and their names differ between Aboriginal and Torres Strait Islander Peoples. Name the specific People or Country when using a sourced example in a response.
+## Section Summary
+A woomera increases the ____ of the circle that the end of the spear moves in, which increases the launch ____ of the spear. For the same launch angle, this increases the time of flight, maximum height and ____.
+
+@@ 2.3 | m5-vectors | Advanced mechanics
+# Vector Diagrams for Uniform Circular Motion
+> Use vector diagrams to relate velocity, change in velocity, force and centripetal acceleration, and explain why $v = \dfrac{2\pi r}{T}$.
+In one period, $T$, an object in uniform circular motion travels one full circumference, $2\pi r$. As its speed is constant:
+$$ v = \frac{\text{distance}}{\text{time}} = \frac{2\pi r}{T}
+The frequency, $f$, is the number of revolutions per second. Hence:
+$$ f = \frac{1}{T}
+$$ v = 2\pi rf
+Consider an object which moves from A to B in a short time, $\Delta t$. Its speed is the same at both points, however, the direction of its velocity has changed. The change in velocity is found using vector subtraction:
+$$ \Delta \vec{v} = \vec{v}_2 - \vec{v}_1 = \vec{v}_2 + (-\vec{v}_1)
+FIG ns-vectors
+The change in velocity is directed __towards the centre of the circle__. As $\vec{a} = \dfrac{\Delta \vec{v}}{\Delta t}$ and $\vec{F} = m\vec{a}$, the centripetal acceleration and the net force are also directed towards the centre.
+The magnitude of the acceleration can be derived using similar triangles. The velocity is always perpendicular to the radius, hence, the angle between the two velocities is equal to the angle between the two radii, $\theta$. Thus:
+$$ \frac{\Delta v}{v} = \frac{\Delta \ell}{r}
+For a small $\Delta t$, the distance between A and B is $\Delta \ell = v\Delta t$:
+$$ \frac{\Delta v}{v} = \frac{v\Delta t}{r}
+$$ a_c = \frac{\Delta v}{\Delta t} = \frac{v^2}{r}
+If the force providing the centripetal acceleration is removed, there is no longer a net force towards the centre. By Newton's First Law, the object will move in a __straight line at a constant speed, tangential to the circle__ at the point of release.
+E: When the string of a spinning mass is cut, the mass does not fly directly outwards. It continues along the tangent.
+N: If gravity still acts on the object after it is released, it will move as a projectile with an initial velocity along the tangent.
+## Section Summary
+In uniform circular motion the change in velocity is directed towards the ____. When the centripetal force is removed, the object travels along a ____ to the circle.
+
+@@ 2.15 | m5-ucminv | Advanced mechanics
+# Investigation: Uniform Circular Motion
+> Conduct a laboratory experiment to analyse the relationships between mass, radius, velocity and centripetal force.
+## Aim
+To investigate the relationship between the speed of an object in uniform circular motion and the centripetal force acting on it.
+## Materials
+- Rubber stopper
+- Fishing line
+- Smooth glass or plastic tube
+- Slotted masses and mass carrier
+- Stopwatch
+- Metre ruler and electronic balance
+- Paper clip or tape
+## Method
+1. Measure the mass of the rubber stopper, $m$, and tie it to one end of the fishing line.
+1. Thread the line through the tube and attach the mass carrier with a hanging mass, $M$, to the other end.
+1. Measure a radius of 0.80 m from the top of the tube to the stopper and place a paper clip on the line just below the tube as a marker.
+1. Swing the stopper in a horizontal circle above the head, adjusting the speed until the paper clip stays just below the tube without moving.
+1. Record the time taken for 20 revolutions and divide by 20 to determine the period, $T$. Repeat three times and calculate the average.
+1. Repeat steps 4 and 5 with five different hanging masses, keeping the radius and the mass of the stopper constant.
+W: Use a rubber stopper rather than a metal mass, wear safety glasses and keep other students clear of the circle in case the line breaks.
+## Results
+The tension in the line is provided by the weight of the hanging mass and acts as the centripetal force:
+$$ F_c = Mg
+The speed of the stopper is found using $v = \dfrac{2\pi r}{T}$.
+Plotting $F_c$ on the y-axis against $v^2$ on the x-axis should produce a straight line through the origin with:
+$$ \text{gradient} = \frac{m}{r}
+## Discussion / Explanation
+- As the graph of $F_c$ against $v^2$ is linear, $F_c \propto v^2$ for a constant mass and radius. This is consistent with $F_c = \dfrac{mv^2}{r}$.
+- The experiment can be repeated by changing the radius while keeping $M$ constant. As $v^2 = \dfrac{F_c r}{m}$, a graph of $v^2$ against $r$ should be linear.
+- The line is not perfectly horizontal as a component of the tension must balance the weight of the stopper. The length of line from the tube, $L$, is slightly longer than the radius of the circle. These effects cancel out, thus using $L$ in both the speed and the gradient remains valid.
+- Friction between the line and the tube is a source of systematic error, which can be reduced by using a smooth tube.
+
+@@ 4.9 | m5-uniform | Advanced mechanics
+# Uniform Field as an Approximation of a Radial Field
+> Explain why the radial gravitational field of a planet is approximately uniform close to its surface.
+The gravitational field around a planet is radial, thus, both its direction and its strength change with position. However, close to the surface the field can be approximated as uniform for two reasons:
+- **Direction:** The radius of the planet is much greater than the distances we consider on the surface. Hence, the field lines are almost parallel.
+- **Magnitude:** The change in altitude is negligible compared to the radius of the planet. Hence, $r$ and therefore $g = \dfrac{GM}{r^2}$ are almost constant.
+E: At an altitude of 10 km, the Earth's field strength is $\left(\dfrac{6371}{6381}\right)^2 = 99.7\%$ of its value at the surface. At an altitude of 400 km, it is only $\left(\dfrac{6371}{6771}\right)^2 = 88.5\%$ of its value at the surface.
+This is why $g = 9.8\,\mathrm{m\,s^{-2}}$ and $U = mgh$ can be used for projectiles close to the ground, however, $g = \dfrac{GM}{r^2}$ and $U = -\dfrac{GMm}{r}$ must be used for satellites.
+The formula $\Delta U = mgh$ can be derived from the radial field. Consider a mass raised from the surface, $r$, to a small height, $h$:
+$$ \Delta U = -\frac{GMm}{r+h} - \left(-\frac{GMm}{r}\right) = \frac{GMmh}{r(r+h)}
+As $h$ is much smaller than $r$, $r(r+h) \approx r^2$:
+$$ \Delta U \approx \frac{GMm}{r^2}h = mgh
+
+@@ 5.15 | m5-circular | Advanced mechanics
+# Circular Motion as an Approximation of Orbital Motion
+> Account for the use of circular motion as an approximation for the orbits of satellites and planets.
+By Kepler's 1st Law, the orbits of planets are ellipses. However, we often model them as uniform circular motion. This is a valid approximation as the orbits of most planets and many artificial satellites are __almost circular__.
+E: The Earth is 147 million km from the Sun at its closest point and 152 million km at its furthest point. This is a difference of only about 3%.
+As the radius is almost constant:
+- The gravitational force is almost constant in magnitude and almost perpendicular to the velocity, hence, the speed is almost constant.
+- The gravitational force can be equated to the centripetal force to derive $v_{orb} = \sqrt{\dfrac{GM}{r}}$ and $\dfrac{r^3}{T^2} = \dfrac{GM}{4\pi^2}$.
+W: This approximation is not valid for highly elliptical orbits such as those of comets, as their distance from the Sun and speed change significantly.
+
+@@ 6.2 | m5-infinity | Advanced mechanics
+# The Convention of Zero Potential Energy at Infinity
+> Discuss why gravitational potential energy is zero at an infinite distance, and explain why this makes it negative everywhere else in the field.
+Only __changes__ in gravitational potential energy can be measured. Hence, we are free to choose where $U = 0$. This is known as a convention.
+An infinite distance is chosen for the following reasons:
+- The gravitational force approaches zero as $r$ approaches infinity. Hence, a mass at that point does not interact with the planet.
+- The same point can be used for every planet and star, regardless of their radius. The surface of a planet would only be useful for that one planet.
+- The sign of the total energy tells us if an object can escape. If $E < 0$ the object is bound to the planet and if $E \geq 0$ it can escape.
+However, the convention can be unintuitive as an object with more gravitational potential energy has a value that is less negative rather than a larger positive value. For problems close to the surface, it is simpler to use $U = 0$ at the ground.
+The formula for $U$ can be derived by considering the work done by an external force to bring a mass, $m$, from infinity to a radius, $r$, without changing its speed. The external force must be equal and opposite to gravity. As it is directed away from the planet while the mass moves inwards, the work done is negative:
+$$ W = \int_{\infty}^{r} \frac{GMm}{x^2}\,dx
+$$ W = \left[-\frac{GMm}{x}\right]_{\infty}^{r}
+$$ U = -\frac{GMm}{r}
+As gravity is attractive, a mass always loses gravitational potential energy as it moves from infinity towards the planet. Since it started at zero, it __must be negative__ at every point within the field.
+N: The use of integration is outside of the HSC Physics syllabus, however, it shows where the formula comes from.
+## Section Summary
+Gravitational potential energy is defined as ____ at an infinite distance. As a mass moves closer to a planet it ____ gravitational potential energy, hence, $U$ is always ____.
+
+@@ 6.6 | m5-orbits | Advanced mechanics
+# Moving Between Circular Orbits
+> Analyse how moving to a different circular orbit affects the potential, kinetic and total mechanical energy of a satellite.
+For a satellite in a circular orbit:
+$$ U = -\frac{GMm}{r}, \quad K = \frac{GMm}{2r}, \quad E = U + K = -\frac{GMm}{2r}
+Hence, when the radius of the orbit changes:
+| | Higher orbit ($r$ increases) | Lower orbit ($r$ decreases) |
+| Gravitational potential energy, $U$ | Increases (less negative) | Decreases (more negative) |
+| Kinetic energy, $K$ | Decreases | Increases |
+| Total mechanical energy, $E$ | Increases (less negative) | Decreases (more negative) |
+| Orbital velocity, $v$ | Decreases | Increases |
+| Period, $T$ | Increases | Decreases |
+FIG ns-orbits
+To move to a higher orbit, the satellite fires its engine in order to speed up at A, which moves it onto an elliptical path. It slows down as it climbs, converting kinetic energy into gravitational potential energy. At B, it must speed up again to reach the orbital velocity of the higher orbit.
+N: Although the satellite speeds up twice, it is slower in the higher orbit. The gain in $U$ is exactly twice the loss in $K$, hence, the total mechanical energy increases.
+$$ \Delta U = -2\Delta K, \quad \Delta E = -\Delta K = \tfrac{1}{2}\Delta U
+E: A 500 kg satellite moves from an orbital radius of $7.0\times10^{6}$ m to $8.0\times10^{6}$ m around the Earth ($M = 6.0\times10^{24}$ kg). Its gravitational potential energy increases by $3.6\times10^{9}$ J and its kinetic energy decreases by $1.8\times10^{9}$ J. Hence, the engine must do $1.8\times10^{9}$ J of work.
+E: A satellite in low Earth orbit loses mechanical energy to atmospheric drag. Its radius decreases, hence, it actually speeds up as it falls closer to the Earth.
+## Section Summary
+When a satellite moves to a higher orbit, its gravitational potential energy ____, its kinetic energy ____ and its total mechanical energy ____.
+
+@@ 6.10 | m5-escape | Advanced mechanics
+# Energy Graphs for Escape Velocity
+> Analyse graphs of potential energy, kinetic energy and work done for an object launched vertically to escape a gravitational field.
+Consider an object launched vertically from the surface of a planet of radius $R$ at exactly escape velocity:
+FIG ns-escape
+- The gravitational potential energy starts at $-\dfrac{GMm}{R}$ and increases towards zero.
+- The kinetic energy starts at $+\dfrac{GMm}{R}$ and decreases towards zero.
+- The total mechanical energy is __constant at zero__ as only gravity does work on the object. At every point, the kinetic energy and gravitational potential energy are equal in magnitude but opposite in sign.
+The gradient of the $U$ graph is equal to $\dfrac{GMm}{r^2}$, which is the magnitude of the gravitational force. Hence, both graphs are steepest at the surface and flatten out as the object moves away.
+The work done by gravity between two radii is equal to the change in kinetic energy and the negative of the change in gravitational potential energy:
+$$ W_{gravity} = \Delta K = -\Delta U
+It is also given by the area under a graph of gravitational force versus radius. The work done by gravity is negative as the force is opposite to the direction of motion.
+If the object is launched at a different speed, the shape of the $U$ graph does not change, however, the $K$ graph shifts up or down:
+- Slower than escape velocity: $E < 0$. The kinetic energy reaches zero at a finite radius, thus, the object stops and falls back down.
+- Faster than escape velocity: $E > 0$. The object still has kinetic energy left when it is infinitely far away.
+
+@@ 8.1 | m6-charge | Electromagnetism
+# Magnetic Field Produced by a Moving Charge
+> Identify the factors affecting the magnitude of the magnetic field produced by a moving charge.
+A stationary charge only produces an electric field, however, a moving charge also produces a magnetic field which forms circles around its direction of motion. The strength of the magnetic field at a point increases when:
+- The magnitude of the charge, $q$, is greater.
+- The speed of the charge, $v$, is greater.
+- The point is closer to the charge. The field strength is inversely proportional to the square of the distance.
+- The line to the point is closer to being perpendicular to the velocity. The field is zero directly in front of and behind the charge.
+N: No formula is required for the magnetic field of a single moving charge.
+## Section Summary
+The magnetic field produced by a moving charge is stronger when the charge is ____, moves ____ or is ____ to the point being considered.
+
+@@ 8.8 | m6-compare | Electromagnetism
+# Comparing Motion in Gravitational, Electric and Magnetic Fields
+> Account for the similarities and differences between the paths of masses in gravitational fields, satellites in orbit, charges in electric fields and moving charges in magnetic fields.
+| | Mass in a uniform gravitational field | Satellite in orbit | Charge in a uniform electric field | Charge moving in a uniform magnetic field |
+| Force | $F = mg$ | $F = \dfrac{GMm}{r^2}$ | $F = qE$ | $F = qvB\sin\theta$ |
+| Direction of force | Constant (downwards) | Towards the centre | Constant (parallel to the field) | Perpendicular to the velocity and field |
+| Path | Parabola | Circle or ellipse | Parabola | Circle or helix |
+| Speed | Changes | Constant if circular | Changes | Constant |
+| Work done by the field | Yes | None if circular | Yes | None |
+| Depends on velocity? | No | No | No | Yes |
+**Similarities:**
+- Masses in uniform gravitational fields and charges in uniform electric fields both experience a constant force. Hence, they have a constant acceleration in one direction and a constant velocity in the perpendicular direction, resulting in a parabolic path.
+- Satellites in circular orbits and charges moving perpendicular to a magnetic field both experience a force of constant magnitude perpendicular to their velocity. Hence, they undergo uniform circular motion.
+**Differences:**
+- The acceleration due to gravity does not depend on mass, however, the acceleration of a charge depends on its charge-to-mass ratio: $a = \dfrac{qE}{m}$.
+- Gravity is always attractive, however, the direction of the electric and magnetic force depends on the sign of the charge.
+- A mass or a charge can be accelerated from rest by a gravitational or electric field. A stationary charge will not experience a force in a magnetic field.
+- The radius of a satellite's orbit decreases as its required velocity increases ($r = \dfrac{GM}{v^2}$), while the radius of a charge in a magnetic field increases with velocity ($r = \dfrac{mv}{qB}$).
+
+# Electron Guns and Mass Spectrometers
+> Outline the functions and effects of electric and magnetic fields in electron guns and mass spectrometers.
+An **electron gun** is a device that produces a narrow beam of fast moving electrons.
+FIG ns-gun
+- A heated cathode releases electrons.
+- The electric field between the cathode and the anode exerts a force on the electrons, accelerating them towards the anode.
+- Some of the electrons pass through a small hole in the anode, forming a beam.
+The work done by the electric field is equal to the gain in kinetic energy. For an electron which starts from rest:
+$$ W = qV = \tfrac{1}{2}mv^2
+$$ v = \sqrt{\frac{2qV}{m}}
+A **mass spectrometer** is a device that separates charged particles based on their mass.
+FIG ns-spec
+- **Ionisation:** The sample is ionised so that the particles are charged.
+- **Acceleration:** An electric field does work on the ions, increasing their speed.
+- **Deflection:** A magnetic field perpendicular to the velocity of the ions exerts a force which causes them to move in a circular path.
+- **Detection:** The radius of the path is measured by where the ions hit the detector.
+From before, the radius of the path is $r = \dfrac{mv}{qB}$. Subbing in the velocity gained in the electric field:
+$$ r = \frac{m}{qB}\sqrt{\frac{2qV}{m}} = \frac{1}{B}\sqrt{\frac{2mV}{q}}
+$$ m = \frac{qB^2r^2}{2V}
+Hence, for ions with the same charge, __heavier ions have a larger radius__. This allows isotopes of the same element to be separated.
+W: You can NOT quote these results.
+N: In both devices, the electric field changes the speed of the charged particle while the magnetic field only changes its direction.
+## Section Summary
+In a mass spectrometer, the ____ field increases the kinetic energy of the ions and the ____ field makes them travel in a circular path. Ions with a greater mass have a ____ radius.
+
+@@ 9.3 | m6-motor | Electromagnetism
+# Explaining the Motor Effect using Magnetic Fields
+> Use magnetic field interactions to explain why a current-carrying conductor experiences a force in a magnetic field.
+A current-carrying conductor creates its own circular magnetic field. When it is placed inside an external magnetic field, the two fields add together as vectors:
+FIG ns-catapult
+In the diagram, the external field is directed to the right and the current is directed out of the page. By the right hand grip rule, the field of the conductor is anti-clockwise.
+- Below the conductor, the two fields are in the same direction. The resultant field is stronger.
+- Above the conductor, the two fields are in opposite directions. The resultant field is weaker.
+Hence, the conductor experiences a force from the __stronger field towards the weaker field__, which is upwards. This agrees with the direction given by the right hand palm rule.
+N: If the current is parallel to the external field, the field of the conductor is perpendicular to the external field everywhere. Neither side is stronger, hence, there is no force.
+
+# Investigation: Demonstrating the Motor Effect
+> Conduct a laboratory experiment to demonstrate the motor effect.
+## Aim
+To demonstrate the motor effect and investigate how the force on a current-carrying conductor varies with current.
+## Materials
+- Horseshoe magnet or pair of magnets on a steel yoke
+- Electronic balance
+- Stiff copper wire
+- Variable DC power supply, ammeter and variable resistor
+- Clamps and retort stands
+## Method
+1. Place the magnets on the electronic balance and clamp the wire so that it passes horizontally between the poles, perpendicular to the magnetic field, without touching the magnets.
+1. With the power supply off, zero the balance.
+1. Turn on the power supply and record the current and the reading on the balance.
+1. Repeat for five different currents, turning the supply off between readings so that the wire does not overheat.
+1. Reverse the direction of the current and observe the change in the reading.
+## Results
+The reading on the balance changes when the current is turned on. By Newton's Third Law, the force on the magnets is equal and opposite to the force on the wire. The magnitude of the force is:
+$$ F = \Delta m \times g
+A graph of force against current should be a straight line through the origin with:
+$$ \text{gradient} = \ell B
+## Discussion / Explanation
+- As the graph is linear, $F \propto I$, which is consistent with $F = \ell I_{\perp} B$.
+- Reversing the current changes the sign of the reading, showing that the direction of the force depends on the direction of the current.
+- The length of wire inside the field can only be estimated as the field is not uniform at the edges of the magnets. This affects the accuracy of $B$ but not the linear relationship.
+
+@@ 10.9 | m6-induction | Electromagnetism
+# Investigation: Electromagnetic Induction in a Solenoid
+> Conduct a scientific investigation to examine the factors affecting electromagnetic induction in a solenoid.
+## Aim
+To investigate how the number of turns, the strength of the magnet and the speed of the magnet affect the emf induced in a solenoid.
+## Materials
+- Solenoids with the same area but a different number of turns
+- Bar magnets
+- Voltage sensor and data logger (or a galvanometer)
+- Plastic tube and metre ruler
+- Foam or cloth
+## Method
+1. Connect the solenoid to the voltage sensor and place it around the plastic tube, with foam underneath to catch the magnet.
+1. Drop the magnet through the tube from a height of 20 cm above the solenoid, and record the maximum emf.
+1. Repeat with solenoids that have a different number of turns, keeping the height and the magnet the same.
+1. Repeat with different drop heights in order to change the speed of the magnet, keeping the solenoid and the magnet the same.
+1. Repeat with two magnets placed together with like poles at the same end.
+1. Repeat step 2 with the magnet reversed.
+## Results
+- The maximum emf increases with the number of turns.
+- The maximum emf increases with the speed of the magnet.
+- The maximum emf increases with a stronger magnet.
+- The emf is positive when the magnet enters and negative when it leaves (or vice versa). Reversing the magnet reverses the sign.
+- There is no emf when the magnet is stationary inside the solenoid.
+## Discussion / Explanation
+These results are consistent with Faraday's Law:
+$$ |\varepsilon| = N\left|\frac{\Delta\Phi}{\Delta t}\right|
+- Increasing the number of turns increases $N$.
+- A faster magnet causes the same change in flux in a shorter time, decreasing $\Delta t$.
+- A stronger magnet causes a greater change in flux, increasing $\Delta\Phi$.
+- By Lenz's Law, the flux is increasing as the magnet enters and decreasing as it leaves, hence, the induced emf changes direction.
+N: The second peak is taller and narrower than the first as the magnet is accelerating due to gravity, thus it is moving faster as it leaves the solenoid.
+
+@@ 12.4 | m6-torque | Electromagnetism
+# Increasing the Torque of a Brushed Motor
+> Analyse the factors that can increase the torque in a brushed electric motor.
+From $\tau = nIAB\sin\theta$, the torque of a motor can be increased by:
+- Increasing the number of turns in the coil, $n$. However, this also increases the resistance and weight of the coil.
+- Increasing the current, $I$, by using a greater supply voltage or a wire with less resistance. However, this increases the heat lost by $P_{loss} = I^2R$.
+- Increasing the area of the coil, $A$.
+- Increasing the magnetic field strength, $B$, by using stronger magnets or winding the coil around a __soft iron core__, which concentrates the magnetic field.
+The torque of a single coil also drops to zero twice every revolution. The average torque can be increased by keeping $\theta$ close to $90^\circ$:
+- **Radial (curved) magnets** make the magnetic field point along the radius of the rotor. The plane of the coil stays parallel to the field for most of the rotation, thus the torque stays close to its maximum.
+- **Multiple coils** are wound at different angles, each with its own pair of commutator segments. There is always a coil which is close to the position of maximum torque, resulting in a larger and smoother torque.
+## Section Summary
+The torque can be increased by increasing the number of ____, the ____, the area of the coil or the magnetic field strength. Using ____ magnets or multiple coils keeps the torque close to its maximum.
+
+@@ 13.9 | m6-bldc | Electromagnetism
+# Brushless DC Motors
+> Explain how a torque is produced on the rotor of a brushless DC motor.
+A brushless DC (BLDC) motor runs on a DC supply but has no brushes or commutator. Compared to a brushed DC motor, the magnets and the coils are swapped:
+- The **rotor** is a permanent magnet.
+- The **stator** consists of pairs of coils (electromagnets), usually connected in three phases.
+- An **electronic controller** switches the current between the coils. Sensors detect the position of the rotor so that the correct coils are turned on.
+FIG ns-bldc
+The torque is produced as follows:
+1. The controller sends current through a pair of stator coils, which become electromagnets with a north and a south pole.
+1. The poles of the rotor are attracted to the opposite poles and repelled by the like poles of the stator. These forces act on opposite sides of the rotor in opposite directions, which produces a __torque__.
+1. Before the rotor lines up with the stator field, where the torque would be zero, the controller turns on the next pair of coils.
+1. The stator field moves ahead of the rotor, thus the rotor keeps turning to follow it.
+By switching the coils in sequence, the controller creates a rotating magnetic field that the rotor follows.
+N: This does the same job as the split-ring commutator, which reverses the current in the coil every half turn. Here it is done electronically.
+N: Unlike an AC induction motor, no current is induced in the rotor. The rotor turns at the same speed as the stator field, thus there is no slip speed.
+The advantages of the brushless DC motor include:
+- There is no friction, wear or sparking from brushes. Hence, it is more efficient, quieter and longer lasting.
+- The coils are on the outside of the motor, so the heat they produce is easily removed.
+- The speed can be controlled precisely by the controller.
+The main disadvantage is the cost and complexity of the electronic controller.
+E: Brushless DC motors are used in electric vehicles, drones, computer fans and cordless tools.
+## Section Summary
+In a brushless DC motor the rotor is a ____ ____ and the coils are on the ____. An electronic ____ switches the current between the coils, creating a ____ magnetic field which the rotor follows.
+
+@@ 14.5 | m7-hertz | Nature of light
+# Hertz's Experiment
+> Conduct a secondary-source investigation to explain how a spark-gap oscillator and a loop antenna verified the predicted speed of electromagnetic waves.
+N: Hertz's experiment, covered above as additional material, is explicitly in the new syllabus. You must be able to explain how he verified the speed of electromagnetic waves.
+The key steps to include in a response are:
+- The __spark-gap oscillator__ caused charges to oscillate back and forth across the gap at a known frequency, producing electromagnetic waves.
+- The waves were reflected from a metal sheet, creating a standing wave.
+- The __loop antenna__ was moved along the standing wave. The sparks were strongest at the antinodes and disappeared at the nodes.
+- The distance between two successive nodes is half a wavelength, thus the wavelength could be determined.
+- The speed was calculated using $v = f\lambda$ and was consistent with $c = \dfrac{1}{\sqrt{\varepsilon_0\mu_0}}$ as predicted by Maxwell.
+
+@@ 14.9 | m7-speed | Nature of light
+# Investigation: Measuring the Speed of Electromagnetic Waves
+> Conduct a laboratory experiment to measure the speed of electromagnetic waves and assess the accuracy of the measured value.
+## Aim
+To measure the speed of electromagnetic waves using a standing wave in a microwave oven.
+## Materials
+- Microwave oven with the turntable removed
+- Large block of chocolate or a tray of marshmallows
+- Microwave-safe plate
+- Ruler
+## Method
+1. Remove the turntable so that the food does not rotate, and place the chocolate on the plate in the microwave oven.
+1. Heat for approximately 20 seconds, until small spots begin to melt.
+1. Carefully remove the plate and measure the distance, $d$, between the centres of neighbouring melted spots.
+1. Repeat with new chocolate at least three times and calculate the average.
+1. Record the frequency written on the back of the microwave oven (usually 2450 MHz).
+W: The plate and melted chocolate may be hot. Never operate the microwave oven while it is empty.
+## Results
+Microwaves reflect off the metal walls and interfere to form a standing wave. The chocolate melts first at the antinodes, where the amplitude is the greatest. The nodes stay cool.
+FIG ns-microwave
+The distance between two successive antinodes is half a wavelength:
+$$ \lambda = 2d
+$$ c = f\lambda = 2df
+E: For an average distance of 6.2 cm: $c = 2 \times 0.062 \times 2.45\times10^{9} = 3.04\times10^{8}\,\mathrm{m\,s^{-1}}$.
+## Discussion / Explanation
+The accuracy of the result is assessed by comparing it to the accepted value using the percentage error:
+$$ \%\ \text{error} = \frac{|\text{measured} - \text{accepted}|}{\text{accepted}} \times 100\%
+In the example, the percentage error is $1.3\%$, hence, the result is accurate.
+- The melted spots are wide, thus it is difficult to locate their centres. Measuring across several spots and dividing by the number of gaps reduces this error.
+- The standing wave inside the oven is three-dimensional, hence, some of the spots may not be exactly half a wavelength apart.
+- Repeating the experiment improves the reliability but does not remove systematic errors.
+
+@@ 17.2 | m7-intensity | Nature of light
+# Intensity Graph of the Double Slit Experiment
+> Interpret the pattern and intensity graph for a double slit, and explain why small slit gaps are used.
+The interference pattern can be represented with a graph of intensity against position on the screen:
+FIG ns-slits
+- The peaks are bright fringes, where the light from the two slits arrives in phase and interferes constructively.
+- The zeros are dark fringes, where the light arrives out of phase and interferes destructively.
+- The peaks are equally spaced for small angles.
+- The peaks become less intense further from the central maximum. Each slit also produces its own single slit diffraction pattern, shown by the dashed line, which limits the height of the peaks.
+Small slits are used for two reasons:
+- **Small slit width:** Noticeable diffraction only occurs if the width of the slit is close to the wavelength of the light. The light must spread out from each slit in order for the two beams to overlap and interfere.
+- **Small distance between the slits:** As $\sin\theta = \dfrac{m\lambda}{d}$, a smaller $d$ results in larger angles. As the wavelength of visible light is very small ($400$ to $700$ nm), the fringes would be too close together to see if $d$ was large.
+E: For light of wavelength 600 nm and slits 0.10 mm apart, the first order maximum is at $\sin\theta = \dfrac{600\times10^{-9}}{0.10\times10^{-3}}$, thus $\theta = 0.34^\circ$. If the slits were 1 cm apart, the angle would be 100 times smaller.
+## Section Summary
+In a double slit intensity graph, the peaks represent ____ interference and the zeros represent ____ interference. Decreasing the distance between the slits causes the fringes to be ____ apart.
+
+@@ 18.1 | m7-temperature | Nature of light
+# Temperature and the Kinetic Energy of Particles
+> Describe the relationship between the temperature of an object and the distribution of kinetic energies among its particles, and explain why black bodies emit radiation as a function of temperature.
+The temperature of an object is a measure of the __average kinetic energy__ of its particles. However, the particles do not all have the same kinetic energy. At any instant, some are moving slowly while others are moving very quickly:
+FIG ns-kinetic
+When the temperature increases:
+- The average kinetic energy of the particles increases, thus the peak shifts to the right.
+- The distribution becomes wider and flatter, and there are more particles with very high kinetic energies.
+- The area under the graph stays the same as the number of particles has not changed.
+This explains the shape of black body curves. Accelerating charges emit electromagnetic radiation, hence:
+- As the particles have a range of kinetic energies, a black body emits a __continuous range of wavelengths__ rather than one wavelength.
+- At a higher temperature the particles vibrate faster and more often. Hence, more radiation is emitted at every wavelength.
+- At a higher temperature there are more particles with high energies. Hence, the peak shifts towards higher frequencies and shorter wavelengths, as given by Wien's Law.
+## Section Summary
+Temperature is a measure of the ____ kinetic energy of the particles in an object. At a higher temperature, the distribution of kinetic energies is ____ and its peak is at a ____ kinetic energy.
+
+@@ 18.14 | m7-photons | Nature of light
+# Intensity and the Number of Photons
+> Use quantum theory to analyse the relationships between frequency, intensity, photon energy and number of photons.
+Intensity is the power delivered per unit area. In the photon model, the energy is delivered by individual photons, each with energy $hf$. If $N$ photons hit an area, $A$, in a time, $t$:
+$$ I = \frac{P}{A} = \frac{Nhf}{At}
+Hence, the number of photons arriving each second is:
+$$ \frac{N}{t} = \frac{P}{hf} = \frac{P\lambda}{hc}
+- At a constant frequency, increasing the intensity increases the number of photons. The energy of each photon does not change.
+- At a constant intensity, increasing the frequency increases the energy of each photon. Hence, there are __fewer photons__.
+E: A 5.0 mW laser emits red light with a wavelength of 650 nm. Each photon has an energy of $E = \dfrac{hc}{\lambda} = 3.1\times10^{-19}$ J. Hence, the laser emits $\dfrac{5.0\times10^{-3}}{3.1\times10^{-19}} = 1.6\times10^{16}$ photons every second.
+
+# Photoelectric Graphs for Different Metals
+> Analyse graphs of photoelectric experiments involving different metals, using $K_{max} = hf - \phi$ and $K_{max} = qV_0$.
+Rearranging the two formulas for the maximum kinetic energy gives the stopping voltage, $V_0$, as a function of frequency:
+$$ qV_0 = hf - \phi
+$$ V_0 = \frac{h}{q}f - \frac{\phi}{q}
+When $K_{max}$ is plotted against frequency for different metals, the following graph is produced:
+FIG ns-metals
+- The lines are __parallel__ as the gradient is always Planck's constant, $h$. If $V_0$ is plotted instead, the gradient is $\dfrac{h}{q}$.
+- The x-intercept is the threshold frequency, $f_0$, of the metal.
+- The y-intercept is the negative of the work function, $-\phi$, of the metal.
+- A metal with a greater work function has a greater threshold frequency, thus its line is further to the right.
+N: The new syllabus uses $V_0$ for stopping voltage and $\phi$ for work function. These are the same as $V_s$ and $\Phi$ used above.
+N: The part of the line below the x-axis is dashed as no photoelectrons are emitted. It is only extended to find the work function.
+## Section Summary
+On a graph of $K_{max}$ against frequency, the gradient is equal to ____, the x-intercept is the ____ ____ and the y-intercept is the negative of the ____ ____.
+
+# The Internal Photoelectric Effect
+> Conduct a secondary-source investigation to explain how the internal photoelectric effect is used in solar cells and one other application.
+In the photoelectric effect discussed above, electrons are emitted from the surface of a metal. This is known as the external photoelectric effect. In the **internal photoelectric effect**, an electron in a semiconductor absorbs a photon and becomes free to move, but __stays inside the material__.
+Electrons in a semiconductor are normally bound to atoms. The minimum energy needed to free an electron so that it can conduct is known as the **band gap**, $E_g$. Hence, for a photon to be absorbed:
+$$ hf \geq E_g
+This is similar to the work function, however, the band gap is usually much smaller. When the electron is freed it leaves behind a “hole”, which acts like a positive charge.
+**Photovoltaics (solar cells)**
+FIG ns-solar
+- A solar cell consists of a layer of n-type silicon on top of a layer of p-type silicon. An electric field exists where they meet, called the p-n junction.
+- Photons from the Sun with an energy greater than the band gap of silicon are absorbed, freeing electrons and creating holes.
+- The electric field pushes the electrons to the n-type layer and the holes to the p-type layer.
+- This creates a potential difference. When the cell is connected to a circuit, the electrons flow through the load as an electric current.
+E: Silicon has a band gap of 1.1 eV. The longest wavelength of light it can use is $\lambda = \dfrac{hc}{E_g} = 1.1\times10^{-6}$ m, which is infrared. Hence, all visible light can be used.
+N: Any extra energy the photon has above the band gap is lost as heat. This is one reason why solar cells can not convert all of the sunlight into electrical energy.
+**Digital camera sensors**
+- The sensor of a digital camera consists of millions of small silicon photodiodes, called pixels.
+- When light hits a pixel, the internal photoelectric effect frees electrons, which are collected as charge.
+- A greater intensity means a greater number of photons, hence, more electrons are freed and more charge is collected.
+- The charge of each pixel is measured and converted into a digital value for brightness. Colour filters over the pixels allow colour to be recorded.
+## Section Summary
+In the internal photoelectric effect, electrons are freed but stay ____ the material. The energy of the photon must be greater than or equal to the ____ ____ of the semiconductor. In a solar cell, the electric field at the ____ separates the electrons and holes.
+
+@@ 19.5 | m7-simultaneity | Nature of light
+# Relativity of Simultaneity
+> Apply Einstein's postulates to a thought experiment involving two events at opposite ends of a vehicle moving at relativistic speed.
+Two events are simultaneous if they occur at the same time. Einstein used a thought experiment to show that events which are simultaneous in one frame of reference are not always simultaneous in another.
+Consider a train carriage moving at a relativistic speed, $v$, with a light source exactly in the middle. The light flashes and travels towards a detector at each end of the carriage:
+FIG ns-simultaneity
+**Observer inside the train:**
+- By the first postulate, the train is an inertial frame of reference so it can be treated as stationary.
+- The light travels the same distance to both ends at the same speed, $c$.
+- Hence, the light reaches both ends of the carriage __at the same time__. The two events are simultaneous.
+**Observer outside the train:**
+- By the second postulate, the light still travels at $c$ in both directions.
+- However, while the light is travelling, the back of the carriage moves towards the light and the front of the carriage moves away from it.
+- The light has a shorter distance to travel to the back than to the front.
+- Hence, the light reaches the back __before__ the front. The two events are not simultaneous.
+Both observers are correct as neither frame of reference is preferred. Hence, simultaneity is relative.
+N: This is not an illusion caused by the time taken for light to reach the observer. The events actually occur at different times in the outside frame of reference.
+N: If light travelled like a ball thrown inside the train, its speed would be $c + v$ forwards and $c - v$ backwards for the outside observer, and the events would be simultaneous for both. It is the constant speed of light that makes simultaneity relative.
+## Section Summary
+For the observer inside the train, the two events are ____. For the observer outside, the light reaches the ____ of the train first. This is because the speed of light is ____ in all inertial frames of reference.
+
+@@ 20.11 | m8-pet | Matter, energy and the cosmos
+# Positrons and Positron Emission Tomography (PET)
+> Describe the properties of a positron and explain how PET uses positron-electron annihilation to produce a medical scan.
+The **positron** is the antiparticle of the electron. It has:
+- The same mass as an electron, $9.109\times10^{-31}$ kg.
+- An equal but opposite charge, $+1.602\times10^{-19}$ C.
+- A very short existence in matter, as it annihilates when it meets an electron.
+By the law of conservation of mass-energy, all of the mass of the electron and positron is converted into the energy of two photons:
+$$ E = \Delta mc^2 = 2 \times 9.109\times10^{-31} \times (3.00\times10^{8})^2 = 1.64\times10^{-13}\,\mathrm{J} = 1.02\,\mathrm{MeV}
+Hence, each photon has an energy of 0.511 MeV, which is a gamma ray.
+**Positron emission tomography (PET)** is a medical scan which uses this process:
+FIG ns-pet
+1. A radioisotope that undergoes beta plus decay is attached to a molecule used by the body, such as glucose. This is called a tracer. Fluorine-18 is commonly used: $${}^{18}_{9}\mathrm{F} \rightarrow {}^{18}_{8}\mathrm{O} + {}^{0}_{+1}e + \nu$$
+1. The tracer is injected into the patient and collects where the most glucose is used, such as in cancer cells and active parts of the brain.
+1. The emitted positron travels a very short distance before it annihilates with an electron in the body.
+1. Two gamma rays are emitted in __opposite directions__ in order to conserve momentum.
+1. A ring of detectors around the patient detects both gamma rays at almost the same time. The annihilation must have occurred along the line between the two detectors.
+1. A computer combines millions of these lines to produce a three-dimensional image of where the tracer has collected.
+N: A PET scan shows how the body is functioning rather than just its structure. It is often combined with a CT scan, which shows the structure.
+## Section Summary
+A positron has the same ____ as an electron but the opposite ____. In a PET scan, annihilation produces two ____ ____ which travel in ____ directions and are detected by a ring of detectors.
+
+@@ 22.4 | m8-payne | Matter, energy and the cosmos
+# Payne-Gaposchkin and the Composition of Stars
+> Describe the spectral analysis technique used by Payne-Gaposchkin to determine the chemical composition of stars.
+Before 1925, it was thought that stars were made of the same elements as the Earth in similar proportions. This is because the absorption spectrum of the Sun contains many strong lines from metals such as iron and calcium.
+Cecilia Payne-Gaposchkin showed that the strength of a spectral line depends on more than just the amount of the element:
+- An electron can only absorb a photon of a specific wavelength if it is already in the correct energy level.
+- The surface temperature of the star determines how many atoms have excited electrons and how many atoms are ionised. This was described by an equation developed by Meghnad Saha.
+E: Hydrogen only produces visible absorption lines if its electron is already in the $n = 2$ energy level. In a star like the Sun, almost all of the hydrogen is in the ground state. Hence, the hydrogen lines are weak for how much hydrogen there is.
+Her technique was as follows:
+1. Measure the strength of the absorption lines of different elements in the spectra of many stars.
+1. Use the ionisation of the elements to determine the surface temperature of each star.
+1. Calculate the fraction of atoms of each element which are able to produce each line at that temperature.
+1. Use this fraction to correct the strength of the line and determine the actual amount of the element.
+She found that the different classes of stars mainly differ due to their __temperature and not their composition__. She also found that stars consist almost entirely of __hydrogen and helium__, with hydrogen being the most common.
+N: Her result was so different to the accepted view that she was convinced to describe it as almost certainly not real in her 1925 thesis. It was confirmed by other astronomers within a few years.
+## Section Summary
+Payne-Gaposchkin showed that the strength of spectral lines depends on both the amount of an element and the ____ of the star. She found that stars are mostly made of ____ and ____.
+
+@@ 22.8 | m8-hrpaths | Matter, energy and the cosmos
+# Evolutionary Paths on the H-R Diagram
+> Describe, using a H-R diagram, the evolutionary path of a star of one solar mass and a star of greater than 3 solar masses after hydrogen fusion.
+The position of a star on the main sequence is determined by its mass. Stars with a greater mass are hotter and more luminous, hence, they are found at the upper left. When a star runs out of hydrogen in its core, it leaves the main sequence:
+FIG ns-hr
+**A star of one solar mass (1M$_\odot$):**
+1. Hydrogen fuses in a shell around the core. The star expands and cools, becoming much more luminous. It moves to the __upper right__ of the diagram as a red giant.
+1. Once the core is hot enough, helium fuses into carbon and oxygen.
+1. The outer layers are ejected as a planetary nebula. The hot core is exposed and the path moves to the left.
+1. Fusion stops and the core becomes a white dwarf. It moves to the __lower left__, then slowly cools and fades towards the lower right.
+**A star of greater than 3 solar masses ($>$ 3M$_\odot$):**
+1. The star starts higher on the main sequence and leaves it much earlier.
+1. It expands and cools while its luminosity stays almost constant. Hence, it moves __almost horizontally to the right__ to become a giant or a supergiant.
+1. The core is hot enough to start fusing helium smoothly, and the most massive stars then fuse heavier elements up to iron.
+1. The most massive stars ($>$ 8M$_\odot$) end in a supernova, leaving a neutron star or a black hole. These are not shown on the H-R diagram as they are not classified by the light from a hot surface.
+N: The new syllabus only refers to stars of greater than 3 solar masses. Stars between 3M$_\odot$ and 8M$_\odot$ still end as white dwarfs.
+The size of the star at each stage can be determined from $L \propto AT^4$. If the temperature decreases while the luminosity increases, the surface area must have greatly increased.
+## Section Summary
+After leaving the main sequence, a star of one solar mass moves to the ____ ____ of the H-R diagram as a red giant and then to the ____ ____ as a white dwarf. A more massive star moves almost ____ to the right.
+
+@@ 22.10 | m8-neutron | Matter, energy and the cosmos
+# The Iron Limit and Neutron Capture
+> Explain why fusion can not release energy once iron-group nuclei have formed, and how nuclei heavier than iron are produced through neutron capture.
+In a massive star, each time a fuel runs out in the core, fusion slows down and the outwards pressure decreases. Gravity compresses the core, increasing its temperature until the products of the last reaction can fuse. This repeats for heavier and heavier elements up to iron.
+Nuclei around iron have the __highest binding energy per nucleon__. Fusing them would produce nuclei with a lower binding energy per nucleon. Hence, energy would be absorbed rather than released. With no more energy from fusion, the outwards pressure can not support the core and it collapses.
+Nuclei heavier than iron are produced through **neutron capture**. As neutrons have no charge, they are not repelled by the nucleus. Thus, they can be captured even by nuclei with a large number of protons.
+1. A nucleus captures one or more neutrons. Its mass number increases, however, it is still the same element.
+1. The nucleus now has too many neutrons and becomes unstable.
+1. It undergoes beta minus decay, where a neutron changes into a proton. The atomic number increases by 1, forming a __heavier element__.
+E: Iron-58 captures a neutron and then decays into cobalt-59: \[ {}^{58}_{26}\mathrm{Fe} + {}^{1}_{0}\mathrm{n} \rightarrow {}^{59}_{26}\mathrm{Fe} \] \[ {}^{59}_{26}\mathrm{Fe} \rightarrow {}^{59}_{27}\mathrm{Co} + {}^{0}_{-1}e + \bar{\nu} \]
+There are two types of neutron capture:
+| | Slow (s-process) | Rapid (r-process) |
+| Rate of capture | Slower than beta decay | Much faster than beta decay |
+| Number of neutrons captured before decay | Usually one | Many |
+| Where it occurs | Giant stars | Supernovae and collisions of neutron stars |
+| Examples of elements | Barium, lead | Gold, uranium |
+## Section Summary
+Fusion can not release energy past iron as iron-group nuclei have the highest ____ ____ per nucleon. Heavier elements are formed when a nucleus captures a ____ and then undergoes ____ ____ decay.
+
+# Aboriginal Peoples' Knowledge of Star Colours
+> Relate Aboriginal Peoples' knowledge of star colours to the type of nucleosynthesis reactions occurring in main sequence stars.
+Aboriginal Peoples have observed the night sky for tens of thousands of years, and the colours of stars are recorded in many oral traditions.
+E: The Arrernte (Aranda) People of Central Australia distinguish between red, white, blue and yellow stars. Antares is described as very red.
+E: In a tradition of the Ngarrindjeri People of South Australia, Antares is Waiyungari, a young man covered in red ochre.
+The colour of a star depends on its surface temperature. For main sequence stars, this can be related to the nucleosynthesis reactions in the core:
+| Colour | Surface temperature | Mass | Main reaction in the core |
+| Blue and white | High | High | CNO cycle |
+| Yellow | Medium | Similar to the Sun | Proton-proton chain |
+| Orange and red | Low | Low | Proton-proton chain |
+Hence, by distinguishing stars by their colour, these observations also separate main sequence stars by their temperature, mass and the reactions that power them.
+W: This only applies to main sequence stars. Bright red stars such as Antares, Betelgeuse and Aldebaran are giants or supergiants which have already left the main sequence. All red main sequence stars are too dim to be seen without a telescope.
+
+@@ 23.11 | m8-models | Matter, energy and the cosmos
+# Evaluating the Early Models of the Atom
+> Evaluate the evidence supporting the plum pudding model, and explain why the difference between the predicted and measured mass of a nucleus led to the prediction of neutrons.
+**Evidence supporting the plum pudding model:**
+- Atoms were known to be electrically neutral, thus the negative electrons must be balanced by an equal positive charge.
+- The same electrons were released from every metal, thus they must be a part of all atoms.
+- Electrons have a very small mass, thus most of the mass must belong to the positive part of the atom.
+**Limitations of the plum pudding model:**
+- There was no direct evidence for how the positive charge was arranged. It was an assumption.
+- It could not explain the emission and absorption spectra of elements.
+- It predicted that alpha particles would only be deflected by very small angles. This was inconsistent with the results of the Geiger-Marsden experiment, hence, the model was replaced.
+The plum pudding model was a reasonable model for the evidence available at the time. However, it was not supported once new experimental evidence was obtained.
+**The missing mass of the nucleus:**
+If a nucleus consisted only of protons, its mass number would be equal to its atomic number. However, the measured masses were much greater:
+| Element | Charge of the nucleus | Predicted mass (protons only) | Measured mass |
+| Hydrogen | +1 | 1 u | 1 u |
+| Helium | +2 | 2 u | 4 u |
+| Carbon | +6 | 6 u | 12 u |
+| Oxygen | +8 | 8 u | 16 u |
+There must be additional mass in the nucleus which __does not add any charge__. This led Rutherford to predict a neutral particle with a similar mass to the proton, the neutron.
+## Section Summary
+The nucleus of helium has twice the charge of hydrogen but ____ times the mass. This suggested that the nucleus contains particles with mass but no ____.
+
+@@ 25.5 | m8-weak | Matter, energy and the cosmos
+# The Weak Force in Beta Decay
+> Describe the role of the weak force in beta-minus decay and beta-plus transformation.
+The strong nuclear force holds nucleons together, however, it can not change one type of quark into another. This is the role of the **weak nuclear force**, which is mediated by the W and Z bosons.
+In beta minus decay, a neutron ($udd$) changes into a proton ($uud$). This occurs as the weak force changes a __down quark into an up quark__:
+$$ d \rightarrow u + W^{-}
+$$ W^{-} \rightarrow e^{-} + \bar{\nu}
+FIG ns-weak
+In beta plus transformation, a proton changes into a neutron. The weak force changes an __up quark into a down quark__:
+$$ u \rightarrow d + W^{+}
+$$ W^{+} \rightarrow e^{+} + \nu
+Charge is conserved at each step. For beta minus decay: $-\tfrac{1}{3} = +\tfrac{2}{3} + (-1)$.
+N: A free neutron can decay into a proton as it has a slightly larger mass. A free proton can not decay into a neutron. Hence, beta plus transformation only occurs inside a nucleus, where the energy is provided by the change in binding energy.
+N: The electron is not inside the nucleus before the decay. It is created by the weak force at the moment of the decay.
+## Section Summary
+In beta minus decay, the ____ force changes a ____ quark into an up quark and emits a $W^{-}$ boson. The boson then becomes an electron and an ____.
+
+@@ 25.8 | m8-halflife | Matter, energy and the cosmos
+# Half-Life and the Decay Constant
+> Relate the decay constant to the half-life, and interpret graphs of radioactive decay.
+The decay constant, $\lambda$, is the probability that a nucleus will decay per unit time. Its relationship with half-life can be derived by considering the time when half of the sample remains, $N_t = \tfrac{1}{2}N_0$ at $t = T_{1/2}$:
+$$ \tfrac{1}{2}N_0 = N_0e^{-\lambda T_{1/2}}
+$$ \tfrac{1}{2} = e^{-\lambda T_{1/2}}
+$$ -\ln(2) = -\lambda T_{1/2}
+$$ \lambda = \frac{\ln(2)}{T_{1/2}}
+Hence, a radioisotope with a __large decay constant has a short half-life__.
+The half-life can be determined from a graph of the amount of a radioisotope over time:
+FIG ns-decay
+1. Read the initial amount from the y-axis.
+1. Find half of this amount and draw a horizontal line to the curve.
+1. Draw a vertical line down to the x-axis and read the time. This is the half-life.
+1. Repeat from half to a quarter and take the average for a more accurate result.
+As the parent radioisotope decays, the amount of the daughter nuclide increases. The two curves cross after exactly one half-life, when half of the parent has decayed.
+N: Radioactive decay is random. It is impossible to predict when a specific nucleus will decay, however, the behaviour of a large sample can be accurately predicted.
+
+# Investigation: Modelling Radioactive Decay
+> Conduct a practical investigation to model radioactive decay and analyse the half-life.
+## Aim
+To model the radioactive decay of an isotope using dice and determine its half-life.
+## Materials
+- 100 dice
+- Container and tray
+## Method
+1. Place all 100 dice in the container. Each die represents a nucleus.
+1. Shake the container and tip the dice onto the tray. This represents one unit of time.
+1. Remove all of the dice which land on a six. These have “decayed”.
+1. Record the number of dice remaining.
+1. Repeat steps 2 to 4 with the remaining dice until fewer than five remain.
+1. Repeat the experiment three times (or combine the results of the class) and calculate the average for each throw.
+## Results
+Plot the number of dice remaining against the number of throws. The graph should be an exponential decay curve, from which the half-life can be read.
+Each die has a $\tfrac{5}{6}$ chance of remaining after each throw. Hence, the expected half-life is:
+$$ \left(\tfrac{5}{6}\right)^{n} = \tfrac{1}{2}
+$$ n = \frac{\ln(1/2)}{\ln(5/6)} = 3.8\ \text{throws}
+## Discussion / Explanation
+- The model is valid as each die has a constant probability of “decaying”, is not affected by the other dice and decays randomly.
+- The results vary from the expected curve, especially when few dice remain. Using more dice improves the reliability as random variations become less significant.
+- A limitation is that the dice only decay at each throw, whereas real nuclei decay continuously. A real sample also contains a much greater number of nuclei.
+
+# Radioisotopes in Medicine and Industry
+> Explain how the properties of radioisotopes determine their use in medical scans and industry, and outline the contribution of selected scientists to radio-medicine.
+The suitability of a radioisotope for an application depends on:
+- **Type of radiation:** Gamma radiation can pass through the body and be detected from the outside with little ionisation, thus it is used for imaging. Alpha and beta radiation are more ionising, thus they are used to destroy cells close to the source.
+- **Half-life:** It must be long enough to complete the procedure, but short enough to minimise the dose received by the patient. In industry, a long half-life is preferred so that the source does not need to be replaced often.
+- **Chemical properties:** It must be able to attach to a molecule which travels to the target organ, and must not be toxic.
+| Radioisotope | Radiation | Half-life | Use | Reason |
+| Technetium-99m | Gamma | 6 hours | Imaging of bones, heart and other organs | Gamma escapes the body; short half-life minimises the dose |
+| Fluorine-18 | Beta plus | 110 minutes | PET scans | Emits positrons; easily attached to glucose |
+| Iodine-131 | Beta minus, gamma | 8 days | Treatment of thyroid cancer | Iodine is absorbed by the thyroid; beta destroys nearby cells |
+| Cobalt-60 | Beta minus, gamma | 5.3 years | Sterilising medical equipment, radiotherapy | High energy, penetrating gamma; long half-life |
+| Americium-241 | Alpha | 432 years | Smoke detectors | Alpha ionises the air and is stopped by smoke; does not need to be replaced |
+| Iridium-192 | Beta minus, gamma | 74 days | Checking welds and pipes for cracks | Gamma passes through metal |
+**Scientists who contributed to radio-medicine:**
+- **Marie Curie** discovered polonium and radium with Pierre Curie. Radium was used in early treatments of cancer. During World War I she developed mobile X-ray units to help treat wounded soldiers.
+- **George de Hevesy** developed the use of radioisotopes as tracers to follow chemicals through plants and animals. This is the basis of modern nuclear medicine.
+- **Rosalyn Yalow**, with Solomon Berson, developed radioimmunoassay. This uses radioisotopes to measure very small amounts of substances in the blood, such as insulin.
+E: In Australia, ANSTO produces technetium-99m for hospitals using the OPAL reactor at Lucas Heights in Sydney.
+## Section Summary
+Radioisotopes used for medical imaging should emit ____ radiation and have a ____ half-life. Smoke detectors use an ____ source with a ____ half-life.
+
+@@ 25.11 | m8-fission | Matter, energy and the cosmos
+# Scientists and the Discovery of Nuclear Fission
+> Outline the contribution of selected scientists to the discovery of nuclear fission.
+- **Enrico Fermi** (1934) bombarded uranium with neutrons and observed new radioactive products. He incorrectly believed that he had created elements heavier than uranium. He also found that slow neutrons are more effective at causing nuclear reactions.
+- **Otto Hahn and Fritz Strassmann** (1938) repeated these experiments and used careful chemical analysis to show that one of the products was barium. This was unexpected as barium has a much smaller nucleus than uranium.
+- **Lise Meitner and Otto Frisch** (1938 to 1939) explained the results. They proposed that the uranium nucleus had split into two smaller nuclei, and used $E = mc^2$ to calculate that approximately 200 MeV was released from the loss of mass. Frisch named the process “fission”.
+- **Enrico Fermi** (1942) led the team which built Chicago Pile-1, the first nuclear reactor to achieve a controlled, self-sustaining chain reaction.
+N: Hahn was awarded the Nobel Prize for the discovery of fission, however, Meitner's contribution was not recognised by the prize.
+## Section Summary
+Hahn and Strassmann discovered that ____ was produced when uranium was bombarded with neutrons. ____ and Frisch explained this as the splitting of the nucleus.
+
+@@ 26.2 | m8-fusion | Matter, energy and the cosmos
+# Conditions Required for Nuclear Fusion
+> Explain why fusion requires high temperatures and pressures.
+All nuclei are positively charged, thus, two nuclei will repel each other due to the electrostatic force. For fusion to occur they must get close enough for the strong nuclear force, which has a very short range, to overcome this repulsion.
+- **High temperature:** The nuclei must have a very large kinetic energy in order to overcome the electrostatic repulsion. The average kinetic energy of the nuclei increases with temperature.
+- **High pressure:** The nuclei are packed closely together, thus collisions are more frequent. This increases the rate of fusion.
+In a star, both of these conditions are provided by __gravity__ compressing the core. On Earth, the pressure of a star's core can not be reached, thus even higher temperatures of over 100 million degrees are required.
+N: Nuclei with more protons repel each other more strongly. Hence, fusing heavier elements requires higher temperatures.
+
+@@ 26.8 | m8-stability | Matter, energy and the cosmos
+# Proton-Neutron Ratio and Binding Energy
+> Distinguish between the proton-neutron ratio and binding energy in the context of nuclear stability.
+Both the proton-neutron ratio and the binding energy relate to the stability of a nucleus, however, they describe different things.
+| | Proton-neutron ratio | Binding energy per nucleon |
+| What it describes | The balance between the numbers of protons and neutrons | The average energy needed to remove a nucleon |
+| What it predicts | Whether a nucleus will decay and the type of decay | How tightly the nucleus is bound and the energy released in fission or fusion |
+| Most stable | About 1:1 for light nuclei, up to about 1:1.5 for heavy nuclei | Nuclei around iron |
+The strong nuclear force only acts between neighbouring nucleons, whereas the electrostatic repulsion acts between every pair of protons in the nucleus. As the number of protons increases, the total repulsion increases faster than the attraction. Hence, heavier nuclei need __extra neutrons__, which add to the attraction without adding any repulsion.
+W: A high binding energy per nucleon does not always mean that a nucleus is stable. A nucleus can have a large binding energy per nucleon but still decay if its proton-neutron ratio is outside of the band of stability.
+E: Iron-59 has a binding energy per nucleon which is close to the maximum, however, it undergoes beta minus decay as it has too many neutrons.
+
+# Comparing Nuclear and Chemical Energy
+> Compare the energy released by nuclear reactions with the energy released by fossil fuels and conventional explosives.
+In nuclear reactions, energy is released from the rearrangement of nucleons held by the strong nuclear force. In chemical reactions such as the combustion of fossil fuels, energy is released from the rearrangement of electrons held by the much weaker electrostatic force. Hence, nuclear reactions release __millions of times more energy__ for the same mass.
+| Source | Type of reaction | Approximate energy released per kg |
+| Fusion of deuterium and tritium | Nuclear | $3.4\times10^{14}$ J |
+| Fission of uranium-235 | Nuclear | $8.2\times10^{13}$ J |
+| Burning coal | Chemical | $3\times10^{7}$ J |
+| Exploding TNT | Chemical | $4.2\times10^{6}$ J |
+The energy released by uranium-235 can be calculated from the energy of one fission reaction, which is approximately 200 MeV:
+$$ N = \frac{1000}{235} \times 6.022\times10^{23} = 2.56\times10^{24}\ \text{nuclei per kg}
+$$ E = 2.56\times10^{24} \times 200\times10^{6} \times 1.602\times10^{-19} = 8.2\times10^{13}\,\mathrm{J}
+E: The complete fission of 1 kg of uranium-235 releases approximately the same energy as burning 2700 tonnes of coal or exploding 20,000 tonnes of TNT.
+N: Explosives release less energy per kilogram than coal. They are destructive as the energy is released in a very short time, resulting in a very high power. Coal also takes its oxygen from the air, while explosives contain their own.
+## Section Summary
+Nuclear reactions release ____ of times more energy per kilogram than chemical reactions as the ____ nuclear force is much stronger than the electrostatic force which binds electrons.

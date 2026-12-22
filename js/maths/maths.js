@@ -316,8 +316,8 @@ function wideMaths(el){
   el.querySelectorAll('.mx-body .mx-fit').forEach(unfit);
   el.querySelectorAll('.mx-body .mx-wrap,.mx-body .mx-own').forEach(k=>k.classList.remove('mx-wrap','mx-own'));
   el.querySelectorAll('.mx-body .mx-brk').forEach(b=>{if(b._orig){b.replaceWith(b._orig)}});
-  // tables can't break: a wide one is scaled to the column
-  el.querySelectorAll('.mx-body table').forEach(tb=>{const box=tb.parentElement;if(!box)return;tb.style.maxWidth='none';if(tb.getBoundingClientRect().width>cw(box)+1)scaleTo(tb,cw(box));else tb.style.maxWidth=''});
+  // tables can't break: a wide one is scaled to the column (those added to the theory for the new syllabus wrap, then scroll)
+  el.querySelectorAll('.mx-body table').forEach(tb=>{const box=tb.parentElement;if(!box||tb.closest('.mq-new'))return;tb.style.maxWidth='none';if(tb.getBoundingClientRect().width>cw(box)+1)scaleTo(tb,cw(box));else tb.style.maxWidth=''});
   el.querySelectorAll('.mx-body .katex').forEach(k=>{
     if(k.closest('.mx-brk,table'))return;
     const disp=k.closest('.katex-display'),box=disp||k.closest('li,p,td,.mx-body');if(!box)return;

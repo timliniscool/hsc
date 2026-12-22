@@ -1,0 +1,191 @@
+%% ns-woomera
+\begin{tikzpicture}
+\fill (0,0) circle (2pt) node[left,lbl]{shoulder};
+\draw[line width=2.2pt,pGrey] (0,0)--(35:2.4) node[midway,below right,lbl,text=black]{arm};
+\draw[line width=2.2pt,pOrange] (35:2.4)--(35:4.3) node[midway,above left,lbl]{woomera};
+\draw[very thick] (35:4.3)--++(127:-1.1) (35:4.3)--++(127:3.4);
+\draw[very thick,-{Stealth[length=3mm]}] (35:4.3)++(127:3.2)--++(127:.4) node[above,lbl]{spear};
+\draw[dashed,pGrey] (10:4.3) arc (10:75:4.3); \draw[dashed,pGrey] (10:2.4) arc (10:75:2.4);
+\draw[vec,pBlue] (35:4.3)++(37:.35)--++(127:2.1) node[right=3pt]{$u = r\omega$};
+\draw[dim] ($(0,0)+(-55:.75)$)--($(35:4.3)+(-55:.75)$) node[midway,fill=white,inner sep=1.5pt]{$r$};
+\draw[->,pRed,thick] (12:1.1) arc (12:60:1.1) node[above]{$\omega$};
+\end{tikzpicture}
+%% ns-vectors
+\begin{tikzpicture}
+\draw[thick] (0,0) circle (2); \fill (0,0) circle (1.6pt) node[below]{$O$};
+\coordinate (A) at (110:2); \coordinate (B) at (70:2);
+\draw[dashed] (0,0)--(A) (0,0)--(B); \node at (90:.95) {$\theta$}; \draw (110:.65) arc (110:70:.65);
+\fill (A) circle (2pt) node[above left]{A}; \fill (B) circle (2pt) node[above right]{B};
+\draw[vec,pBlue] (A)--++(20:1.7) node[above]{$\vec{v}_1$}; \draw[vec,pBlue] (B)--++(-20:1.7) node[right]{$\vec{v}_2$};
+\node[lbl] at (118:1.2) {$r$}; \node[lbl] at (62:1.2) {$r$};
+\begin{scope}[shift={(4.2,1.1)}]
+\draw[vec,pBlue] (0,0)--(20:2.6) node[midway,above]{$\vec{v}_1$}; \draw[vec,pBlue] (0,0)--(-20:2.6) node[midway,below]{$\vec{v}_2$};
+\draw[vec,pRed] (20:2.6)--(-20:2.6) node[midway,right]{$\Delta\vec{v}$}; \draw (20:.8) arc (20:-20:.8); \node at (0:1.05){$\theta$};
+\node[lbl] at (1.3,-1.6) {$\Delta\vec{v}$ points towards $O$};
+\end{scope}
+\begin{scope}[shift={(4.4,-2.3)}]
+\draw[thick] (0,0) circle (1.2); \fill (0,0) circle (1.6pt); \draw (0,0)--(0:1.2); \fill (0:1.2) circle (3pt);
+\draw[vec,pBlue] (0:1.2)--(1.2,1.5) node[right]{$\vec{v}$}; \draw[vec,pRed] (0:1.2)--(.25,0) node[above,pos=.6]{$\vec{F}_c$};
+\node[lbl,align=left,anchor=west] at (1.6,-.5) {string cut: the mass\\moves along the tangent};
+\end{scope}
+\end{tikzpicture}
+%% ns-orbits
+\begin{tikzpicture}
+\shade[ball color=pBlue!55] (0,0) circle (.55); \node[lbl] at (0,-.8) {$M$};
+\draw[thick,pGreen] (0,0) circle (1.5); \draw[thick,pPurple] (0,0) circle (3);
+\draw[very thick,pOrange,dashed,postaction={decorate},decoration={markings,mark=at position .5 with {\arrow{Stealth[length=3mm]}}}] (1.5,0) arc[start angle=0,end angle=180,x radius=2.25,y radius=2.1213];
+\fill (1.5,0) circle (2.4pt) node[below right]{A}; \fill (-3,0) circle (2.4pt) node[left]{B};
+\draw[vec,pRed] (1.5,0)--(1.5,1.25) node[right]{speeds up}; \draw[vec,pRed] (-3,0)--(-3,-1) node[left]{speeds up};
+\node[lbl,pGreen!70!black] at (0,-1.78) {lower orbit: faster}; \node[lbl,pPurple] at (0,-3.28) {higher orbit: slower}; \node[lbl,pOrange!90!black] at (.2,2.42) {transfer path};
+\end{tikzpicture}
+%% ns-escape
+\begin{tikzpicture}
+\draw[thick,->] (0,-3)--(0,3.2) node[above]{Energy (J)}; \draw[thick,->] (0,0)--(8.2,0) node[right]{$r$};
+\draw[dashed,pGrey] (1,-2.9)--(1,2.9); \node[lbl] at (1.25,-.25) {$R$};
+\draw[very thick,pOrange] plot[domain=1:8,samples=70] (\x,{2.6/\x}); \draw[very thick,pBlue] plot[domain=1:8,samples=70] (\x,{-2.6/\x});
+\draw[very thick,pPurple] (1,0)--(8,0);
+\node[pOrange!90!black] at (3.4,1.4) {kinetic energy, $K$}; \node[pBlue] at (3.9,-1.35) {potential energy, $U$}; \node[pPurple] at (6.2,.75) {total energy $= 0$}; \draw[pPurple,->,thin] (6.2,.55)--(6.2,.08);
+\draw (.08,2.6)--(-.08,2.6) node[left,lbl]{$+\frac{GMm}{R}$}; \draw (.08,-2.6)--(-.08,-2.6) node[left,lbl]{$-\frac{GMm}{R}$};
+\end{tikzpicture}
+%% ns-gun
+\begin{tikzpicture}
+\draw[line width=2.5pt] (0,-.9)--(0,.9) node[above,align=center]{cathode\\($-$)}; \draw[pRed,thick,decorate,decoration={coil,aspect=.6,segment length=3pt,amplitude=3pt}] (-.45,-.55)--(-.45,.55); \node[lbl,align=center,pRed] at (-1.25,0) {heater};
+\draw[line width=2.5pt] (4,.18)--(4,.9) node[above,align=center]{anode\\($+$)}; \draw[line width=2.5pt] (4,-.18)--(4,-.9);
+\foreach \y in {-.65,.65} \draw[thick,pGrey,->] (3.75,\y)--(.25,\y); \node[pGrey,lbl] at (2,.88) {$\vec{E}$};
+\foreach \x in {.5,1.2,2.2,3.5,5.1,6.7} \node[charge-,scale=.75] at (\x,0) {$-$};
+\draw[vec,pBlue] (6.95,0)--(8.2,0) node[right]{$v$}; \node[lbl] at (6,-.45) {electron beam};
+\draw (0,-.9)--(0,-1.7)--(1.75,-1.7) (2.25,-1.7)--(4,-1.7)--(4,-.9); \draw[thick] (1.75,-1.9)--(1.75,-1.5) ; \draw[thick] (2.25,-2.1)--(2.25,-1.3); \node at (2,-2.35) {$V$};
+\end{tikzpicture}
+%% ns-spec
+\begin{tikzpicture}
+\fill[pGrid!50] (3.2,-.6) rectangle (8.4,4.9); \foreach \x in {3.7,4.7,...,7.8} \foreach \y in {0,1,...,4.5} \node[pGrey,scale=.8] at (\x,\y) {$\times$};
+\node[pGrey,lbl] at (6.6,5.15) {magnetic field into the page};
+\node[draw,thick,minimum width=1.1cm,minimum height=.8cm,align=center,font=\footnotesize] at (-.8,0) {ion\\source};
+\draw[line width=2pt] (.6,.12)--(.6,.7) node[above,lbl]{$+$} (.6,-.12)--(.6,-.7); \draw[line width=2pt] (2.3,.12)--(2.3,.7) node[above,lbl]{$-$} (2.3,-.12)--(2.3,-.7);
+\draw[->,pGrey,thick] (.8,.45)--(2.1,.45) node[midway,above,lbl]{$\vec{E}$}; \node[lbl,align=center] at (1.45,-1) {acceleration\\through $V$};
+\draw[thick,pRed] (-.25,0)--(3.2,0); \draw[very thick,pRed,postaction={decorate},decoration={markings,mark=at position .55 with {\arrow{Stealth[length=2.6mm]}}}] (3.2,0) arc (-90:90:1.35); \draw[very thick,pBlue,postaction={decorate},decoration={markings,mark=at position .55 with {\arrow{Stealth[length=2.6mm]}}}] (3.2,0) arc (-90:90:2.1);
+\node[lbl,pRed,fill=white] at (3.75,1.9) {lighter}; \node[lbl,pBlue,fill=white] at (6.15,2.6) {heavier};
+\draw[line width=4pt,black!70] (3.1,1.9)--(3.1,4.8) node[above left=-2pt and -10pt,font=\footnotesize]{detector}; \draw[dim] (2.75,.1)--(2.75,4.2); \node[fill=white,inner sep=1pt] at (2.75,2.6) {$2r$};
+\end{tikzpicture}
+%% ns-catapult
+\begin{tikzpicture}
+\begin{scope}
+\foreach \y in {-1,-.5,0,.5,1} \draw[fieldline,pBlue] (-1.4,\y)--(1.4,\y); \node[lbl] at (0,-1.75) {external field};
+\end{scope}
+\node at (2.05,0) {\Large$+$};
+\begin{scope}[shift={(4,0)}]
+\foreach \r in {.45,.8,1.2} \draw[thick,pOrange,postaction={decorate},decoration={markings,mark=at position .25 with {\arrow{Stealth[length=2.2mm]}},mark=at position .75 with {\arrow{Stealth[length=2.2mm]}}}] (0,0) circle (\r); \draw[thick,fill=white] (0,0) circle (4.5pt); \fill (0,0) circle (1.4pt); \node[lbl] at (0,-1.75) {field of the current};
+\end{scope}
+\node at (5.9,0) {\Large$=$};
+\begin{scope}[shift={(8.6,0)}]
+\draw[fieldline,pBlue] (-2,1.15)..controls (-1,1.15) and (-.7,1.3)..(0,1.3)..controls(.7,1.3) and (1,1.15)..(2,1.15);
+\draw[fieldline,pBlue] (-2,.4)..controls (-1.2,.3) and (-.9,-.45)..(0,-.45)..controls(.9,-.45) and (1.2,.3)..(2,.4);
+\draw[fieldline,pBlue] (-2,-.15)..controls (-1.2,-.25) and (-.8,-.68)..(0,-.68)..controls(.8,-.68) and (1.2,-.25)..(2,-.15);
+\draw[fieldline,pBlue] (-2,-.65)..controls (-1.2,-.7) and (-.8,-.9)..(0,-.9)..controls(.8,-.9) and (1.2,-.7)..(2,-.65);
+\draw[fieldline,pBlue] (-2,-1.15)--(2,-1.15);
+\draw[thick,fill=white] (0,0) circle (4.5pt); \fill (0,0) circle (1.4pt); \draw[vec,pRed] (0,.2)--(0,1.05) node[right,pos=.65]{$F$};
+\node[lbl] at (0,1.55) {weaker field}; \node[lbl] at (0,-1.4) {stronger field}; \node[lbl] at (0,-1.85) {resultant field};
+\end{scope}
+\end{tikzpicture}
+%% ns-bldc
+\begin{tikzpicture}
+\draw[thick,fill=pGrid!55] (0,0) circle (3); \draw[thick,fill=white] (0,0) circle (2.45);
+\foreach \a/\n/\c in {90/A/pRed,270/A/pRed,30/C/pGrey,210/C/pGrey,150/B/pGrey,330/B/pGrey}{\begin{scope}[rotate=\a]\draw[thick,fill=\c!22] (1.65,-.42) rectangle (2.6,.42);\foreach \x in {1.8,2.0,2.2,2.4}\draw[\c,thick] (\x,-.52)--(\x,.52);\end{scope}\node at (\a:2.8) {\footnotesize\n};}
+\node[font=\bfseries,fill=white,inner sep=1pt] at (90:1.45) {S}; \node[font=\bfseries,fill=white,inner sep=1pt] at (270:1.45) {N};
+\begin{scope}[rotate=40]\draw[thick,fill=pRed!45] (0,-.32) rectangle (1.15,.32);\draw[thick,fill=pBlue!35] (-1.15,-.32) rectangle (0,.32);\end{scope}
+\node[font=\bfseries] at (40:.75) {N}; \node[font=\bfseries] at (220:.75) {S}; \fill (0,0) circle (2pt);
+\draw[vec,pRed] (40:1.15)--++(110:.5); \draw[vec,pRed] (220:1.15)--++(290:.5);
+\draw[->,thick] (-15:1.35) arc (-15:20:1.35);
+\node[draw,thick,rounded corners=2pt,align=center,font=\footnotesize] (ctl) at (5.6,0) {electronic\\controller}; \draw[thick] (3,0)--(ctl); \node[lbl] at (5.6,-1.1) {DC supply}; \draw[thick] (ctl)--(5.6,-.92);
+\draw[thin] (40:.5)--(3.4,2.1) node[right,lbl]{permanent magnet rotor}; \draw[thin] (80:2.3)--(3.4,2.75) node[right,lbl]{stator coils (pair A on)};
+\end{tikzpicture}
+%% ns-microwave
+\begin{tikzpicture}
+\draw[thick,pBlue] plot[domain=0:9,samples=140] (\x,{.8*sin(60*\x)}); \draw[thick,pBlue,dashed] plot[domain=0:9,samples=140] (\x,{-.8*sin(60*\x)});
+\draw[line width=2pt] (0,-1.2)--(0,1.2) (9,-1.2)--(9,1.2); \node[lbl,rotate=90] at (-.3,0) {metal wall}; \node[lbl,rotate=90] at (9.3,0) {metal wall};
+\foreach \x in {0,3,6,9} \fill (\x,0) circle (1.6pt); \node[lbl] at (3,1.15) {node}; \draw[thin,->] (3,1)--(3,.1); \node[lbl] at (4.5,1.15) {antinode};
+\draw[thick,fill=pOrange!35] (.4,-2.3) rectangle (8.6,-1.65); \foreach \x in {1.5,4.5,7.5} {\fill[pOrange!80!black] (\x,-1.97) ellipse (.42 and .2); \draw[dotted] (\x,-.8)--(\x,-1.75);}
+\draw[dim] (1.5,-2.65)--(4.5,-2.65) node[midway,below]{$d = \frac{\lambda}{2}$}; \node[lbl] at (7.5,-2.6) {melted spot};
+\end{tikzpicture}
+%% ns-slits
+\begin{tikzpicture}
+\draw[thick,->] (-5.2,0)--(5.4,0) node[right]{$\theta$}; \draw[thick,->] (0,0)--(0,3.7) node[above]{Intensity};
+\draw[dashed,pGrey,thick] plot[domain=-4.9:4.9,samples=160] (\x,{3*(sin(45*\x)/(.7854*\x))^2});
+\draw[very thick,pBlue] plot[domain=-4.9:4.9,samples=490] (\x,{3*(sin(45*\x)/(.7854*\x))^2*cos(180*\x)^2});
+\node[lbl,anchor=west] at (.4,3.25) {central maximum ($m=0$)}; \foreach \m in {1,2,3} {\node[lbl] at (\m,-.25) {$\m$}; \node[lbl] at (-\m,-.25) {$\m$};} \node[lbl] at (0,-.25) {$0$}; \node[lbl] at (-4.6,-.25) {order, $m$:};
+\draw[thin] (2.35,.78)--(3,1.6) node[above right,lbl]{single slit envelope};
+\end{tikzpicture}
+%% ns-kinetic
+\begin{tikzpicture}
+\draw[thick,->] (0,0)--(8.4,0) node[below left=4pt and -8pt]{Kinetic energy}; \draw[thick,->] (0,0)--(0,3.9) node[above]{Number of particles};
+\draw[very thick,pBlue] plot[domain=0:8,samples=120] (\x,{7.2*sqrt(\x)*exp(-\x/1)}); \draw[very thick,pRed] plot[domain=0:8,samples=120] (\x,{2.546*sqrt(\x)*exp(-\x/2)});
+\node[pBlue] at (3.1,2.75) {lower temperature}; \node[pRed] at (5.1,1.4) {higher temperature};
+\end{tikzpicture}
+%% ns-metals
+\begin{tikzpicture}
+\draw[thick,->] (0,-2.7)--(0,3.4) node[above]{$K_{max}$}; \draw[thick,->] (0,0)--(8.4,0) node[right]{$f$};
+\foreach \f/\c/\n/\pos in {2/pBlue/sodium/left,3.2/pGreen/aluminium/above,4.3/pRed/gold/right}{\draw[very thick,\c] (\f,0)--({\f+5.4},{5.4*.55}) node[\pos,lbl]{\n}; \draw[thick,dashed,\c] (0,{-.55*\f})--(\f,0); \fill[\c] (\f,0) circle (2pt);}
+\node[lbl] at (2.05,.28) {$f_0$}; \draw (.08,-1.1)--(-.08,-1.1) node[left,lbl]{$-\phi$ (sodium)}; \draw (.08,-2.365)--(-.08,-2.365) node[left,lbl]{$-\phi$ (gold)};
+\node[lbl] at (7.6,.75) {gradient $= h$}; 
+\end{tikzpicture}
+%% ns-solar
+\begin{tikzpicture}
+\fill[pBlue!18] (0,1.6) rectangle (6,2.5); \fill[pRed!14] (0,0) rectangle (6,1.6); \draw[thick] (0,0) rectangle (6,2.5); \draw[thick,dashed] (0,1.6)--(6,1.6);
+\node[anchor=west,lbl] at (.1,2.2) {n-type silicon}; \node[anchor=west,lbl] at (.1,.35) {p-type silicon}; \node[lbl,anchor=east] at (-.1,1.6) {p-n junction};
+\foreach \x in {2.4,3.2,4} \draw[thick,pOrange,decorate,decoration={snake,amplitude=1.2pt,segment length=6pt,post length=4pt},-{Stealth}] (\x-.7,3.9)--(\x,1.75); \node[pOrange!90!black] at (1.6,4.15) {sunlight ($hf \geq E_g$)};
+\node[charge-,scale=.85] (e) at (4.4,1.75) {$-$}; \node[charge+,scale=.85] (h) at (4.4,1.3) {$+$}; \draw[vec,pBlue] (e)--++(0,.62); \draw[vec,pRed] (h)--++(0,-.85);
+\draw[->,thick,pGrey] (5.5,2)--(5.5,1.15) node[midway,right=1pt,fill=white,inner sep=1pt,xshift=8pt]{$\vec{E}$};
+\draw[thick] (6,2.4)--(8.2,2.4)--(8.2,1.75) (8.2,.75)--(8.2,.1)--(6,.1); \draw[thick] (8.2,1.25) circle (.5); \node[lbl] at (8.2,1.25) {load};
+\draw[->,thick,pBlue] (6.7,2.62)--(7.8,2.62) node[midway,above,lbl]{electrons};
+\end{tikzpicture}
+%% ns-simultaneity
+\begin{tikzpicture}
+\begin{scope}
+\node[anchor=west,font=\small\bfseries] at (-2.6,1.75) {Inside the train}; \draw[thick,rounded corners=3pt,fill=pGrid!40] (-2.5,0) rectangle (2.5,1.3); \fill[pOrange] (0,.65) circle (3pt);
+\draw[vec,pOrange] (-.15,.65)--(-2.4,.65) node[midway,above]{$c$}; \draw[vec,pOrange] (.15,.65)--(2.4,.65) node[midway,above]{$c$};
+\node[lbl] at (-2.2,-.3) {back}; \node[lbl] at (2.2,-.3) {front}; \node[lbl] at (0,-.75) {light reaches both ends at the same time};
+\end{scope}
+\begin{scope}[shift={(0,-3.6)}]
+\node[anchor=west,font=\small\bfseries] at (-2.6,1.75) {Outside the train};
+\draw[thick,dashed,rounded corners=3pt,pGrey] (-2.5,0) rectangle (2.5,1.3); \draw[thick,rounded corners=3pt,fill=pGrid!40,fill opacity=.6] (-1.6,0) rectangle (3.4,1.3); \fill[pOrange] (0,.65) circle (3pt);
+\draw[vec,pOrange] (-.15,.65)--(-1.55,.65) node[midway,above]{$c$}; \draw[vec,pOrange] (.15,.65)--(1.55,.65) node[midway,above]{$c$}; \draw[vec,pBlue] (3.45,.65)--(4.4,.65) node[above]{$v$};
+\node[lbl] at (-1.3,-.3) {back}; \node[lbl] at (3.1,-.3) {front}; \node[lbl] at (.6,-.75) {light reaches the back first};
+\end{scope}
+\end{tikzpicture}
+%% ns-weak
+\begin{tikzpicture}
+\draw[thick,->] (-2.4,-.4)--(-2.4,4.6) node[midway,left]{time};
+\foreach \x/\q/\k in {0/u/pRed,.8/d/pBlue}{\draw[thick,postaction={decorate},decoration={markings,mark=at position .5 with {\arrow{Stealth[length=2.2mm]}}}] (\x,0)--(\x,4.2); \node[circle,draw,fill=\k!20,inner sep=2pt] at (\x,-.25) {$\q$}; \node[circle,draw,fill=\k!20,inner sep=2pt] at (\x,4.45) {$\q$};}
+\draw[thick,postaction={decorate},decoration={markings,mark=at position .5 with {\arrow{Stealth[length=2.2mm]}}}] (1.6,0)--(1.6,1.8); \draw[thick,postaction={decorate},decoration={markings,mark=at position .6 with {\arrow{Stealth[length=2.2mm]}}}] (1.6,1.8)--(1.6,4.2);
+\node[circle,draw,fill=pBlue!20,inner sep=2pt] at (1.6,-.25) {$d$}; \node[circle,draw,fill=pRed!20,inner sep=2pt] at (1.6,4.45) {$u$};
+\draw[very thick,pOrange,decorate,decoration={snake,amplitude=2pt,segment length=8pt}] (1.6,1.8)--(3.7,2.5); \node[pOrange!90!black] at (2.8,1.75) {$W^{-}$};
+\draw[thick,postaction={decorate},decoration={markings,mark=at position .6 with {\arrow{Stealth[length=2.2mm]}}}] (3.7,2.5)--(4.3,4.2) node[above]{$e^{-}$}; \draw[thick,postaction={decorate},decoration={markings,mark=at position .6 with {\arrow{Stealth[length=2.2mm]}}}] (3.7,2.5)--(5.5,3.9) node[above]{$\bar{\nu}$};
+\node at (.8,-.85) {neutron}; \node at (.8,5.05) {proton};
+\end{tikzpicture}
+%% ns-decay
+\begin{tikzpicture}
+\draw[thick,->] (0,0)--(8.6,0) node[right]{$t$}; \draw[thick,->] (0,0)--(0,4.5) node[above]{Amount of radioisotope};
+\draw[very thick,pBlue] plot[domain=0:8.2,samples=90] (\x,{4*exp(-.34657*\x)}); \draw[thick,dashed,pOrange] plot[domain=0:8.2,samples=90] (\x,{4-4*exp(-.34657*\x)});
+\foreach \t/\v/\l/\n in {2/2/\frac{N_0}{2}/T_{1/2},4/1/\frac{N_0}{4}/2T_{1/2},6/.5/\frac{N_0}{8}/3T_{1/2}}{\draw[dashed,pGrey] (0,\v)--(\t,\v)--(\t,0); \ifdim\v pt>.9pt \node[left,lbl] at (0,\v) {$\l$};\fi \node[below,lbl] at (\t,0) {$\n$};}
+\node[left,lbl] at (0,4) {$N_0$}; \node[pBlue] at (7.4,.75) {parent}; \node[pOrange!90!black] at (7.4,3.95) {daughter};
+\end{tikzpicture}
+%% ns-pet
+\begin{tikzpicture}
+\foreach \a in {0,15,...,345} \draw[thick,fill=pGrid!70] ({\a-6}:3)--({\a+6}:3)--({\a+6}:3.45)--({\a-6}:3.45)--cycle;
+\foreach \a in {30,210} \draw[thick,fill=pOrange!70] ({\a-6}:3)--({\a+6}:3)--({\a+6}:3.45)--({\a-6}:3.45)--cycle;
+\draw[thick,fill=pBlue!8] (0,0) ellipse (1.9 and 1.35); \node[lbl] at (-.85,.75) {patient};
+\draw[pOrange,thick,decorate,decoration={snake,amplitude=1.6pt,segment length=7pt,post length=5pt},-{Stealth}] (0,0)--(30:2.95); \draw[pOrange,thick,decorate,decoration={snake,amplitude=1.6pt,segment length=7pt,post length=5pt},-{Stealth}] (0,0)--(210:2.95);
+\fill[pRed] (0,0) circle (3pt); \draw[thin] (.08,-.05)--(4.4,.75) node[right,lbl]{positron and electron annihilate}; \node[lbl] at (.95,1.02) {$\gamma$}; \node[lbl] at (-1.45,-.45) {$\gamma$};
+\draw[thin] (30:3.45)--(4.4,2.3) node[right,lbl,align=left]{both detectors are triggered\\at almost the same time}; \draw[thin] (-15:3.45)--(4.4,-.9) node[right,lbl]{ring of detectors};
+\end{tikzpicture}
+%% ns-hr
+\begin{tikzpicture}
+\draw[thick,->] (0,0)--(9.6,0); \draw[thick,->] (0,0)--(0,6.7) node[above]{Luminosity (relative to the Sun)};
+\foreach \y/\l in {.8/10^{-4},2/10^{-2},3.2/1,4.4/10^{2},5.6/10^{4}} \draw (.08,\y)--(-.08,\y) node[left,lbl]{$\l$};
+\foreach \x/\l in {.9/{30\,000},3.3/{10\,000},5.7/{6000},8.2/{3000}} \draw (\x,.08)--(\x,-.08) node[below,lbl]{\l}; \node at (4.8,-.85) {Surface temperature (K)};
+\draw[line width=13pt,pBlue!22,line cap=round] (.8,6)..controls (2.4,4.7) and (4.2,3.9)..(5.7,3.2)..controls (7,2.6) and (7.9,1.9)..(8.8,1); \node[pBlue!80!black,rotate=-33,font=\footnotesize] at (7.35,2.2) {main sequence};
+\node[lbl] at (2.3,1.05) {white dwarfs}; \draw[pGrey,dashed] (2.6,1.55) ellipse (1.35 and .32); \draw[pGrey,dashed] (7.9,4.75) ellipse (.95 and .5); \node[lbl] at (8.6,4.05) {giants}; \draw[pGrey,dashed] (6.8,6.25) ellipse (1.6 and .34); \node[lbl] at (8.95,6.6) {supergiants};
+\fill[pOrange] (5.7,3.2) circle (3pt); \node[lbl,pOrange!90!black] at (5.1,2.85) {1M$_\odot$};
+\draw[vec,pOrange] (5.7,3.2)..controls (6.6,3.4) and (7.1,3.6)..(7.85,4.75); \draw[vec,pOrange] (7.85,4.75)..controls (6.4,5.55) and (2.2,5.6)..(1.25,4.6)..controls (.8,3.9) and (1,2.6)..(1.9,1.65); \draw[vec,pOrange,dashed] (1.9,1.65)--(3.7,1.45);
+\fill[pRed] (1.35,5.6) circle (3pt); \node[lbl,pRed] at (2.05,5.35) {$>$ 3M$_\odot$}; \draw[vec,pRed] (1.35,5.6)..controls (2.6,6.2) and (4.6,6.25)..(6.7,6.22);
+\end{tikzpicture}

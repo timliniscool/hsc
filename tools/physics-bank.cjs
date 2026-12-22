@@ -117,6 +117,7 @@ flush(T.length);
 // a 'Module exam preparation' that is only a short note about harder questions: left out
 for(let i=th.length-1;i>=0;i--)if(th[i].kind==='exam')th.splice(i,1);
 fs.writeFileSync(path.join(OUT,'theory.json'),JSON.stringify({v:1,lessons:th}));
+console.log(require('child_process').execFileSync('python',[path.join(__dirname,'physics-new','build.py')],{encoding:'utf8'}).trim()); // the new syllabus's additions go back in
 const c={};for(const q of qs)c[q.course]=(c[q.course]||0)+1;
 console.log(qs.length,'questions',c,'cognito',qs.filter(q=>q.cog).length,'with solutions',qs.filter(q=>q.sol).length,'data',qs.filter(q=>q.data).length,'lessons',th.length,'missing figs',(JSON.stringify(qs)+JSON.stringify(th)).split('[Figure').length-1);
 {let n=0;const used=new Set(['bank-phys.json','bank-phys-sol.json','theory.json'].flatMap(x=>fs.readFileSync(path.join(OUT,x),'utf8').match(/physics\/fig\/[^"\\]*/g)||[]));
