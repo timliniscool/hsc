@@ -7,7 +7,7 @@
 'use strict';
 const fs=require('fs'),path=require('path'),http=require('http'),crypto=require('crypto');
 const R=path.join(__dirname,'..'),SITE='https://timliniscool.github.io/hsc/',J=f=>JSON.parse(fs.readFileSync(path.join(R,f),'utf8')).questions;
-const maths=[...J('maths/bank-adv.json'),...J('maths/bank-mx1.json'),...J('maths/bank-mx2.json')],ib=J('maths/bank-ib.json'),h3=J('maths/bank-h3.json'),phys=J('physics/bank-phys.json'),eng=J('english/bank-eng.json'),quant=J('quant/bank-quant.json');
+const maths=[...J('maths/bank-adv.json'),...J('maths/bank-mx1.json'),...J('maths/bank-mx2.json')],ib=J('maths/bank-ib.json'),h3=J('maths/bank-h3.json'),phys=J('physics/bank-phys.json'),eng=J('english/bank-eng.json'),quant=J('quant/bank-quant.json'),bio=J('bio/bank-bio.json');
 const n=x=>x.toLocaleString('en-AU'),by=(Q,id)=>{const q=Q.find(q=>q.id===id);if(!q)throw new Error('no question '+id);return q.body};
 const code=`def winner(n):
     alive = list(range(1, n + 1))
@@ -17,7 +17,7 @@ const code=`def winner(n):
     return alive[0]`;
 /* dir: its address; go: the page; big: the picture's title; hue: its colour; art: what the picture shows */
 const PAGES=[
-  {dir:'',big:'HSC Question Bank',title:'HSC Question Bank',text:`${n(maths.length+phys.length+eng.length)} HSC Maths, Physics and English questions by topic and difficulty. Free, no sign-up.`,hue:205,
+  {dir:'',big:'HSC Question Bank',title:'HSC Question Bank',text:`${n(maths.length+phys.length+bio.length+eng.length)} HSC Maths, Physics, Biology and English questions, with Chemistry and Biology notes. Free, no sign-up.`,hue:205,
     art:`<h4>Question 14</h4><p>Let $z_2=1+i$ and, for $n>2$, let</p>\\[z_n=z_{n-1}\\left(1+\\frac{i}{|z_{n-1}|}\\right).\\]<p>Use mathematical induction to prove that $|z_n|=\\sqrt{n}$ for all integers $n\\ge 2$.</p><i>HSC 2013, Extension 2</i>`},
   {dir:'maths',go:'maths',big:'Mathematics',title:'Mathematics · HSC Question Bank',text:`${n(maths.length)} questions for Advanced, Extension 1 and Extension 2, from HSC papers, school trials and textbooks. Pick a topic and a level from 1 to 6.`,hue:212,
     art:`<h4>Question 11</h4><p>Three positive numbers $a$, $b$, $c$ satisfy the conditions that $a\\ge b\\ge c$ and that $a+b+c\\le 1$. By considering $(a+b+c)^2$ or otherwise, prove that</p>\\[a^2+3b^2+5c^2\\le 1.\\]<i>Extension 2 · Inequalities · Level 4</i>`},
@@ -28,6 +28,10 @@ const PAGES=[
   {dir:'physics',go:'physics',big:'Physics',title:'Physics · HSC Question Bank',text:`${n(phys.length)} HSC Physics questions from HSC papers, trials and practice sets by module and dot point, with marks and worked solutions.`,hue:190,
     art:by(phys,'1cd43c2c6937').split('<ol')[0]},
   {dir:'physics/theory',go:'physics/theory',big:'Physics theory',title:'Physics theory · HSC Question Bank',text:'Modules 5 to 8 lesson by lesson, with 38 experiments to run in the browser: Newton’s cannon, motors, the photoelectric effect, the life of a star and more.',hue:168,sim:['cannon',{v:7.6},150]},
+  {dir:'chem',go:'chem',big:'Chemistry',title:'Chemistry notes · HSC Question Bank',text:'Modules 5 to 8 in syllabus order, with 22 experiments to run in the browser: titrations, equilibrium, galvanic cells, spectra, a Haber plant and more.',hue:262,sim:['titr',{mode:'ws',v:25},20,'chem']},
+  {dir:'bio',go:'bio',big:'Biology',title:'Biology · HSC Question Bank',text:`${n(bio.length)} HSC Biology questions from HSC papers and trials by module and dot point, with marks and worked solutions.`,hue:140,
+    art:by(bio,'6dc2aee362fc').replace(/<ol[\s\S]*$/,'')},
+  {dir:'bio/theory',go:'bio/theory',big:'Biology theory',title:'Biology theory · HSC Question Bank',text:'Modules 5 to 8 dot point by dot point, with 25 experiments to run in the browser: meiosis, mutations, gels, outbreaks, the nephron and more.',hue:128,sim:['divide',{mode:'mei',s:30,run:0},6,'bio']},
   {dir:'english',go:'english',big:'English',title:'English · HSC Question Bank',text:`${n(eng.length)} HSC English Advanced questions from HSC papers and trials: short answers with their texts, and extended responses by module.`,hue:28,
     art:`<h4>Question 3</h4><p>Explain how imagery is used in <i class="in">Life</i> to convey the emotions arising from human experiences.</p><div class="poem">Life, believe, is not a dream<br>So dark as sages say;<br>Oft a little morning rain<br>Foretells a pleasant day.<br>Sometimes there are clouds of gloom,<br>But these are transient all;</div><i>Charlotte Brontë</i>`},
   {dir:'music',go:'music',big:'Music',title:'Music guides · HSC Question Bank',text:'HSC Music 2 guides: the aural exam concept by concept, and Sculthorpe, Kats-Chernin and Fauré bar by bar, with engraved examples that play.',hue:322,vrv:'FAU-01',
@@ -37,7 +41,7 @@ const PAGES=[
   {dir:'quant',go:'quant',big:'Quant',title:'Quant interview problems · HSC Question Bank',text:`${n(quant.length)} quant interview problems with worked solutions: brainteasers, probability, markets and coding, tagged with the firms that asked them.`,hue:150,
     art:`<h4>Josephus problem</h4><p>People numbered 1 to 100 stand in a circle. Number 1 eliminates 2 and passes the sword to 3, who eliminates 4, and so on. Who is left?</p><pre>${code}</pre>`}];
 // Flagged and Ticked off have an address too (for a refresh), with their subject's picture
-for(const p of PAGES.filter(p=>/^(maths|physics|english|quant)$/.test(p.dir)))for(const[k,l]of[['flagged','Flagged'],['ticked','Ticked off']])PAGES.push({...p,dir:p.dir+'/'+k,go:p.dir+'/'+k,big:p.big+': '+l,title:l+' · '+p.title,img:p.dir});
+for(const p of PAGES.filter(p=>/^(maths|physics|bio|english|quant)$/.test(p.dir)))for(const[k,l]of[['flagged','Flagged'],['ticked','Ticked off']])PAGES.push({...p,dir:p.dir+'/'+k,go:p.dir+'/'+k,big:p.big+': '+l,title:l+' · '+p.title,img:p.dir});
 const esc=s=>s.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;'),pic=p=>'icons/share/'+((p.img||p.dir).replace(/\//g,'-')||'home')+'.png';
 
 const CARD=p=>`<!doctype html><html><head><meta charset="utf-8"><base href="/"><link rel="stylesheet" href="css/site.css"><link rel="stylesheet" href="css/maths.css"><link rel="stylesheet" href="js/vendor/katex-0.16.11/katex.min.css"><style>
@@ -61,7 +65,7 @@ async function draw(){
   await new Promise(r=>srv.listen(8820,'127.0.0.1',r));fs.mkdirSync(path.join(R,'icons/share'),{recursive:true});
   const b=await chromium.launch({channel:'msedge'}),p=await b.newPage({viewport:{width:1200,height:630}});p.on('pageerror',e=>console.log('ERR',e.message));
   for(let i=0;i<PAGES.length;i++){if(PAGES[i].img)continue;await p.goto('http://127.0.0.1:8820/card/'+i);const S=PAGES[i].sim;if(PAGES[i].img)continue;
-    if(S){await p.addScriptTag({url:'/js/theory-sims.js'});await p.evaluate(async([id,o,k])=>{const e=TheorySims.make(id,o);document.getElementById('s').appendChild(e);await new Promise(r=>setTimeout(r,300));TheorySims.list[id].h=440;for(let j=0;j<k;j++)e._sim.frame(.04)},S)}
+    if(S){await p.addScriptTag({url:'/js/theory-sims.js'});if(S[3])await p.addScriptTag({url:'/js/sims-'+S[3]+'.js'});await p.evaluate(async([id,o,k])=>{const e=TheorySims.make(id,o);document.getElementById('s').appendChild(e);await new Promise(r=>setTimeout(r,300));TheorySims.list[id].h=440;for(let j=0;j<k;j++)e._sim.frame(.04)},S)}
     if(PAGES[i].vrv){const ex=JSON.parse(fs.readFileSync(path.join(R,'js/music/guide-scores.json'),'utf8')).ex[PAGES[i].vrv];if(!ex)throw new Error('no example '+PAGES[i].vrv);
       await p.evaluate(()=>{self.QBV='x'});await p.addScriptTag({url:'/js/music/vrv.js'});
       await p.evaluate(async m=>{const d=document.createElement('div');d.className='eng';d.innerHTML=await MusicVrv.svg(m,{width:250});const v=d.querySelector('svg');v.removeAttribute('height');v.setAttribute('width','500');document.getElementById('s').appendChild(d)},ex.mei)}

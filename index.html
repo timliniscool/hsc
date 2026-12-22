@@ -7,7 +7,7 @@
    always found from this folder. Route holds the page as that short name: Route.hash() reads it, go() opens a page, set() only
    renames this one, and a "route" event says it changed. Old #physics links are read and tidied. */
 (function(){
-  var root=location.pathname.replace(/[^\/]*$/,''),b=document.createElement('base'),ok=/^#(maths|physics|english|quant|music|h3|ib|flagged|ticked)(\/[\w-]+)?$/,h;b.href=root;document.head.appendChild(b);
+  var root=location.pathname.replace(/[^\/]*$/,''),b=document.createElement('base'),ok=/^#(maths|physics|chem|bio|english|quant|music|h3|ib|flagged|ticked)(\/[\w-]+)?$/,h;b.href=root;document.head.appendChild(b);
   function url(x){var m=/^#([\w-]+)(?:\/([\w-]+))?/.exec(x);if(!m)return root;if(/^(h3|ib|flagged|ticked)$/.test(m[1]))return root+'maths/'+m[1]+'/';return root+m[1]+'/'+(m[2]&&!/^q-/.test(m[2])&&m[2]!=='practice'?m[2]+'/':'')}
   function put(how,x){try{history[how+'State']({r:x},'',url(x))}catch(_){}}
   function tell(){dispatchEvent(new Event('route'))}
@@ -25,24 +25,24 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <!-- share -->
-<meta name="description" content="15,648 HSC Maths, Physics and English questions by topic and difficulty. Free, no sign-up.">
+<meta name="description" content="19,097 HSC Maths, Physics, Biology and English questions, with Chemistry and Biology notes. Free, no sign-up.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="HSC Question Bank">
 <meta property="og:title" content="HSC Question Bank">
-<meta property="og:description" content="15,648 HSC Maths, Physics and English questions by topic and difficulty. Free, no sign-up.">
+<meta property="og:description" content="19,097 HSC Maths, Physics, Biology and English questions, with Chemistry and Biology notes. Free, no sign-up.">
 <meta property="og:url" content="https://timliniscool.github.io/hsc/">
-<meta property="og:image" content="https://timliniscool.github.io/hsc/icons/share/home.png?v=3c8cb891">
+<meta property="og:image" content="https://timliniscool.github.io/hsc/icons/share/home.png?v=698bce74">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="HSC Question Bank, with an example from the page">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://timliniscool.github.io/hsc/icons/share/home.png?v=3c8cb891">
+<meta name="twitter:image" content="https://timliniscool.github.io/hsc/icons/share/home.png?v=698bce74">
 <!-- /share -->
 <script>
 // the version stamp of every script, style and bank (set by tools/stamp.cjs): the service worker keeps a stamped file for good
-self.QBV='64ed7f3822';
+self.QBV='0519b431e5';
 // the first subject's questions start downloading at once, beside the scripts
-(function(){var h=Route.hash(),s=/^#physics/.test(h)?['physics/bank-phys.json']:/^#english/.test(h)?['english/bank-eng.json']:/^#quant/.test(h)?['quant/bank-quant.json']:/^#music/.test(h)?[]:['maths/banks.json','maths/bank-adv.json','maths/bank-mx1.json','maths/bank-mx2.json'];
+(function(){var h=Route.hash(),s=/^#physics/.test(h)?['physics/bank-phys.json']:/^#english/.test(h)?['english/bank-eng.json']:/^#quant/.test(h)?['quant/bank-quant.json']:/^#(music|chem)/.test(h)?[]:/^#bio/.test(h)?['bio/bank-bio.json']:['maths/banks.json','maths/bank-adv.json','maths/bank-mx1.json','maths/bank-mx2.json'];
   s.forEach(function(u){var l=document.createElement('link');l.rel='preload';l.as='fetch';l.crossOrigin='anonymous';l.href=u+'?v='+QBV;document.head.appendChild(l)});
   ['css/maths.css','js/maths/select.js','js/maths/maths.js','js/vendor/katex-0.16.11/katex.min.js'].forEach(function(u){var l=document.createElement('link');l.rel='preload';l.as=/css$/.test(u)?'style':'script';l.href=u+(/vendor/.test(u)?'':'?v='+QBV);document.head.appendChild(l)})})();
 // the theme before anything is drawn: the student's choice, else the device's
@@ -58,7 +58,7 @@ self.QBV='64ed7f3822';
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="css/site.css?v=64ed7f3822">
+<link rel="stylesheet" href="css/site.css?v=0519b431e5">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -80,6 +80,8 @@ self.QBV='64ed7f3822';
 <symbol id="i-quant" viewBox="0 0 24 24"><path d="M4 4v16h16M7.5 15.5l3.5-4.5 3 2.5 5-7M15.5 6.5H19V10"/></symbol>
 <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 14.5V4M8 7.5 12 3.5l4 4M7 11H5.5v9h13v-9H17"/></symbol>
 <symbol id="i-guide" viewBox="0 0 24 24"><path d="M12 6.5C10 4.8 7.2 4.5 4 4.8v13.4c3.2-.3 6 0 8 1.7 2-1.7 4.8-2 8-1.7V4.8c-3.2-.3-6 0-8 1.7zM12 6.5v13.4"/></symbol>
+<symbol id="i-chem" viewBox="0 0 24 24"><path d="M9.5 3.5h5M10.5 3.5v6l-5.3 8.6A1.6 1.6 0 0 0 6.6 20.5h10.8a1.6 1.6 0 0 0 1.4-2.4L13.5 9.5v-6M8 14.5h8"/></symbol>
+<symbol id="i-bio" viewBox="0 0 24 24"><path d="M7 3.5c0 7 10 10 10 17M17 3.5c0 7-10 10-10 17M8 6h8M8 18h8M10 9h4M10 15h4"/></symbol>
 <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 17.5V5.5l10-2v12"/><circle cx="6.5" cy="17.5" r="2.5"/><circle cx="16.5" cy="15.5" r="2.5"/></symbol>
 <symbol id="i-ear" viewBox="0 0 24 24"><path d="M7 9.5a5 5 0 0 1 10 0c0 3.5-3 4.2-3.3 7-.2 2-1.4 3-2.9 3a2.8 2.8 0 0 1-2.8-2.8M10 10a2 2 0 0 1 4 0c0 1.6-1.6 1.7-1.6 3.2"/></symbol>
 <symbol id="i-left" viewBox="0 0 24 24"><path d="m14 7-5 5 5 5"/></symbol>
@@ -170,12 +172,12 @@ self.QBV='64ed7f3822';
       <div class="spanel" role="tabpanel" id="sp-app" aria-labelledby="st-app"><div class="set"><span class="sl"><span class="st">Install as an app</span><small id="insNote"></small></span><button type="button" class="btn small" id="sInstall" hidden>Install</button></div><div class="set"><span class="sl"><span class="st">Offline</span><small id="offNote"></small></span></div><div class="set"><span class="sl"><span class="st">Updates</span><small id="verLine"></small></span><button type="button" class="btn small" id="sUpd">Check now</button></div><div class="set"><span class="sl"><span class="st">Anonymous visit counts</span><small>With GoatCounter: no cookies, and nothing about your work. RecallHSC uses the same switch</small></span><input type="checkbox" class="sw" id="stats" aria-label="Anonymous visit counts"></div><div class="set"><span class="sl"><span class="st">Privacy</span><small>Without an account, your work never leaves this device</small></span><button type="button" class="btn small" id="sPriv">What sync stores</button></div></div></div></div></div>
 <div id="toast" class="toast glass" role="status"></div><div id="sr" class="sr" aria-live="polite"></div><div id="srAlert" class="sr" aria-live="assertive"></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="lgm" viewBox="0 0 512 512"><rect width="512" height="512" rx="144" fill="url(#lg)"/><rect x="136" y="140" width="240" height="56" rx="28" fill="#fff"/><rect x="136" y="228" width="176" height="56" rx="28" fill="#fff" opacity=".7"/><rect x="136" y="316" width="112" height="56" rx="28" fill="#fff" opacity=".42"/></symbol></svg>
-<script src="js/lazy.js?v=64ed7f3822"></script>
-<script src="js/analytics.js?v=64ed7f3822"></script>
-<script src="js/site.js?v=64ed7f3822"></script>
-<script src="js/sync/core.js?v=64ed7f3822"></script>
-<script src="js/sync/sync.js?v=64ed7f3822"></script>
-<script src="js/settings.js?v=64ed7f3822"></script>
-<script src="js/fx.js?v=64ed7f3822"></script>
+<script src="js/lazy.js?v=0519b431e5"></script>
+<script src="js/analytics.js?v=0519b431e5"></script>
+<script src="js/site.js?v=0519b431e5"></script>
+<script src="js/sync/core.js?v=0519b431e5"></script>
+<script src="js/sync/sync.js?v=0519b431e5"></script>
+<script src="js/settings.js?v=0519b431e5"></script>
+<script src="js/fx.js?v=0519b431e5"></script>
 </body>
 </html>

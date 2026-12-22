@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="213.6" height="226.1" viewBox="0 0 158.24 167.51">
+<defs>
+<clipPath id="f475dfclip_1">
+<path transform="matrix(1,0,0,-1,-222.84,-784.43)" d="M256.98-868.20V-887.05H267.90V-868.20ZM267.90-887.05"/>
+</clipPath>
+<g id="f475dfpattern_tile_2">
+<path transform="matrix(1,0,0,-1,0,167.51)" stroke-width=".3985" stroke-linecap="butt" stroke-miterlimit="10" stroke-linejoin="miter" fill="none" stroke="#000000" d="M0 0 3.08 3.08"/>
+</g>
+<pattern id="f475dfpattern_2" patternUnits="userSpaceOnUse" patternContentUnits="userSpaceOnUse" x="0" y="0" width="2.98" height="2.98">
+<clipPath id="f475dfclip_3">
+<path d="M -.99628 -.99628 L 3.98 -.99628 L 3.98 3.98 L -.99628 3.98 Z"/>
+</clipPath>
+<g clip-path="url(#f475dfclip_3)">
+<g transform="matrix(1,0,0,-1,-0,167.51)">
+<use x="0" y="0" xlink:href="#f475dfpattern_tile_2"/>
+<use x="0" y="-2.98" xlink:href="#f475dfpattern_tile_2"/>
+<use x="-2.98" y="0" xlink:href="#f475dfpattern_tile_2"/>
+<use x="-2.98" y="-2.98" xlink:href="#f475dfpattern_tile_2"/>
+</g>
+</g>
+</pattern>
+<clipPath id="f475dfclip_4">
+<path transform="matrix(1,0,0,-1,-222.84,-784.43)" d="M274.84-937.66C274.84-941.49 271.73-944.60 267.90-944.60 264.06-944.60 260.95-941.49 260.95-937.66 260.95-933.82 264.06-930.71 267.90-930.71 271.73-930.71 274.84-933.82 274.84-937.66ZM267.90-937.66"/>
+</clipPath>
+<g id="f475dfpattern_tile_5">
+<path transform="matrix(1,0,0,-1,0,167.51)" stroke-width=".3985" stroke-linecap="butt" stroke-miterlimit="10" stroke-linejoin="miter" fill="none" stroke="#000000" d="M0 0 3.08 3.08"/>
+</g>
+<pattern id="f475dfpattern_5" patternUnits="userSpaceOnUse" patternContentUnits="userSpaceOnUse" x="0" y="0" width="2.98" height="2.98">
+<clipPath id="f475dfclip_6">
+<path d="M -.99628 -.99628 L 3.98 -.99628 L 3.98 3.98 L -.99628 3.98 Z"/>
+</clipPath>
+<g clip-path="url(#f475dfclip_6)">
+<g transform="matrix(1,0,0,-1,-0,167.51)">
+<use x="0" y="0" xlink:href="#f475dfpattern_tile_5"/>
+<use x="0" y="-2.98" xlink:href="#f475dfpattern_tile_5"/>
+<use x="-2.98" y="0" xlink:href="#f475dfpattern_tile_5"/>
+<use x="-2.98" y="-2.98" xlink:href="#f475dfpattern_tile_5"/>
+</g>
+</g>
+</pattern>
+<clipPath id="f475dfclip_7">
+<path transform="matrix(1,0,0,-1,-222.84,-784.43)" d="M296.67-929.72V-949.56H308.58V-929.72ZM308.58-949.56"/>
+</clipPath>
+<g id="f475dfpattern_tile_8">
+<path transform="matrix(1,0,0,-1,0,167.51)" stroke-width=".3985" stroke-linecap="butt" stroke-miterlimit="10" stroke-linejoin="miter" fill="none" stroke="#000000" d="M0 0 3.08 3.08"/>
+</g>
+<pattern id="f475dfpattern_8" patternUnits="userSpaceOnUse" patternContentUnits="userSpaceOnUse" x="0" y="0" width="2.98" height="2.98">
+<clipPath id="f475dfclip_9">
+<path d="M -.99628 -.99628 L 3.98 -.99628 L 3.98 3.98 L -.99628 3.98 Z"/>
+</clipPath>
+<g clip-path="url(#f475dfclip_9)">
+<g transform="matrix(1,0,0,-1,-0,167.51)">
+<use x="0" y="0" xlink:href="#f475dfpattern_tile_8"/>
+<use x="0" y="-2.98" xlink:href="#f475dfpattern_tile_8"/>
+<use x="-2.98" y="0" xlink:href="#f475dfpattern_tile_8"/>
+<use x="-2.98" y="-2.98" xlink:href="#f475dfpattern_tile_8"/>
+</g>
+</g>
+</pattern>
+</defs>
+<path transform="matrix(1,0,0,-1,-222.84,-784.43)" stroke-width=".79701" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#000000" d="M281.79-792.79C281.79-796.08 279.12-798.74 275.84-798.74 272.55-798.74 269.88-796.08 269.88-792.79 269.88-789.50 272.55-786.84 275.84-786.84 279.12-786.84 281.79-789.50 281.79-792.79ZM275.84-792.79"/>
+<path transform="matrix(1,0,0,-1,-222.84,-784.43)" stroke-width=".79701" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#000000" d="M323.46-788.82V-802.71H334.38V-788.82ZM334.38-802.71"/>
+<path transform="matrix(1,0,0,-1,-222.84,-784.43)" stroke-width=".79701" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#000000" d="M281.79-795.77H323.46"/>
+<path transform="matrix(1,0,0,-1,-222.84,-784.43)" stroke-width=".79701" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#000000" d="M303.62-795.77V-825.53"/>
+<path transform="matrix(1,0,0,-1,-222.84,-784.43)" stroke-width=".79701" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#000000" d="M261.94-825.53H369.11"/>
+<path transform="matrix(1,0,0,-1,-222.84,-784.43)" stroke-width=".79701" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#000000" d="M261.94-825.53V-868.20"/>
+<path transform="matrix(1,0,0,-1,-222.84,-784.43)" stroke-width=".79701" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#000000" d="M369.11-825.53V-853.32"/>
+<path transform="matrix(1,0,0,-1,-222.84,-784.43)" stroke-width=".79701" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#000000" d="M375.06-860.26C375.06-863.55 372.39-866.21 369.11-866.21 365.82-866.21 363.15-863.55 363.15-860.26 363.15-856.97 365.82-854.31 369.11-854.31 372.39-854.31 375.06-856.97 375.06-860.26ZM369.11-860.26"/>
+<path transform="matrix(1,0,0,-1,-222.84,-784.43)" stroke-width=".79701" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#000000" d="M237.14-877.13C237.14-880.42 234.47-883.08 231.19-883.08 227.90-883.08 225.23-880.42 225.23-877.13 225.23-873.84 227.90-871.18 231.19-871.18 234.47-871.18 237.14-873.84 237.14-877.13ZM231.19-877.13"/>
+<g clip-path="url(#f475dfclip_1)">
+<rect transform="matrix(1,0,0,-1,0,167.51)" fill="url(#f475dfpattern_2)" x="33.74" y="64.49" width="11.71" height="19.64"/>
+</g>
+<path transform="matrix(1,0,0,-1,-222.84,-784.43)" stroke-width=".79701" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#000000" d="M256.98-868.20V-887.05H267.90V-868.20ZM267.90-887.05"/>
+<path transform="matrix(1,0,0,-1,-222.84,-784.43)" stroke-width=".79701" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#000000" d="M237.14-877.13H256.98"/>
+<path transform="matrix(1,0,0,-1,-222.84,-784.43)" stroke-width=".79701" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#000000" d="M247.06-877.13V-909.87"/>
+<path transform="matrix(1,0,0,-1,-222.84,-784.43)" stroke-width=".79701" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#000000" d="M235.15-909.87H302.63"/>
+<path transform="matrix(1,0,0,-1,-222.84,-784.43)" stroke-width=".79701" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#000000" d="M235.15-909.87V-932.69"/>
+<path transform="matrix(1,0,0,-1,-222.84,-784.43)" stroke-width=".79701" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#000000" d="M267.90-909.87V-929.72"/>
+<path transform="matrix(1,0,0,-1,-222.84,-784.43)" stroke-width=".79701" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#000000" d="M302.63-909.87V-929.72"/>
+<path transform="matrix(1,0,0,-1,-222.84,-784.43)" stroke-width=".79701" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#000000" d="M241.11-938.65C241.11-941.94 238.44-944.60 235.15-944.60 231.87-944.60 229.20-941.94 229.20-938.65 229.20-935.36 231.87-932.69 235.15-932.69 238.44-932.69 241.11-935.36 241.11-938.65ZM235.15-938.65"/>
+<g clip-path="url(#f475dfclip_4)">
+<rect transform="matrix(1,0,0,-1,0,167.51)" fill="url(#f475dfpattern_5)" x="37.71" y="6.94" width="14.68" height="14.68"/>
+</g>
+<path transform="matrix(1,0,0,-1,-222.84,-784.43)" stroke-width=".79701" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#000000" d="M274.84-937.66C274.84-941.49 271.73-944.60 267.90-944.60 264.06-944.60 260.95-941.49 260.95-937.66 260.95-933.82 264.06-930.71 267.90-930.71 271.73-930.71 274.84-933.82 274.84-937.66ZM267.90-937.66"/>
+<g clip-path="url(#f475dfclip_7)">
+<rect transform="matrix(1,0,0,-1,0,167.51)" fill="url(#f475dfpattern_8)" x="73.43" y="1.98" width="12.70" height="20.64"/>
+</g>
+<path transform="matrix(1,0,0,-1,-222.84,-784.43)" stroke-width=".79701" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#000000" d="M296.67-929.72V-949.56H308.58V-929.72ZM308.58-949.56"/>
+</svg>

@@ -7,24 +7,31 @@ body.classList.toggle('fx-pc',fine);if(reduce||!fine)body.classList.add('reduce'
 const isDark=()=>doc.classList.contains('dark');
 const syncDark=()=>{body.classList.toggle('dark',isDark());document.querySelector('meta[name=theme-color]').content=isDark()?'#131312':'#f4f9ff'};syncDark();
 
-/* ---------- subjects: add one here (and its bank) to bring it to life. Their order: Mathematics, Physics, Chemistry, Biology (both
-   to come), English, Music, Quant ---------- */
+/* ---------- subjects: add one here (and its bank) to bring it to life. Their order: Mathematics, Physics, Chemistry, Biology,
+   English, Music, Quant. guide: a subject that is only notes so far (its questions come with files: […] and no guide) ---------- */
 const NAV={practice:['Practice','i-list'],theory:['Theory','i-english'],flagged:['Flagged','i-flag'],ticked:['Ticked off','i-check'],h3:['H3','i-star'],ib:['Integration Bee','i-int'],guides:['Guides','i-guide'],aural:['Aural','i-ear']};
-const SUBJECTS=[
-  {id:'maths',name:'Mathematics',icon:'i-maths',live:true,nav:['practice','flagged','ticked','h3','ib'],
-    lede:n=>n+' questions from HSC papers, school trials and textbooks: Advanced, Extension 1 and Extension 2, with H3 and the Integration Bee. Choose topics and a difficulty, then generate a set.',cfg:{hash:'maths'}},
-  {id:'physics',name:'Physics',icon:'i-physics',live:true,nav:['practice','theory','flagged','ticked'],
-    lede:n=>n+' questions from HSC papers, trials and Cognito, with marks and worked solutions, and Cognito’s theory lesson by lesson. Choose modules and topics, then generate a set.',
-    cfg:{hash:'physics',key:'.phys2',name:'Physics',dir:'physics/',files:['bank-phys.json'],sols:'bank-phys-sol.json',theory:'theory.json?v='+self.QBV,cog:true,hello:'modules and dot points',courseTitle:'Modules',
-      order:['m1','m2','m3','m4','m5','m6','m7','m8','ws','old'],defaultC:['m5','m6','m7','m8'],
-      course:{m1:'Module 1: Kinematics',m2:'Module 2: Dynamics',m3:'Module 3: Waves and Thermodynamics',m4:'Module 4: Electricity and Magnetism',m5:'Module 5: Advanced Mechanics',m6:'Module 6: Electromagnetism',m7:'Module 7: The Nature of Light',m8:'Module 8: From the Universe to the Atom',ws:'Working Scientifically',old:'Former syllabus'},
+// the module picker the sciences share
+const MODULES={order:['m1','m2','m3','m4','m5','m6','m7','m8','ws','old'],defaultC:['m5','m6','m7','m8'],
       short:{m1:'Mod 1',m2:'Mod 2',m3:'Mod 3',m4:'Mod 4',m5:'Mod 5',m6:'Mod 6',m7:'Mod 7',m8:'Mod 8',ws:'WS',old:'Former syllabus'},
       groups:[['Year 11',['m1','m2','m3','m4']],['Year 12',['m5','m6','m7','m8']],['Also',['ws','old']]],
       chips:[{k:'y11',l:'Y11',c:['m1','m2','m3','m4']},{k:'y12',l:'Y12',c:['m5','m6','m7','m8']},{k:'ws',l:'WS',c:['ws']},{k:'old',l:'Former syllabus',c:['old']}],
       label:c=>{const Y1=['m1','m2','m3','m4'],Y2=['m5','m6','m7','m8'],has=a=>a.every(x=>c.includes(x)),mods=c.filter(x=>/^m\d$/.test(x));
         if(has(Y1)&&has(Y2)&&c.includes('ws')&&c.includes('old'))return'All';
         const m=has(Y1)&&has(Y2)?['All modules']:has(Y1)&&mods.length===4?['Y11']:has(Y2)&&mods.length===4?['Y12']:mods.length?['Mod '+mods.map(x=>x[1]).join(', ')]:[];
-        return m.concat(c.includes('ws')?['WS']:[],c.includes('old')?['Former syllabus']:[]).join(' + ')||'No modules'}}},
+        return m.concat(c.includes('ws')?['WS']:[],c.includes('old')?['Former syllabus']:[]).join(' + ')||'No modules'}};
+const SUBJECTS=[
+  {id:'maths',name:'Mathematics',icon:'i-maths',live:true,nav:['practice','flagged','ticked','h3','ib'],
+    lede:n=>n+' questions from HSC papers, school trials and textbooks: Advanced, Extension 1 and Extension 2, with H3 and the Integration Bee. Choose topics and a difficulty, then generate a set.',cfg:{hash:'maths'}},
+  {id:'physics',name:'Physics',icon:'i-physics',live:true,nav:['practice','theory','flagged','ticked'],
+    lede:n=>n+' questions from HSC papers, trials and Cognito, with marks and worked solutions, and Cognito’s theory lesson by lesson. Choose modules and topics, then generate a set.',
+    cfg:{hash:'physics',key:'.phys2',name:'Physics',dir:'physics/',files:['bank-phys.json'],sols:'bank-phys-sol.json',theory:'theory.json?v='+self.QBV,cog:true,hello:'modules and dot points',courseTitle:'Modules',
+      course:{m1:'Module 1: Kinematics',m2:'Module 2: Dynamics',m3:'Module 3: Waves and Thermodynamics',m4:'Module 4: Electricity and Magnetism',m5:'Module 5: Advanced Mechanics',m6:'Module 6: Electromagnetism',m7:'Module 7: The Nature of Light',m8:'Module 8: From the Universe to the Atom',ws:'Working Scientifically',old:'Former syllabus'},...MODULES}},
+  {id:'chem',name:'Chemistry',icon:'i-chem',live:true,nav:['theory'],h1:'Theory',
+    cfg:{hash:'chem',key:'.chem',name:'Chemistry notes',dir:'chem/',files:[],theory:'theory.json?v='+self.QBV,guide:'ch',lp:'ch'}},
+  {id:'bio',name:'Biology',icon:'i-bio',live:true,nav:['practice','theory','flagged','ticked'],
+    lede:n=>n+' questions from HSC papers and trials, with marks and worked solutions, and notes dot point by dot point. Choose modules and topics, then generate a set.',
+    cfg:{hash:'bio',key:'.bio',name:'Biology',dir:'bio/',files:['bank-bio.json'],sols:'bank-bio-sol.json',theory:'theory.json?v='+self.QBV,lp:'bi',hello:'modules and dot points',courseTitle:'Modules',...MODULES,
+      course:{m1:'Module 1: Cells as the Basis of Life',m2:'Module 2: Organisation of Living Things',m3:'Module 3: Biological Diversity',m4:'Module 4: Ecosystem Dynamics',m5:'Module 5: Heredity',m6:'Module 6: Genetic Change',m7:'Module 7: Infectious Disease',m8:'Module 8: Non-infectious Disease and Disorders',ws:'Working Scientifically',old:'Former syllabus'}}},
   {id:'english',name:'English',icon:'i-english',live:true,nav:['practice','flagged','ticked'],
     lede:n=>n+' short-answer and extended-response questions from HSC papers and trials, by module. Try one by typing beside it on a computer, or by hand on a tablet.',
     cfg:{hash:'english',key:'.eng',topicChips:[{l:'SAQ',t:'Short answer'},{l:'Extended response',t:'Extended response'}],name:'English',dir:'english/',files:['bank-eng.json'],typed:true,all:'All modules',hello:'short answer or extended response, and the module',
@@ -64,7 +71,7 @@ function show(){
   }else if(s.id==='music'&&!au&&!APPS.music)mount(s);
   $('auralBox').hidden=!au;$('roots').hidden=au;if(au||wasAu)music().then(()=>MusicPage.aural(au));wasAu=au;
   const lb=LABEL[sub]?LABEL[sub]+' · ':'';
-  const th=s.live&&(sub==='theory'||s.id==='music'&&!au);if(th&&!self.__thfx){self.__thfx=1;lazyScript('js/theory-fx.js?v='+self.QBV).catch(()=>{self.__thfx=0})}document.body.classList.toggle('on-theory',th);document.querySelector('#vMaths .phead h1').textContent=au?'Aural':s.h1||(th?'Theory':'Question bank');
+  const th=s.live&&(sub==='theory'||!!s.cfg.guide&&!au);if(th&&!self.__thfx){self.__thfx=1;lazyScript('js/theory-fx.js?v='+self.QBV).catch(()=>{self.__thfx=0})}document.body.classList.toggle('on-theory',th);document.querySelector('#vMaths .phead h1').textContent=au?'Aural':s.h1||(th?'Theory':'Question bank');
 
   document.title=s.live?lb+s.name+' · HSC Question Bank':s.name+' (coming soon) · HSC Question Bank';
   if(!s.live){$('soonH').textContent=s.name;$('soonIc').setAttribute('href','#'+s.icon)}
@@ -73,9 +80,9 @@ function show(){
   if(s.live&&sn.dataset.s!==s.id){sn.dataset.s=s.id;sn.innerHTML=`<h2 class="side-h">${s.name}</h2>`+s.nav.map(r=>`<a class="nav" href="./#${s.id}${r===s.nav[0]?'':'/'+r}" data-r="${r}"><svg><use href="#${NAV[r][1]}"/></svg><span class="nl">${NAV[r][0]}</span></a>`).join('')+(s.id==='physics'?'<a class="nav" href="https://d-arora.github.io/VisualPhysics/" target="_blank" rel="noopener"><svg><use href="#i-physics"/></svg><span class="nl">Visual Physics</span><svg class="ext"><use href="#i-out"/></svg></a>':s.id==='english'?'<a class="nav" href="https://timliniscool.github.io/recallhsc/#guide" target="_blank" rel="noopener"><svg><use href="#i-guide"/></svg><span class="nl">Guide</span><svg class="ext"><use href="#i-out"/></svg></a>':'')}
   const mr=LABEL[sub]?sub:s.nav[0];
   sn.querySelectorAll('.nav').forEach(a=>{const on=a.dataset.r===mr;a.classList.toggle('on',on);on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
-  $('crumb').innerHTML=`<span>${s.name}</span>${s.live&&LABEL[sub]?'<svg><use href="#i-right"/></svg><b>'+LABEL[sub]+'</b>':''}`;
+  $('crumb').innerHTML=`<span>${s.name}</span>${s.live&&LABEL[sub]&&!s.cfg.guide||s.live&&sub==='aural'?'<svg><use href="#i-right"/></svg><b>'+LABEL[sub]+'</b>':''}`;
   glide();
-  at_=s.id+(['theory','h3','ib','aural'].includes(sub)?'/'+sub:'');if(self.QBStats)QBStats.page(at_+(at_===s.id&&(sub==='flagged'||sub==='ticked')?'/'+sub:''),document.title);
+  at_=s.id+(['theory','h3','ib','aural'].includes(sub)&&!(sub==='theory'&&s.cfg.guide)?'/'+sub:'');if(self.QBStats)QBStats.page(at_+(at_===s.id&&(sub==='flagged'||sub==='ticked')?'/'+sub:''),document.title);
 }
 /* sharing: each page has an address of its own (physics/, maths/ib/ …: tools/share-cards.cjs), whose link preview shows that
    page; what follows # in an address never reaches the app drawing the preview */

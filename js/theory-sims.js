@@ -578,6 +578,8 @@ function loop(n){raf=0;const dt=Math.min(.05,(n-(lt||n))/1000);lt=n;for(const s 
 const io=new IntersectionObserver(es=>es.forEach(e=>{const s=e.target._sim;if(!s)return;if(e.isIntersecting)live.add(s);else live.delete(s);if(live.size&&!raf)raf=requestAnimationFrame(loop)}),{rootMargin:'60px'});
 let themeT=0;new MutationObserver(()=>{clearTimeout(themeT);themeT=setTimeout(pal,30)}).observe(D.documentElement,{attributes:true,attributeFilter:['class']});
 
+// a slider's value: as many decimals as its steps have; none for one that picks from a list (its label says which)
+const val=(p,v)=>typeof p.l==='function'&&!p.u?'':+(+v).toFixed(p.st>=1?0:Math.abs(p.st*10%1)<1e-6?1:p.st>=.01?2:3)+(p.u||'');
 function make(id,pre){const def=SIMS[id];if(!def)return null;pal();
   const S={yaw:def.yaw??.6,pit:def.pit??.35,mx:null,my:null};(def.p||[]).forEach(p=>S[p.k]=p.v);(def.t||[]).forEach(t=>S[t.k]=!!t.v);if(def.m)S[def.m.k]=def.m.v;Object.assign(S,pre||{});
   const el=D.createElement('figure');el.className='sim';
@@ -587,10 +589,10 @@ function make(id,pre){const def=SIMS[id];if(!def)return null;pal();
   const vis=w=>!w?true:typeof w==='function'?w(S):S.mode===w||S[def.m&&def.m.k]===w;
   let sig='';const ui={sync(){const ns=JSON.stringify([(def.p||[]).filter(p=>vis(p.when)).map(p=>[p.k,typeof p.l==='function'?p.l(S):p.l]),(def.t||[]).filter(t=>vis(t.when)).map(t=>t.k)]);
     el.querySelectorAll('.sim-seg button').forEach(b=>b.setAttribute('aria-pressed',S[def.m.k]===b.dataset.v));
-    if(ns===sig){ctl.querySelectorAll('[data-k]').forEach(i=>{const k=i.dataset.k;if(i.type==='checkbox')i.checked=!!S[k];else if(+i.value!==+S[k]){i.value=S[k];const p=def.p.find(q=>q.k===k);i.nextElementSibling.textContent=+(+S[k]).toFixed(3)+(p.u||'')}});return}
+    if(ns===sig){ctl.querySelectorAll('[data-k]').forEach(i=>{const k=i.dataset.k;if(i.type==='checkbox')i.checked=!!S[k];else if(+i.value!==+S[k]){i.value=S[k];const p=def.p.find(q=>q.k===k);i.nextElementSibling.textContent=val(p,S[k])}});return}
     sig=ns;const top=el.getBoundingClientRect().top;ctl.style.minHeight=ctl.offsetHeight+'px';ctl.innerHTML='';(def.p||[]).forEach(p=>{if(!vis(p.when))return;const lab=typeof p.l==='function'?p.l(S):p.l,w=D.createElement('label');w.className='sim-sl';
-      w.innerHTML=`<span>${lab}</span><input type="range" data-k="${p.k}" min="${p.min}" max="${p.max}" step="${p.st}" value="${S[p.k]}"><output>${+(+S[p.k]).toFixed(3)}${p.u||''}</output>`;const i=w.querySelector('input'),o=w.querySelector('output');
-      i.addEventListener('input',()=>{S[p.k]=+i.value;o.textContent=+(+i.value).toFixed(3)+(p.u||'');if(def.change&&def.change(S,p.k)==='sync')ui.sync();if(!live.has(api))api.frame(0)});ctl.appendChild(w)});
+      w.innerHTML=`<span>${lab}</span><input type="range" data-k="${p.k}" min="${p.min}" max="${p.max}" step="${p.st}" value="${S[p.k]}"><output>${val(p,S[p.k])}</output>`;const i=w.querySelector('input'),o=w.querySelector('output');
+      i.addEventListener('input',()=>{S[p.k]=+i.value;o.textContent=val(p,i.value);if(def.change&&def.change(S,p.k)==='sync')ui.sync();if(!live.has(api))api.frame(0)});ctl.appendChild(w)});
     (def.t||[]).forEach(t=>{if(!vis(t.when))return;const w=D.createElement('label');w.className='sim-tg';w.innerHTML=`<input type="checkbox" data-k="${t.k}"${S[t.k]?' checked':''}> ${t.l}`;w.firstChild.addEventListener('change',e=>{S[t.k]=e.target.checked;if(def.change)def.change(S,t.k);if(def.build)S.dirty=1});ctl.appendChild(w)});
     (def.btn||[]).forEach(b=>{const w=D.createElement('button');w.type='button';w.className='sim-btn';w.textContent=b.l;w.addEventListener('click',()=>{b.f(S,W,H);ui.sync()});ctl.appendChild(w)});
     ctl.style.minHeight='';const dy=el.getBoundingClientRect().top-top;if(Math.abs(dy)>.5)scrollBy(0,dy)}};S.ui=ui;
@@ -640,7 +642,12 @@ function getPlan(){return plan||(plan=fetch('physics/theory.json?v='+self.QBV).t
   Ls.forEach((l,li)=>{const doc=dp.parseFromString('<div>'+l.html+'</div>','text/html');let head='',fi=0;doc.querySelectorAll('h4.mq-h,h3,.mq-img').forEach(c=>{if(c.matches('h4.mq-h,h3')){head=c.textContent.trim();return}if(!/tikz-/.test(c.innerHTML))return;slots.push({k:li+':'+(fi++),head,title:l.title||''})})});
   const got=new Set(),out=new Map();for(const pass of[0,1])for(const sl of slots){if(out.has(sl.k))continue;const m=match(pass?sl.title:sl.head);if(!m||got.has(m[0]))continue;got.add(m[0]);out.set(sl.k,m)}return out}))}
 
-self.TheorySims={make,list:SIMS,plan:()=>getPlan(),attach(b,li){return getPlan().then(P=>{let fi=0;
+/* Chemistry and Biology bring sets of their own (sims-chem.js, sims-bio.js), each experiment placed under the heading it belongs to:
+   the one that starts with the dot point's number, or with these words */
+const PLACES={};function place(sub,list){PLACES[sub]=list}
+function attachTo(b,sub){(PLACES[sub]||[]).forEach(([w,id,pre])=>{const h=[...b.querySelectorAll('h4.mq-h')].find(x=>{const t=x.textContent.trim();return t===w||t.startsWith(w+' ')||!/^\d/.test(w)&&t.startsWith(w)});if(!h||h.dataset.sim)return;h.dataset.sim=id;
+  let at=h;while(at.nextElementSibling&&at.nextElementSibling.matches('.mq-dp'))at=at.nextElementSibling;const s=make(id,pre);if(!s)return;s.classList.add('in');at.after(s)})}
+self.TheorySims={h:{T,L,O,A,B,R,P3,graph,alpha,f2,sci,cl,rnd,C,wl,PI,TAU},place,attachTo,places:PLACES,make,list:SIMS,plan:()=>getPlan(),attach(b,li){return getPlan().then(P=>{let fi=0;
   [...b.querySelectorAll('.mq-img,.th-svg')].forEach(c=>{if(c.closest('.sim-orig,.th-toc,.sim')||!/tikz-|th-svg/.test(c.outerHTML.slice(0,600)))return;const m=P.get(li+':'+(fi++));if(!m)return;
     const s=make(m[0],m[1]);if(!s)return;s.classList.add('in');const det=D.createElement('details');det.className='sim-orig in';det.innerHTML='<summary>Original diagram</summary>';c.before(s);c.before(det);det.appendChild(c)})})}};
 })();

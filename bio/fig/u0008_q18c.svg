@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="77.4" height="58.7" viewBox="0 0 57.34 43.5">
+<defs>
+<clipPath id="fd6d70clip_1">
+<path transform="matrix(1,0,0,-1,8.42,8.42)" d="M6.23 0C6.23 3.44 3.44 6.23 0 6.23-3.44 6.23-6.23 3.44-6.23 0-6.23-3.44-3.44-6.23 0-6.23 3.44-6.23 6.23-3.44 6.23 0ZM0 0"/>
+</clipPath>
+<g id="fd6d70pattern_tile_2">
+<path transform="matrix(1,0,0,-1,0,43.5)" stroke-width=".3985" stroke-linecap="butt" stroke-miterlimit="10" stroke-linejoin="miter" fill="none" stroke="#000000" d="M3.08 0 0 3.08M0 0 3.08 3.08"/>
+</g>
+<pattern id="fd6d70pattern_2" patternUnits="userSpaceOnUse" patternContentUnits="userSpaceOnUse" x="0" y="0" width="2.98" height="2.98">
+<clipPath id="fd6d70clip_3">
+<path d="M -.99628 -.99628 L 3.98 -.99628 L 3.98 3.98 L -.99628 3.98 Z"/>
+</clipPath>
+<g clip-path="url(#fd6d70clip_3)">
+<g transform="matrix(1,0,0,-1,-0,43.5)">
+<use x="0" y="0" xlink:href="#fd6d70pattern_tile_2"/>
+<use x="0" y="-2.98" xlink:href="#fd6d70pattern_tile_2"/>
+<use x="-2.98" y="0" xlink:href="#fd6d70pattern_tile_2"/>
+<use x="-2.98" y="-2.98" xlink:href="#fd6d70pattern_tile_2"/>
+</g>
+</g>
+</pattern>
+<clipPath id="fd6d70clip_4">
+<path transform="matrix(1,0,0,-1,8.42,8.42)" d="M30.61-6.23V6.23H43.08V-6.23ZM43.08 6.23"/>
+</clipPath>
+<g id="fd6d70pattern_tile_5">
+<path transform="matrix(1,0,0,-1,0,43.5)" stroke-width=".3985" stroke-linecap="butt" stroke-miterlimit="10" stroke-linejoin="miter" fill="none" stroke="#000000" d="M3.08 0 0 3.08M0 0 3.08 3.08"/>
+</g>
+<pattern id="fd6d70pattern_5" patternUnits="userSpaceOnUse" patternContentUnits="userSpaceOnUse" x="0" y="0" width="2.98" height="2.98">
+<clipPath id="fd6d70clip_6">
+<path d="M -.99628 -.99628 L 3.98 -.99628 L 3.98 3.98 L -.99628 3.98 Z"/>
+</clipPath>
+<g clip-path="url(#fd6d70clip_6)">
+<g transform="matrix(1,0,0,-1,-0,43.5)">
+<use x="0" y="0" xlink:href="#fd6d70pattern_tile_5"/>
+<use x="0" y="-2.98" xlink:href="#fd6d70pattern_tile_5"/>
+<use x="-2.98" y="0" xlink:href="#fd6d70pattern_tile_5"/>
+<use x="-2.98" y="-2.98" xlink:href="#fd6d70pattern_tile_5"/>
+</g>
+</g>
+</pattern>
+<clipPath id="fd6d70clip_7">
+<path transform="matrix(1,0,0,-1,8.42,8.42)" d="M-6.23-32.88V-20.40H6.23V-32.88ZM6.23-20.40"/>
+</clipPath>
+<g id="fd6d70pattern_tile_8">
+<path transform="matrix(1,0,0,-1,0,43.5)" stroke-width=".3985" stroke-linecap="butt" stroke-miterlimit="10" stroke-linejoin="miter" fill="none" stroke="#000000" d="M3.08 0 0 3.08M0 0 3.08 3.08"/>
+</g>
+<pattern id="fd6d70pattern_8" patternUnits="userSpaceOnUse" patternContentUnits="userSpaceOnUse" x="0" y="0" width="2.98" height="2.98">
+<clipPath id="fd6d70clip_9">
+<path d="M -.99628 -.99628 L 3.98 -.99628 L 3.98 3.98 L -.99628 3.98 Z"/>
+</clipPath>
+<g clip-path="url(#fd6d70clip_9)">
+<g transform="matrix(1,0,0,-1,-0,43.5)">
+<use x="0" y="0" xlink:href="#fd6d70pattern_tile_8"/>
+<use x="0" y="-2.98" xlink:href="#fd6d70pattern_tile_8"/>
+<use x="-2.98" y="0" xlink:href="#fd6d70pattern_tile_8"/>
+<use x="-2.98" y="-2.98" xlink:href="#fd6d70pattern_tile_8"/>
+</g>
+</g>
+</pattern>
+</defs>
+<path transform="matrix(1,0,0,-1,8.42,8.42)" stroke-width=".3985" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#000000" d="M6.23 0H30.61M18.42 0V-14.17M0-20.40V-14.17H36.85V-20.40"/>
+<g clip-path="url(#fd6d70clip_1)">
+<rect transform="matrix(1,0,0,-1,0,43.5)" fill="url(#fd6d70pattern_2)" x="1.99" y="28.63" width="12.87" height="12.87"/>
+</g>
+<path transform="matrix(1,0,0,-1,8.42,8.42)" stroke-width=".3985" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#000000" d="M6.23 0C6.23 3.44 3.44 6.23 0 6.23-3.44 6.23-6.23 3.44-6.23 0-6.23-3.44-3.44-6.23 0-6.23 3.44-6.23 6.23-3.44 6.23 0ZM0 0"/>
+<g clip-path="url(#fd6d70clip_4)">
+<rect transform="matrix(1,0,0,-1,0,43.5)" fill="url(#fd6d70pattern_5)" x="38.84" y="28.63" width="12.87" height="12.87"/>
+</g>
+<path transform="matrix(1,0,0,-1,8.42,8.42)" stroke-width=".3985" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#000000" d="M30.61-6.23V6.23H43.08V-6.23ZM43.08 6.23"/>
+<g clip-path="url(#fd6d70clip_7)">
+<rect transform="matrix(1,0,0,-1,0,43.5)" fill="url(#fd6d70pattern_8)" x="1.99" y="1.99" width="12.87" height="12.87"/>
+</g>
+<path transform="matrix(1,0,0,-1,8.42,8.42)" stroke-width=".3985" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#000000" d="M-6.23-32.88V-20.40H6.23V-32.88ZM6.23-20.40"/>
+<path transform="matrix(1,0,0,-1,8.42,8.42)" stroke-width=".3985" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#000000" d="M43.08-26.64C43.08-23.20 40.29-20.40 36.85-20.40 33.40-20.40 30.61-23.20 30.61-26.64 30.61-30.09 33.40-32.88 36.85-32.88 40.29-32.88 43.08-30.09 43.08-26.64ZM36.85-26.64"/>
+</svg>

@@ -317,7 +317,7 @@ function wideMaths(el){
   el.querySelectorAll('.mx-body .mx-wrap,.mx-body .mx-own').forEach(k=>k.classList.remove('mx-wrap','mx-own'));
   el.querySelectorAll('.mx-body .mx-brk').forEach(b=>{if(b._orig){b.replaceWith(b._orig)}});
   // tables can't break: a wide one is scaled to the column (those added to the theory for the new syllabus wrap, then scroll)
-  el.querySelectorAll('.mx-body table').forEach(tb=>{const box=tb.parentElement;if(!box||tb.closest('.mq-new'))return;tb.style.maxWidth='none';if(tb.getBoundingClientRect().width>cw(box)+1)scaleTo(tb,cw(box));else tb.style.maxWidth=''});
+  el.querySelectorAll('.mx-body table').forEach(tb=>{const box=tb.parentElement;if(!box||tb.closest('.mq-new,#root-chem .mx-les,#root-bio .mx-les'))return;tb.style.maxWidth='none';if(tb.getBoundingClientRect().width>cw(box)+1)scaleTo(tb,cw(box));else tb.style.maxWidth=''});
   el.querySelectorAll('.mx-body .katex').forEach(k=>{
     if(k.closest('.mx-brk,table'))return;
     const disp=k.closest('.katex-display'),box=disp||k.closest('li,p,td,.mx-body');if(!box)return;
@@ -499,12 +499,12 @@ function theoryHtml(){
   if(!TH){theory().then(()=>{if(tab==='theory')render()}).catch(()=>{});return '<p class="mx-empty">Loading theory…</p>'}
   const mods=[];for(let i=0;i<TH.length;i++){const l=TH[i];let m=mods[mods.length-1];if(!m||m.name!==l.module)mods.push(m={name:l.module,ls:[]});m.ls.push(i)}
   const KIND={homework:'Homework',exam:'Exam prep',booklet:'Booklet'};
-  const head=n=>{const g=CFG.guide&&TH.find(l=>l.module===n);if(g)return{k:g.k,t:n,s:g.short,d:g.line,c:g.scene};const x=/^Module (\d+):\s*(.*)$/.exec(n);return x?{k:'Module '+x[1],t:x[2],s:'M'+x[1]}:{k:'Investigations',t:n.replace(/\s*\/.*$/,''),s:'WS'}};
+  const head=n=>{const g=TH.find(l=>l.module===n&&l.k);if(g)return{k:g.k,t:n,s:g.short,d:g.line,c:g.scene};const x=/^Module (\d+):\s*(.*)$/.exec(n);return x?{k:'Module '+x[1],t:x[2],s:'M'+x[1]}:{k:'Investigations',t:n.replace(/\s*\/.*$/,''),s:'WS'}};
   const clean=t=>t.replace(/^M\d+\s*[^:]*:\s*Lesson\s*\d+\s*:?\s*/,'').replace(/^Booklet\s*\d+:\s*/,'');
   return '<div class="mx-theory"><nav class="mx-th-jump" aria-label="Modules">'+mods.map((m,j)=>`<button type="button" data-th="${j}">${esc(head(m.name).s)}${CFG.guide?'':'<span>'+esc(head(m.name).t)+'</span>'}</button>`).join('')+'</nav>'+
     mods.map((m,j)=>{const hd=head(m.name);return `<section class="mx-th-mod" id="mxTh${j}"${hd.c?' data-scene="'+hd.c+'"':''}><header><p>${esc(hd.k)}</p><h3>${esc(hd.t)}</h3>${hd.d?'<em>'+esc(hd.d)+'</em>':''}<span>${m.ls.length} ${m.ls.length===1?'part':'parts'}</span></header>`+
       m.ls.map(i=>{const l=TH[i],n=l.kind==='exam'?'★':l.kind==='booklet'?(/Booklet\s*(\d+)/.exec(l.title)||[])[1]||'·':l.lesson!=null?l.lesson:'·';
-        return `<details class="mx-les" data-l="${CFG.guide||''}${i}"><summary><span class="mx-les-n">${n}</span><span class="mx-les-t">${esc(clean(l.title))}</span>${KIND[l.kind]?`<span class="mx-les-k">${KIND[l.kind]}</span>`:''}<svg class="mx-les-c" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg></summary><div class="mx-body"></div></details>`}).join('')+'</section>'}).join('')+'</div>';
+        return `<details class="mx-les" data-l="${CFG.lp||CFG.guide||''}${i}"><summary><span class="mx-les-n">${n}</span><span class="mx-les-t">${esc(clean(l.title))}</span>${KIND[l.kind]?`<span class="mx-les-k">${KIND[l.kind]}</span>`:''}<svg class="mx-les-c" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg></summary><div class="mx-body"></div></details>`}).join('')+'</section>'}).join('')+'</div>';
 }
 function lessonOpen(e){const d=e.target;if(d.classList&&d.classList.contains('mx-sol')&&d.open){if(d.dataset.sol){const b=d.querySelector('.mx-body');if(!b.childNodes.length){b.innerHTML='<p class="mx-wait">Loading the solution…</p>';sols().then(S=>{b.innerHTML=S[d.dataset.sol]||'<p>No solution for this one.</p>';typeset(b);sizeFigures(b);wideMaths(b)}).catch(()=>{b.innerHTML='';d.open=false;if(self.toast)toast('Couldn’t load the solution. Check your connection')})}return}sizeFigures(d);wideMaths(d);return}if(!d.classList||!d.classList.contains('mx-les')||!d.open)return;const b=d.querySelector('.mx-body');if(b.childNodes.length)return;b.innerHTML=TH[+d.dataset.l.replace(/\D/g,'')].html;if(CFG.lesson){CFG.lesson(b);return}typeset(b);sizeFigures(b);wideMaths(b)}
 /* the timer (English): any length, in the pads' top bar; it keeps going when the student switches between typing and

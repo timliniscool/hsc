@@ -794,3 +794,14 @@ body.fx-pc .pcno,body:not(.fx-pc) .pcon{display:none}
 @media (max-width:640px){.qb-root .mx-body .mq-new{padding-left:12px}}
 .qb-root .mx-les>.mx-body .mq-new .mq-tab{display:table;width:100%;text-align:left}.qb-root .mx-les>.mx-body .mq-new .mq-tab td{min-width:76px;vertical-align:top;line-height:1.4;overflow-wrap:normal;word-break:normal}.qb-root .mx-body .mq-new .mq-c{overflow-x:auto}
 @media (max-width:640px){.qb-root .mx-les>.mx-body .mq-new .mq-tab{font-size:12.5px}.qb-root .mx-les>.mx-body .mq-new .mq-tab td{padding:5px 7px}}
+
+/* Chemistry and Biology notes: whose words they are, as a line down the side */
+.qb-root .mx-body :is(.mq-from,.mq-add){margin:1.1em 0;padding:1px 0 1px 16px;border-left:3px solid var(--note-c)}.mq-from{--note-c:#2b5fd0}.mq-add{--note-c:#2f8a57}:root.dark .mq-from{--note-c:#7fa8ff}:root.dark .mq-add{--note-c:#5cc48a}
+.qb-root .mx-body .mq-by{margin:.35em 0 .5em;color:var(--muted);font:400 var(--t2)/1.45 var(--sans)}
+.qb-root .mx-body .mq-sp{margin:1.5em 0 .5em;color:var(--ink);font-weight:600}.qb-root .mx-body .mq-sp b{color:var(--accent-ink)}.qb-root .mx-body .mq-sh{margin:1.3em 0 .4em}
+.qb-root .mx-body .mq-extra{border-style:dashed}.qb-root .mx-body .mq-extra .mq-tag{letter-spacing:0;text-transform:none;font-size:var(--t2)}
+#root-chem .mq-new,#root-bio .mq-new{border-left-color:#c2570c}#root-chem .mq-newlab,#root-bio .mq-newlab{background:rgba(234,120,40,.14);color:#9a3f06}:root.dark :is(#root-chem,#root-bio) .mq-newlab{color:#ffb98a}:root.dark :is(#root-chem,#root-bio) .mq-new{border-left-color:#f08a45}
+.mq-k1{color:#2b5fd0}.mq-k2{color:#25744a}.mq-k3{color:#9a3f06}.mq-k4{color:var(--ink)}:root.dark .mq-k1{color:#7fa8ff}:root.dark .mq-k2{color:#5cc48a}:root.dark .mq-k3{color:#ffb98a}
+:is(#root-chem,#root-bio) .mx-les>.mx-body .mq-tab{display:table;width:auto;max-width:100%;text-align:left}:is(#root-chem,#root-bio) .mx-les>.mx-body .mq-tab td{min-width:64px;vertical-align:top;line-height:1.4;overflow-wrap:normal}:is(#root-chem,#root-bio) .mx-les>.mx-body .mq-c{overflow-x:auto;text-align:left}
+@media (max-width:640px){:is(#root-chem,#root-bio) .mx-les>.mx-body .mq-tab{font-size:12.5px}:is(#root-chem,#root-bio) .mx-les>.mx-body .mq-tab td{padding:5px 7px}}
+:is(#root-chem,#root-bio) .mx-les>.mx-body :is(.mq-call,.mq-dp) .mq-tag{display:block!important;width:auto!important;white-space:normal!important;padding-right:64px}.qb-root .mx-les>.mx-body .mq-extra{padding-right:16px}
