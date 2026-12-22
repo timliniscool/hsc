@@ -1,0 +1,42 @@
+/* HSC Question Bank · Music: the parts of RecallHSC's own styles that the copied pages rely on, kept to those pages (.mu) */
+.mu .ic{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+.mu .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 16px;border:1px solid var(--line-2);border-radius:var(--r2);background:var(--surface);color:var(--ink-2);font:500 var(--t3)/1 var(--sans);white-space:nowrap;box-shadow:none;cursor:pointer}
+.mu .btn:hover{background:var(--surface-2);color:var(--ink)}.mu .btn .ic{width:16px;height:16px}
+.mu .btn.primary{background:var(--accent-strong,#0369a1);border-color:transparent;color:var(--on-accent,#fff);font-weight:600}.mu .btn.primary:hover{filter:brightness(1.08)}
+.mu .btn.small{height:36px;padding:0 12px}.mu .btn.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.mu .btn.danger{color:var(--bad);border-color:var(--bad-line)}.mu .btn:disabled{opacity:.45;cursor:not-allowed}
+.mu .ibtn{display:inline-grid;place-items:center;flex:none;width:40px;height:40px;padding:0;border:0;border-radius:var(--r2);background:none;color:var(--ink-2);cursor:pointer}.mu .ibtn:hover{background:var(--hover);color:var(--ink)}
+.mu .seg{display:inline-grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:2px;padding:3px;background:var(--surface-2);border-radius:var(--r2)}
+.mu .seg button{height:32px;padding:0 12px;border:0;border-radius:7px;background:none;color:var(--muted);font:500 var(--t3)/1 var(--sans);white-space:nowrap;cursor:pointer}
+.mu .seg button.on,.mu .seg button[aria-checked=true],.mu .seg button[aria-pressed=true]{background:var(--surface);color:var(--ink);font-weight:600;box-shadow:0 0 0 1px var(--line-2)}
+:root.dark .mu .seg button.on{background:var(--surface-3)}
+.mu .page{max-width:880px;margin:0;padding:0 0 60px}
+.mu .ptabs{display:flex;gap:4px;margin:0 0 24px!important;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+.mu .ptab{height:44px;padding:0 14px;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;background:none;color:var(--muted);font:500 var(--t4)/1 var(--sans);white-space:nowrap;cursor:pointer}
+.mu .ptab[aria-selected=true]{color:var(--ink);border-bottom-color:var(--accent-ink)}
+.mu .page-h h1{display:none}.mu .page-sub{margin:0 0 18px;color:var(--muted);font-size:var(--t4)}
+.mu .lede{max-width:56ch;margin:20px 0 0;font:400 var(--t5)/1.55 var(--sans);color:var(--ink-2)}
+.mu .sh{margin:44px 0 14px;font:600 var(--t5)/1.3 var(--sans);color:var(--ink)}
+.mu .spacer{flex:1}
+.mu .sw{-webkit-appearance:none;appearance:none;position:relative;flex:none;width:40px;height:24px;margin:0;border-radius:12px;background:var(--line-2);cursor:pointer}
+.mu .sw::after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .14s}
+.mu .sw:checked{background:var(--accent-strong,#0369a1)}.mu .sw:checked::after{transform:translateX(16px)}
+.hgload{color:var(--muted)}
+@media (hover:none){.mu .btn,.mu .btn.small{min-height:44px}.mu .ibtn{width:44px;height:44px}.mu .seg button{height:40px}}
+/* the guide's lessons in the theory page */
+.mx-th-mod>header em{grid-column:1/-1;display:block;max-width:58ch;margin:6px 0 0;font:400 var(--t4)/1.5 var(--sans);color:var(--muted)}
+.mu.hgbody .mu-h{margin:24px 0 6px;font:600 16px/1.35 var(--sans);color:var(--ink)}
+.mu.hgbody .mq-q{margin:14px 0;padding:2px 0 2px 16px;border-left:3px solid var(--accent-line);color:var(--ink-2)}
+.mu.hgbody .hgscore,.mu.hgbody .hgtable,.mu.hgbody .hgmap,.mu.hgbody .hgcode{max-width:100%}
+.mu-src{margin:28px 0 0!important;padding-top:12px;border-top:1px solid var(--line);font:400 var(--t2)/1.5 var(--sans)!important;color:var(--faint)!important}
+.hgflash{animation:none;outline:2px solid var(--accent);outline-offset:3px}
+/* the answer sheet keeps to its own column here (RecallHSC lets it out to the window's edges) */
+.mu .page{max-width:1120px}.mu .au-wide,.mu .au-wide:not(#x){--sheet-w:100%;width:100%;max-width:100%;margin-left:0;margin-right:0}
+/* notation: this site draws its icons as outlines (svg{fill:none;stroke:…}); engraved music is solid ink on white paper */
+:is(.mu,.calmodal) svg:not(.ic){stroke:none;stroke-width:1;stroke-linecap:butt;stroke-linejoin:miter}
+:is(.mu,.calmodal) .vrv svg{fill:currentColor}
+/* the "Train the reader" window */
+.calmodal{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:var(--scrim)}.calmodal[hidden]{display:none}
+.calmodal .calsheet{background:var(--surface);color:var(--ink);border-radius:var(--r4);box-shadow:0 28px 70px rgba(0,0,0,.35)}
+.calmodal h2{margin:0;font:600 var(--t6)/1.3 var(--sans)}
+body.calopen{overflow:hidden}

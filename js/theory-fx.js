@@ -37,6 +37,13 @@ function scene(cv,kind){
         H.push(P(x,-e*Math.cos(ph),e*Math.sin(ph),ry,rx));U.push(P(x,-e,0,ry,rx));D.push(P(x,e,0,ry,rx))}
       ctx.globalAlpha=.4;line(U,INK,1);line(D,INK,1);ctx.globalAlpha=1;
       for(let n=1;n<H.length;n++){ctx.globalAlpha=Math.max(.15,Math.min(1,.2+1.4*(H[n][2]-.75)));line([H[n-1],H[n]],A,2.2)}ctx.globalAlpha=1},
+    // Music: a sound wave, a stave with notes going by, four strings, piano keys
+    mwave(){const ry=-.55+Math.sin(t*.3)*.2,rx=-.35;for(let k=0;k<5;k++){const L=[];for(let i=0;i<=90;i++){const x=(i/90-.5)*220,e=Math.exp(-x*x/5200);L.push(P(x,Math.sin(x*.09*(1+k*.35)-t*(2+k*.4))*(34-k*5)*e,(k-2)*22,ry,rx))}ctx.globalAlpha=1-k*.16;line(L,k%2?RED:A,2-k*.2)}ctx.globalAlpha=1},
+    mstaff(){const ry=-.45+Math.sin(t*.25)*.15,rx=-.3,wv=x=>Math.sin(x*.025+t*.9)*12;for(let l=0;l<5;l++){const L=[];for(let i=0;i<=60;i++){const x=(i/60-.5)*240;L.push(P(x,(l-2)*11+wv(x),0,ry,rx))}line(L,INK,1.2)}
+      const N=[2,0,-1,1,3,-2,0,2];for(let i=0;i<8;i++){const x=((i*30-t*18)%240+240)%240-120,y=N[i]*5.5+wv(x),a=P(x,y,0,ry,rx),b=P(x+5,y-32,0,ry,rx),c=P(x+5,y,0,ry,rx);line([c,b],A,1.8);ctx.save();ctx.translate(a[0],a[1]);ctx.rotate(-.35);ctx.beginPath();ctx.ellipse(0,0,6.4,4.6,0,0,7);ctx.fillStyle=A;ctx.fill();ctx.restore()}},
+    mstring(){const ry=-.5+Math.sin(t*.25)*.2,rx=-.5;for(let s=0;s<4;s++){const amp=Math.max(0,Math.sin(t*1.1-s*1.3))*13,n=s%3+1;for(const g of[-1,1]){const L=[];for(let i=0;i<=60;i++){const u=i/60;L.push(P((u-.5)*230,g*Math.sin(u*Math.PI*n)*amp*Math.cos(t*22+s),(s-1.5)*24,ry,rx))}ctx.globalAlpha=g>0?1:.3;line(L,s%2?RED:A,2.4-s*.35)}ctx.globalAlpha=1}for(const x of[-115,115])line([P(x,0,-46,ry,rx),P(x,0,46,ry,rx)],INK,3)},
+    mkeys(){const ry=-.42+Math.sin(t*.25)*.12,rx=-.75,box=(x,w,z0,z1,h,c)=>{const q=[[x,z0],[x+w,z0],[x+w,z1],[x,z1]].map(([a,b])=>P(a,h,b,ry,rx));ctx.beginPath();q.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();ctx.fillStyle=c;ctx.fill();ctx.strokeStyle=INK;ctx.lineWidth=.8;ctx.stroke()};
+      const on=[0,2,4,7,4,2][Math.floor(t*2.4)%6];for(let i=0;i<10;i++)box(-110+i*22,21,-34,40,i===on?6:0,i===on?A:dark?'#d9d7d0':'#fff');for(let i=0;i<9;i++)if(![2,6].includes(i%7))box(-110+i*22+15,12,-34,8,-7,dark?'#0f0f0e':'#1e293b')},
     ws(){const L=78,a=Math.sin(t*1.6)*.7,px=W/2,py=14,bx=px+Math.sin(a)*L,by=py+Math.cos(a)*L;
       ctx.globalAlpha=.25;for(let k=1;k<10;k++){const b=Math.sin((t-k*.05)*1.6)*.7;ctx.beginPath();ctx.arc(px+Math.sin(b)*L,py+Math.cos(b)*L,9,0,7);ctx.fillStyle=A;ctx.fill()}ctx.globalAlpha=1;
       line([[px-24,py],[px+24,py]],INK,2);line([[px,py],[bx,by]],INK,1.4);ball([bx,by],10,'#fff',A)}
@@ -88,7 +95,7 @@ function write(el){
 /* ---------- a lesson, once it's drawn ---------- */
 const toolsP=new Promise(ok=>{const sc=document.createElement('script');sc.src='js/theory-tools.js?v='+self.QBV;sc.onload=ok;document.head.appendChild(sc)});
 function lesson(d){
-  const b=d.querySelector('.mx-body');if(!b||b.dataset.thfx)return;b.dataset.thfx=1;const li=d.dataset.l;
+  const b=d.querySelector('.mx-body');if(!b||b.dataset.thfx)return;b.dataset.thfx=1;const li=d.dataset.l; // 'mu12' in Music, so what is kept for a lesson never mixes with Physics
   toolsP.then(()=>self.TheoryTools.enhance(b,li));
   // blanks to fill in, kept per lesson
   let k=0;b.querySelectorAll('.mq-blank').forEach(s=>{const key='hscqb.fill.'+li+'.'+(k++),i=document.createElement('input');i.className='mq-fill';i.type='text';i.placeholder=' ';i.setAttribute('aria-label','Fill in the blank');i.spellcheck=false;
@@ -133,7 +140,7 @@ function zoom(img){const o=document.createElement('div');o.className='th-zoom';o
 /* ---------- module cards ---------- */
 function cards(root){
   root.querySelectorAll('.mx-th-mod:not([data-th])').forEach(m=>{m.dataset.th=1;
-    const k=(/Module (\d)/.exec(m.querySelector('header p')?.textContent||'')||[])[1],kind=k?'m'+k:'ws';
+    const k=(/Module (\d)/.exec(m.querySelector('header p')?.textContent||'')||[])[1],kind=m.dataset.scene||(k?'m'+k:'ws');
     if(FX){const cv=document.createElement('canvas');cv.className='th-scene';cv.setAttribute('aria-hidden','true');m.querySelector('header').appendChild(cv);scene(cv,kind);
       m.addEventListener('pointermove',e=>{if(e.target.closest('.mx-les[open]'))return;const r=m.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=Math.min(.5,(e.clientY-r.top)/Math.min(r.height,500)-.5);m.style.setProperty('--tx',(x*3).toFixed(2)+'deg');m.style.setProperty('--ty',(-y*3).toFixed(2)+'deg')});
       m.addEventListener('pointerleave',()=>{m.style.removeProperty('--tx');m.style.removeProperty('--ty')})}});

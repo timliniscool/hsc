@@ -8,7 +8,7 @@ const isDark=()=>doc.classList.contains('dark');
 const syncDark=()=>{body.classList.toggle('dark',isDark());document.querySelector('meta[name=theme-color]').content=isDark()?'#131312':'#f4f9ff'};syncDark();
 
 /* ---------- subjects: add one here (and its bank) to bring it to life ---------- */
-const NAV={practice:['Practice','i-list'],theory:['Theory','i-english'],flagged:['Flagged','i-flag'],ticked:['Ticked off','i-check'],h3:['H3','i-star'],ib:['Integration Bee','i-int']};
+const NAV={practice:['Practice','i-list'],theory:['Theory','i-english'],flagged:['Flagged','i-flag'],ticked:['Ticked off','i-check'],h3:['H3','i-star'],ib:['Integration Bee','i-int'],guides:['Guides','i-guide'],aural:['Aural','i-ear']};
 const SUBJECTS=[
   {id:'maths',name:'Mathematics',icon:'i-maths',live:true,nav:['practice','flagged','ticked','h3','ib'],
     lede:n=>n+' questions from HSC papers, school trials and textbooks: Advanced, Extension 1 and Extension 2, with H3 and the Integration Bee. Choose topics and a difficulty, then generate a set.',cfg:{hash:'maths'}},
@@ -28,6 +28,8 @@ const SUBJECTS=[
     lede:n=>n+' short-answer and extended-response questions from HSC papers and trials, by module. Try one by typing beside it on a computer, or by hand on a tablet.',
     cfg:{hash:'english',key:'.eng',topicChips:[{l:'SAQ',t:'Short answer'},{l:'Extended response',t:'Extended response'}],name:'English',dir:'english/',files:['bank-eng.json'],typed:true,all:'All modules',hello:'short answer or extended response, and the module',
       order:['adv'],course:{adv:'English Advanced'},short:{adv:'English Advanced'}}},
+  {id:'music',name:'Music',icon:'i-music',live:true,nav:['guides','aural'],h1:'Music guides',
+    cfg:{hash:'music',key:'.music',name:'Music guides',dir:'music/',files:[],theory:'theory.json?v='+self.QBV,guide:'mu',lesson:b=>self.MusicPage&&MusicPage.lesson(b)}},
   {id:'quant',name:'Quant',icon:'i-quant',live:true,nav:['practice','flagged','ticked'],
     cfg:{hash:'quant',key:'.quant',name:'Quant',dir:'quant/',files:['bank-quant.json'],sols:'bank-quant-sol.json',hello:'topics and a difficulty',firms:true,levels:['','Basic','Easy','Medium','Hard'],
       order:['quant'],course:{quant:'Quant interview problems'},short:{quant:'Quant'}}}];
@@ -45,30 +47,32 @@ let at=0;self.announce=m=>{const el=$('sr');clearTimeout(at);el.textContent='';a
 /* ---------- routes: ./ (practice), #flagged, #ticked, #h3, #ib, #physics … (old #maths/… links still work) ---------- */
 // #maths, #maths/flagged, #physics/theory, #english …; a bare #flagged, #h3 or #ib (and old #maths links) is Mathematics
 const parse=()=>{const m=/^#([\w-]+)(?:\/([\w-]+))?/.exec(location.hash)||[];const s=SUBJECTS.find(x=>x.id===m[1]);return s?{s,sub:m[2]||''}:{s:SUBJECTS[0],sub:m[1]||''}};
-const LABEL={flagged:'Flagged',ticked:'Ticked off',h3:'H3',ib:'Integration Bee',theory:'Theory'};
+const LABEL={flagged:'Flagged',ticked:'Ticked off',h3:'H3',ib:'Integration Bee',theory:'Theory',aural:'Aural'};
 const APPS={},ROOTS={};let shown='',engine=null;
+let wasAu=false;const music=()=>lazyScript('js/music/page.js?v='+self.QBV); // Music's own page: Aural, the engraved examples
 function show(){
   const {s,sub}=parse(),v=s.live?s.id:'soon';
-  SET.view=s.id;
+  const au=s.id==='music'&&sub==='aural';SET.view=au?'aural':s.id;document.body.classList.toggle('view-aural',au);if(self.MusicPage)MusicPage.css(s.id==='music');
   if(v!==shown){
     const el=$(v==='soon'?'vSoon':'vMaths');$('vSoon').hidden=v!=='soon';$('vMaths').hidden=v==='soon';
     if(shown&&!reduce){el.classList.remove('fade');void el.offsetWidth;el.classList.add('fade')}
     for(const k in ROOTS)if(k!==v){ROOTS[k].innerHTML='';ROOTS[k].hidden=true}
-    shown=v;if(s.live)mount(s);
-  }
+    shown=v;if(s.live&&!au)mount(s);
+  }else if(s.id==='music'&&!au&&!APPS.music)mount(s);
+  $('auralBox').hidden=!au;$('roots').hidden=au;if(au||wasAu)music().then(()=>MusicPage.aural(au));wasAu=au;
   const lb=LABEL[sub]?LABEL[sub]+' · ':'';
-  const th=s.live&&sub==='theory';if(th&&!self.__thfx){self.__thfx=1;lazyScript('js/theory-fx.js?v='+self.QBV).catch(()=>{self.__thfx=0})}document.body.classList.toggle('on-theory',th);document.querySelector('#vMaths .phead h1').textContent=th?'Theory':'Question bank';
+  const th=s.live&&(sub==='theory'||s.id==='music'&&!au);if(th&&!self.__thfx){self.__thfx=1;lazyScript('js/theory-fx.js?v='+self.QBV).catch(()=>{self.__thfx=0})}document.body.classList.toggle('on-theory',th);document.querySelector('#vMaths .phead h1').textContent=au?'Aural':s.h1||(th?'Theory':'Question bank');
 
   document.title=s.live?lb+s.name+' · HSC Question Bank':s.name+' (coming soon) · HSC Question Bank';
   if(!s.live){$('soonH').textContent=s.name;$('soonIc').setAttribute('href','#'+s.icon)}
   document.querySelectorAll('#subjects .nav').forEach(a=>a.classList.toggle('on',a.dataset.s===s.id));
   const sn=$('subNav');sn.hidden=!s.live;
-  if(s.live&&sn.dataset.s!==s.id){sn.dataset.s=s.id;sn.innerHTML=`<h2 class="side-h">${s.name}</h2>`+s.nav.map(r=>`<a class="nav" href="./#${s.id}${r==='practice'?'':'/'+r}" data-r="${r}"><svg><use href="#${NAV[r][1]}"/></svg><span class="nl">${NAV[r][0]}</span></a>`).join('')+(s.id==='physics'?'<a class="nav" href="https://d-arora.github.io/VisualPhysics/" target="_blank" rel="noopener"><svg><use href="#i-physics"/></svg><span class="nl">Visual Physics</span><svg class="ext"><use href="#i-out"/></svg></a>':s.id==='english'?'<a class="nav" href="https://timliniscool.github.io/recallhsc/#guide" target="_blank" rel="noopener"><svg><use href="#i-guide"/></svg><span class="nl">Guide</span><svg class="ext"><use href="#i-out"/></svg></a>':'')}
-  const mr=LABEL[sub]?sub:'practice';
+  if(s.live&&sn.dataset.s!==s.id){sn.dataset.s=s.id;sn.innerHTML=`<h2 class="side-h">${s.name}</h2>`+s.nav.map(r=>`<a class="nav" href="./#${s.id}${r===s.nav[0]?'':'/'+r}" data-r="${r}"><svg><use href="#${NAV[r][1]}"/></svg><span class="nl">${NAV[r][0]}</span></a>`).join('')+(s.id==='physics'?'<a class="nav" href="https://d-arora.github.io/VisualPhysics/" target="_blank" rel="noopener"><svg><use href="#i-physics"/></svg><span class="nl">Visual Physics</span><svg class="ext"><use href="#i-out"/></svg></a>':s.id==='english'?'<a class="nav" href="https://timliniscool.github.io/recallhsc/#guide" target="_blank" rel="noopener"><svg><use href="#i-guide"/></svg><span class="nl">Guide</span><svg class="ext"><use href="#i-out"/></svg></a>':'')}
+  const mr=LABEL[sub]?sub:s.nav[0];
   sn.querySelectorAll('.nav').forEach(a=>{const on=a.dataset.r===mr;a.classList.toggle('on',on);on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
   $('crumb').innerHTML=`<span>${s.name}</span>${s.live&&LABEL[sub]?'<svg><use href="#i-right"/></svg><b>'+LABEL[sub]+'</b>':''}`;
   glide();
-  at_=s.id+(['theory','h3','ib'].includes(sub)?'/'+sub:'');if(self.QBStats)QBStats.page(at_+(at_===s.id&&(sub==='flagged'||sub==='ticked')?'/'+sub:''),document.title);
+  at_=s.id+(['theory','h3','ib','aural'].includes(sub)?'/'+sub:'');if(self.QBStats)QBStats.page(at_+(at_===s.id&&(sub==='flagged'||sub==='ticked')?'/'+sub:''),document.title);
 }
 /* sharing: each page has an address of its own (physics/, maths/ib/ …: tools/share-cards.cjs), whose link preview shows that
    page; what follows # in an address never reaches the app drawing the preview */
@@ -80,8 +84,8 @@ $('share').onclick=()=>shareLink();
 function mount(s){
   $('eyebrow').textContent=s.name;$('lede').textContent='';
   let r=ROOTS[s.id];if(!r){r=ROOTS[s.id]=document.createElement('div');r.className='qb-root';r.id='root-'+s.id;$('roots').appendChild(r)}
-  r.hidden=false;r.innerHTML='<div class="skel" aria-hidden="true"><i></i><i></i><i></i></div><p class="sr">Loading questions…</p>';
-  engine.then(()=>{if(SET.view!==s.id)return;const a=APPS[s.id]||(APPS[s.id]=QBEngine(s.cfg));if(s.id==='maths')self.MathsApp=a;a.show(r);
+  r.hidden=false;if(!APPS[s.id])r.innerHTML=`<div class="ld" role="status"><svg viewBox="0 0 24 24" aria-hidden="true">${document.getElementById(s.icon).innerHTML}</svg><i aria-hidden="true"></i><p>Loading ${s.name}</p></div>`;
+  (s.id==='music'?Promise.all([engine,music().then(()=>MusicPage.ready())]):engine).then(()=>{if(SET.view!==s.id)return;const a=APPS[s.id]||(APPS[s.id]=QBEngine(s.cfg));if(s.id==='maths')self.MathsApp=a;if(s.id==='music')self.MusicApps=a;a.show(r);
     const t=()=>{if(SET.view!==s.id)return;const Q=a.questions;if(!Q){setTimeout(t,200);return}setTimeout(show,0)};t()})
    .catch(()=>{r.innerHTML='<p class="mx-empty">Couldn’t load the questions. Check your connection and reload.</p>'});
 }
@@ -111,10 +115,11 @@ const onScroll=()=>body.classList.toggle('scrolled',scrollY>4);addEventListener(
 
 /* ---------- Jump to (Ctrl K) ---------- */
 const CMDS=[
-  ...SUBJECTS.filter(s=>s.live).flatMap(s=>s.nav.map(r=>({l:r==='practice'?s.name:NAV[r][0],d:r==='practice'?'Practice':s.name,h:'./#'+s.id+(r==='practice'?'':'/'+r),i:r==='practice'?s.icon:NAV[r][1]}))),
+  ...SUBJECTS.filter(s=>s.live).flatMap(s=>s.nav.map(r=>({l:r==='practice'?s.name:s.id==='music'&&r==='guides'?'Music guides':NAV[r][0],d:r==='practice'?'Practice':s.name,h:'./#'+s.id+(r===s.nav[0]?'':'/'+r),i:r==='practice'?s.icon:NAV[r][1]}))),
   ...SUBJECTS.filter(s=>!s.live).map(s=>({l:s.name,d:'Coming soon',h:'./#'+s.id,i:s.icon})),
   {l:'Share this page',d:'Copies its link',f:()=>shareLink(),i:'i-share'},
   {l:'English guide',d:'Opens in RecallHSC',h:'https://timliniscool.github.io/recallhsc/#guide',i:'i-guide'},
+  {l:'Train the music reader on my writing',d:'Aural',f:()=>music().then(()=>MusicPage.train()),i:'i-music'},
   {l:'Back up my progress',d:'Saves a file',f:()=>$('bkSave').click(),i:'i-check'},
   {l:'Restore my progress',d:'From a backup file',f:()=>$('bkLoad').click(),i:'i-check'},
   {l:'Switch theme',d:'Light or dark',f:()=>$('theme').click(),i:'i-moon'},
@@ -124,9 +129,9 @@ let cs=[],ci=0,lastFocus=null;
 function drawCmd(){
   const q=$('cmdQ').value.trim().toLowerCase();
   cs=CMDS.filter(c=>!q||(c.l+' '+c.d).toLowerCase().includes(q));
-  const S=SUBJECTS.find(s=>s.id===SET.view),R=q.length>2&&S&&APPS[S.id]?APPS[S.id].search(q,12):null;
-  if(R&&R.n)cs=cs.concat(R.list.map(x=>({q:1,l:esc(x.text),d:esc(x.src),h:'./#'+S.id+'/q-'+x.id,i:S.icon})));ci=Math.min(ci,Math.max(0,cs.length-1));
-  $('cmdList').innerHTML=cs.length?cs.map((c,i)=>`${c.q&&!(cs[i-1]||{}).q?`<p class="co-h" role="presentation">${R.n} ${S.name} question${R.n===1?'':'s'}${R.n>R.list.length?', the first '+R.list.length+' shown':''}</p>`:''}<div class="co${c.q?' co-q':''}" role="option" id="co${i}" data-i="${i}" aria-selected="${i===ci}"><svg><use href="#${c.i}"/></svg><span class="co-l">${c.l}</span><span class="co-d">${c.d}</span></div>`).join(''):'<p class="co-none">Nothing matches. Search looks through '+((S||{}).name||'')+' questions, sources and topics.</p>';
+  const S=SUBJECTS.find(s=>s.id===(SET.view==='aural'?'music':SET.view)),R=q.length>2&&S&&APPS[S.id]?APPS[S.id].search(q,12):null;
+  if(R&&R.n)cs=cs.concat(R.list.map(x=>({q:1,l:esc(x.text),d:esc(x.src),...(S.cfg.guide?{f:()=>{const go=()=>APPS[S.id].openLesson(+x.id.slice(1));if(SET.view==='aural'){location.hash='#'+S.id;setTimeout(go,400)}else go()}}:{h:'./#'+S.id+'/q-'+x.id}),i:S.icon})));ci=Math.min(ci,Math.max(0,cs.length-1));
+  $('cmdList').innerHTML=cs.length?cs.map((c,i)=>`${c.q&&!(cs[i-1]||{}).q?`<p class="co-h" role="presentation">${R.n} ${S.name} ${S.cfg.guide?'lesson':'question'}${R.n===1?'':'s'}${R.n>R.list.length?', the first '+R.list.length+' shown':''}</p>`:''}<div class="co${c.q?' co-q':''}" role="option" id="co${i}" data-i="${i}" aria-selected="${i===ci}"><svg><use href="#${c.i}"/></svg><span class="co-l">${c.l}</span><span class="co-d">${c.d}</span></div>`).join(''):'<p class="co-none">Nothing matches. Search looks through '+((S||{}).name||'')+' questions, sources and topics.</p>';
   $('cmdQ').setAttribute('aria-activedescendant',cs.length?'co'+ci:'');
 }
 function openCmd(){lastFocus=document.activeElement;closeSide();$('cmdk').hidden=false;$('cmdQ').value='';ci=0;drawCmd();requestAnimationFrame(()=>{$('cmdk').classList.add('on');$('cmdQ').focus()});body.classList.add('locked')}
@@ -173,7 +178,7 @@ function glide(){
 
 /* ---------- backup: ticks, flags, choices and handwriting live only in this browser, so they can be saved to a file and
    merged back in (the newer tick wins; nothing here is thrown away) ---------- */
-const MINE=/^(hscqb\.|essayRecall2\.maths)/;
+const MINE=/^(hscqb\.|essayRecall2\.(maths|aural)|recallhsc\.music)/;
 $('bkSave').onclick=()=>{const d={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(MINE.test(k))d[k]=localStorage.getItem(k)}
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({app:'hscqb',v:1,at:new Date().toISOString(),data:d})],{type:'application/json'}));
   a.download='hsc-question-bank-'+new Date().toLocaleDateString('en-CA')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('Backup saved to your downloads')};

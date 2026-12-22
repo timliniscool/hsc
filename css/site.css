@@ -13,7 +13,7 @@
   --accent:#0ea5e9;--accent-strong:#0369a1;--accent-ink:#0369a1;--accent-soft:#e2f3fd;--accent-line:#9fd5f4;--on-accent:#fff;
   --focus:#0284c7;--scrim:rgba(12,28,52,.42);
   --pop:0 1px 2px rgba(15,40,80,.07),0 16px 40px rgba(15,40,80,.15);
-  --glass-bg:color-mix(in srgb,var(--surface) 55%,transparent);--glass-dense:color-mix(in srgb,var(--surface) 78%,transparent);
+  --glass-bg:color-mix(in srgb,var(--surface) 55%,transparent);--glass-dense:var(--surface);
   --glass-tint:rgba(255,255,255,.05);--glass-hi:rgba(255,255,255,.9);--glass-lo:rgba(255,255,255,.25);--glass-spec:255,255,255;
   --glass-shadow:0 16px 40px -14px rgba(15,23,42,.28),0 3px 10px -2px rgba(15,23,42,.08);
   color-scheme:light;
@@ -26,7 +26,7 @@
   --accent:#38bdf8;--accent-strong:#38bdf8;--accent-ink:#7dd3fc;--accent-soft:#0d2635;--accent-line:#1f4d66;--on-accent:#04202f;
   --focus:#7dd3fc;--scrim:rgba(0,0,0,.62);
   --pop:0 1px 2px rgba(0,0,0,.4),0 16px 40px rgba(0,0,0,.5);
-  --glass-bg:color-mix(in srgb,var(--surface) 60%,transparent);--glass-dense:color-mix(in srgb,var(--surface) 80%,transparent);
+  --glass-bg:color-mix(in srgb,var(--surface) 60%,transparent);--glass-dense:var(--surface);
   --glass-tint:rgba(255,255,255,.03);--glass-hi:rgba(255,255,255,.22);--glass-lo:rgba(255,255,255,.06);
   --glass-shadow:0 18px 44px -14px rgba(0,0,0,.65),0 3px 10px -2px rgba(0,0,0,.35);
   color-scheme:dark;
@@ -651,3 +651,16 @@ body.reduce .tm-n,body.reduce .tm-svg path{transition:none}
 @media (hover:none),(max-width:1023px){.mx-info{position:relative}.mx-info::after{content:"";position:absolute;inset:-13px}.foot a,.foot button{display:inline-flex;align-items:center;min-height:40px}}
 
 :root.dark{--ok:#6fd39b;--warn:#e8b65a}
+
+/* a subject on its way: its icon draws itself over a moving line (still on phones, iPads and with reduced motion) */
+.ld{display:flex;flex-direction:column;align-items:center;gap:18px;padding:84px 0 60px;color:var(--accent-ink)}
+.ld svg{width:64px;height:64px;fill:none;stroke:currentColor;stroke-width:1.1;stroke-linecap:round;stroke-linejoin:round}
+.ld p{margin:0;font:500 var(--t4)/1 var(--sans);color:var(--muted)}
+.ld i{display:block;width:180px;height:3px;border-radius:3px;background:var(--surface-3);overflow:hidden}
+.ld i::after{content:"";display:block;width:40%;height:100%;border-radius:3px;background:var(--accent)}
+body:not(.reduce) .ld svg{stroke-dasharray:60;animation:ld-draw 1.9s cubic-bezier(.5,0,.3,1) infinite}
+body:not(.reduce) .ld i::after{animation:ld-run 1.15s cubic-bezier(.5,0,.4,1) infinite}
+@keyframes ld-draw{0%{stroke-dashoffset:60}55%,75%{stroke-dashoffset:0}100%{stroke-dashoffset:-60}}
+@keyframes ld-run{from{transform:translateX(-110%)}to{transform:translateX(265%)}}
+/* with a lesson open, the row of modules scrolls away: it used to lie over the lesson's title */
+.qb-root .mx-theory:has(.mx-les[open]) .mx-th-jump{position:static}

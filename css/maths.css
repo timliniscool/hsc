@@ -41,7 +41,7 @@ button.mx-exp:hover{background:var(--surface-3)}
 .mx-exp svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s}
 .mx-exp[aria-expanded="true"] svg{transform:rotate(180deg)}
 .mx-none{padding:12px 14px;color:var(--muted);font:400 .875rem var(--sans)}
-.mx-cat .mx-link{border:0;background:none;color:var(--accent-ink);font:500 .8125rem var(--sans);cursor:pointer;padding:4px 2px}
+.mx-link{border:0;background:none;color:var(--accent-ink);font:500 .8125rem var(--sans);cursor:pointer;padding:4px 2px}
 
 .mx-gen{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:28px}
 .mx-step{display:inline-flex;align-items:center;border:1px solid var(--line-2);border-radius:10px;background:var(--surface);overflow:hidden}
@@ -236,9 +236,10 @@ body.mx-padding{overflow:hidden}
 /* a printed set: the questions only, black on white, none split across pages where that can be helped */
 @media print{
 @page{margin:16mm 15mm}
+[hidden],.view[hidden],.qb-root[hidden],.mx-hello,.ld,#vSoon,#auralBox{display:none!important}
 .side,.top,.foot,.phead,.mx-head,.mx-chips,.mx-prog,.mx-pick,.mx-gen,.mx-groupbar,.mx-tools,.mx-acts,.mx-link,.mx-sol,.mx-tp,.mx-moreb,.updbar,.toast,.skip,#sr,#srAlert,.scrim,.cmdk-modal,.eq-orig{display:none!important}
 html,body{background:#fff!important}body::before,body::after,.mx-q::after{display:none!important}
-.col,.view,main,#roots,.qb-root,.mx-pane,.mx-list{display:block!important;margin:0!important;padding:0!important;max-width:none!important}
+.col,.view:not([hidden]):not(#vSoon),main,#roots,.qb-root:not([hidden]),.mx-pane,.mx-list{display:block!important;margin:0!important;padding:0!important;max-width:none!important}
 .mx-q{break-inside:avoid;margin:0 0 26px!important;padding:0!important;border:0!important;box-shadow:none!important;background:none!important;animation:none!important;opacity:1!important}
 .mx-q.done{opacity:1!important}.mx-body,.mx-q h3{color:#000!important}.mx-src,.mx-cat{color:#555!important}
 }
