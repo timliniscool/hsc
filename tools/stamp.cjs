@@ -5,7 +5,7 @@
 'use strict';
 const fs=require('fs'),path=require('path'),crypto=require('crypto'),R=path.join(__dirname,'..'),I=path.join(R,'index.html');
 const h=crypto.createHash('sha1');
-for(const d of['css','js','maths','physics','english'])walk(d);
+for(const d of['css','js','maths','physics','english','quant'])walk(d);
 function walk(d){for(const f of fs.readdirSync(path.join(R,d)).sort()){if(/^(fig|vendor|fonts)$/.test(f))continue;const p=path.join(d,f);
   if(fs.statSync(path.join(R,p)).isDirectory())walk(p);else if(/\.(js|css|json)$/.test(f))h.update(p.replace(/\\/g,'/')).update(fs.readFileSync(path.join(R,p),'utf8').replace(/\r\n/g,'\n'))}}
 const v=h.digest('hex').slice(0,10),t=fs.readFileSync(I,'utf8'),old=(/QBV='([^']+)'/.exec(t)||[])[1];

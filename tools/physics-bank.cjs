@@ -5,9 +5,9 @@ const fs=require('fs'),path=require('path'),crypto=require('crypto');
 const SRC=process.argv[2],MB=process.argv[3]||path.join(__dirname,'../../main-wt/tools/maths-bank.cjs');
 const {htmlOf}=require(path.resolve(MB));
 const OUT=path.join(__dirname,'../physics'),FIG=path.join(OUT,'fig');fs.mkdirSync(FIG,{recursive:true});
-const figs=new Map();
+const figs=new Map(),from=new Map(); // name -> file; file -> where it is in the book's folder (only the pictures used are copied)
 for(const d of [path.join(SRC,'fig'),path.join(SRC,'Cognito theory','fig')])if(fs.existsSync(d))for(const f of fs.readdirSync(d)){
-  if(!/\.(jpe?g|png|svg|webp)$/i.test(f))continue;figs.set(f.replace(/\.[a-z]+$/i,''),f);const o=path.join(FIG,f);if(!fs.existsSync(o))fs.copyFileSync(path.join(d,f),o)}
+  if(!/\.(jpe?g|png|svg|webp)$/i.test(f))continue;figs.set(f.replace(/\.[a-z]+$/i,''),f);from.set(f,path.join(d,f))}
 const unwrap=(t,c)=>{t=t.replace(/\\underline\{((?:[^{}]|\{[^{}]*\})+)\}/g,(m,x)=>/\{/.test(x)?'\\underline{'+x.replace(/\\text(bf|it)\{([^{}]*)\}/g,'$2')+'}':m);return unwrap0(t,c)};const unwrap0=(t,c)=>{let i;while((i=t.indexOf('\\'+c+'{'))>=0){const o=arg(t,i+c.length+1),b=arg(t,o[1]);t=t.slice(0,i)+b[0]+t.slice(b[1])}return t};
 for(const f of fs.readdirSync(FIG))if(/^(tikz|bk)-.*\.svg$/.test(f))figs.set(f.replace(/\.svg$/,''),f);
 // source questions that lean on text the bank doesn't carry: the missing setup written in
@@ -67,6 +67,13 @@ for(const e of qs.filter(q=>q.isExp)){
 for(const q of qs){delete q.isExp;delete q.n}
 qs.splice(0,qs.length,...qs.filter(q=>!used.has(q)),...out);
 console.log('experiments',ex,'questions folded in',used.size-ex);
+// an edited question keeps the id it had (matched by course, source and number, in order), so ticks and flags stay with it
+{let old=[];try{old=JSON.parse(fs.readFileSync(path.join(OUT,'bank-phys.json'),'utf8')).questions}catch(_){}
+  const now=new Set(qs.map(q=>q.id)),was=new Set(old.map(q=>q.id)),key=q=>[q.course,q.topic,q.source,q.ref].join('|'),gone=new Map(),to=new Map();let n=0;
+  for(const q of old)if(!now.has(q.id))gone.set(key(q),(gone.get(key(q))||[]).concat(q.id));
+  for(const q of qs)if(!was.has(q.id)){const a=gone.get(key(q));if(a&&a.length){to.set(q.id,a.shift());n++}}
+  for(const q of qs){if(to.has(q.id))q.id=to.get(q.id);if(q.dup&&to.has(q.dup))q.dup=to.get(q.dup)}
+  console.log('edited questions that kept their id',n)}
 // the solutions go in a file of their own (a third of the bank): the page fetches them once questions are on screen
 const solMap={};fs.writeFileSync(path.join(OUT,'bank-phys.json'),JSON.stringify({v:1,subject:'physics',questions:qs.map(q=>{if(!q.sol)return q;const{sol,...r}=q;solMap[q.id]=sol;return{...r,s:1}})}));
 fs.writeFileSync(path.join(OUT,'bank-phys-sol.json'),JSON.stringify(solMap));
@@ -112,3 +119,5 @@ for(let i=th.length-1;i>=0;i--)if(th[i].kind==='exam')th.splice(i,1);
 fs.writeFileSync(path.join(OUT,'theory.json'),JSON.stringify({v:1,lessons:th}));
 const c={};for(const q of qs)c[q.course]=(c[q.course]||0)+1;
 console.log(qs.length,'questions',c,'cognito',qs.filter(q=>q.cog).length,'with solutions',qs.filter(q=>q.sol).length,'data',qs.filter(q=>q.data).length,'lessons',th.length,'missing figs',(JSON.stringify(qs)+JSON.stringify(th)).split('[Figure').length-1);
+{let n=0;const used=new Set(['bank-phys.json','bank-phys-sol.json','theory.json'].flatMap(x=>fs.readFileSync(path.join(OUT,x),'utf8').match(/physics\/fig\/[^"\\]*/g)||[]));
+  for(const u of used){const b=path.basename(u),o=path.join(FIG,b);if(!fs.existsSync(o)&&from.has(b)){fs.copyFileSync(from.get(b),o);n++}}console.log('pictures copied',n)}
