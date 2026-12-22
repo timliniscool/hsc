@@ -44,7 +44,8 @@ function bank(){
         if(M.alone(pick)||/\b(h3|ib|flagged|ticked|q-\w+)$/.test(Route.hash())||!main.length)return Promise.all(m.banks.map(get));
         later=m.banks.filter(alone).map(b=>b.course);
         return Promise.all(main.map(get)).then(r=>{whenIdle(()=>Promise.all(m.banks.filter(alone).map(get)).then(more).catch(()=>{}));return r})})
-  ]).then(([,,banks])=>{Q=[];add(banks);set=savedSet();return Q})
+  ]).then(([,,banks])=>{Q=[];add(banks);if(pick.t&&!later.length){const T=new Set(Q.map(M.topicKey)),t=pick.t.filter(k=>T.has(k));if(t.length!==pick.t.length){pick.t=t.length?t:null;pick.s=pick.t?pick.s.filter(k=>pick.t.includes(M.parentOf(k))):[];savePick()}} // topics renamed since
+    set=savedSet();return Q})
     .catch(e=>{loading=null;throw e}));
 }
 function add(banks){for(const b of banks){if(b.levels&&b.course)LEVELS[b.course]=b.levels;for(const q of b.questions)if(!byId.has(q.id)){byId.set(q.id,q);Q.push(q)}}}

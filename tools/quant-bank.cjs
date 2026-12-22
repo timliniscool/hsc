@@ -26,7 +26,7 @@ if(at>0){
 
 /* ---------- sources: the document's own macros, as links ---------- */
 const A=(u,t)=>`<a href="${u}" target="_blank" rel="noopener noreferrer">${t}</a>`,SA=A('https://creativecommons.org/licenses/by-sa/4.0/','CC BY-SA 4.0'),NC=A('https://creativecommons.org/licenses/by-nc-sa/4.0/','CC BY-NC-SA 4.0');
-const SRC={GB:()=>'Green Book',PB:()=>'Fifty Challenging Problems in Probability',FQ:()=>'Wilmott, Frequently Asked Questions',QQ:()=>'Interview Questions PDF',sHS:()=>'Heard on the Street',
+const SRC={CL:()=>'Classic',GB:()=>'Green Book',PB:()=>'Fifty Challenging Problems in Probability',FQ:()=>'Wilmott, Frequently Asked Questions',QQ:()=>'Interview Questions PDF',sHS:()=>'Heard on the Street',
   PR:()=>A('https://github.com/dwcoder/QuantitativePrimer','Quantitative Primer')+' ('+SA+')',SW:()=>A('https://www.streetofwalls.com/finance-training-courses/quantitative-hedge-fund-training/quant-interview-questions-answers/','Street of Walls'),
   NC:()=>A('https://puzzles.nigelcoldwell.co.uk/','Nigel Coldwell'),GM:()=>A('https://gurmeet.net/puzzles/','Gurmeet Manku'),sPQ:()=>A('https://www.puzzledquant.com/','PuzzledQuant'),sQT:()=>A('https://www.quantt.co.uk/tools/interview-question-generator','Quantt'),
   OQ:x=>A('https://openquant.co/questions','OpenQuant')+' (rated '+x+'/10)',OA:x=>A('https://openquant.co/questions','OpenQuant')+' (rated '+x+'/10)',GR:x=>A('https://gurmeet.net/puzzles/'+x+'/','Gurmeet Manku'),
@@ -52,7 +52,7 @@ function conv(t){
     .replace(/\\begin\{center\}\s*(?:\\(?:tiny|scriptsize|small|footnotesize)\s*)?\\ttfamily([\s\S]*?)\\end\{center\}/g,(_,c)=>code(c.replace(/\\newline|\\\\|\\qquad|\\quad/g,'\n').replace(/\{?\\color\{[^}]*\}|\\(?:textbf|mathbf)|[{}]/g,'').replace(/~/g,' ').replace(/\$/g,'').replace(/ *\n\s*/g,'\n')));
   for(let i;(i=t.indexOf('\\texttt{'))>=0;){const r=arg(t,i+7);t=t.slice(0,i)+tt(un(r[0]))+t.slice(r[1])}
   for(let i;(i=t.indexOf('\\href{'))>=0;){const u=arg(t,i+5),x=arg(t,u[1]);t=t.slice(0,i)+F(A(esc(un(u[0])),esc(un(x[0]).replace(/\\emph|[{}]/g,''))))+t.slice(x[1])}
-  t=t.replace(/\\(sQG|sQV|sBS|sQP|sPQ|sHS|sQT|GR|PE|GB|PB|PR|NC|SW)\b(\{[^{}]*\})?/g,m=>F(srcHtml(m)))
+  t=t.replace(/\\(sQG|sQV|sBS|sQP|sPQ|sHS|sQT|GR|PE|GB|PB|PR|NC|SW|CL)\b(\{[^{}]*\})?/g,m=>F(srcHtml(m)))
     .replace(/\\E(?![a-zA-Z])/g,'\\mathbb{E}').replace(/\\P(?![a-zA-Z])/g,'\\mathbb{P}').replace(/\\R(?![a-zA-Z])/g,'\\mathbb{R}').replace(/\\(Var|Cov)(?![a-zA-Z])/g,'\\operatorname{$1}').replace(/\\dd(?![a-zA-Z])/g,'\\,\\mathrm{d}')
     .replace(/\{\\raggedright\s*([\s\S]*?)\\par\}/g,'$1').replace(/\\\^\{?([aeiouAEIOU])\}?/g,(_,c)=>(c+'\u0302').normalize('NFC')).replace(/\\'\{?([a-zA-Z])\}?/g,(_,c)=>(c+'\u0301').normalize('NFC')).replace(/\\"\{?([a-zA-Z])\}?/g,(_,c)=>(c+'\u0308').normalize('NFC'))
     .replace(/\\(small|footnotesize|scriptsize|tiny|scshape|raggedright|Large)(?![a-zA-Z])\s*/g,'').replace(/\\begin\{enumerate\}\[[^\]]*\]/g,'\\begin{enumerate}').replace(/\\kern-?[\d.]*pt\s*/g,'').replace(/\\textquotesingle(\{\}|\s)?/g,"'")
@@ -63,22 +63,30 @@ function conv(t){
 
 /* ---------- the problems ---------- */
 const LV={B:1,E:2,M:3,H:4},qs=[],sols={},seen=new Set(),bad=[];let topic=null;
-const re=/^\\topic\{([^}]*)\}|^\\s?prob(?=[[{])/gm;const starts=[];for(let m;(m=re.exec(tex));)starts.push([m.index,m[1],re.lastIndex]);
-starts.forEach(([i,t,at],k)=>{
+const re=/^\\topic\{([^}]*)\}|^\\s?prob(?=[[{])|^\\level\{([^}]*)\}/gm;const starts=[];for(let m;(m=re.exec(tex));)starts.push([m.index,m[1],re.lastIndex,m[2]]);let group=null;
+starts.forEach(([i,t,at,lv],k)=>{
+  if(lv){group=/^(Basic|Easy|Medium|Hard)$/.test(lv)?null:lv;return} // "Grid Puzzles", "Project Euler": groups inside a topic
+  if(t)group=null;
   if(t){topic=t.replace(/^Programming Problems from /,'');return}
   let j=at,name=null;if(tex[j]==='['){const e=tex.indexOf(']',j);name=tex.slice(j+1,e);j=e+1}
-  const L=arg(tex,j),S=arg(tex,L[1]);let raw=tex.slice(S[1],starts[k+1]?starts[k+1][0]:tex.length).replace(/^\\level\{.*$/gm,'');
+  const L=arg(tex,j),S=arg(tex,L[1]);let raw=tex.slice(S[1],starts[k+1]?starts[k+1][0]:tex.length);
   const extra=[];raw=raw.replace(/^\s*(?:\\(also|asked)\{)/,m=>m);
   for(let m;(m=/^\s*\\(also|asked)\{/.exec(raw));){const r=arg(raw,m[0].length-1);extra.push((m[1]==='asked'?'asked in: ':'')+r[0]);raw=raw.slice(r[1])}
   const s=raw.search(/\\sol(?![a-zA-Z])/);if(s<0){bad.push(k);return}
   const st=raw.slice(0,s).trim(),so=raw.slice(s+4).trim(),fm=new Set(),parts=[];
   for(const x of[S[0],...extra]){const[h,f]=firms(srcHtml(x));f.forEach(v=>fm.add(v));if(h.trim())parts.push(h.trim().replace(/[;,]$/,'').replace(/, (title only|completed)$/,''))}
   let id=sha('quant'+st);while(seen.has(id))id=sha(id);seen.add(id);
-  const body=conv(st),q={id,course:'quant',topic,subtopic:null,level:LV[L[0]]||null,marks:null,source:plain(parts[0]||'').replace(/ \((rated|CC|\d+\/10).*?\)/g,''),ref:null,srcx:parts.join(' · '),oos:false,
+  const body=conv(st),q={id,course:'quant',topic,subtopic:group,level:LV[L[0]]||null,marks:null,source:plain(parts[0]||'').replace(/ \((rated|CC|\d+\/10).*?\)/g,''),ref:null,srcx:parts.join(' · '),oos:false,
     shape:body.replace(/<[^>]+>/g,'').length<=260?'short':'multi',s:1,body};
   if(name)q.name=name.replace(/'/g,'’');if(fm.size)q.firms=[...fm];
   qs.push(q);sols[id]=conv(so);
 });
+// a reworded problem keeps the id it had (the old problem whose question and solution share most words with it), so ticks and flags stay with it
+{let old=[],os={};try{old=JSON.parse(fs.readFileSync(path.join(OUT,'bank-quant.json'),'utf8')).questions;os=JSON.parse(fs.readFileSync(path.join(OUT,'bank-quant-sol.json'),'utf8'))}catch(_){}
+  const W=(q,S)=>[q.body,S[q.id]||''].map(h=>new Set(h.replace(/<[^>]+>/g,' ').toLowerCase().match(/[a-z]{3,}|\d+/g)||[])),sim=(a,b)=>{let k=0;for(const x of a)if(b.has(x))k++;return k/(a.size+b.size-k||1)},now=new Set(qs.map(q=>q.id)),was=new Set(old.map(q=>q.id)),gone=old.filter(q=>!now.has(q.id)).map(q=>[q,W(q,os)]),pairs=[];let n=0;
+  for(const q of qs)if(!was.has(q.id)){const w=W(q,sols);for(const[o,v]of gone){const j=sim(w[0],v[0]),k=sim(w[1],v[1]);if(j>=.55||k+.6*j>=.62)pairs.push([j+k,q,o.id])}}
+  const used=new Set(),done=new Set();for(const[,q,id]of pairs.sort((a,b)=>b[0]-a[0])){if(used.has(id)||done.has(q))continue;used.add(id);done.add(q);sols[id]=sols[q.id];delete sols[q.id];q.id=id;n++}
+  console.log('was',old.length,'| unchanged',qs.filter(q=>was.has(q.id)).length-n,'| reworded, id kept',n,'| new',qs.filter(q=>!was.has(q.id)).length,'| removed',gone.length-n)}
 fs.writeFileSync(path.join(OUT,'bank-quant.json'),JSON.stringify({v:1,course:'quant',levels:{1:'A one-step puzzle or a known trick.',2:'One idea, worked out in a few lines.',3:'Several steps, or an idea that takes finding.',4:'The hardest interview questions.'},questions:qs}));
 fs.writeFileSync(path.join(OUT,'bank-quant-sol.json'),JSON.stringify(sols));
 const c={};for(const q of qs)c[q.topic]=(c[q.topic]||0)+1;const F={};for(const q of qs)for(const f of q.firms||[])F[f]=(F[f]||0)+1;
