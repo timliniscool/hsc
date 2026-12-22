@@ -9,7 +9,7 @@
 (()=>{'use strict';
 const D=document,MAPRE=/tikz-(t(?:190_1[12]|191_0[78]|191_1[12]|192_1[678]|210_04))\.svg/;
 let dataP=null;const data=()=>dataP||(dataP=fetch('physics/maps.json?v=1').then(r=>r.json()));
-const still=()=>D.body.classList.contains('reduce')||matchMedia('(prefers-reduced-motion: reduce)').matches;
+const still=()=>D.body.classList.contains('reduce');
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const AX={center:[.5,.5],north:[.5,0],south:[.5,1],east:[1,.5],west:[0,.5],'north east':[1,0],'north west':[0,0],'south east':[1,1],'south west':[0,1]};
 const BASE=13; // px for the map's main type at 100%

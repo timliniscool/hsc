@@ -324,7 +324,7 @@ body.view-mguide #viewMguide .gwrap{animation:viewIn var(--dur-3,.18s) var(--eas
 }
 @keyframes hgflash{from{background:var(--accent-soft)}to{background:transparent}}
 .hgflash{animation:hgflash 1.6s var(--ease)}
-@media (prefers-reduced-motion:reduce){.hgflash{animation:none;outline:2px solid var(--accent-line);outline-offset:4px}}
+:root.reduce .hgflash{animation:none;outline:2px solid var(--accent-line);outline-offset:4px}
 .hgfoot{margin:44px 0 0;padding-top:14px;border-top:1px solid var(--line)}
 .hgsrc{margin:0;font-size:var(--t2);line-height:1.5;color:var(--faint)}
 /* contents sheet */
@@ -374,7 +374,7 @@ body.view-mguide #viewMguide .gwrap{animation:viewIn var(--dur-3,.18s) var(--eas
 .hgrise{opacity:0;transform:translateY(14px)}
 .hgrise.hgin{opacity:1;transform:none;transition:opacity .55s var(--ease),transform .55s var(--ease)}
 .hgdraw g.note,.hgdraw g.rest{animation:hgink .5s var(--ease) both;animation-delay:var(--d,0ms)}
-@media (prefers-reduced-motion:reduce){.hgenter *,.hgdraw *{animation:none!important}.hgrise{opacity:1;transform:none}}
+:root.reduce .hgenter *,:root.reduce .hgdraw *{animation:none!important}:root.reduce .hgrise{opacity:1;transform:none}
 body.reduce .hgenter *,body.reduce .hgdraw *{animation:none!important}
 /* the piece map */
 .hgmap{margin:4px 0 28px;padding:12px 14px 10px;border:1px solid var(--line);border-radius:var(--r3);background:var(--surface)}

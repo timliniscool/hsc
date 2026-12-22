@@ -13,7 +13,7 @@ const load=()=>dataP||(dataP=fetch('js/music/guide-journey.json?v='+self.QBV).th
 // one colour per part: a second violin is a lighter blue than the first
 const colOf=(W,i)=>{const ins=W.parts[i].inst;return ins==='violin'&&W.parts.slice(0,i).some(p=>p.inst==='violin')?'#60a5fa':COL[ins]};
 const fmt=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
-const reduced=()=>!!self.RECALL_REDUCE||matchMedia('(prefers-reduced-motion: reduce)').matches;
+const reduced=()=>!!self.RECALL_REDUCE;
 
 async function mount(fig,work,examples){
   const W=(await load())[work];if(!W||!fig.isConnected)return;

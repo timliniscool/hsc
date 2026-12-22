@@ -239,7 +239,7 @@ main{flex:1;width:100%;padding:12px var(--gut) 72px;outline:none}
 @media (hover:none){.side-search kbd,#cmdTop{display:none}}
 
 /* ---------- reduced motion: nothing moves ---------- */
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+:root.reduce *,:root.reduce *::before,:root.reduce *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.25s}
 
 /* ---------- subjects: marks, solutions, theory, the typed answer ---------- */
@@ -277,7 +277,7 @@ main{flex:1;width:100%;padding:12px var(--gut) 72px;outline:none}
 :root.dark .mx-type-a textarea{box-shadow:none}
 .mx-pad-q.big{max-height:80vh}
 @media (max-width:760px){.mx-type-cols{grid-template-columns:1fr;grid-template-rows:42% 1fr}.mx-type-q{border-right:0;border-bottom:1px solid var(--line);padding:16px}.mx-type-a{padding:16px 16px 24px}.mx-type-wc{bottom:24px}.mx-type-a textarea{padding:20px 22px}.mx-type-bar b{font-size:var(--t3)}}
-@media (prefers-reduced-motion:reduce){.mx-type{animation:none}}
+:root.reduce .mx-type{animation:none}
 
 /* the English timer */
 .mx-tm{position:relative;display:flex;align-items:center;gap:2px}
@@ -297,7 +297,7 @@ main{flex:1;width:100%;padding:12px var(--gut) 72px;outline:none}
 .mx-tm-own input{flex:1;min-width:0;height:34px;padding:0 10px;border:1px solid var(--line-2);border-radius:10px;background:var(--surface);color:var(--ink);font:400 16px var(--sans)}
 .mx-tm-own input:focus{outline:2px solid var(--focus);outline-offset:-1px}
 :root.dark{--bad:#ff8f86;--bad-soft:#2d1614;--bad-line:#6d2b26}
-@media (prefers-reduced-motion:reduce){.mx-tm-pill.up{animation:none}}
+:root.reduce .mx-tm-pill.up{animation:none}
 .mx-tm-chips button.on{border-color:var(--accent);background:var(--accent-soft);color:var(--accent-ink)}
 .mx-tm-note{margin:8px 2px 0;font:400 var(--t1)/1.4 var(--sans);color:var(--faint)}
 .mx-tm-pill svg{width:14px;height:14px}
@@ -400,7 +400,7 @@ body.mx-popwin .mx-type-q{padding:8px}
 @keyframes th-grow{from{transform:scaleY(0)}to{transform:none}}
 .qb-root .mx-les>.mx-body .mq-img img{transition:transform .35s var(--ease)}
 @media (hover:hover){.qb-root .mx-les>.mx-body .mq-img img:hover{transform:scale(1.03)}}
-@media (prefers-reduced-motion:reduce){.qb-root .mx-th-mod,.qb-root .mx-th-jump,.qb-root .mx-les[open]>.mx-body,.qb-root .mx-les[open]>.mx-body>*,.qb-root .mx-les[open] .mx-les-n,.qb-root .mx-body .mq-dp::before{animation:none!important}.qb-root .mx-th-mod:hover{transform:none}}
+:root.reduce .qb-root .mx-th-mod,:root.reduce .qb-root .mx-th-jump,:root.reduce .qb-root .mx-les[open]>.mx-body,:root.reduce .qb-root .mx-les[open]>.mx-body>*,:root.reduce .qb-root .mx-les[open] .mx-les-n,:root.reduce .qb-root .mx-body .mq-dp::before{animation:none!important}:root.reduce .qb-root .mx-th-mod:hover{transform:none}
 body.reduce .qb-root .mx-th-mod,body.reduce .qb-root .mx-les[open]>.mx-body>*{animation:none!important}
 /* big screens: use the width */
 @media (min-width:1280px){.view{max-width:1120px}.qb-root .mx-list,.qb-root .mx-groupbar{max-width:74ch}}
@@ -750,7 +750,6 @@ body.lg-refract .cmdk.sheet.gl-dense{backdrop-filter:blur(6px) url(#lg-refract) 
 .sy input{flex:1 1 200px;min-width:0;height:40px;padding:0 12px;border:1px solid var(--line-2);border-radius:var(--r2);background:var(--surface);color:var(--ink);font:400 16px var(--sans)}.sy input.code{flex:0 1 150px;letter-spacing:.14em;font-variant-numeric:tabular-nums}
 .sy details{margin-top:18px;padding-top:14px;border-top:1px solid var(--line);color:var(--muted);font-size:var(--t3);line-height:1.55}.sy summary{cursor:pointer;color:var(--ink-2);font-weight:500}.sy ul{margin:8px 0 0;padding-left:18px}
 button.nav{border:0;background:none;text-align:left;cursor:pointer}
-:root[data-size=s]{--qs:.9}:root[data-size=l]{--qs:1.16}
 :root[data-size] .qb-root .mx-body{font-size:calc(18px * var(--qs))}:root[data-size] .qb-root :is(.mx-sol,.mx-les)>.mx-body{font-size:calc(17px * var(--qs))}:root[data-size] .mx-body .mx-body{font-size:1em}
 @media (max-width:700px){.setm{padding:0;place-items:end stretch}.setsheet{position:relative;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);width:100%;height:92dvh;border-radius:20px 20px 0 0}
   .set-side{padding:16px 0 0;gap:6px;background:var(--surface);border-bottom:1px solid var(--line)}.set-side h2{padding:0 16px}.stabs{flex-direction:row;overflow-x:auto;scrollbar-width:none;padding:0 10px 8px}
@@ -774,3 +773,16 @@ button.nav{border:0;background:none;text-align:left;cursor:pointer}
 .keys{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px 18px;margin:0;padding:4px 0 14px;list-style:none;color:var(--ink-2);font-size:var(--t3)}.keys.off{opacity:.5}
 .nokeys .mx-keys,.nokeys .mx-keys-i{display:none}
 @media (hover:none){.set:has(#sKeys),.keys{display:none}}
+
+/* Settings > Display: groups, a line that says what the choice does, and the size slider (RecallHSC's) */
+.sgh{margin:26px 0 2px;color:var(--muted);font:600 var(--t3)/1.3 var(--sans)}.sgh:first-child{margin-top:4px}.sgh+.set{border-top:0}
+.set.stack{grid-template-columns:minmax(0,1fr)!important;gap:10px}.set.stack .seg{display:grid;width:100%}.set.stack .seg button{padding:0 6px}.sd{min-height:2.9em}
+.rng{display:grid;grid-template-columns:minmax(0,1fr) 48px;align-items:center;gap:12px;width:200px}.rng output{font:500 var(--t3)/1 var(--sans);color:var(--ink);text-align:right;font-variant-numeric:tabular-nums}
+.rng input{-webkit-appearance:none;appearance:none;width:100%;height:24px;margin:0;cursor:pointer;--p:50%;background:linear-gradient(var(--ink),var(--ink)) 0 50%/var(--p) 2px no-repeat,linear-gradient(var(--line-2),var(--line-2)) 0 50%/100% 2px no-repeat}
+.rng input::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--surface);border:2px solid var(--ink)}.rng input::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--surface);border:2px solid var(--ink)}
+@media (pointer:coarse){.rng input{height:44px}.rng input::-webkit-slider-thumb{width:26px;height:26px}}@media (max-width:700px){.rng{width:100%}}
+body.fx-pc .pcno,body:not(.fx-pc) .pcon{display:none}
+/* graphics: Low has no glass, blur or background scenes */
+:root[data-gfx=low] :is(*,*::before,*::after){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+:root[data-gfx=low] :is(.toast,.cmdk,.side-sec .pill,.qb-root .mx-tabs,.qb-root .mx-pop,.qb-root .mx-gen,.updbar){background:var(--surface)!important}:root[data-gfx=low] .top{background:var(--bg)}
+:root[data-gfx=low] body.fx-pc :is(.toast,.cmdk,.qb-root .mx-pop,.qb-root .mx-tabs,.qb-root .mx-gen,.side-sec .pill):is(*)::after,:root[data-gfx=low] body.fx-pc :is(.toast,.cmdk,.qb-root .mx-gen)::before{display:none}

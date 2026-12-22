@@ -200,7 +200,7 @@ function sizeFigures(el){
 }
 /* ---------- motion (transform and opacity only; none with reduced motion) ---------- */
 let enter=false;
-const still=()=>document.body.classList.contains('reduce')||matchMedia('(prefers-reduced-motion: reduce)').matches;
+const still=()=>document.body.classList.contains('reduce');
 // a button's brief pressed moment before what it does
 function press(b,fn){if(still()){fn();return}b.classList.add('mx-press');setTimeout(()=>{b.classList.remove('mx-press');fn()},150)}
 // new questions rise into place one after another, once typeset (so nothing moves after)

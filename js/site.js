@@ -3,7 +3,7 @@
 (function(){
 const $=id=>document.getElementById(id),doc=document.documentElement,body=document.body;
 const fine=matchMedia('(hover:hover) and (pointer:fine)').matches,reduce=doc.classList.contains('reduce');
-body.classList.toggle('fx-pc',fine);if(reduce||!fine)body.classList.add('reduce'); // phones and iPads: no motion at all (as RecallHSC)
+body.classList.toggle('fx-pc',fine);if(reduce||!fine)body.classList.add('reduce');self.RECALL_REDUCE=reduce||!fine; // phones and iPads: no motion at all (as RecallHSC)
 const isDark=()=>doc.classList.contains('dark');
 const syncDark=()=>{body.classList.toggle('dark',isDark());document.querySelector('meta[name=theme-color]').content=isDark()?'#131312':'#f4f9ff'};syncDark();
 
@@ -226,6 +226,7 @@ if('serviceWorker' in navigator&&isSecureContext)addEventListener('load',()=>nav
       try{if(self.caches)for(const k of await caches.keys())if(k.startsWith('hscqb-'))await caches.delete(k);
         const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();if(reg)await reg.update().catch(()=>{})}catch(_){}
       location.reload()}}
+  self.offerUpdate=()=>{if(!document.querySelector('.updbar.on')){shownBar=false;offer()}};
   if(location.protocol.startsWith('http')){addEventListener('load',()=>setTimeout(check,1500));setInterval(check,30*60*1000);
     document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check()})}
 })();

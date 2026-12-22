@@ -194,7 +194,7 @@ async function maps(root){
   for(const f of figs)MusicPieceMap.mount(f,f.dataset.work,ex).catch(()=>{f.innerHTML='<p class="hgscore-wait">The piece map couldn’t load.</p>'});
 }
 /* ---------- motion: blocks below the screen rise in as they scroll into view (none with reduced motion) ---------- */
-const reduced=()=>!!self.RECALL_REDUCE||matchMedia('(prefers-reduced-motion: reduce)').matches;
+const reduced=()=>!!self.RECALL_REDUCE;
 let revealIO=null;
 function reveal(root){
   if(revealIO)revealIO.disconnect();

@@ -119,7 +119,7 @@ body.dark .mx-body .mq-img img{filter:invert(1) hue-rotate(180deg) brightness(.9
 .mx-ic.mx-pop1 svg{animation:mx-pop 220ms ease-out}
 .mx-q{transition:opacity 200ms ease-out}
 .mx-q.mx-out{opacity:0;transform:translateY(-6px) scale(.98);transition:opacity 220ms ease-out,transform 220ms ease-out}
-@media (prefers-reduced-motion:reduce){.mx-q.mx-in,.mx-ic.mx-pop1 svg{animation:none}.mx-q,.mx-q.mx-out,.btn.mx-press{transition:none}}
+:root.reduce .mx-q.mx-in,:root.reduce .mx-ic.mx-pop1 svg{animation:none}:root.reduce .mx-q,:root.reduce .mx-q.mx-out,:root.reduce .btn.mx-press{transition:none}
 body.reduce .mx-q.mx-in,body.reduce .mx-ic.mx-pop1 svg{animation:none}.mx-body .katex.mx-wide{display:block;max-width:100%;overflow-x:auto;overflow-y:hidden;padding:2px 0}
 .mx-oos{display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:6px;font:600 .6875rem/1 var(--sans);letter-spacing:.04em;text-transform:uppercase;color:#b42318;background:rgba(217,45,32,.1);border:1px solid rgba(217,45,32,.22)}
 body.dark .mx-oos{color:#fda29b;background:rgba(240,68,56,.16);border-color:rgba(240,68,56,.32)}
@@ -170,7 +170,7 @@ body.dark .mx-q::after{box-shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0
 /* switching tabs: the page crossfades */
 @keyframes mx-fade{from{opacity:0}to{opacity:1}}
 .mx-pane.mx-fade{animation:mx-fade .18s ease-out both}
-@media (prefers-reduced-motion:reduce){.mx-pane.mx-fade,.mx-bar span,.mx-q::after{animation:none;transition:none}}
+:root.reduce .mx-pane.mx-fade,:root.reduce .mx-bar span,:root.reduce .mx-q::after{animation:none;transition:none}
 body.reduce .mx-pane.mx-fade{animation:none}
 /* maths fits its column (js/maths/maths.js wideMaths): scaled down, or re-set to break at relations; never a sideways scroll */
 .mx-body .katex-display{overflow:visible}
@@ -204,7 +204,7 @@ body.mx-padding{overflow:hidden}
 .mx-pad-sheet{position:relative;min-height:100%}
 .mx-pad-cv{position:absolute;left:0;top:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
 .mx-pad.pen .mx-pad-cv{touch-action:pan-y} /* a pen draws; a finger scrolls */
-@media (prefers-reduced-motion:reduce){.mx-pad,.mx-pad.out{animation:none}}
+:root.reduce .mx-pad,:root.reduce .mx-pad.out{animation:none}
 
 /* grouping a long, mixed list: by topic or by difficulty */
 .mx-groupbar{max-width:64ch;margin:18px auto 0;display:flex;align-items:center;gap:10px;flex-wrap:wrap}

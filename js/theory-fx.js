@@ -4,7 +4,7 @@
    Phones and iPads get no motion at all. */
 (function(){
 'use strict';
-const body=document.body,FX=body.classList.contains('fx-pc')&&!body.classList.contains('reduce')&&'IntersectionObserver' in self;
+const body=document.body,FX=body.classList.contains('fx-pc')&&!body.classList.contains('reduce')&&document.documentElement.dataset.gfx!=='low'&&'IntersectionObserver' in self;
 if(FX)body.classList.add('th-fx');
 const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim()||'#0ea5e9';
 
@@ -133,7 +133,7 @@ function lesson(d){
   addEventListener('scroll',upd,{passive:true});upd();
   // diagrams: tilt, and full size on a click
   b.querySelectorAll('.mq-img img').forEach(img=>{if(MAPRE.test(img.getAttribute('src')))return;img.addEventListener('click',()=>zoom(img));img.title='Open full size';
-    if(FX){const box=img.parentElement;box.classList.add('th-3d');let rx=0,ry=0,dr=null,moved=false;
+    if(FX&&document.documentElement.dataset.gfx==='high'){const box=img.parentElement;box.classList.add('th-3d');let rx=0,ry=0,dr=null,moved=false;
       const put=()=>{img.style.transform=`perspective(900px) rotateX(${rx}deg) rotateY(${ry}deg) translateZ(30px)`;box.style.setProperty('--sx',(50+ry*2)+'%');box.style.setProperty('--sy',(50-rx*2)+'%')};
       img.addEventListener('pointerdown',e=>{dr=[e.clientX,e.clientY,rx,ry];moved=false;img.setPointerCapture(e.pointerId);e.preventDefault()});
       img.addEventListener('pointermove',e=>{if(dr){const dxp=e.clientX-dr[0],dyp=e.clientY-dr[1];if(Math.abs(dxp)+Math.abs(dyp)>4)moved=true;ry=Math.max(-40,Math.min(40,dr[3]+dxp*.35));rx=Math.max(-30,Math.min(30,dr[2]-dyp*.3));put();return}
