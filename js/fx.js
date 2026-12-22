@@ -65,9 +65,9 @@ new MutationObserver(()=>{const now=cm.hidden;if(now===was)return;was=now;
   warp(-1);anim(cm.querySelector('.sheet'),[{opacity:0,transform:'translateY(-12px) scale(.98)'},{opacity:1,transform:'none'}],{duration:420})}).observe(cm,{attributes:true,attributeFilter:['hidden']});
 
 /* ---------- pages slide in: from the right going down the sidebar, from the left going back up ---------- */
-let page=location.hash,ord=()=>[...document.querySelectorAll('.side-scroll .nav')].map(a=>a.getAttribute('href').replace(/^\.\//,''));
+let page=Route.hash(),ord=()=>[...document.querySelectorAll('.side-scroll .nav')].map(a=>a.getAttribute('href').replace(/^\.\//,''));
 const seg=h=>{const m=/^#(\w+)(?:\/(h3|ib|theory|flagged|ticked|aural))?/.exec(h);return m?'#'+m[1]+(m[2]?'/'+m[2]:''):'#maths'};
-addEventListener('hashchange',()=>{const a=seg(page),b=seg(location.hash);page=location.hash;if(a===b||performance.now()-jumpT<700)return;const L=ord(),d=L.indexOf(b)>=L.indexOf(a)?1:-1;
+addEventListener('route',()=>{const a=seg(page),b=seg(Route.hash());page=Route.hash();if(a===b||performance.now()-jumpT<700)return;const L=ord(),d=L.indexOf(b)>=L.indexOf(a)?1:-1;
   requestAnimationFrame(()=>anim($('vMaths').hidden?$('vSoon'):$('vMaths'),[{opacity:0,transform:`translateX(${d*48}px) scale(.985)`},{opacity:1,transform:'none'}],{duration:520}))});
 
 /* ---------- the theme spreads out in a circle from the click ---------- */

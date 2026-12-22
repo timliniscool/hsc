@@ -36,7 +36,9 @@ const PAGES=[
     art:'<h4>Excerpt 1</h4><p>Listen, then write the melody. You have six playings.</p>'},
   {dir:'quant',go:'quant',big:'Quant',title:'Quant interview problems · HSC Question Bank',text:`${n(quant.length)} quant interview problems with worked solutions: brainteasers, probability, markets and coding, tagged with the firms that asked them.`,hue:150,
     art:`<h4>Josephus problem</h4><p>People numbered 1 to 100 stand in a circle. Number 1 eliminates 2 and passes the sword to 3, who eliminates 4, and so on. Who is left?</p><pre>${code}</pre>`}];
-const esc=s=>s.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;'),pic=p=>'icons/share/'+(p.dir.replace(/\//g,'-')||'home')+'.png';
+// Flagged and Ticked off have an address too (for a refresh), with their subject's picture
+for(const p of PAGES.filter(p=>/^(maths|physics|english|quant)$/.test(p.dir)))for(const[k,l]of[['flagged','Flagged'],['ticked','Ticked off']])PAGES.push({...p,dir:p.dir+'/'+k,go:p.dir+'/'+k,big:p.big+': '+l,title:l+' · '+p.title,img:p.dir});
+const esc=s=>s.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;'),pic=p=>'icons/share/'+((p.img||p.dir).replace(/\//g,'-')||'home')+'.png';
 
 const CARD=p=>`<!doctype html><html><head><meta charset="utf-8"><base href="/"><link rel="stylesheet" href="css/site.css"><link rel="stylesheet" href="css/maths.css"><link rel="stylesheet" href="js/vendor/katex-0.16.11/katex.min.css"><style>
 html,body{margin:0;width:1200px;height:630px;overflow:hidden;background:hsl(${p.hue} 62% 24%)!important}body::before,body::after{display:none!important}
@@ -58,7 +60,7 @@ async function draw(){
     fs.readFile(path.join(R,u),(e,b)=>{if(e){s.writeHead(404);return s.end()}s.writeHead(200,{'content-type':MT[path.extname(u)]||'text/plain'});s.end(b)})});
   await new Promise(r=>srv.listen(8820,'127.0.0.1',r));fs.mkdirSync(path.join(R,'icons/share'),{recursive:true});
   const b=await chromium.launch({channel:'msedge'}),p=await b.newPage({viewport:{width:1200,height:630}});p.on('pageerror',e=>console.log('ERR',e.message));
-  for(let i=0;i<PAGES.length;i++){await p.goto('http://127.0.0.1:8820/card/'+i);const S=PAGES[i].sim;
+  for(let i=0;i<PAGES.length;i++){if(PAGES[i].img)continue;await p.goto('http://127.0.0.1:8820/card/'+i);const S=PAGES[i].sim;if(PAGES[i].img)continue;
     if(S){await p.addScriptTag({url:'/js/theory-sims.js'});await p.evaluate(async([id,o,k])=>{const e=TheorySims.make(id,o);document.getElementById('s').appendChild(e);await new Promise(r=>setTimeout(r,300));TheorySims.list[id].h=440;for(let j=0;j<k;j++)e._sim.frame(.04)},S)}
     if(PAGES[i].vrv){const ex=JSON.parse(fs.readFileSync(path.join(R,'js/music/guide-scores.json'),'utf8')).ex[PAGES[i].vrv];if(!ex)throw new Error('no example '+PAGES[i].vrv);
       await p.evaluate(()=>{self.QBV='x'});await p.addScriptTag({url:'/js/music/vrv.js'});

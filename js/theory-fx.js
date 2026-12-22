@@ -128,7 +128,7 @@ function lesson(d){
       img.addEventListener('pointerleave',()=>{if(dr)return;rx=ry=0;img.style.transform=''})}});
   if(FX){let sec=[];[...b.children].forEach(c=>{if(c.classList.contains('th-toc'))return;if(c.matches('h4.mq-h'))sec=[];if(c.classList.contains('in')||/tikz-/.test(c.innerHTML.slice(0,400))){c.classList.add('in');return}sec.push(c);c._sec=sec;io.observe(c)});
     // experiments: a live simulation beside every diagram on a concept (computers only)
-    if(/^#physics/.test(location.hash))(self.TheorySims?Promise.resolve():new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='js/theory-sims.js?v='+self.QBV;sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)})).then(()=>self.TheorySims.attach(b,+li)).catch(()=>{});
+    if(/^#physics/.test(Route.hash()))(self.TheorySims?Promise.resolve():new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='js/theory-sims.js?v='+self.QBV;sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)})).then(()=>self.TheorySims.attach(b,+li)).catch(()=>{});
     b.querySelectorAll('img[src*="tikz-"]').forEach(i=>{if(!MAPRE.test(i.getAttribute('src')))inline(i)});
     const inD=derivs(b);scrub()}
 }
