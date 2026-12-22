@@ -113,15 +113,17 @@ function lesson(d){
   const b=d.querySelector('.mx-body');if(!b||b.dataset.thfx)return;b.dataset.thfx=1;const li=d.dataset.l; // 'mu12' in Music, so what is kept for a lesson never mixes with Physics
   toolsP.then(()=>self.TheoryTools.enhance(b,li));
   // blanks to fill in, kept per lesson
-  let k=0;b.querySelectorAll('.mq-blank').forEach(s=>{const key='hscqb.fill.'+li+'.'+(k++),i=document.createElement('input');i.className='mq-fill';i.type='text';i.placeholder=' ';i.setAttribute('aria-label','Fill in the blank');i.spellcheck=false;
+  // the new syllabus's additions (.mq-new) count their own, so what was saved for the rest never moves
+  const cnt={},num=(x,t)=>{const w=x.closest('.mq-new'),n=w?w.dataset.ns:'',c=t+n;cnt[c]=(cnt[c]||0)+1;return(n?n+'.':'')+(cnt[c]-1)};
+  b.querySelectorAll('.mq-blank').forEach(s=>{const key='hscqb.fill.'+li+'.'+num(s,'f'),i=document.createElement('input');i.className='mq-fill';i.type='text';i.placeholder=' ';i.setAttribute('aria-label','Fill in the blank');i.spellcheck=false;
     try{i.value=localStorage.getItem(key)||''}catch(_){}const fit=()=>{i.style.width=Math.max(6,i.value.length+1.5)+'ch'};fit();
     i.addEventListener('input',()=>{fit();try{i.value?localStorage.setItem(key,i.value):localStorage.removeItem(key)}catch(_){}});addEventListener('synced',e=>{if(key in e.detail){i.value=e.detail[key]||'';fit()}});s.replaceWith(i)});
   // notes and tips: a 'Got it' tick, remembered
-  b.querySelectorAll('.mq-call,.mq-dp').forEach((c,j)=>{const key='hscqb.got.'+li+'.'+j,g=document.createElement('button');g.type='button';g.className='th-got';
+  b.querySelectorAll('.mq-call,.mq-dp').forEach(c=>{const key='hscqb.got.'+li+'.'+num(c,'g'),g=document.createElement('button');g.type='button';g.className='th-got';
     const set=v=>{c.classList.toggle('got',v);g.setAttribute('aria-pressed',v);g.innerHTML=(v?'✓ Got it':'Got it?')};let v=false;try{v=localStorage.getItem(key)==='1'}catch(_){}set(v);
     g.addEventListener('click',()=>{v=!v;set(v);try{v?localStorage.setItem(key,'1'):localStorage.removeItem(key)}catch(_){}});addEventListener('synced',e=>{if(key in e.detail)set(v=e.detail[key]==='1')});c.appendChild(g)});
   // section summaries
-  let inSum=false;[...b.children].forEach(c=>{if(c.matches('h4.mq-h'))inSum=/summary/i.test(c.textContent);else if(inSum)c.classList.add('mq-sumblk')});
+  let inSum=false;[...b.children].forEach(c=>{if(c.matches('h4.mq-h'))inSum=/summary/i.test(c.textContent);else if(inSum&&!c.matches('.mq-new'))c.classList.add('mq-sumblk')});
   // the lesson's contents and reading bar
   const hs=[...b.querySelectorAll('h4.mq-h')];hs.forEach((h,i)=>h.id='th'+li+'-'+i);
   const bar=document.createElement('div');bar.className='th-bar';bar.innerHTML='<span></span>';d.insertBefore(bar,b);

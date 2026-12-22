@@ -1,0 +1,41 @@
+\def\pgfsysdriver{pgfsys-dvisvgm.def}\documentclass[11pt]{article}\usepackage[T1]{fontenc}\usepackage{lmodern,amsmath,amssymb,xcolor,tikz}\usetikzlibrary{calc,arrows.meta,angles,quotes,patterns,decorations.markings,intersections,positioning}\usepackage{pgfplots}\pgfplotsset{compat=1.18}
+% ---------------------------------------------------------------- house style for redrawn diagrams
+\usetikzlibrary{shapes.geometric,shapes.misc,decorations.pathmorphing,decorations.pathreplacing,backgrounds,fit,shadings,3d}
+\usepgfplotslibrary{fillbetween}
+\definecolor{pBlue}{HTML}{1F5FA8}
+\definecolor{pRed}{HTML}{C0392B}
+\definecolor{pGreen}{HTML}{1E8449}
+\definecolor{pOrange}{HTML}{D35400}
+\definecolor{pPurple}{HTML}{7D3C98}
+\definecolor{pGrey}{HTML}{5D6D7E}
+\definecolor{pGrid}{HTML}{D5DBE3}
+\tikzset{
+  >={Stealth[length=2.4mm,width=1.7mm]},
+  every picture/.append style={line cap=round,line join=round,font=\small},
+  vec/.style={very thick,-{Stealth[length=3mm,width=2.2mm]}},
+  fieldline/.style={thick,postaction={decorate},decoration={markings,mark=at position .55 with {\arrow{Stealth[length=2.2mm]}}}},
+  dim/.style={thin,{Bar[width=2mm]}-{Bar[width=2mm]}},
+  ground/.style={pattern=north east lines,pattern color=pGrey,draw=none},
+  charge+/.style={circle,draw=pRed!80!black,fill=pRed!15,thick,inner sep=1.2pt,font=\footnotesize\bfseries},
+  charge-/.style={circle,draw=pBlue!80!black,fill=pBlue!15,thick,inner sep=1.2pt,font=\footnotesize\bfseries},
+  Bin/.style={circle,draw,inner sep=1.3pt,path picture={\fill (path picture bounding box.center) circle (0.6pt);}},
+  Bout/.style={circle,draw,inner sep=1.3pt,path picture={\draw (path picture bounding box.south west)--(path picture bounding box.north east) (path picture bounding box.north west)--(path picture bounding box.south east);}},
+  lbl/.style={font=\footnotesize,inner sep=1.5pt},
+}
+\pgfplotsset{
+  phys/.style={
+    width=0.82\linewidth,height=0.5\linewidth,
+    axis lines=left,axis line style={thick,-{Stealth[length=2.4mm]}},
+    tick label style={font=\footnotesize},label style={font=\small},
+    grid=major,major grid style={pGrid,thin},
+    every axis plot/.append style={very thick},
+    legend style={font=\footnotesize,draw=pGrey!50,fill=white,fill opacity=.9,text opacity=1,cells={anchor=west}},
+    cycle list={{pBlue},{pRed},{pGreen},{pOrange},{pPurple},{pGrey}},
+    xlabel near ticks,ylabel near ticks,clip=false,
+  },
+  physsketch/.style={phys,grid=none,xtick=\empty,ytick=\empty,axis lines=middle,
+    every axis x label/.style={at={(ticklabel* cs:1)},anchor=west},
+    every axis y label/.style={at={(ticklabel* cs:1)},anchor=south}},
+}
+\pagestyle{empty}\parindent0pt\topskip0pt\hoffset-1in\voffset-1in\oddsidemargin0pt\topmargin0pt\headheight0pt\headsep0pt
+\def\shipbox{\shipout\box0\relax}

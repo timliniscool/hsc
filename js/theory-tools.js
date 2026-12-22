@@ -68,7 +68,7 @@ function inspector(k){const ann=k.querySelector('annotation');if(!ann)return;con
 /* ---------- highlighter ---------- */
 const BLK='p,li,td,th,h4';
 let bar=null,cur=null;
-function blocks(b){return[...b.querySelectorAll(BLK)].filter(x=>!x.closest('.sim,.th-deck,.th-toc,.th-eq-pop,.sim-orig'))}
+function blocks(b){return[...b.querySelectorAll(BLK)].filter(x=>!x.closest('.sim,.th-deck,.th-toc,.th-eq-pop,.sim-orig')).sort((x,y)=>!!x.closest('.mq-new')-!!y.closest('.mq-new'))} // highlights are kept by number: the additions come last
 function nodesAt(blk,start,len){const w=D.createTreeWalker(blk,NodeFilter.SHOW_TEXT);let pos=0,n,out=[];while((n=w.nextNode())){const L=n.data.length,a=Math.max(start,pos),z=Math.min(start+len,pos+L);if(z>a)out.push([n,a-pos,z-pos]);pos+=L;if(pos>=start+len)break}return out}
 function wrap(blk,start,len,col){nodesAt(blk,start,len).reverse().forEach(([n,a,z])=>{if(n.parentElement.closest('.katex,mark'))return;let t=n;if(z<t.data.length)t.splitText(z);if(a>0)t=t.splitText(a);const m=D.createElement('mark');m.className='th-hl c'+col;t.before(m);m.appendChild(t)})}
 function one(blk,text,occ,col){const tc=blk.textContent;let p=-1;for(let j=0;j<=occ;j++){p=tc.indexOf(text,p+1);if(p<0)return}wrap(blk,p,text.length,col)}
