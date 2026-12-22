@@ -1,7 +1,7 @@
 /* HSC Question Bank · sign-in and sync, with the same Supabase account as RecallHSC (one address, one stored session: signing in or
    out on either site does it for both). Optional: with no account nothing leaves the browser and none of this is downloaded.
    The device's own storage is always what the site runs on; a sync reads the account, merges (core.js), and writes back only what
-   changed. It runs a few seconds after something is saved, when the page is opened or returned to, and every five minutes.
+   changed, and only over the version it read: if another device got in first, it reads and merges again. It runs a few seconds after something is saved, when the page is opened or returned to, and every five minutes.
    The key below is Supabase's publishable one: it is meant to be public, and Row Level Security keeps each account to its own rows. */
 (function(){
 'use strict';
@@ -19,21 +19,38 @@ Storage.prototype.setItem=function(k){raw.apply(this,arguments);if(this===localS
 const rem=Storage.prototype.removeItem;Storage.prototype.removeItem=function(k){rem.apply(this,arguments);if(this===localStorage&&!applying&&C.synced(String(k)))soon(4000)};
 function soon(ms){if(!meta().on)return;clearTimeout(timer);timer=setTimeout(()=>run(),ms)}
 const need=({data,error})=>{if(error){const e=new Error(error.message||'');e.code=error.code;throw e}return data};
+const wait=ms=>new Promise(r=>setTimeout(r,ms)),flush=()=>dispatchEvent(new Event('syncflush')); // syncflush: save what is being typed now
+/* one row, only if it is still the version we read: false when another device wrote it first */
+async function save(kind,data,was){
+  if(was)return need(await sb.from(T).update({data}).eq('user_id',user.id).eq('kind',kind).eq('updated_at',was).select('kind')).length>0;
+  const r=await sb.from(T).insert({kind,data});if(r.error&&r.error.code==='23505')return false;need(r);return true;
+}
 async function pass(){
-  const m=meta(),me=user.id,rows=need(await sb.from(T).select('kind,data'))||[],R={};for(const r of rows)R[r.kind]=r.data;
-  const now=Date.now(),A=all(),L=C.collect(A,m.sh,now,!m.sh),G=C.merge(L,R),up=['marks','notes','aural'].filter(k=>G[k].up&&(rows.some(r=>r.kind===k)||Object.keys(G[k].out).length)).map(k=>({kind:k,data:G[k].out}));
-  if(up.length)need(await sb.from(T).upsert(up,{onConflict:'user_id,kind'}));
-  if(!user||user.id!==me||!meta().on)return;
+  const me=user.id;let m,A,L,G;
+  for(let n=0;;n++){
+    const rows=need(await sb.from(T).select('kind,data,updated_at'))||[],R={},at={};for(const r of rows){R[r.kind]=r.data;at[r.kind]=r.updated_at}
+    if(!user||user.id!==me||!meta().on)return;
+    flush();m=meta();A=all();L=C.collect(A,m.sh,Date.now(),!m.sh);G=C.merge(L,R);let lost=false;
+    for(const k of['marks','notes','aural'])if(G[k].up&&(at[k]||Object.keys(G[k].out).length)&&!await save(k,G[k].out,at[k])){lost=true;break}
+    if(!user||user.id!==me||!meta().on)return;
+    if(!lost)break;
+    if(n>4)throw new Error('Another device is syncing. Trying again soon.');
+    await wait(150*(n+1)+Math.random()*350); // read the other device's work and merge again
+  }
   // something may have been saved while we waited: that one is left for the next sync
-  const B=all(),W=C.writes(A,G,L.shadow);let marks=false,later=false;applying=true;
-  try{for(const k in W.w){if((B[k]??null)!==(A[k]??null)){later=true;delete W.shadow[k];if(L.shadow[k])W.shadow[k]=L.shadow[k];continue}if(W.w[k]==null)localStorage.removeItem(k);else localStorage.setItem(k,W.w[k]);if(k===C.MARKS)marks=true}}finally{applying=false}
+  flush();const B=all(),W=C.writes(A,G,L.shadow),got={};let marks=false,later=false;applying=true;
+  try{for(const k in W.w){if((B[k]??null)!==(A[k]??null)){later=true;C.skip(k,W.shadow,L.shadow);continue}if(W.w[k]==null)localStorage.removeItem(k);else localStorage.setItem(k,W.w[k]);got[k]=W.w[k];if(k===C.MARKS)marks=true}}finally{applying=false}
   const n=meta();n.sh=W.shadow;n.last=Date.now();setMeta(n);
   if(marks){SET.mq=JSON.parse(localStorage.getItem(C.MARKS))||{};if(!document.querySelector('.mx-type,.mx-pad,#mxPop'))dispatchEvent(new Event('marks'))}
+  dispatchEvent(new CustomEvent('synced',{detail:got}));
+  if(G.kept.length&&self.toast)toast(G.kept.length===1?'An answer was written on two devices. Both versions are kept in it':G.kept.length+' answers were written on two devices. Both versions are kept');
   if(later)soon(1500);
 }
+// two tabs of the same browser take turns
+const turn=f=>navigator.locks?navigator.locks.request('hscqb.sync',f):f();
 function run(){
   if(running)return running;const m=meta();if(!m.on)return Promise.resolve();if(!navigator.onLine){tell('offline');return Promise.resolve()}
-  return running=client().then(()=>{if(!user){tell('out');return}if(m.user!==user.id){tell('other');return}tell('syncing');return pass().then(()=>{fails=0;tell('ok')})})
+  return running=client().then(()=>{if(!user){tell('out');return}if(m.user!==user.id){tell('other');return}tell('syncing');return turn(pass).then(()=>{fails=0;tell('ok')})})
     .catch(e=>{const none=/PGRST205|42P01/.test(e.code||'')||/schema cache|does not exist/i.test(e.message);if(none){tell('missing');return}fails++;tell(navigator.onLine?'error':'offline',e.message);clearTimeout(timer);timer=setTimeout(run,Math.min(3e5,3000*2**fails)*(.6+Math.random()*.6))}).finally(()=>{running=null});
 }
 function start(){const m=meta();if(m.on&&user&&m.user===user.id)run()}
