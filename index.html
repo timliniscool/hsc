@@ -2,7 +2,21 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<script>/* files are always found from here, whatever page the address names (js/site.js, pretty) */(function(){var b=document.createElement("base");b.href=location.pathname.replace(/[^\/]*$/,"");document.head.appendChild(b)})()</script>
+<script>
+/* The address. Each page has a real one (physics/, maths/ib/ …), served by a small file that comes on here as #physics; files are
+   always found from this folder. Route holds the page as that short name: Route.hash() reads it, go() opens a page, set() only
+   renames this one, and a "route" event says it changed. Old #physics links are read and tidied. */
+(function(){
+  var root=location.pathname.replace(/[^\/]*$/,''),b=document.createElement('base'),ok=/^#(maths|physics|english|quant|music|h3|ib|flagged|ticked)(\/[\w-]+)?$/,h;b.href=root;document.head.appendChild(b);
+  function url(x){var m=/^#([\w-]+)(?:\/([\w-]+))?/.exec(x);if(!m)return root;if(/^(h3|ib|flagged|ticked)$/.test(m[1]))return root+'maths/'+m[1]+'/';return root+m[1]+'/'+(m[2]&&!/^q-/.test(m[2])&&m[2]!=='practice'?m[2]+'/':'')}
+  function put(how,x){try{history[how+'State']({r:x},'',url(x))}catch(_){}}
+  function tell(){dispatchEvent(new Event('route'))}
+  h=ok.test(location.hash)?location.hash:'';if(h)put('replace',h);
+  self.Route={hash:function(){return h},go:function(x){if(x!==h){h=x;put('push',x)}tell()},set:function(x){if(x===h||!h&&x==='#maths')return;h=x;put('replace',x)}};
+  addEventListener('popstate',function(e){var x=ok.test(location.hash)?location.hash:e.state&&typeof e.state.r==='string'?e.state.r:location.pathname===root?'':'#'+location.pathname.slice(root.length).replace(/\/$/,'');
+    if(ok.test(location.hash))put('replace',x);if(x===h)return;h=x;tell()});
+})()
+</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>HSC Question Bank</title>
 <meta name="theme-color" content="#f4f9ff">
@@ -26,9 +40,9 @@
 <!-- /share -->
 <script>
 // the version stamp of every script, style and bank (set by tools/stamp.cjs): the service worker keeps a stamped file for good
-self.QBV='13fbec51e2';
+self.QBV='2e65e607a3';
 // the first subject's questions start downloading at once, beside the scripts
-(function(){var h=location.hash,s=/^#physics/.test(h)?['physics/bank-phys.json']:/^#english/.test(h)?['english/bank-eng.json']:/^#quant/.test(h)?['quant/bank-quant.json']:/^#music/.test(h)?[]:['maths/banks.json','maths/bank-adv.json','maths/bank-mx1.json','maths/bank-mx2.json'];
+(function(){var h=Route.hash(),s=/^#physics/.test(h)?['physics/bank-phys.json']:/^#english/.test(h)?['english/bank-eng.json']:/^#quant/.test(h)?['quant/bank-quant.json']:/^#music/.test(h)?[]:['maths/banks.json','maths/bank-adv.json','maths/bank-mx1.json','maths/bank-mx2.json'];
   s.forEach(function(u){var l=document.createElement('link');l.rel='preload';l.as='fetch';l.crossOrigin='anonymous';l.href=u+'?v='+QBV;document.head.appendChild(l)});
   ['css/maths.css','js/maths/select.js','js/maths/maths.js','js/vendor/katex-0.16.11/katex.min.js'].forEach(function(u){var l=document.createElement('link');l.rel='preload';l.as=/css$/.test(u)?'style':'script';l.href=u+(/vendor/.test(u)?'':'?v='+QBV);document.head.appendChild(l)})})();
 // the theme before anything is drawn: the student's choice, else the device's
@@ -39,7 +53,7 @@ self.QBV='13fbec51e2';
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="css/site.css?v=13fbec51e2">
+<link rel="stylesheet" href="css/site.css?v=2e65e607a3">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -139,9 +153,9 @@ self.QBV='13fbec51e2';
 </div>
 <div id="toast" class="toast glass" role="status"></div><div id="sr" class="sr" aria-live="polite"></div><div id="srAlert" class="sr" aria-live="assertive"></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="lgm" viewBox="0 0 512 512"><rect width="512" height="512" rx="144" fill="url(#lg)"/><rect x="136" y="140" width="240" height="56" rx="28" fill="#fff"/><rect x="136" y="228" width="176" height="56" rx="28" fill="#fff" opacity=".7"/><rect x="136" y="316" width="112" height="56" rx="28" fill="#fff" opacity=".42"/></symbol></svg>
-<script src="js/lazy.js?v=13fbec51e2"></script>
-<script src="js/analytics.js?v=13fbec51e2"></script>
-<script src="js/site.js?v=13fbec51e2"></script>
-<script src="js/fx.js?v=13fbec51e2"></script>
+<script src="js/lazy.js?v=2e65e607a3"></script>
+<script src="js/analytics.js?v=2e65e607a3"></script>
+<script src="js/site.js?v=2e65e607a3"></script>
+<script src="js/fx.js?v=2e65e607a3"></script>
 </body>
 </html>

@@ -41,7 +41,7 @@ function bank(){
     fetch('maths/banks.json'+VQ).then(r=>{if(!r.ok)throw new Error('The question bank isn’t available yet.');return r.json()})
       .then(m=>{const get=b=>fetch('maths/'+b.file+VQ).then(r=>r.json()).then(x=>Object.assign({levels:b.levels},x)),alone=b=>M.ALONE.includes(b.course),main=m.banks.filter(b=>!alone(b));
         // the HSC courses first; H3 and the Integration Bee follow in the background, unless one of them is what's open
-        if(M.alone(pick)||/\b(h3|ib|flagged|ticked|q-\w+)$/.test(location.hash)||!main.length)return Promise.all(m.banks.map(get));
+        if(M.alone(pick)||/\b(h3|ib|flagged|ticked|q-\w+)$/.test(Route.hash())||!main.length)return Promise.all(m.banks.map(get));
         later=m.banks.filter(alone).map(b=>b.course);
         return Promise.all(main.map(get)).then(r=>{whenIdle(()=>Promise.all(m.banks.filter(alone).map(get)).then(more).catch(()=>{}));return r})})
   ]).then(([,,banks])=>{Q=[];add(banks);set=savedSet();return Q})
@@ -219,8 +219,8 @@ function leave(card){
 const SUB={flagged:'flag',ticked:'done',practice:'pick',theory:'theory'};
 function fromHash(){
   if(CFG.guide){tab='theory';return} // a subject that is only a guide (Music)
-  const m=new RegExp('^#(?:'+V+'(?:/([\\w-]+))?'+(V==='maths'?'|([\\w-]+)':'')+')?$').exec(location.hash);if(!m||!Q)return;const s=m[1]||m[2]||'practice';if(s==='theory'&&!CFG.theory)return;
-  if(s==='practice'&&V==='maths'&&location.hash==='#maths'&&M.alone(pick)){M.setCourses(pick,[]);savePick()} // Practice is the HSC courses again after H3 or the Integration Bee
+  const m=new RegExp('^#(?:'+V+'(?:/([\\w-]+))?'+(V==='maths'?'|([\\w-]+)':'')+')?$').exec(Route.hash());if(!m||!Q)return;const s=m[1]||m[2]||'practice';if(s==='theory'&&!CFG.theory)return;
+  if(s==='practice'&&V==='maths'&&Route.hash()==='#maths'&&M.alone(pick)){M.setCourses(pick,[]);savePick()} // Practice is the HSC courses again after H3 or the Integration Bee
   if(SUB[s]){tab=SUB[s];return}
   const one=/^q-(\w+)$/.exec(s);if(one){const q=byId.get(one[1]);tab='pick';if(q){set=[q];keepSet()}else if(self.toast)toast('That question isn’t in the bank any more');return}
   if(M.ALONE.includes(s)&&aloneCourses().includes(s)){tab='pick';M.setCourses(pick,[s]);savePick()}
@@ -228,7 +228,7 @@ function fromHash(){
 function syncHash(){
   if(typeof SET==='undefined'||SET.view!==V)return;
   const a=M.alone(pick),sub=tab==='flag'?'flagged':tab==='done'?'ticked':tab==='theory'?(CFG.guide?'':'theory'):a||'',want='#'+V+(sub?'/'+sub:'');
-  if(location.hash!==want)try{history.replaceState(history.state,'',location.pathname+location.search+want)}catch(_){}
+  Route.set(want)
 }
 /* ---------- the header: course chips, Show source, how much of the selection is ticked off ---------- */
 let tip=false,fade=false,cur=-1;
@@ -458,7 +458,7 @@ const APP={_inked:id=>{const b=root&&root.querySelector('.mx-q[data-id="'+id+'"]
       root.addEventListener('keydown',e=>{if(e.key==='Escape'&&tip){e.stopPropagation();setTip(false);const b=$('mxInfo');if(b)b.focus();return}if(e.key==='Escape'&&open){e.stopPropagation();close()}});
       document.addEventListener('keydown',onKey);
       document.addEventListener('pointerdown',e=>{if(tip&&!e.target.closest('.mx-infow'))setTip(false)},true);
-      addEventListener('hashchange',()=>{if(SET.view===V&&Q){open=null;fromHash();render()}});
+      addEventListener('route',()=>{if(SET.view===V&&Q){open=null;fromHash();render()}});
       // a click outside the open dropdown closes it
       // (only the popover goes, nothing is redrawn, so the tap still lands where it was aimed)
       document.addEventListener('pointerdown',e=>{if(!open||!root||e.target.closest('.mx-dd'))return;const b=$('mxB'+open);open=null;query='';

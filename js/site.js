@@ -46,7 +46,7 @@ let at=0;self.announce=m=>{const el=$('sr');clearTimeout(at);el.textContent='';a
 
 /* ---------- routes: ./ (practice), #flagged, #ticked, #h3, #ib, #physics … (old #maths/… links still work) ---------- */
 // #maths, #maths/flagged, #physics/theory, #english …; a bare #flagged, #h3 or #ib (and old #maths links) is Mathematics
-const parse=()=>{const m=/^#([\w-]+)(?:\/([\w-]+))?/.exec(location.hash)||[];const s=SUBJECTS.find(x=>x.id===m[1]);return s?{s,sub:m[2]||''}:{s:SUBJECTS[0],sub:m[1]||''}};
+const parse=()=>{const m=/^#([\w-]+)(?:\/([\w-]+))?/.exec(Route.hash())||[];const s=SUBJECTS.find(x=>x.id===m[1]);return s?{s,sub:m[2]||''}:{s:SUBJECTS[0],sub:m[1]||''}};
 const LABEL={flagged:'Flagged',ticked:'Ticked off',h3:'H3',ib:'Integration Bee',theory:'Theory',aural:'Aural'};
 const APPS={},ROOTS={};let shown='',engine=null;
 let wasAu=false;const music=()=>lazyScript('js/music/page.js?v='+self.QBV); // Music's own page: Aural, the engraved examples
@@ -73,20 +73,14 @@ function show(){
   $('crumb').innerHTML=`<span>${s.name}</span>${s.live&&LABEL[sub]?'<svg><use href="#i-right"/></svg><b>'+LABEL[sub]+'</b>':''}`;
   glide();
   at_=s.id+(['theory','h3','ib','aural'].includes(sub)?'/'+sub:'');if(self.QBStats)QBStats.page(at_+(at_===s.id&&(sub==='flagged'||sub==='ticked')?'/'+sub:''),document.title);
-  pretty();
 }
 /* sharing: each page has an address of its own (physics/, maths/ib/ …: tools/share-cards.cjs), whose link preview shows that
    page; what follows # in an address never reaches the app drawing the preview */
 let at_='maths';
 self.shareUrl=q=>new URL(at_.split('/')[0]===at_||!q?at_+'/':at_.split('/')[0]+'/',document.baseURI).href+(q?'?q='+q:'');
-/* the address bar names the page too (…/hsc/physics/#physics), so a link copied from there has the page's own preview; the part
-   after # still does the work here. The front page keeps its plain address until another page is opened */
-let front=!location.hash;
-function pretty(){if(!/^http/.test(location.protocol))return;const h=location.hash;if(front&&at_==='maths'){return}front=false;
-  const want=new URL(at_+'/',document.baseURI).pathname;if(location.pathname!==want)try{history.replaceState(history.state,'',want+h)}catch(_){}}
-// links inside the site only change the part after #, so the page never reloads
+// links inside the site change the page without loading it again
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href^="./"]');if(!a||e.defaultPrevented||e.button||e.ctrlKey||e.metaKey||e.shiftKey||a.target)return;e.preventDefault();goTo(a.getAttribute('href'))});
-const goTo=h=>{const x=h.replace(/^\.\//,'')||'#maths';if(location.hash===x)show();else location.hash=x};
+const goTo=h=>Route.go(h.replace(/^\.\//,'')||'#maths');
 self.shareLink=q=>{const u=shareUrl(q),copy=()=>(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>toast('Link copied')).catch(()=>prompt('Copy this link',u));
   if(!fine&&navigator.share)navigator.share({title:document.title,url:u}).catch(e=>{if(e.name!=='AbortError')copy()});else copy()};
 $('share').onclick=()=>shareLink();
@@ -98,10 +92,8 @@ function mount(s){
     const t=()=>{if(SET.view!==s.id)return;const Q=a.questions;if(!Q){setTimeout(t,200);return}setTimeout(show,0)};t()})
    .catch(()=>{r.innerHTML='<p class="mx-empty">Couldn’t load the questions. Check your connection and reload.</p>'});
 }
-let hcAt=-1e4;addEventListener('hashchange',()=>{hcAt=performance.now();show();closeSide()});
-// Back and Forward between pages whose addresses differ before the # as well: not every browser calls that a hash change
-addEventListener('popstate',()=>setTimeout(()=>{if(performance.now()-hcAt>80)dispatchEvent(new Event('hashchange'))},40));
-// the engine rewrites the address without a hashchange (replaceState): follow it after each tap
+addEventListener('route',()=>{show();closeSide()});
+// the engine rewrites the address without a hashchange (Route.set): follow it after each tap
 $('roots').addEventListener('click',()=>setTimeout(show,0));
 document.addEventListener('keyup',()=>setTimeout(show,0));
 
@@ -141,7 +133,7 @@ function drawCmd(){
   const q=$('cmdQ').value.trim().toLowerCase();
   cs=CMDS.filter(c=>!q||(c.l+' '+c.d).toLowerCase().includes(q));
   const S=SUBJECTS.find(s=>s.id===(SET.view==='aural'?'music':SET.view)),R=q.length>2&&S&&APPS[S.id]?APPS[S.id].search(q,12):null;
-  if(R&&R.n)cs=cs.concat(R.list.map(x=>({q:1,l:esc(x.text),d:esc(x.src),...(S.cfg.guide?{f:()=>{const go=()=>APPS[S.id].openLesson(+x.id.slice(1));if(SET.view==='aural'){location.hash='#'+S.id;setTimeout(go,400)}else go()}}:{h:'./#'+S.id+'/q-'+x.id}),i:S.icon})));ci=Math.min(ci,Math.max(0,cs.length-1));
+  if(R&&R.n)cs=cs.concat(R.list.map(x=>({q:1,l:esc(x.text),d:esc(x.src),...(S.cfg.guide?{f:()=>{const go=()=>APPS[S.id].openLesson(+x.id.slice(1));if(SET.view==='aural'){Route.go('#'+S.id);setTimeout(go,400)}else go()}}:{h:'./#'+S.id+'/q-'+x.id}),i:S.icon})));ci=Math.min(ci,Math.max(0,cs.length-1));
   $('cmdList').innerHTML=cs.length?cs.map((c,i)=>`${c.q&&!(cs[i-1]||{}).q?`<p class="co-h" role="presentation">${R.n} ${S.name} ${S.cfg.guide?'lesson':'question'}${R.n===1?'':'s'}${R.n>R.list.length?', the first '+R.list.length+' shown':''}</p>`:''}<div class="co${c.q?' co-q':''}" role="option" id="co${i}" data-i="${i}" aria-selected="${i===ci}"><svg><use href="#${c.i}"/></svg><span class="co-l">${c.l}</span><span class="co-d">${c.d}</span></div>`).join(''):'<p class="co-none">Nothing matches. Search looks through '+((S||{}).name||'')+' questions, sources and topics.</p>';
   $('cmdQ').setAttribute('aria-activedescendant',cs.length?'co'+ci:'');
 }
@@ -199,7 +191,7 @@ $('bkFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f
   try{const b=JSON.parse(await f.text());if(b.app!=='hscqb'||!b.data||typeof b.data!=='object')throw 0;
     let n=0;const inn=JSON.parse(b.data[K]||'{}');for(const id in inn){const v=inn[id],o=SET.mq[id];if(Array.isArray(v)&&(!o||v[1]>o[1])){SET.mq[id]=[v[0]|0,+v[1]||0];n++}}saveSettings();
     for(const k in b.data)if(k!==K&&MINE.test(k)&&typeof b.data[k]==='string'&&localStorage.getItem(k)==null)try{localStorage.setItem(k,b.data[k])}catch(_){}
-    toast(n?n+' tick'+(n===1?'':'s')+' and flags restored':'Everything in that file is already here');dispatchEvent(new Event('hashchange'));
+    toast(n?n+' tick'+(n===1?'':'s')+' and flags restored':'Everything in that file is already here');dispatchEvent(new Event('route'));
   }catch(_){toast('That isn’t a backup from this site')}};
 /* printing: always the light page */
 let wasDark=false;addEventListener('beforeprint',()=>{wasDark=isDark();doc.classList.remove('dark')});addEventListener('afterprint',()=>{if(wasDark)doc.classList.add('dark')});
