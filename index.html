@@ -25,9 +25,9 @@
 <!-- /share -->
 <script>
 // the version stamp of every script, style and bank (set by tools/stamp.cjs): the service worker keeps a stamped file for good
-self.QBV='5eac862586';
+self.QBV='b50c458a37';
 // the first subject's questions start downloading at once, beside the scripts
-(function(){var h=location.hash,s=/^#physics/.test(h)?['physics/bank-phys.json']:/^#english/.test(h)?['english/bank-eng.json']:/^#quant/.test(h)?['quant/bank-quant.json']:['maths/banks.json','maths/bank-adv.json','maths/bank-mx1.json','maths/bank-mx2.json'];
+(function(){var h=location.hash,s=/^#physics/.test(h)?['physics/bank-phys.json']:/^#english/.test(h)?['english/bank-eng.json']:/^#quant/.test(h)?['quant/bank-quant.json']:/^#music/.test(h)?[]:['maths/banks.json','maths/bank-adv.json','maths/bank-mx1.json','maths/bank-mx2.json'];
   s.forEach(function(u){var l=document.createElement('link');l.rel='preload';l.as='fetch';l.crossOrigin='anonymous';l.href=u+'?v='+QBV;document.head.appendChild(l)});
   ['css/maths.css','js/maths/select.js','js/maths/maths.js','js/vendor/katex-0.16.11/katex.min.js'].forEach(function(u){var l=document.createElement('link');l.rel='preload';l.as=/css$/.test(u)?'style':'script';l.href=u+(/vendor/.test(u)?'':'?v='+QBV);document.head.appendChild(l)})})();
 // the theme before anything is drawn: the student's choice, else the device's
@@ -36,7 +36,7 @@ self.QBV='5eac862586';
   if(d)document.documentElement.classList.add('dark');
   if(matchMedia('(prefers-reduced-motion:reduce)').matches)document.documentElement.classList.add('reduce')})();
 </script>
-<link rel="stylesheet" href="css/site.css?v=5eac862586">
+<link rel="stylesheet" href="css/site.css?v=b50c458a37">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -58,6 +58,11 @@ self.QBV='5eac862586';
 <symbol id="i-quant" viewBox="0 0 24 24"><path d="M4 4v16h16M7.5 15.5l3.5-4.5 3 2.5 5-7M15.5 6.5H19V10"/></symbol>
 <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 14.5V4M8 7.5 12 3.5l4 4M7 11H5.5v9h13v-9H17"/></symbol>
 <symbol id="i-guide" viewBox="0 0 24 24"><path d="M12 6.5C10 4.8 7.2 4.5 4 4.8v13.4c3.2-.3 6 0 8 1.7 2-1.7 4.8-2 8-1.7V4.8c-3.2-.3-6 0-8 1.7zM12 6.5v13.4"/></symbol>
+<symbol id="i-music" viewBox="0 0 24 24"><path d="M9 17.5V5.5l10-2v12"/><circle cx="6.5" cy="17.5" r="2.5"/><circle cx="16.5" cy="15.5" r="2.5"/></symbol>
+<symbol id="i-ear" viewBox="0 0 24 24"><path d="M7 9.5a5 5 0 0 1 10 0c0 3.5-3 4.2-3.3 7-.2 2-1.4 3-2.9 3a2.8 2.8 0 0 1-2.8-2.8M10 10a2 2 0 0 1 4 0c0 1.6-1.6 1.7-1.6 3.2"/></symbol>
+<symbol id="i-left" viewBox="0 0 24 24"><path d="m14 7-5 5 5 5"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10-6.5z"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></symbol>
 <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 4 2.4 5 5.4.6-4 3.7 1.1 5.3L12 16l-4.9 2.6 1.1-5.3-4-3.7 5.4-.6z"/></symbol>
 <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 7h11M9 12h11M9 17h11M4.5 7h.01M4.5 12h.01M4.5 17h.01"/></symbol>
 </svg>
@@ -104,13 +109,14 @@ self.QBV='5eac862586';
         <p class="lede" id="lede"></p>
       </div>
       <div id="roots"></div>
+      <div id="auralBox" hidden></div>
     </section>
     <section class="view" id="vSoon" hidden>
       <div class="soon">
         <div class="soon-ic"><svg><use id="soonIc" href="#i-physics"/></svg></div>
         <p class="eyebrow">Coming soon</p>
         <h1 id="soonH">Physics</h1>
-        <p class="lede">This subject’s question bank is being written. Mathematics, Physics and English are ready now.</p>
+        <p class="lede">This subject’s question bank is being written. The others in the sidebar are ready now.</p>
         <a class="btn primary" href="./">Practise Mathematics</a>
       </div>
     </section>
@@ -128,8 +134,8 @@ self.QBV='5eac862586';
 </div>
 <div id="toast" class="toast glass" role="status"></div><div id="sr" class="sr" aria-live="polite"></div><div id="srAlert" class="sr" aria-live="assertive"></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="lgm" viewBox="0 0 512 512"><rect width="512" height="512" rx="144" fill="url(#lg)"/><rect x="136" y="140" width="240" height="56" rx="28" fill="#fff"/><rect x="136" y="228" width="176" height="56" rx="28" fill="#fff" opacity=".7"/><rect x="136" y="316" width="112" height="56" rx="28" fill="#fff" opacity=".42"/></symbol></svg>
-<script src="js/lazy.js?v=5eac862586"></script>
-<script src="js/analytics.js?v=5eac862586"></script>
-<script src="js/site.js?v=5eac862586"></script>
+<script src="js/lazy.js?v=b50c458a37"></script>
+<script src="js/analytics.js?v=b50c458a37"></script>
+<script src="js/site.js?v=b50c458a37"></script>
 </body>
 </html>

@@ -218,6 +218,7 @@ function leave(card){
    straight on one); kept up to date without adding history */
 const SUB={flagged:'flag',ticked:'done',practice:'pick',theory:'theory'};
 function fromHash(){
+  if(CFG.guide){tab='theory';return} // a subject that is only a guide (Music)
   const m=new RegExp('^#(?:'+V+'(?:/([\\w-]+))?'+(V==='maths'?'|([\\w-]+)':'')+')?$').exec(location.hash);if(!m||!Q)return;const s=m[1]||m[2]||'practice';if(s==='theory'&&!CFG.theory)return;
   if(SUB[s]){tab=SUB[s];return}
   const one=/^q-(\w+)$/.exec(s);if(one){const q=byId.get(one[1]);tab='pick';if(q){set=[q];keepSet()}else if(self.toast)toast('That question isn’t in the bank any more');return}
@@ -225,7 +226,7 @@ function fromHash(){
 }
 function syncHash(){
   if(typeof SET==='undefined'||SET.view!==V)return;
-  const a=M.alone(pick),sub=tab==='flag'?'flagged':tab==='done'?'ticked':tab==='theory'?'theory':a||'',want='#'+V+(sub?'/'+sub:'');
+  const a=M.alone(pick),sub=tab==='flag'?'flagged':tab==='done'?'ticked':tab==='theory'?(CFG.guide?'':'theory'):a||'',want='#'+V+(sub?'/'+sub:'');
   if(location.hash!==want)try{history.replaceState(history.state,'',want||location.pathname+location.search)}catch(_){}
 }
 /* ---------- the header: course chips, Show source, how much of the selection is ticked off ---------- */
@@ -261,7 +262,7 @@ function progressHtml(){
   return `<div class="mx-prog"><div class="mx-bar" role="progressbar" aria-label="Ticked off in this selection" aria-valuemin="0" aria-valuemax="${all}" aria-valuenow="${ticked}"><span style="transform:scaleX(${r.toFixed(4)})"></span></div>`+
     `<span class="mx-prog-l">${ticked} of ${all} ticked off</span></div>`;
 }
-const EMPTY='<div class="mx-empty mx-hello"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22"/><path d="M31 15H17l8 9-8 9h14"/></svg>'+
+const EMPTY='<div class="mx-empty mx-hello">'+
   '<p class="mx-hello-h">Ready when you are</p><p>Choose '+(CFG.hello||'a course, topics and levels')+', then <b>Generate</b>.<span class="mx-keys-i"> Or press <kbd>G</kbd>.</span></p></div>';
 function render(){
   if(!root||!Q)return;
@@ -269,7 +270,7 @@ function render(){
   const tabs=[['pick','Practice'],['flag','Flagged ('+fl.length+')'],['done','Ticked off ('+dn.length+')']].concat(CFG.theory?[['theory','Theory']]:[]);
   cur=-1;
   root.classList.toggle('mx-nosrc',!showSrc);
-  root.innerHTML='<header class="mx-head"><h2 class="sr">'+(CFG.name||'Maths')+' questions</h2><div class="mx-tabs" role="tablist">'+tabs.map(([k,l])=>`<button type="button" role="tab" class="mx-tab${tab===k?' on':''}" data-tab="${k}" aria-selected="${tab===k}">${l}</button>`).join('')+'</div></header>'+
+  root.innerHTML=(CFG.guide?'<header class="mx-head"><h2 class="sr">'+CFG.name+'</h2></header>':'<header class="mx-head"><h2 class="sr">'+(CFG.name||'Maths')+' questions</h2><div class="mx-tabs" role="tablist">'+tabs.map(([k,l])=>`<button type="button" role="tab" class="mx-tab${tab===k?' on':''}" data-tab="${k}" aria-selected="${tab===k}">${l}</button>`).join('')+'</div></header>')+
     '<div class="mx-pane'+(fade?' mx-fade':'')+'">'+
     (tab==='pick'?chipsHtml()+progressHtml()+pickHtml()+(set.length?'<div class="mx-tools"><button type="button" id="mxPrint">Print this set</button></div>'+listHtml(set,''):EMPTY):tab==='theory'?theoryHtml():tab==='flag'?listHtml(fl,'Nothing flagged yet. Flag a question to keep it here.'):topicsDone(dn)+listHtml(dn.slice().sort((a,b)=>SET.mq[b.id][1]-SET.mq[a.id][1]).slice(0,shownDone),'Nothing ticked off yet. Tick a question once you’ve done it, and it won’t come up again.')+(dn.length>shownDone?'<p class="mx-moreb"><button type="button" class="btn" id="mxMoreDone">Show more</button></p>':''))+'</div>';
   fade=false;
@@ -429,6 +430,12 @@ function focusQ(qs,i){const q=qs[i];if(!q)return;qs.forEach(x=>x.classList.toggl
 
 // the try-it pad (js/maths/pad.js, loaded on first use): the question on top, a page to work on below
 // a question as one line of plain text (for the search results)
+// the same search through a guide's lessons: it opens the lesson
+function findIn(s,max){
+  const ws=s.toLowerCase().split(/\s+/).filter(Boolean),out=[];if(!TH||!ws.length)return null;
+  TH.forEach((l,i)=>{const t=l._t||(l._t=(l.title+' \u00b7 '+l.html.replace(/<div class="mu-ix"[\s\S]*$/,'').replace(/<[^>]+>/g,' ').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&amp;/g,'&')).replace(/\s+/g,' ')),low=t.toLowerCase();
+    if(ws.every(w=>low.includes(w))){const k=Math.max(0,low.indexOf(ws[0])-40);out.push([l.title.toLowerCase().includes(ws[0])?0:1,{id:'l'+i,text:l.title+': '+(k?'…':'')+t.slice(k,k+130),src:l.module}])}});
+  out.sort((a,b)=>a[0]-b[0]);return{n:out.length,list:out.slice(0,max||12).map(x=>x[1])}}
 const TEXCH={pi:'π',theta:'θ',alpha:'α',beta:'β',gamma:'γ',lambda:'λ',mu:'μ',omega:'ω',sigma:'σ',phi:'φ',Delta:'Δ',le:'≤',leq:'≤',ge:'≥',geq:'≥',ne:'≠',neq:'≠',times:'×',cdot:'·',pm:'±',infty:'∞',int:'∫',sum:'Σ',sqrt:'√',in:'∈',to:'→',rightarrow:'→',circ:'°',angle:'∠',triangle:'△',dots:'…',ldots:'…',cdots:'…'};
 function plainTex(h){
   return h.replace(/<[^>]+>/g,' ').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&').replace(/\\begin\{[^}]*\}(\{[^}]*\})?|\\end\{[^}]*\}/g,' ').replace(/\\[dt]?frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}/g,(m,a,b)=>(a.length>2?'('+a+')':a)+'/'+(b.length>2?'('+b+')':b))
@@ -456,11 +463,12 @@ const APP={_inked:id=>{const b=root&&root.querySelector('.mx-q[data-id="'+id+'"]
   },
   /* the search in Jump to: every word must appear in the question, its source or its topic; whole phrases first */
   search(s,max){
-    if(!Q)return[];const plain=x=>x.toLowerCase().replace(/[‘’]/g,"'"),ws=plain(s).split(/\s+/).filter(Boolean),out=[],ph=plain(s).trim();if(!ws.length)return[];
+    if(CFG.guide)return findIn(s,max);if(!Q)return[];const plain=x=>x.toLowerCase().replace(/[‘’]/g,"'"),ws=plain(s).split(/\s+/).filter(Boolean),out=[],ph=plain(s).trim();if(!ws.length)return[];
     for(const q of Q){const t=q._t||(q._t=plain([q.body.replace(/<[^>]+>/g,' ').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&').replace(/\s+/g,' ').trim(),q.source||'',q.ref||'',q.topic||'',q.subtopic||'',q.name||'',(q.firms||[]).join(' ')].join(' \u00b7 ')));
       if(ws.every(w=>t.includes(w)))out.push([t.includes(ph)?0:1,q])}
     out.sort((a,b)=>a[0]-b[0]);
     return{n:out.length,list:out.slice(0,max||12).map(([,q])=>({id:q.id,text:plainTex(noOrig(q.body)).slice(0,150),src:[q.source,q.ref].filter(Boolean).join(', ')}))}},
+  openLesson(i){const d=root&&root.querySelectorAll('.mx-les')[i];if(!d)return false;d.open=true;setTimeout(()=>d.scrollIntoView({block:'start',behavior:still()?'auto':'smooth'}),60);return d},get lessons(){return TH},
   // tests
   _draw:draw,_pool:()=>pool(),get questions(){return Q},LEVELS,MACROS,
   _set(ids){set=ids.map(i=>byId.get(i)).filter(Boolean);tab='pick';open=null;render()}
@@ -481,14 +489,14 @@ function theoryHtml(){
   if(!TH){theory().then(()=>{if(tab==='theory')render()}).catch(()=>{});return '<p class="mx-empty">Loading theory…</p>'}
   const mods=[];for(let i=0;i<TH.length;i++){const l=TH[i];let m=mods[mods.length-1];if(!m||m.name!==l.module)mods.push(m={name:l.module,ls:[]});m.ls.push(i)}
   const KIND={homework:'Homework',exam:'Exam prep',booklet:'Booklet'};
-  const head=n=>{const x=/^Module (\d+):\s*(.*)$/.exec(n);return x?{k:'Module '+x[1],t:x[2],s:'M'+x[1]}:{k:'Investigations',t:n.replace(/\s*\/.*$/,''),s:'WS'}};
+  const head=n=>{const g=CFG.guide&&TH.find(l=>l.module===n);if(g)return{k:g.k,t:n,s:g.short,d:g.line,c:g.scene};const x=/^Module (\d+):\s*(.*)$/.exec(n);return x?{k:'Module '+x[1],t:x[2],s:'M'+x[1]}:{k:'Investigations',t:n.replace(/\s*\/.*$/,''),s:'WS'}};
   const clean=t=>t.replace(/^M\d+\s*[^:]*:\s*Lesson\s*\d+\s*:?\s*/,'').replace(/^Booklet\s*\d+:\s*/,'');
-  return '<div class="mx-theory"><nav class="mx-th-jump" aria-label="Modules">'+mods.map((m,j)=>`<button type="button" data-th="${j}">${esc(head(m.name).s)}<span>${esc(head(m.name).t)}</span></button>`).join('')+'</nav>'+
-    mods.map((m,j)=>{const hd=head(m.name);return `<section class="mx-th-mod" id="mxTh${j}"><header><p>${esc(hd.k)}</p><h3>${esc(hd.t)}</h3><span>${m.ls.length} ${m.ls.length===1?'part':'parts'}</span></header>`+
+  return '<div class="mx-theory"><nav class="mx-th-jump" aria-label="Modules">'+mods.map((m,j)=>`<button type="button" data-th="${j}">${esc(head(m.name).s)}${CFG.guide?'':'<span>'+esc(head(m.name).t)+'</span>'}</button>`).join('')+'</nav>'+
+    mods.map((m,j)=>{const hd=head(m.name);return `<section class="mx-th-mod" id="mxTh${j}"${hd.c?' data-scene="'+hd.c+'"':''}><header><p>${esc(hd.k)}</p><h3>${esc(hd.t)}</h3>${hd.d?'<em>'+esc(hd.d)+'</em>':''}<span>${m.ls.length} ${m.ls.length===1?'part':'parts'}</span></header>`+
       m.ls.map(i=>{const l=TH[i],n=l.kind==='exam'?'★':l.kind==='booklet'?(/Booklet\s*(\d+)/.exec(l.title)||[])[1]||'·':l.lesson!=null?l.lesson:'·';
-        return `<details class="mx-les" data-l="${i}"><summary><span class="mx-les-n">${n}</span><span class="mx-les-t">${esc(clean(l.title))}</span>${KIND[l.kind]?`<span class="mx-les-k">${KIND[l.kind]}</span>`:''}<svg class="mx-les-c" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg></summary><div class="mx-body"></div></details>`}).join('')+'</section>'}).join('')+'</div>';
+        return `<details class="mx-les" data-l="${CFG.guide||''}${i}"><summary><span class="mx-les-n">${n}</span><span class="mx-les-t">${esc(clean(l.title))}</span>${KIND[l.kind]?`<span class="mx-les-k">${KIND[l.kind]}</span>`:''}<svg class="mx-les-c" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg></summary><div class="mx-body"></div></details>`}).join('')+'</section>'}).join('')+'</div>';
 }
-function lessonOpen(e){const d=e.target;if(d.classList&&d.classList.contains('mx-sol')&&d.open){if(d.dataset.sol){const b=d.querySelector('.mx-body');if(!b.childNodes.length){b.innerHTML='<p class="mx-wait">Loading the solution…</p>';sols().then(S=>{b.innerHTML=S[d.dataset.sol]||'<p>No solution for this one.</p>';typeset(b);sizeFigures(b);wideMaths(b)}).catch(()=>{b.innerHTML='';d.open=false;if(self.toast)toast('Couldn’t load the solution. Check your connection')})}return}sizeFigures(d);wideMaths(d);return}if(!d.classList||!d.classList.contains('mx-les')||!d.open)return;const b=d.querySelector('.mx-body');if(b.childNodes.length)return;b.innerHTML=TH[+d.dataset.l].html;typeset(b);sizeFigures(b);wideMaths(b)}
+function lessonOpen(e){const d=e.target;if(d.classList&&d.classList.contains('mx-sol')&&d.open){if(d.dataset.sol){const b=d.querySelector('.mx-body');if(!b.childNodes.length){b.innerHTML='<p class="mx-wait">Loading the solution…</p>';sols().then(S=>{b.innerHTML=S[d.dataset.sol]||'<p>No solution for this one.</p>';typeset(b);sizeFigures(b);wideMaths(b)}).catch(()=>{b.innerHTML='';d.open=false;if(self.toast)toast('Couldn’t load the solution. Check your connection')})}return}sizeFigures(d);wideMaths(d);return}if(!d.classList||!d.classList.contains('mx-les')||!d.open)return;const b=d.querySelector('.mx-body');if(b.childNodes.length)return;b.innerHTML=TH[+d.dataset.l.replace(/\D/g,'')].html;if(CFG.lesson){CFG.lesson(b);return}typeset(b);sizeFigures(b);wideMaths(b)}
 /* the timer (English): any length, in the pads' top bar; it keeps going when the student switches between typing and
    handwriting, and says when time's up */
 const TM={left:0,end:0,run:false,t:0};
