@@ -73,11 +73,20 @@ function show(){
   $('crumb').innerHTML=`<span>${s.name}</span>${s.live&&LABEL[sub]?'<svg><use href="#i-right"/></svg><b>'+LABEL[sub]+'</b>':''}`;
   glide();
   at_=s.id+(['theory','h3','ib','aural'].includes(sub)?'/'+sub:'');if(self.QBStats)QBStats.page(at_+(at_===s.id&&(sub==='flagged'||sub==='ticked')?'/'+sub:''),document.title);
+  pretty();
 }
 /* sharing: each page has an address of its own (physics/, maths/ib/ …: tools/share-cards.cjs), whose link preview shows that
    page; what follows # in an address never reaches the app drawing the preview */
 let at_='maths';
-self.shareUrl=q=>new URL(at_.split('/')[0]===at_||!q?at_+'/':at_.split('/')[0]+'/',location.href.replace(/[?#].*$/,'')).href+(q?'?q='+q:'');
+self.shareUrl=q=>new URL(at_.split('/')[0]===at_||!q?at_+'/':at_.split('/')[0]+'/',document.baseURI).href+(q?'?q='+q:'');
+/* the address bar names the page too (…/hsc/physics/#physics), so a link copied from there has the page's own preview; the part
+   after # still does the work here. The front page keeps its plain address until another page is opened */
+let front=!location.hash;
+function pretty(){if(!/^http/.test(location.protocol))return;const h=location.hash;if(front&&at_==='maths'){return}front=false;
+  const want=new URL(at_+'/',document.baseURI).pathname;if(location.pathname!==want)try{history.replaceState(history.state,'',want+h)}catch(_){}}
+// links inside the site only change the part after #, so the page never reloads
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href^="./"]');if(!a||e.defaultPrevented||e.button||e.ctrlKey||e.metaKey||e.shiftKey||a.target)return;e.preventDefault();goTo(a.getAttribute('href'))});
+const goTo=h=>{const x=h.replace(/^\.\//,'')||'#maths';if(location.hash===x)show();else location.hash=x};
 self.shareLink=q=>{const u=shareUrl(q),copy=()=>(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>toast('Link copied')).catch(()=>prompt('Copy this link',u));
   if(!fine&&navigator.share)navigator.share({title:document.title,url:u}).catch(e=>{if(e.name!=='AbortError')copy()});else copy()};
 $('share').onclick=()=>shareLink();
@@ -89,7 +98,9 @@ function mount(s){
     const t=()=>{if(SET.view!==s.id)return;const Q=a.questions;if(!Q){setTimeout(t,200);return}setTimeout(show,0)};t()})
    .catch(()=>{r.innerHTML='<p class="mx-empty">Couldn’t load the questions. Check your connection and reload.</p>'});
 }
-addEventListener('hashchange',()=>{show();closeSide()});
+let hcAt=-1e4;addEventListener('hashchange',()=>{hcAt=performance.now();show();closeSide()});
+// Back and Forward between pages whose addresses differ before the # as well: not every browser calls that a hash change
+addEventListener('popstate',()=>setTimeout(()=>{if(performance.now()-hcAt>80)dispatchEvent(new Event('hashchange'))},40));
 // the engine rewrites the address without a hashchange (replaceState): follow it after each tap
 $('roots').addEventListener('click',()=>setTimeout(show,0));
 document.addEventListener('keyup',()=>setTimeout(show,0));
@@ -103,9 +114,9 @@ side.addEventListener('click',e=>{if(e.target.closest('a.nav')&&mq1.matches)clos
 mq1.addEventListener('change',()=>{if(!mq1.matches)closeSide()});
 
 /* ---------- theme ---------- */
-$('theme').onclick=()=>{
+$('theme').onclick=ev=>{
   const go=()=>{doc.classList.toggle('dark');syncDark();try{localStorage.setItem('hscqb.theme',isDark()?'dark':'light')}catch(_){}};
-  if(document.startViewTransition&&!reduce)document.startViewTransition(go);else go();
+  if(self.themeFrom)themeFrom(ev,go);else go();
   toast(isDark()?'Dark theme':'Light theme');
 };
 matchMedia('(prefers-color-scheme:dark)').addEventListener('change',e=>{let t;try{t=localStorage.getItem('hscqb.theme')}catch(_){}if(!t){doc.classList.toggle('dark',e.matches);syncDark()}});
@@ -135,8 +146,8 @@ function drawCmd(){
   $('cmdQ').setAttribute('aria-activedescendant',cs.length?'co'+ci:'');
 }
 function openCmd(){lastFocus=document.activeElement;closeSide();$('cmdk').hidden=false;$('cmdQ').value='';ci=0;drawCmd();requestAnimationFrame(()=>{$('cmdk').classList.add('on');$('cmdQ').focus()});body.classList.add('locked')}
-function closeCmd(){$('cmdk').classList.remove('on');body.classList.remove('locked');setTimeout(()=>{$('cmdk').hidden=true},reduce?0:160);if(lastFocus&&lastFocus.focus)lastFocus.focus()}
-function runCmd(c){if(!c)return;closeCmd();if(c.f)c.f();else if(/^https?:/.test(c.h))location.href=c.h;else location.href=c.h}
+function closeCmd(){$('cmdk').classList.remove('on');body.classList.remove('locked');if(self.FXR)$('cmdk').hidden=true;else setTimeout(()=>{$('cmdk').hidden=true},reduce?0:160);if(lastFocus&&lastFocus.focus)lastFocus.focus()}
+function runCmd(c){if(!c)return;closeCmd();if(c.f)c.f();else if(/^https?:/.test(c.h))location.href=c.h;else goTo(c.h)}
 $('openCmd').onclick=openCmd;$('cmdTop').onclick=openCmd;
 $('cmdk').addEventListener('pointerdown',e=>{if(e.target===$('cmdk'))closeCmd()});
 $('cmdQ').addEventListener('input',()=>{ci=0;drawCmd()});
@@ -157,7 +168,7 @@ if(/Mac|iPhone|iPad/.test(navigator.platform))document.querySelectorAll('.k-ctrl
 /* ---------- liquid glass: the rim and the soft highlight follow the pointer (computers only, never with reduced motion) ---------- */
 let px=-1e4,py=-1e4,raf=0;
 function light(){raf=0;
-  document.querySelectorAll('.glass,.mx-pop,.mx-gen,.mx-tabs,.top').forEach(el=>{
+  document.querySelectorAll('.glass,.mx-pop,.mx-gen,.mx-tabs,.lg-pill').forEach(el=>{
     const r=el.getBoundingClientRect();if(!r.width||r.bottom<0||r.top>innerHeight)return;
     const cx=r.left+r.width/2,cy=r.top+r.height/2,dx=px-cx,dy=py-cy;
     const dist=Math.max(0,Math.hypot(Math.max(Math.abs(dx)-r.width/2,0),Math.max(Math.abs(dy)-r.height/2,0)));
@@ -168,6 +179,7 @@ if(fine&&!reduce)addEventListener('pointermove',e=>{px=e.clientX;py=e.clientY;if
 
 /* ---------- the sidebar's selection pill glides between items ---------- */
 function glide(){
+  if(fine&&!reduce)return;
   document.querySelectorAll('.side-sec').forEach(sec=>{
     let p=sec.querySelector('.pill');const on=sec.querySelector('.nav.on');
     if(!on||sec.hidden){if(p)p.style.opacity=0;return}
