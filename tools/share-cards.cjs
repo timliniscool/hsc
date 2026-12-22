@@ -1,0 +1,96 @@
+/* The pages people share: a real address for each page of the site (physics/, maths/ib/ …), because the part of an address
+   after # is never sent to the app that draws a link's preview. Each is a small index.html with its own title, text and
+   picture that goes straight on to the page itself (../#physics); ?q=<id> opens that question.
+   Also draws the pictures (icons/share/*.png, 1200 x 630) with a real question or experiment from the page.
+   node tools/share-cards.cjs            writes the pages and draws the pictures (needs RecallHSC's Playwright)
+   node tools/share-cards.cjs --pages    writes the pages only */
+'use strict';
+const fs=require('fs'),path=require('path'),http=require('http'),crypto=require('crypto');
+const R=path.join(__dirname,'..'),SITE='https://timliniscool.github.io/hsc/',J=f=>JSON.parse(fs.readFileSync(path.join(R,f),'utf8')).questions;
+const maths=[...J('maths/bank-adv.json'),...J('maths/bank-mx1.json'),...J('maths/bank-mx2.json')],ib=J('maths/bank-ib.json'),h3=J('maths/bank-h3.json'),phys=J('physics/bank-phys.json'),eng=J('english/bank-eng.json'),quant=J('quant/bank-quant.json');
+const n=x=>x.toLocaleString('en-AU'),by=(Q,id)=>{const q=Q.find(q=>q.id===id);if(!q)throw new Error('no question '+id);return q.body};
+const code=`def winner(n):
+    alive = list(range(1, n + 1))
+    while len(alive) > 1:
+        alive.append(alive.pop(0))
+        alive.pop(0)
+    return alive[0]`;
+/* dir: its address; go: the page; big: the picture's title; hue: its colour; art: what the picture shows */
+const PAGES=[
+  {dir:'',big:'HSC Question Bank',title:'HSC Question Bank',text:`${n(maths.length+phys.length+eng.length)} HSC Maths, Physics and English questions by topic and difficulty. Free, no sign-up.`,hue:205,
+    art:`<h4>Question 14</h4><p>Let $z_2=1+i$ and, for $n>2$, let</p>\\[z_n=z_{n-1}\\left(1+\\frac{i}{|z_{n-1}|}\\right).\\]<p>Use mathematical induction to prove that $|z_n|=\\sqrt{n}$ for all integers $n\\ge 2$.</p><i>HSC 2013, Extension 2</i>`},
+  {dir:'maths',go:'maths',big:'Mathematics',title:'Mathematics · HSC Question Bank',text:`${n(maths.length)} questions for Advanced, Extension 1 and Extension 2, from HSC papers, school trials and textbooks. Pick a topic and a level from 1 to 6.`,hue:212,
+    art:`<h4>Question 11</h4><p>Three positive numbers $a$, $b$, $c$ satisfy the conditions that $a\\ge b\\ge c$ and that $a+b+c\\le 1$. By considering $(a+b+c)^2$ or otherwise, prove that</p>\\[a^2+3b^2+5c^2\\le 1.\\]<i>Extension 2 · Inequalities · Level 4</i>`},
+  {dir:'maths/ib',go:'maths/ib',big:'Integration Bee',title:'Integration Bee · HSC Question Bank',text:`${n(ib.length)} integrals from MIT, Berkeley, UK, Caltech and other integration bees, from a first substitution to olympiad finals.`,hue:265,
+    art:`<div class="huge">\\[\\int_{-\\frac{\\pi}{4}}^{\\frac{\\pi}{4}}\\frac{\\cos x+1-x^{2}}{(1+x\\sin x)\\sqrt{1-x^{2}}}\\,dx\\]</div><i>CMI Integration Bee 2025</i>`},
+  {dir:'maths/h3',go:'maths/h3',big:'H3 Mathematics',title:'H3 Mathematics · HSC Question Bank',text:`${n(h3.length)} Singapore H3 Mathematics problems: proof, number theory, inequalities and functions, for students who want more than Extension 2.`,hue:345,
+    art:`<h4>Question 1</h4><p>For $n=2^k$ with $k$ a positive integer, prove by mathematical induction that</p>\\[\\frac{x_1+x_2+\\cdots+x_n}{n}\\ge (x_1x_2\\cdots x_n)^{1/n},\\]<p>where $x_1,x_2,\\ldots,x_n$ are positive real numbers.</p><i>H3 · Inequalities</i>`},
+  {dir:'physics',go:'physics',big:'Physics',title:'Physics · HSC Question Bank',text:`${n(phys.length)} HSC Physics questions from HSC papers, trials and practice sets by module and dot point, with marks and worked solutions.`,hue:190,
+    art:by(phys,'1cd43c2c6937').split('<ol')[0]},
+  {dir:'physics/theory',go:'physics/theory',big:'Physics theory',title:'Physics theory · HSC Question Bank',text:'Modules 5 to 8 lesson by lesson, with 38 experiments to run in the browser: Newton’s cannon, motors, the photoelectric effect, the life of a star and more.',hue:168,sim:['cannon',{v:7.6},150]},
+  {dir:'english',go:'english',big:'English',title:'English · HSC Question Bank',text:`${n(eng.length)} HSC English Advanced questions from HSC papers and trials: short answers with their texts, and extended responses by module.`,hue:28,
+    art:`<h4>Question 3</h4><p>Explain how imagery is used in <i class="in">Life</i> to convey the emotions arising from human experiences.</p><div class="poem">Life, believe, is not a dream<br>So dark as sages say;<br>Oft a little morning rain<br>Foretells a pleasant day.<br>Sometimes there are clouds of gloom,<br>But these are transient all;</div><i>Charlotte Brontë</i>`},
+  {dir:'quant',go:'quant',big:'Quant',title:'Quant interview problems · HSC Question Bank',text:`${n(quant.length)} quant interview problems with worked solutions: brainteasers, probability, markets and coding, tagged with the firms that asked them.`,hue:150,
+    art:`<h4>Josephus problem</h4><p>People numbered 1 to 100 stand in a circle. Number 1 eliminates 2 and passes the sword to 3, who eliminates 4, and so on. Who is left?</p><pre>${code}</pre>`}];
+const esc=s=>s.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;'),pic=p=>'icons/share/'+(p.dir.replace(/\//g,'-')||'home')+'.png';
+
+const CARD=p=>`<!doctype html><html><head><meta charset="utf-8"><base href="/"><link rel="stylesheet" href="css/site.css"><link rel="stylesheet" href="css/maths.css"><link rel="stylesheet" href="js/vendor/katex-0.16.11/katex.min.css"><style>
+html,body{margin:0;width:1200px;height:630px;overflow:hidden;background:hsl(${p.hue} 62% 24%)!important}body::before,body::after{display:none!important}
+.l{position:absolute;left:64px;top:56px;bottom:56px;width:460px;color:#fff;display:flex;flex-direction:column}
+.b{display:flex;align-items:center;gap:14px;font:600 25px var(--sans)}.b svg{width:44px;height:44px}
+h1{margin:auto 0 0;font:700 ${p.big.length>14?62:p.big.length>10?66:80}px/1.04 var(--sans);letter-spacing:-.03em;color:#fff}
+.t{margin:20px 0 auto;font:400 26px/1.4 var(--sans);color:hsl(${p.hue} 60% 90%)}
+.s{position:absolute;left:590px;top:64px;width:680px;height:640px;box-sizing:border-box;padding:44px 118px 0 48px;border-radius:22px 0 0 0;background:#fff;color:#0f172a;font:400 28px/1.5 'STIX Two Text',STIXTwoText,Georgia,serif}
+.s h4{margin:0 0 14px;font:700 19px var(--sans);letter-spacing:.05em;text-transform:uppercase;color:hsl(${p.hue} 72% 32%)}.s p{margin:0 0 14px}.s>i{display:block;margin-top:22px;font:italic 400 20px var(--sans);color:#64748b}
+.s .katex-display{margin:.75em 0}.s .katex{font-size:1.08em}.huge{padding-top:96px}.huge .katex{font-size:1.38em}.s img{display:block;width:460px!important;max-width:100%;height:auto;margin:22px auto}
+.poem{margin:6px 0 0 22px;line-height:1.5}pre{margin:22px 0 0;padding:20px 24px;border-radius:12px;background:hsl(${p.hue} 40% 96%);font:20px/1.55 Consolas,Menlo,monospace}
+.simbox{padding:0;overflow:hidden}.simbox .sim{margin:0;border:0;box-shadow:none;border-radius:0;padding:24px 118px 0 28px;opacity:1!important;transform:none!important}.simbox .sim-ctl,.simbox .sim-read,.simbox .sim-hint,.simbox .sim-badge{display:none}.simbox figcaption b{font:700 26px var(--sans)}
+</style></head><body><div class="l"><div class="b"><svg viewBox="0 0 512 512"><rect width="512" height="512" rx="144" fill="#fff"/><rect x="136" y="140" width="240" height="56" rx="28" fill="hsl(${p.hue} 62% 30%)"/><rect x="136" y="228" width="176" height="56" rx="28" fill="hsl(${p.hue} 62% 30%)" opacity=".7"/><rect x="136" y="316" width="112" height="56" rx="28" fill="hsl(${p.hue} 62% 30%)" opacity=".42"/></svg>${p.dir?'HSC Question Bank':'timliniscool.github.io/hsc'}</div><h1>${p.big}</h1><p class="t">${p.card||p.text.split(/[:.](?= )|, from |, with | from /)[0]}</p></div>
+<div class="s${p.sim?' simbox':''}" id="s">${p.art||''}</div><script src="js/vendor/katex-0.16.11/katex.min.js"></script><script src="js/vendor/katex-0.16.11/auto-render.min.js"></script><script>if(document.getElementById('s').textContent)renderMathInElement(document.getElementById('s'),{delimiters:[{left:'\\\\[',right:'\\\\]',display:true},{left:'$',right:'$',display:false}]})</script></body></html>`;
+
+async function draw(){
+  const {chromium}=require(path.join(R,'../main-wt/node_modules/playwright')),MT={'.css':'text/css','.js':'text/javascript','.svg':'image/svg+xml','.json':'application/json','.woff2':'font/woff2','.jpg':'image/jpeg','.png':'image/png'};
+  const srv=http.createServer((q,s)=>{const u=decodeURIComponent(q.url.split('?')[0]),m=/^\/card\/(\d+)$/.exec(u);if(m){s.writeHead(200,{'content-type':'text/html'});return s.end(CARD(PAGES[+m[1]]))}
+    fs.readFile(path.join(R,u),(e,b)=>{if(e){s.writeHead(404);return s.end()}s.writeHead(200,{'content-type':MT[path.extname(u)]||'text/plain'});s.end(b)})});
+  await new Promise(r=>srv.listen(8820,'127.0.0.1',r));fs.mkdirSync(path.join(R,'icons/share'),{recursive:true});
+  const b=await chromium.launch({channel:'msedge'}),p=await b.newPage({viewport:{width:1200,height:630}});p.on('pageerror',e=>console.log('ERR',e.message));
+  for(let i=0;i<PAGES.length;i++){await p.goto('http://127.0.0.1:8820/card/'+i);const S=PAGES[i].sim;
+    if(S){await p.addScriptTag({url:'/js/theory-sims.js'});await p.evaluate(async([id,o,k])=>{const e=TheorySims.make(id,o);document.getElementById('s').appendChild(e);await new Promise(r=>setTimeout(r,300));TheorySims.list[id].h=440;for(let j=0;j<k;j++)e._sim.frame(.04)},S)}
+    await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(250);await p.screenshot({path:path.join(R,pic(PAGES[i]))})}
+  await b.close();srv.close();
+}
+function pages(){
+  for(const p of PAGES){
+    const f=path.join(R,pic(p)),img=SITE+pic(p)+'?v='+crypto.createHash('sha1').update(fs.readFileSync(f)).digest('hex').slice(0,8),url=SITE+(p.dir?p.dir+'/':'');
+    const meta=`<meta name="description" content="${esc(p.text)}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="HSC Question Bank">
+<meta property="og:title" content="${esc(p.title.replace(/ · HSC Question Bank$/,''))}">
+<meta property="og:description" content="${esc(p.text)}">
+<meta property="og:url" content="${url}">
+<meta property="og:image" content="${img}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="${esc(p.big)}, with an example from the page">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="${img}">`;
+    if(!p.dir){const I=path.join(R,'index.html');let t=fs.readFileSync(I,'utf8');const c=t.includes('\r\n');t=t.replace(/\r\n/g,'\n').replace(/<!-- share -->[\s\S]*?<!-- \/share -->/,()=>'<!-- share -->\n'+meta+'\n<!-- /share -->');fs.writeFileSync(I,c?t.replace(/\n/g,'\r\n'):t);continue}
+    const up='../'.repeat(p.dir.split('/').length);fs.mkdirSync(path.join(R,p.dir),{recursive:true});
+    fs.writeFileSync(path.join(R,p.dir,'index.html'),`<!doctype html>
+<html lang="en">
+<head>
+<!-- made by tools/share-cards.cjs: this page's own link preview, then straight on to the page itself -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${esc(p.title)}</title>
+${meta}
+<meta name="theme-color" content="#0ea5e9">
+<link rel="icon" href="${up}icons/icon.svg" type="image/svg+xml">
+<script>var q=/[?&]q=(\\w+)/.exec(location.search);location.replace('${up}#${p.go.split('/')[0]}'+(q?'/q-'+q[1]:'${p.go.includes('/')?'/'+p.go.split('/')[1]:''}'))</script>
+</head>
+<body><p><a href="${up}#${p.go}">${esc(p.title)}</a></p></body>
+</html>
+`)}
+  console.log(PAGES.length,'pages');
+}
+(async()=>{if(!process.argv.includes('--pages'))await draw();pages()})();

@@ -4,22 +4,28 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>HSC Question Bank</title>
-<meta name="description" content="Thousands of HSC Mathematics, Physics and English practice questions by course, topic and difficulty, with physics theory and experiments. Free.">
 <meta name="theme-color" content="#f4f9ff">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
+<!-- share -->
+<meta name="description" content="15,648 HSC Maths, Physics and English questions by topic and difficulty. Free, no sign-up.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="HSC Question Bank">
 <meta property="og:title" content="HSC Question Bank">
-<meta property="og:description" content="HSC Mathematics, Physics and English practice questions by course, topic and difficulty, and quant interview problems.">
+<meta property="og:description" content="15,648 HSC Maths, Physics and English questions by topic and difficulty. Free, no sign-up.">
 <meta property="og:url" content="https://timliniscool.github.io/hsc/">
-<meta property="og:image" content="https://timliniscool.github.io/hsc/icons/icon-512.png">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="https://timliniscool.github.io/hsc/icons/share/home.png?v=3c8cb891">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="HSC Question Bank, with an example from the page">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://timliniscool.github.io/hsc/icons/share/home.png?v=3c8cb891">
+<!-- /share -->
 <script>
 // the version stamp of every script, style and bank (set by tools/stamp.cjs): the service worker keeps a stamped file for good
-self.QBV='958ce94329';
+self.QBV='5eac862586';
 // the first subject's questions start downloading at once, beside the scripts
 (function(){var h=location.hash,s=/^#physics/.test(h)?['physics/bank-phys.json']:/^#english/.test(h)?['english/bank-eng.json']:/^#quant/.test(h)?['quant/bank-quant.json']:['maths/banks.json','maths/bank-adv.json','maths/bank-mx1.json','maths/bank-mx2.json'];
   s.forEach(function(u){var l=document.createElement('link');l.rel='preload';l.as='fetch';l.crossOrigin='anonymous';l.href=u+'?v='+QBV;document.head.appendChild(l)});
@@ -30,7 +36,7 @@ self.QBV='958ce94329';
   if(d)document.documentElement.classList.add('dark');
   if(matchMedia('(prefers-reduced-motion:reduce)').matches)document.documentElement.classList.add('reduce')})();
 </script>
-<link rel="stylesheet" href="css/site.css?v=958ce94329">
+<link rel="stylesheet" href="css/site.css?v=5eac862586">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -50,6 +56,8 @@ self.QBV='958ce94329';
 <symbol id="i-sigma" viewBox="0 0 24 24"><path d="M17 5.5H7l6 6.5-6 6.5h10"/></symbol>
 <symbol id="i-int" viewBox="0 0 24 24"><path d="M15.5 4.5c-1.5-1-3.5-.5-3.5 2v11c0 2.5-2 3-3.5 2"/></symbol>
 <symbol id="i-quant" viewBox="0 0 24 24"><path d="M4 4v16h16M7.5 15.5l3.5-4.5 3 2.5 5-7M15.5 6.5H19V10"/></symbol>
+<symbol id="i-share" viewBox="0 0 24 24"><path d="M12 14.5V4M8 7.5 12 3.5l4 4M7 11H5.5v9h13v-9H17"/></symbol>
+<symbol id="i-guide" viewBox="0 0 24 24"><path d="M12 6.5C10 4.8 7.2 4.5 4 4.8v13.4c3.2-.3 6 0 8 1.7 2-1.7 4.8-2 8-1.7V4.8c-3.2-.3-6 0-8 1.7zM12 6.5v13.4"/></symbol>
 <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 4 2.4 5 5.4.6-4 3.7 1.1 5.3L12 16l-4.9 2.6 1.1-5.3-4-3.7 5.4-.6z"/></symbol>
 <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 7h11M9 12h11M9 17h11M4.5 7h.01M4.5 12h.01M4.5 17h.01"/></symbol>
 </svg>
@@ -83,6 +91,7 @@ self.QBV='958ce94329';
     <div class="crumb" id="crumb"></div>
     <div class="top-r">
       <button class="ib" id="cmdTop" type="button" aria-label="Jump to (Ctrl K)"><svg><use href="#i-search"/></svg></button>
+      <button class="ib" id="share" type="button" aria-label="Share this page" title="Share this page"><svg><use href="#i-share"/></svg></button>
       <button class="ib" id="theme" type="button" aria-label="Switch theme"><svg class="t-sun"><use href="#i-sun"/></svg><svg class="t-moon"><use href="#i-moon"/></svg></button>
     </div>
   </header>
@@ -107,7 +116,7 @@ self.QBV='958ce94329';
     </section>
   </main>
   <footer class="foot">
-    <span>HSC Question Bank</span><span>Ticks, flags and working are kept on this device.</span><button type="button" id="bkSave">Back up</button><button type="button" id="bkLoad">Restore</button><input type="file" id="bkFile" accept="application/json,.json" hidden><a href="https://timliniscool.github.io/recallhsc/">RecallHSC</a>
+    <span>HSC Question Bank</span><span>Ticks, flags and working are kept on this device.</span><button type="button" id="bkSave">Back up</button><button type="button" id="bkLoad">Restore</button><input type="file" id="bkFile" accept="application/json,.json" hidden><button type="button" id="stats"></button><a href="https://timliniscool.github.io/recallhsc/">RecallHSC</a>
   </footer>
 </div>
 
@@ -119,7 +128,8 @@ self.QBV='958ce94329';
 </div>
 <div id="toast" class="toast glass" role="status"></div><div id="sr" class="sr" aria-live="polite"></div><div id="srAlert" class="sr" aria-live="assertive"></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="lgm" viewBox="0 0 512 512"><rect width="512" height="512" rx="144" fill="url(#lg)"/><rect x="136" y="140" width="240" height="56" rx="28" fill="#fff"/><rect x="136" y="228" width="176" height="56" rx="28" fill="#fff" opacity=".7"/><rect x="136" y="316" width="112" height="56" rx="28" fill="#fff" opacity=".42"/></symbol></svg>
-<script src="js/lazy.js?v=958ce94329"></script>
-<script src="js/site.js?v=958ce94329"></script>
+<script src="js/lazy.js?v=5eac862586"></script>
+<script src="js/analytics.js?v=5eac862586"></script>
+<script src="js/site.js?v=5eac862586"></script>
 </body>
 </html>
