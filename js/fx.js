@@ -5,7 +5,8 @@
 (function(){
 'use strict';
 const body=document.body,root=document.documentElement,$=id=>document.getElementById(id);
-if(!body.classList.contains('fx-pc')||body.classList.contains('reduce'))return;
+const gfx=root.dataset.gfx; // Settings > Display > Graphics: low has none of this; medium leaves out the glass that bends, the pull, the light and the rings
+if(!body.classList.contains('fx-pc')||body.classList.contains('reduce')||gfx==='low')return;
 body.classList.add('fx-full');
 const EASE='cubic-bezier(.2,.8,.2,1)',anim=(el,k,o)=>{try{return el.animate(k,Object.assign({easing:EASE,fill:'backwards'},o))}catch(_){return null}};
 /* a damped spring from a to b, sampled for a linear-eased keyframe animation */
@@ -19,7 +20,7 @@ document.addEventListener('pointerdown',e=>{if(e.button>0)return;const b=e.targe
 
 /* ---------- liquid glass ---------- */
 // where backdrop-filter can take an SVG filter (Chromium), Jump to bends what is behind it a little
-try{if(/Chrome\//.test(navigator.userAgent)&&CSS.supports('backdrop-filter','url(#lg-refract) blur(2px)')){
+try{if(gfx==='high'&&/Chrome\//.test(navigator.userAgent)&&CSS.supports('backdrop-filter','url(#lg-refract) blur(2px)')){
   const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('aria-hidden','true');s.style.cssText='position:absolute;width:0;height:0';
   s.innerHTML='<filter id="lg-refract" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.006 0.011" numOctaves="2" seed="11" result="n"/><feGaussianBlur in="n" stdDeviation="3" result="nb"/><feDisplacementMap in="SourceGraphic" in2="nb" scale="34" xChannelSelector="R" yChannelSelector="G" result="d"/><feGaussianBlur in="d" stdDeviation="0.6"/></filter>';
   body.appendChild(s);body.classList.add('lg-refract')}}catch(_){}
@@ -80,13 +81,14 @@ self.themeFrom=(e,go)=>{if(!document.startViewTransition){go();return}const x=e&
   document.startViewTransition(go).ready.then(()=>root.animate({clipPath:[`circle(0px at ${x}px ${y}px)`,`circle(${r}px at ${x}px ${y}px)`]},{duration:700,easing:'cubic-bezier(.65,0,.35,1)',pseudoElement:'::view-transition-new(root)'})).catch(()=>{})};
 
 /* ---------- a small pull and a soft light under the pointer; a ring from a click ---------- */
-const MAG='.btn.primary,.ib',SPOT='.btn,.nav,.mx-ddb,.mx-chip',RING='.btn,.nav,.ib,.mx-chip,.mx-ddb,.mx-tab';let mag=null,spot=null;
+if(gfx==='high'){const MAG='.btn.primary,.ib',SPOT='.btn,.nav,.mx-ddb,.mx-chip',RING='.btn,.nav,.ib,.mx-chip,.mx-ddb,.mx-tab';let mag=null,spot=null;
 const magOff=el=>{if(!el)return;const t=el._m||[0,0];anim(el,spring(1,0,{ms:520}).map(k=>({translate:(t[0]*k).toFixed(2)+'px '+(t[1]*k).toFixed(2)+'px'})),{duration:520,easing:'linear'});el.style.translate=''};
 addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||!e.target.closest)return;const m=e.target.closest(MAG);if(m!==mag){magOff(mag);mag=m}
   if(m&&!m.disabled){const r=m.getBoundingClientRect(),q=v=>Math.max(-6,Math.min(6,v*.2)),x=q(e.clientX-r.left-r.width/2),y=q(e.clientY-r.top-r.height/2);m._m=[x,y];m.style.translate=x.toFixed(2)+'px '+y.toFixed(2)+'px'}
   const s=e.target.closest(SPOT);if(s!==spot){if(spot)spot.classList.remove('fx-spot');spot=s}if(s&&!s.disabled){const r=s.getBoundingClientRect();s.style.setProperty('--mx',(e.clientX-r.left).toFixed(0)+'px');s.style.setProperty('--my',(e.clientY-r.top).toFixed(0)+'px');s.classList.add('fx-spot')}},{passive:true});
 addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button||!e.target.closest)return;const t=e.target.closest(RING);if(!t||t.disabled)return;const r=t.getBoundingClientRect(),d=document.createElement('i'),z=Math.max(r.width,r.height)*1.1;d.className='fx-ring';d.setAttribute('aria-hidden','true');d.style.cssText=`left:${e.clientX}px;top:${e.clientY}px;width:${z}px;height:${z}px`;body.appendChild(d);
   anim(d,[{transform:'translate(-50%,-50%) scale(.1)',opacity:.55},{transform:'translate(-50%,-50%) scale(1)',opacity:0}],{duration:560,easing:'cubic-bezier(.2,.7,.3,1)',fill:'forwards'});setTimeout(()=>d.remove(),600)},{capture:true,passive:true});
+}
 
 /* ---------- a message drops in like a bead ---------- */
 const ts=$('toast');let up=false;new MutationObserver(()=>{const on=ts.classList.contains('show');if(on&&!up)anim(ts,spring(0,1,{zeta:.5,ms:620}).map((k,i,a)=>({scale:(.55+.45*k).toFixed(4)+' '+(.35+.65*k).toFixed(4),opacity:Math.min(1,i/(a.length*.25))})),{duration:620,easing:'linear'});up=on}).observe(ts,{attributes:true,attributeFilter:['class']});

@@ -14,11 +14,16 @@ m.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();e.prev
 m.addEventListener('pointerdown',e=>{if(e.target===m)close()});$('setX').onclick=close;$('openSet').onclick=()=>{if($('side').classList.contains('open'))$('closeSide').click();open('look')};$('footSet').onclick=()=>open('sync');
 
 /* ---------- the choices ---------- */
-const seg=(id,read,write)=>{const s=$(id),b=[...s.children],show=()=>b.forEach(x=>{const on=x.dataset.v===read();x.setAttribute('aria-checked',on);x.tabIndex=on?0:-1});s._show=show;
+const seg=(id,read,write)=>{const s=$(id),b=[...s.children],show=()=>b.forEach(x=>{const on=x.dataset.v===read();x.setAttribute('aria-checked',on);x.tabIndex=on?0:-1;if(on&&$('d-'+id))$('d-'+id).textContent=x.dataset.d});s._show=show;
   s.onclick=e=>{const x=e.target.closest('button');if(x&&x.dataset.v!==read()){write(x.dataset.v,e);show()}};s.onkeydown=e=>{if(!/^Arrow/.test(e.key))return;e.preventDefault();const k=(b.indexOf(document.activeElement)+(/Right|Down/.test(e.key)?1:-1)+b.length)%b.length;b[k].focus();b[k].click()}};
 seg('sTheme',()=>get('hscqb.theme')||'auto',(v,e)=>{const dark=v==='auto'?matchMedia('(prefers-color-scheme:dark)').matches:v==='dark';put('hscqb.theme',v==='auto'?null:v);if(dark!==doc.classList.contains('dark')){const go=()=>self.setTheme(dark);self.themeFrom?themeFrom(e,go):go()}});
-seg('sSize',()=>get('hscqb.size')||'m',v=>{put('hscqb.size',v==='m'?null:v);v==='m'?delete doc.dataset.size:doc.dataset.size=v;dispatchEvent(new Event('prefs'))});
-seg('sMotion',()=>get('hscqb.motion')==='off'?'off':'on',v=>{put('hscqb.motion',v==='off'?'off':null);sessionStorage.setItem('hscqb.reopen','look');location.reload()});
+// these two are read as the page opens, so it opens again, back on this window
+const again=(k,v)=>{put(k,v==='auto'?null:v);try{sessionStorage.setItem('hscqb.reopen','look')}catch(_){}location.reload()};
+seg('sGfx',()=>get('hscqb.gfx')||'auto',v=>again('hscqb.gfx',v));
+seg('sReduce',()=>get('hscqb.reduce')||(get('hscqb.motion')==='off'?'on':'auto'),v=>{put('hscqb.motion',null);again('hscqb.reduce',v)});
+const fs=()=>parseFloat(doc.style.getPropertyValue('--qs'))||1,showFs=()=>{const v=fs();$('sFs').value=v;$('oFs').textContent=Math.round(v*100)+'%';$('sFs').setAttribute('aria-valuetext',$('oFs').textContent);$('sFs').style.setProperty('--p',(v-.8)/.7*100+'%')};
+$('sFs').oninput=e=>{const v=+e.target.value;if(v===1){doc.style.removeProperty('--qs');delete doc.dataset.size}else{doc.dataset.size='';doc.style.setProperty('--qs',v)}showFs()};
+$('sFs').onchange=()=>{const v=fs();put('hscqb.size',v===1?null:String(v));dispatchEvent(new Event('prefs'))};
 const SRC=['','.phys2','.eng','.quant'].map(k=>'essayRecall2.mathsSrc'+k);
 $('sSrc').onchange=e=>{SRC.forEach(k=>put(k,e.target.checked?'1':'0'));dispatchEvent(new Event('prefs'))};
 $('sHc').onchange=e=>{put('hscqb.contrast',e.target.checked?'1':'0');doc.classList.toggle('hc',e.target.checked)};
@@ -27,11 +32,12 @@ $('sKeys').onchange=e=>{put('hscqb.nokeys',e.target.checked?null:'1');paint()};
 let ask=null;const mine=matchMedia('(display-mode:standalone)').matches||navigator.standalone,ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1;
 function inst(){$('sInstall').hidden=!ask;$('insNote').textContent=mine?'You’re using the app.':ask?'Opens in its own window, from your home screen or taskbar':ios?'In Safari, tap Share, then Add to Home Screen':'Use “Install” or “Add to Home screen” in your browser’s menu'}
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;inst()});addEventListener('appinstalled',()=>{ask=null;inst();toast('Installed')});$('sInstall').onclick=()=>{if(ask){ask.prompt();ask.userChoice.finally(()=>{ask=null;inst()})}};inst();
+$('sUpd').onclick=async e=>{const b=e.currentTarget;b.disabled=true;try{const t=await(await fetch('index.html',{cache:'no-store'})).text(),v=(/QBV='([^']+)'/.exec(t)||[])[1];if(!v)throw 0;if(v===self.QBV)$('verLine').textContent='You have the newest version ('+v.slice(0,6)+')';else{close();self.offerUpdate()}}catch(_){$('verLine').textContent='Couldn’t check. Try again when you’re connected'}b.disabled=false};
 $('sPriv').onclick=()=>{tab('sync',true);const d=box.querySelector('details');if(d)d.open=true};
 $('sCog').onchange=e=>{put('hscqb.nocog.phys2',e.target.checked?'1':'0');dispatchEvent(new Event('prefs'))};
 const sure=(b,ask,fn)=>{b.onclick=()=>{if(!b._sure){b._sure=b.textContent;b.textContent=ask;setTimeout(()=>{if(b._sure){b.textContent=b._sure;b._sure=null}},4000);return}b.textContent=b._sure;b._sure=null;fn()}};
 sure($('sClear'),'Tap again to clear',()=>{const t=Date.now();let n=0;for(const id in SET.mq)if(SET.mq[id][0]){SET.mq[id]=[0,t];n++}saveSettings();dispatchEvent(new Event('route'));toast(n?n+' cleared':'Nothing was ticked or flagged')});
-function paint(){['sTheme','sSize','sMotion'].forEach(k=>$(k)._show());$('sSrc').checked=SRC.some(k=>get(k)!=='0');$('sCog').checked=get('hscqb.nocog.phys2')==='1';$('sHc').checked=doc.classList.contains('hc');$('sKeys').checked=get('hscqb.nokeys')!=='1';$('keyList').classList.toggle('off',!$('sKeys').checked);document.body.classList.toggle('nokeys',!$('sKeys').checked)}
+function paint(){['sTheme','sGfx','sReduce'].forEach(k=>$(k)._show());showFs();$('offNote').textContent=navigator.serviceWorker&&navigator.serviceWorker.controller?'Ready. Subjects you’ve opened work without a connection, except some pictures and recordings':'Ready once the site has been opened a second time';$('verLine').textContent='Version '+String(self.QBV||'').slice(0,6);$('sSrc').checked=SRC.some(k=>get(k)!=='0');$('sCog').checked=get('hscqb.nocog.phys2')==='1';$('sHc').checked=doc.classList.contains('hc');$('sKeys').checked=get('hscqb.nokeys')!=='1';$('keyList').classList.toggle('off',!$('sKeys').checked);document.body.classList.toggle('nokeys',!$('sKeys').checked)}
 
 /* ---------- account and sync ---------- */
 const box=$('syncBox'),Y=self.QBSync,PEND='hscqb.pending';box.className='sy';let busy='',msg='',asked=false;
