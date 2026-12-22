@@ -12,7 +12,7 @@ const EASE='cubic-bezier(.2,.8,.2,1)',anim=(el,k,o)=>{try{return el.animate(k,Ob
 function spring(a,b,{zeta=.36,w=24,ms=560,n=28}={}){const wd=w*Math.sqrt(1-zeta*zeta),out=[];for(let i=0;i<=n;i++){const t=i/n*ms/1000,e=Math.exp(-zeta*w*t);out.push(b+(a-b)*e*(Math.cos(wd*t)+zeta*w/wd*Math.sin(wd*t)))}out[n]=b;return out}
 
 /* ---------- presses spring back ---------- */
-const PRESS='.btn,.ib,.nav,.side-search,.mx-chip,.mx-tab,.mx-ddb,.mx-pm,.mx-ic,.mx-try,.mx-printb,.ptab,.seg>button,.sim-btn,.mx-th-jump button',held=new WeakMap();
+const PRESS='.btn,.ib,.nav,.side-search,.mx-chip,.mx-tab,.mx-ddb,.mx-pm,.mx-ic,.mx-try,.mx-printb,.ptab,.seg>button,.stab,.sim-btn,.mx-th-jump button',held=new WeakMap();
 function press(b){if(held.has(b))return;if(b._sp){b._sp.cancel();b._sp=null}const a=b.animate({scale:['1','0.94']},{duration:90,easing:'cubic-bezier(.3,.7,.4,1)',fill:'forwards'});held.set(b,{a,t:performance.now()})}
 function release(b){const st=held.get(b);if(!st)return;held.delete(b);const k=Math.min(1,(performance.now()-st.t)/90);st.a.cancel();const a=b.animate(spring(1-.06*k,1).map(v=>({scale:v.toFixed(4)})),{duration:560,easing:'linear'});b._sp=a}
 document.addEventListener('pointerdown',e=>{if(e.button>0)return;const b=e.target.closest&&e.target.closest(PRESS);if(!b||b.disabled)return;press(b);const up=()=>{removeEventListener('pointerup',up,true);removeEventListener('pointercancel',up,true);release(b)};addEventListener('pointerup',up,true);addEventListener('pointercancel',up,true)},{capture:true,passive:true});
@@ -63,6 +63,11 @@ function ghost(m,far){const g=m.cloneNode(true);g.querySelectorAll('[id]').forEa
 new MutationObserver(()=>{const now=cm.hidden;if(now===was)return;was=now;
   if(now){const j=performance.now()-jumpT<300;ghost(cm,j);if(j){warp(1);const v=$('main');setTimeout(()=>anim(v,[{transform:'scale(.92)',opacity:.2,filter:'blur(6px)'},{transform:'none',opacity:1,filter:'none'}],{duration:520,delay:100,easing:'cubic-bezier(.16,1,.3,1)'}),20)}return}
   warp(-1);anim(cm.querySelector('.sheet'),[{opacity:0,transform:'translateY(-12px) scale(.98)'},{opacity:1,transform:'none'}],{duration:420})}).observe(cm,{attributes:true,attributeFilter:['hidden']});
+
+/* ---------- Settings zooms up from just below, and back ---------- */
+{const m=$('setm');let h=m.hidden;new MutationObserver(()=>{if(m.hidden===h)return;h=m.hidden;if(h){const g=m.cloneNode(true);g.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));g.removeAttribute('id');g.hidden=false;g.classList.add('fx-ghost');g.inert=true;g.setAttribute('aria-hidden','true');body.appendChild(g);
+  anim(g.firstElementChild,[{opacity:1,transform:'none'},{opacity:0,transform:'translateY(10px) scale(.95)'}],{duration:240,easing:'cubic-bezier(.4,0,1,1)',fill:'forwards'});anim(g,[{opacity:1},{opacity:0}],{duration:240,fill:'forwards'});setTimeout(()=>g.remove(),260)}
+  else{anim(m,[{opacity:0},{opacity:1}],{duration:200});anim(m.firstElementChild,[{opacity:0,transform:'translateY(18px) scale(.94)'},{opacity:1,transform:'none'}],{duration:420})}}).observe(m,{attributes:true,attributeFilter:['hidden']})}
 
 /* ---------- pages slide in: from the right going down the sidebar, from the left going back up ---------- */
 let page=Route.hash(),ord=()=>[...document.querySelectorAll('.side-scroll .nav')].map(a=>a.getAttribute('href').replace(/^\.\//,''));

@@ -459,6 +459,9 @@ const APP={_inked:id=>{const b=root&&root.querySelector('.mx-q[data-id="'+id+'"]
       document.addEventListener('keydown',onKey);
       document.addEventListener('pointerdown',e=>{if(tip&&!e.target.closest('.mx-infow'))setTip(false)},true);
       addEventListener('route',()=>{if(SET.view===V&&Q){open=null;fromHash();render()}});
+      // ticks that came from another device; a choice made in Settings
+      addEventListener('marks',()=>{if(SET.view===V&&Q&&!open){if(tab==='pick')refreshTabs();else render()}});
+      addEventListener('prefs',()=>{try{showSrc=localStorage.getItem(SRC)!=='0';hideCog=localStorage.getItem('hscqb.nocog'+KEY)==='1'}catch(_){}if(SET.view===V&&Q&&!open)render()});
       // a click outside the open dropdown closes it
       // (only the popover goes, nothing is redrawn, so the tap still lands where it was aimed)
       document.addEventListener('pointerdown',e=>{if(!open||!root||e.target.closest('.mx-dd'))return;const b=$('mxB'+open);open=null;query='';

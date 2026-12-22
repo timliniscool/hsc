@@ -1,4 +1,4 @@
-/* Copied from RecallHSC by tools/music-copy.cjs: change it there, then run the tool. */
+/* From RecallHSC’s Music add-on, which moved here: this is the original now. */
 /* RecallHSC Music · "Train the reader on my writing": collects labelled samples of one student's handwriting so the
    symbol classifier (js/music/symnet.js) can be fine-tuned to it offline (scripts/adapt.py in the training repo).
 

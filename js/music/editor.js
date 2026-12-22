@@ -1,4 +1,4 @@
-/* Copied from RecallHSC by tools/music-copy.cjs: change it there, then run the tool. */
+/* From RecallHSC’s Music add-on, which moved here: this is the original now. */
 /* RecallHSC Music · note-entry editor, modelled on MuseScore's note input (Apple Pencil, finger, mouse, keyboard).
    createEditor(host, {fig, mode:'edit'|'answer', onChange(fig), sp})
      edit    making or changing a figure: staves, clefs, key, time and bars can be set

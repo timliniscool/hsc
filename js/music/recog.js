@@ -1,4 +1,4 @@
-/* Copied from RecallHSC by tools/music-copy.cjs: change it there, then run the tool. */
+/* From RecallHSC’s Music add-on, which moved here: this is the original now. */
 /* RecallHSC Music · guided recognition of handwritten notation.
    The expected figure is known, so this verifies rather than reads freely. Everything is spatial and order-independent
    (students write all the noteheads first, then go back for stems, beams, dots and accidentals, then dynamics), and

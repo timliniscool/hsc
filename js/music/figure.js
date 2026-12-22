@@ -1,4 +1,4 @@
-/* Copied from RecallHSC by tools/music-copy.cjs: change it there, then run the tool. */
+/* From RecallHSC’s Music add-on, which moved here: this is the original now. */
 /* RecallHSC Music · figure model: data format, music theory helpers, validation.
    Pure functions shared by the page and the Node tests (global RecallMusic, or module.exports).
 

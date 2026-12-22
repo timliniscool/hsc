@@ -1,4 +1,4 @@
-/* Copied from RecallHSC by tools/music-copy.cjs: change it there, then run the tool. */
+/* From RecallHSC’s Music add-on, which moved here: this is the original now. */
 /* RecallHSC Music · MusicXML import (uncompressed .musicxml / .xml, score-partwise).
    readScore(xmlText) -> {parts:[{id,name,staves,measures}], measures, title, _doc}
    toFigure(score, {parts:[partId,…], from, to})  (bars counted 1, 2, 3… in order, inclusive) -> figure

@@ -1,4 +1,4 @@
-/* Copied from RecallHSC by tools/music-copy.cjs: change it there, then run the tool. */
+/* From RecallHSC’s Music add-on, which moved here: this is the original now. */
 /* RecallHSC Music · Aural: the sound. A sampled grand piano (Salamander Grand Piano by Alexander Holm, CC BY 3.0;
    audio/piano/, 17 notes C2–C6 sampled every minor third, ~490 KB) played through the smplr sampler (MIT,
    js/vendor/smplr/), which pitch-shifts each sample by up to 1.5 semitones for the notes in between. A soft room

@@ -1,0 +1,56 @@
+/* HSC Question Bank · the Settings window: display, practice, the student's data, and the account (js/sync/sync.js). Most choices are
+   plain storage keys the rest of the site already reads; a "prefs" event tells the page to draw again. */
+(function(){
+'use strict';
+const $=id=>document.getElementById(id),m=$('setm'),doc=document.documentElement,get=k=>{try{return localStorage.getItem(k)}catch(_){return null}},put=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(_){}};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),tabs=[...m.querySelectorAll('.stab')];let back=null,cur='sync';
+function tab(t,focus){cur=t;tabs.forEach(b=>{const on=b.dataset.t===t;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1;$('sp-'+b.dataset.t).hidden=!on;if(on){$('setPane').textContent=b.textContent;if(focus)b.focus()}});if(t==='sync')account()}
+function open(t){back=document.activeElement;paint();m.hidden=false;document.body.classList.add('locked');tab(t||cur);tabs.find(b=>b.dataset.t===cur).focus()}
+function close(){if(m.hidden)return;m.hidden=true;document.body.classList.remove('locked');if(back&&back.isConnected)back.focus()}
+tabs.forEach(b=>b.onclick=()=>tab(b.dataset.t));
+m.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();e.preventDefault();close();return}
+  if(e.target.classList.contains('stab')&&/^Arrow/.test(e.key)){e.preventDefault();const k=tabs.indexOf(e.target)+(/Down|Right/.test(e.key)?1:-1);tab(tabs[(k+tabs.length)%tabs.length].dataset.t,true);return}
+  if(e.key==='Tab'){const f=[...m.querySelectorAll('button,input,a,summary')].filter(x=>x.offsetParent&&!x.disabled&&x.tabIndex>=0),a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}});
+m.addEventListener('pointerdown',e=>{if(e.target===m)close()});$('setX').onclick=close;$('openSet').onclick=()=>{if($('side').classList.contains('open'))$('closeSide').click();open('look')};$('footSet').onclick=()=>open('sync');
+
+/* ---------- the choices ---------- */
+const seg=(id,read,write)=>{const s=$(id),b=[...s.children],show=()=>b.forEach(x=>{const on=x.dataset.v===read();x.setAttribute('aria-checked',on);x.tabIndex=on?0:-1});s._show=show;
+  s.onclick=e=>{const x=e.target.closest('button');if(x&&x.dataset.v!==read()){write(x.dataset.v,e);show()}};s.onkeydown=e=>{if(!/^Arrow/.test(e.key))return;e.preventDefault();const k=(b.indexOf(document.activeElement)+(/Right|Down/.test(e.key)?1:-1)+b.length)%b.length;b[k].focus();b[k].click()}};
+seg('sTheme',()=>get('hscqb.theme')||'auto',(v,e)=>{const dark=v==='auto'?matchMedia('(prefers-color-scheme:dark)').matches:v==='dark';put('hscqb.theme',v==='auto'?null:v);if(dark!==doc.classList.contains('dark')){const go=()=>self.setTheme(dark);self.themeFrom?themeFrom(e,go):go()}});
+seg('sSize',()=>get('hscqb.size')||'m',v=>{put('hscqb.size',v==='m'?null:v);v==='m'?delete doc.dataset.size:doc.dataset.size=v;dispatchEvent(new Event('prefs'))});
+seg('sMotion',()=>get('hscqb.motion')==='off'?'off':'on',v=>{put('hscqb.motion',v==='off'?'off':null);sessionStorage.setItem('hscqb.reopen','look');location.reload()});
+const SRC=['','.phys2','.eng','.quant'].map(k=>'essayRecall2.mathsSrc'+k);
+$('sSrc').onchange=e=>{SRC.forEach(k=>put(k,e.target.checked?'1':'0'));dispatchEvent(new Event('prefs'))};
+$('sCog').onchange=e=>{put('hscqb.nocog.phys2',e.target.checked?'1':'0');dispatchEvent(new Event('prefs'))};
+const sure=(b,ask,fn)=>{b.onclick=()=>{if(!b._sure){b._sure=b.textContent;b.textContent=ask;setTimeout(()=>{if(b._sure){b.textContent=b._sure;b._sure=null}},4000);return}b.textContent=b._sure;b._sure=null;fn()}};
+sure($('sClear'),'Tap again to clear',()=>{const t=Date.now();let n=0;for(const id in SET.mq)if(SET.mq[id][0]){SET.mq[id]=[0,t];n++}saveSettings();dispatchEvent(new Event('route'));toast(n?n+' cleared':'Nothing was ticked or flagged')});
+function paint(){['sTheme','sSize','sMotion'].forEach(k=>$(k)._show());$('sSrc').checked=SRC.some(k=>get(k)!=='0');$('sCog').checked=get('hscqb.nocog.phys2')==='1'}
+
+/* ---------- account and sync ---------- */
+const box=$('syncBox'),Y=self.QBSync,PEND='hscqb.pending';box.className='sy';let busy='',msg='',asked=false;
+const pend=()=>{try{const p=JSON.parse(sessionStorage.getItem(PEND));return p&&Date.now()-p.at<36e5?p:null}catch(_){return null}};
+const WHAT='<details><summary>What is stored, and how to remove it</summary><ul><li>Sync is optional. Without it, everything stays in this browser.</li><li>With it on, your ticks and flags, typed answers, filled blanks, highlights, finished lessons and aural scores are stored in the RecallHSC database (Supabase), in rows only your account can read.</li><li>Handwriting, recordings of your singing and display settings are never uploaded.</li><li>“Delete from the account” removes this site’s copy at any time. Your essays in RecallHSC are kept separately and are not touched. To delete the whole account, use Settings in RecallHSC.</li></ul></details>';
+const act=async(f,ok)=>{if(busy)return;busy='1';msg='';account();try{await f();if(ok)toast(ok)}catch(e){msg=navigator.onLine?(e&&e.message||'Something went wrong. Try again.'):'You’re offline. Try again when you’re connected.'}busy='';account()};
+function account(){
+  const f=$('footNote'),s=Y.view;f.textContent=s.on?'Your work syncs with your account.':'Your work is kept on this device.';
+  if(m.hidden||cur!=='sync')return;const had=document.activeElement&&box.contains(document.activeElement)?document.activeElement.id:'',val=($('syIn')||{}).value,note=msg?`<p class="bad" role="alert">${esc(msg)}</p>`:'',dis=busy?' disabled':'',B=(id,l,c)=>`<button type="button" class="btn small${c||''}" id="${id}"${dis}>${l}</button>`;
+  if(!s.user&&Y.known()&&!asked){asked=true;box.innerHTML='<p>Checking your account…</p>';Y.open().catch(()=>{}).then(account);return}
+  if(!s.user){const p=pend();
+    box.innerHTML=(s.on?'<p>You’re signed out, so syncing has stopped. Your work here is safe. Sign in to carry on.</p>':'<p>Keep your ticks, flags, answers and aural scores the same on every device. It’s the same account as RecallHSC: sign in on one and you’re signed in on both.</p>')+
+      (p?`<p>We emailed a code to <b>${esc(p.email)}</b>. It can take a minute, so check spam too.</p><form class="sy-row" id="syF"><input id="syIn" class="code" aria-label="Sign-in code" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="123456" required><button class="btn small primary"${dis}>Sign in</button></form><div class="sy-row">${B('syAgain','Send a new code')}${B('syOther','Use another email')}</div>`
+        :`<form class="sy-row" id="syF"><input id="syIn" type="email" aria-label="Email address" autocomplete="email" maxlength="254" placeholder="you@example.com" required><button class="btn small primary"${dis}>Email me a code</button></form><p class="q">No password. We only email you the code.</p>`)+note+WHAT;
+    const i=$('syIn');if(val&&had==='syIn')i.value=val;if(had==='syIn')i.focus();
+    $('syF').onsubmit=e=>{e.preventDefault();const x=i.value.trim();if(p){const c=x.replace(/\D/g,'');if(c.length<6){msg='Enter the code from the email. It has at least 6 digits.';account();return}act(async()=>{await Y.verify(p.email,c);sessionStorage.removeItem(PEND)},'Signed in')}else act(async()=>{await Y.code(x);sessionStorage.setItem(PEND,JSON.stringify({email:x,at:Date.now()}))},'Code sent')};
+    if(p){$('syAgain').onclick=()=>act(()=>Y.code(p.email),'New code sent');$('syOther').onclick=()=>{sessionStorage.removeItem(PEND);msg='';account()}}return}
+  const who=`<p>Signed in as <b>${esc(s.user.email||'your account')}</b>.</p>`;
+  if(!s.on||s.other){box.innerHTML=who+(s.other?'<p>This device last synced with a <b>different account</b>. Turning sync on adds the work on this device to this account.</p>':'<p>Turning on sync adds the work on this device to your account, and brings here anything you’ve done on your other devices. Nothing is lost on either side.</p>')+`<div class="sy-row">${B('syOn','Turn on sync',' primary')}${B('syOut','Sign out')}</div>`+note+WHAT;
+    $('syOn').onclick=()=>act(()=>Y.on())}
+  else{const t={syncing:'Syncing…',ok:'Up to date'+(s.last?', last synced at '+new Date(s.last).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):'')+'.',offline:'You’re offline. Changes are saved here and will sync later.',missing:'Sync isn’t switched on for this site yet. Your work is safe on this device.',error:'Couldn’t sync just now. Your work is safe here, and it will try again.'}[s.state]||'Ready.';
+    box.innerHTML=who+`<p${s.state==='error'||s.state==='missing'?' class="bad"':''} role="status">${t}</p><div class="sy-row">${B('syNow','Sync now')}${B('syOff','Turn off sync')}${B('syOut','Sign out')}</div><div class="sy-row">${B('syDel','Delete from the account',' danger')}</div>`+note+WHAT;
+    $('syNow').onclick=()=>act(()=>Y.run());$('syOff').onclick=()=>{Y.off();account()};sure($('syDel'),'Tap again to delete',()=>act(()=>Y.wipe(),'Deleted from the account. Your work is still on this device'))}
+  sure($('syOut'),'Sign out of RecallHSC too?',()=>act(()=>Y.out(),'Signed out'));if(had&&$(had))$(had).focus();
+}
+Y.watch(()=>{if(!busy)account()});account();
+self.Settings={open,close};
+try{const r=sessionStorage.getItem('hscqb.reopen');if(r){sessionStorage.removeItem('hscqb.reopen');open(r)}}catch(_){}
+})();

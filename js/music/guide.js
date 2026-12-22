@@ -1,4 +1,4 @@
-/* Copied from RecallHSC by tools/music-copy.cjs: change it there, then run the tool. */
+/* From RecallHSC’s Music add-on, which moved here: this is the original now. */
 /* RecallHSC Music add-on · the Music HSC guide: its own view ('mguide', #viewMguide), next to the English Rubric guide.
    The documents are the student's notes and guides, converted from Markdown by tools/music-guide.cjs into
    js/music/guide-docs.json (verbatim text, conversion artefacts cleaned).

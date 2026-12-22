@@ -1,4 +1,4 @@
-/* Copied from RecallHSC by tools/music-copy.cjs: change it there, then run the tool. */
+/* From RecallHSC’s Music add-on, which moved here: this is the original now. */
 /* RecallHSC Music · Aural: the answer sheet for melodic dictation (global RecallAural.sheet, or module.exports).
    One fixed sheet, as on an exam paper: exactly the excerpt's bars, numbered (an upbeat bar is marked "upbeat"), the
    clef, key and time the teacher's sheet prints, and the given material printed in its bar: given notes with their

@@ -1,4 +1,4 @@
-/* Copied from RecallHSC by tools/music-copy.cjs: change it there, then run the tool. */
+/* From RecallHSC’s Music add-on, which moved here: this is the original now. */
 /* RecallHSC Music · the piece map at the top of each score analysis: the whole work on one strip.
    Sections (A, B, A′…) as bands, every note as a short line (time across, pitch up, one colour per instrument), and a
    pin for each example on the page. Play plays the whole piece on the ensemble (js/music/ensemble.js), the playhead

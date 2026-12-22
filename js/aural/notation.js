@@ -1,4 +1,4 @@
-/* Copied from RecallHSC by tools/music-copy.cjs: change it there, then run the tool. */
+/* From RecallHSC’s Music add-on, which moved here: this is the original now. */
 /* RecallHSC Music · Aural: a compact text notation for the dictation library (js/aural/library.json), turned into
    RecallMusic figures. Shared by the page, the tests and the transcription checker (global RecallAural, or
    module.exports).

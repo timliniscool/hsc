@@ -1,4 +1,4 @@
-/* Copied from RecallHSC by tools/music-copy.cjs: change it there, then run the tool. */
+/* From RecallHSC’s Music add-on, which moved here: this is the original now. */
 /* RecallHSC Music · trained symbol classifier for handwritten notation, as an assistant to the guided reader (recog.js).
    Model: a small CNN (54 symbol classes + a notehead-centre heat map, js/music/model/music-symbols.onnx, ~1 MB), run on
    the device with ONNX Runtime Web (js/vendor/ort/, using the wasm files the handwriting reader already ships in

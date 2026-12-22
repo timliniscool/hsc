@@ -1,4 +1,4 @@
-/* HSC Question Bank · Music: joins the guide and Aural (copied from RecallHSC's Music add-on by tools/music-copy.cjs) to this
+/* HSC Question Bank · Music: joins the guide and Aural (from RecallHSC's Music add-on, which moved here) to this
    site. The guide's lessons are drawn by the theory page (js/maths/maths.js, js/theory-fx.js); this draws what is in them
    (engraved examples that play, the piece maps) and holds the Aural page. Everything loads the first time Music opens. */
 (function(){
