@@ -13,15 +13,15 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="HSC Question Bank">
 <meta property="og:title" content="HSC Question Bank">
-<meta property="og:description" content="HSC Mathematics, Physics and English practice questions by course, topic and difficulty.">
+<meta property="og:description" content="HSC Mathematics, Physics and English practice questions by course, topic and difficulty, and quant interview problems.">
 <meta property="og:url" content="https://timliniscool.github.io/hsc/">
 <meta property="og:image" content="https://timliniscool.github.io/hsc/icons/icon-512.png">
 <meta name="twitter:card" content="summary">
 <script>
 // the version stamp of every script, style and bank (set by tools/stamp.cjs): the service worker keeps a stamped file for good
-self.QBV='8b0666b445';
+self.QBV='958ce94329';
 // the first subject's questions start downloading at once, beside the scripts
-(function(){var h=location.hash,s=/^#physics/.test(h)?['physics/bank-phys.json']:/^#english/.test(h)?['english/bank-eng.json']:['maths/banks.json','maths/bank-adv.json','maths/bank-mx1.json','maths/bank-mx2.json'];
+(function(){var h=location.hash,s=/^#physics/.test(h)?['physics/bank-phys.json']:/^#english/.test(h)?['english/bank-eng.json']:/^#quant/.test(h)?['quant/bank-quant.json']:['maths/banks.json','maths/bank-adv.json','maths/bank-mx1.json','maths/bank-mx2.json'];
   s.forEach(function(u){var l=document.createElement('link');l.rel='preload';l.as='fetch';l.crossOrigin='anonymous';l.href=u+'?v='+QBV;document.head.appendChild(l)});
   ['css/maths.css','js/maths/select.js','js/maths/maths.js','js/vendor/katex-0.16.11/katex.min.js'].forEach(function(u){var l=document.createElement('link');l.rel='preload';l.as=/css$/.test(u)?'style':'script';l.href=u+(/vendor/.test(u)?'':'?v='+QBV);document.head.appendChild(l)})})();
 // the theme before anything is drawn: the student's choice, else the device's
@@ -30,7 +30,7 @@ self.QBV='8b0666b445';
   if(d)document.documentElement.classList.add('dark');
   if(matchMedia('(prefers-reduced-motion:reduce)').matches)document.documentElement.classList.add('reduce')})();
 </script>
-<link rel="stylesheet" href="css/site.css?v=8b0666b445">
+<link rel="stylesheet" href="css/site.css?v=958ce94329">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -49,6 +49,7 @@ self.QBV='8b0666b445';
 <symbol id="i-english" viewBox="0 0 24 24"><path d="M5 5.5a2 2 0 0 1 2-2h11.5v15H7a2 2 0 0 0-2 2z"/><path d="M5 20.5a2 2 0 0 1 2-2h11.5v2H7M9 7.5h6"/></symbol>
 <symbol id="i-sigma" viewBox="0 0 24 24"><path d="M17 5.5H7l6 6.5-6 6.5h10"/></symbol>
 <symbol id="i-int" viewBox="0 0 24 24"><path d="M15.5 4.5c-1.5-1-3.5-.5-3.5 2v11c0 2.5-2 3-3.5 2"/></symbol>
+<symbol id="i-quant" viewBox="0 0 24 24"><path d="M4 4v16h16M7.5 15.5l3.5-4.5 3 2.5 5-7M15.5 6.5H19V10"/></symbol>
 <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 4 2.4 5 5.4.6-4 3.7 1.1 5.3L12 16l-4.9 2.6 1.1-5.3-4-3.7 5.4-.6z"/></symbol>
 <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 7h11M9 12h11M9 17h11M4.5 7h.01M4.5 12h.01M4.5 17h.01"/></symbol>
 </svg>
@@ -118,7 +119,7 @@ self.QBV='8b0666b445';
 </div>
 <div id="toast" class="toast glass" role="status"></div><div id="sr" class="sr" aria-live="polite"></div><div id="srAlert" class="sr" aria-live="assertive"></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="lgm" viewBox="0 0 512 512"><rect width="512" height="512" rx="144" fill="url(#lg)"/><rect x="136" y="140" width="240" height="56" rx="28" fill="#fff"/><rect x="136" y="228" width="176" height="56" rx="28" fill="#fff" opacity=".7"/><rect x="136" y="316" width="112" height="56" rx="28" fill="#fff" opacity=".42"/></symbol></svg>
-<script src="js/lazy.js?v=8b0666b445"></script>
-<script src="js/site.js?v=8b0666b445"></script>
+<script src="js/lazy.js?v=958ce94329"></script>
+<script src="js/site.js?v=958ce94329"></script>
 </body>
 </html>

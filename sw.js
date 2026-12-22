@@ -12,7 +12,7 @@ const stamped=r=>caches.open(V).then(c=>c.match(r).then(hit=>hit||fetch(r).then(
   if(res.ok){const cp=res.clone(),p=new URL(r.url).pathname;c.keys().then(ks=>Promise.all(ks.filter(k=>new URL(k.url).pathname===p&&k.url!==r.url).map(k=>c.delete(k)))).then(()=>c.put(r,cp))}
   return res}).catch(()=>c.match(r,{ignoreSearch:true}).then(h=>h||Response.error()))));
 self.addEventListener('fetch',e=>{
-  const r=e.request,u=new URL(r.url);if(r.method!=='GET'||u.origin!==location.origin||/\/(physics|english)\/fig\//.test(u.pathname))return; // the big picture sets aren't kept offline
+  const r=e.request,u=new URL(r.url);if(r.method!=='GET'||u.origin!==location.origin||/\/(physics|english|quant)\/fig\//.test(u.pathname))return; // the big picture sets aren't kept offline
   if(!local&&u.searchParams.has('v')){e.respondWith(stamped(r));return}
   if(swr.test(u.pathname)&&!(own.test(u.pathname)&&!/\/vendor\//.test(u.pathname))){
     e.respondWith(caches.open(V).then(c=>c.match(r).then(hit=>{

@@ -27,7 +27,10 @@ const SUBJECTS=[
   {id:'english',name:'English',icon:'i-english',live:true,nav:['practice','flagged','ticked'],
     lede:n=>n+' short-answer and extended-response questions from HSC papers and trials, by module. Try one by typing beside it on a computer, or by hand on a tablet.',
     cfg:{hash:'english',key:'.eng',topicChips:[{l:'SAQ',t:'Short answer'},{l:'Extended response',t:'Extended response'}],name:'English',dir:'english/',files:['bank-eng.json'],typed:true,all:'All modules',hello:'short answer or extended response, and the module',
-      order:['adv'],course:{adv:'English Advanced'},short:{adv:'English Advanced'}}}];
+      order:['adv'],course:{adv:'English Advanced'},short:{adv:'English Advanced'}}},
+  {id:'quant',name:'Quant',icon:'i-quant',live:true,nav:['practice','flagged','ticked'],
+    cfg:{hash:'quant',key:'.quant',name:'Quant',dir:'quant/',files:['bank-quant.json'],sols:'bank-quant-sol.json',hello:'topics and a difficulty',firms:true,levels:['','Basic','Easy','Medium','Hard'],
+      order:['quant'],course:{quant:'Quant interview problems'},short:{quant:'Quant'}}}];
 $('subjects').innerHTML=SUBJECTS.map(s=>s.live
   ?`<a class="nav" href="./#${s.id}" data-s="${s.id}"><svg><use href="#${s.icon}"/></svg><span class="nl">${s.name}</span></a>`
   :`<a class="nav soon-nav" href="./#${s.id}" data-s="${s.id}"><svg><use href="#${s.icon}"/></svg><span class="nl">${s.name}</span><span class="tag">Soon</span></a>`).join('');

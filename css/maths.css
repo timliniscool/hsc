@@ -41,7 +41,7 @@ button.mx-exp:hover{background:var(--surface-3)}
 .mx-exp svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s}
 .mx-exp[aria-expanded="true"] svg{transform:rotate(180deg)}
 .mx-none{padding:12px 14px;color:var(--muted);font:400 .875rem var(--sans)}
-.mx-link{border:0;background:none;color:var(--accent-ink);font:500 .8125rem var(--sans);cursor:pointer;padding:4px 2px}
+.mx-cat .mx-link{border:0;background:none;color:var(--accent-ink);font:500 .8125rem var(--sans);cursor:pointer;padding:4px 2px}
 
 .mx-gen{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:28px}
 .mx-step{display:inline-flex;align-items:center;border:1px solid var(--line-2);border-radius:10px;background:var(--surface);overflow:hidden}
@@ -217,8 +217,8 @@ body.mx-padding{overflow:hidden}
 
 /* links, printing, progress by topic */
 .mx-cat{display:flex;align-items:baseline;gap:4px 12px;flex-wrap:wrap}
-.mx-link{border:0;background:none;padding:6px 0;margin:-6px 0;font:500 .75rem/1.4 var(--sans);color:var(--muted);cursor:pointer;text-decoration:underline;text-decoration-color:var(--line-2);text-underline-offset:3px}
-.mx-link:hover{color:var(--accent-ink,var(--accent));text-decoration-color:currentColor}
+.mx-cat .mx-link{border:0;background:none;padding:6px 0;margin:-6px 0;font:500 .75rem/1.4 var(--sans);color:var(--muted);cursor:pointer;text-decoration:underline;text-decoration-color:var(--line-2);text-underline-offset:3px}
+.mx-cat .mx-link:hover{color:var(--accent-ink,var(--accent));text-decoration-color:currentColor}
 .mx-tools{max-width:64ch;margin:14px auto -6px;display:flex;justify-content:flex-end}
 .mx-tools button{border:0;background:none;padding:8px 0;font:500 .8125rem var(--sans);color:var(--muted);cursor:pointer}
 .mx-tools button:hover{color:var(--ink)}
@@ -242,3 +242,12 @@ html,body{background:#fff!important}body::before,body::after,.mx-q::after{displa
 .mx-q{break-inside:avoid;margin:0 0 26px!important;padding:0!important;border:0!important;box-shadow:none!important;background:none!important;animation:none!important;opacity:1!important}
 .mx-q.done{opacity:1!important}.mx-body,.mx-q h3{color:#000!important}.mx-src,.mx-cat{color:#555!important}
 }
+
+/* code, problem names and firms (Quant) */
+.mx-body code{font:.86em/1.5 ui-monospace,SFMono-Regular,Consolas,Menlo,monospace;font-variant-ligatures:none;padding:.08em .32em;border-radius:5px;background:var(--surface-2,rgba(127,127,127,.12));overflow-wrap:anywhere}
+.mx-body .mq-code{margin:.9em 0;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:var(--surface-2,rgba(127,127,127,.08));overflow-x:auto;white-space:pre;tab-size:4}
+.mx-body .mq-code code{padding:0;background:none;font-size:13.5px;overflow-wrap:normal}
+.mx-name{font:italic 500 .9375rem/1.3 var(--sans);color:var(--muted)}
+.mx-src a{color:inherit;text-decoration-color:var(--line-2);text-underline-offset:3px}
+.mx-firms{display:block;margin-top:3px;font-style:normal;color:var(--muted)}
+@media print{.mx-body .mq-code{white-space:pre-wrap}}
