@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="147.5" height="137.7" viewBox="0 0 109.28 102.02">
+<defs>
+<clipPath id="feeba2clip_1">
+<path transform="matrix(1,0,0,-1,1.99,100.02)" d="M0 0V98.04H105.30V0ZM105.30 98.04"/>
+</clipPath>
+</defs>
+<g clip-path="url(#feeba2clip_1)">
+<path transform="matrix(1,0,0,-1,1.99,100.02)" stroke-width=".75" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#000000" d="M9 89.04V9H96.30M14.28 13.02C15.84 18.12 17.46 23.22 20.34 29.70 23.22 36.12 27.12 47.10 31.62 51.66 36.18 56.22 37.44 55.92 47.64 57.00 57.84 58.14 75.42 58.26 92.94 58.38"/>
+</g>
+</svg>

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="158.6" height="100.0" viewBox="0 0 117.49 74.1">
+<defs>
+<path id="f37724font_1_42" d="M.6649933 .23271179C.6649933 .24272156 .6649933 .24972534 .6519928 .24972534 .6409912 .24972534 .6409912 .24372864 .6399994 .23371887 .6319885 .09059143 .5249939 .008529663 .41600038 .008529663 .35499574 .008529663 .15899658 .042556764 .15899658 .34080506 .15899658 .64004519 .35398866 .67407229 .4149933 .67407229 .5239868 .67407229 .61299136 .58299258 .6329956 .4368744 .6349945 .42286683 .6349945 .41986085 .6489868 .41986085 .6649933 .41986085 .6649933 .42286683 .6649933 .44387818V.68107607C.6649933 .69807437 .6649933 .7050781 .6539917 .7050781 .6499939 .7050781 .6459961 .7050781 .6380005 .69306948L.58799746 .61901858C.5509949 .6550598 .5 .7050781 .4039917 .7050781 .21699524 .7050781 .055999757 .5459595 .055999757 .34179688 .055999757 .1346283 .21798706-.022460938 .4039917-.022460938 .5669861-.022460938 .6649933 .116622928 .6649933 .23271179Z"/>
+<path id="f37724font_1_72" d="M.25498963 0V.0309906C.18798828 .0309906 .1769867 .0309906 .1769867 .07601929V.69433596L.032989503 .6826172V.6516113C.102996829 .6516113 .11099243 .64460757 .11099243 .5956421V.07595825C.11099243 .0309906 .099990848 .0309906 .032989503 .0309906V0L.14399719 .0029907227 .25498963 0Z"/>
+</defs>
+<use xlink:href="#f37724font_1_42" transform="matrix(10.90,0,0,-10.90,1.99,9.68)"/>
+<use xlink:href="#f37724font_1_72" transform="matrix(10.90,0,0,-10.90,9.86,9.68)"/>
+<path transform="matrix(1,0,0,-1,7.44,9.68)" stroke-width=".69739" stroke-linecap="butt" stroke-miterlimit="10" stroke-linejoin="miter" fill="none" stroke="#000000" d="M0-2.23V-17.00"/>
+<path transform="matrix(1,0,0,-1,7.44,9.68)" stroke-width=".69739" stroke-linecap="butt" stroke-miterlimit="10" stroke-linejoin="miter" fill="none" stroke="#000000" d="M0-17.00 17.95-27.36"/>
+<path transform="matrix(1,0,0,-1,7.44,9.68)" stroke-width=".69739" stroke-linecap="butt" stroke-miterlimit="10" stroke-linejoin="miter" fill="none" stroke="#000000" d="M17.95-27.36V-48.09"/>
+<use xlink:href="#f37724font_1_42" transform="matrix(10.90,0,0,-10.90,1.99,71.86)"/>
+<use xlink:href="#f37724font_1_72" transform="matrix(10.90,0,0,-10.90,9.86,71.86)"/>
+<path transform="matrix(1,0,0,-1,7.44,9.68)" stroke-width=".69739" stroke-linecap="butt" stroke-miterlimit="10" stroke-linejoin="miter" fill="none" stroke="#000000" d="M17.95-48.09 7.18-54.31"/>
+<path transform="matrix(1,0,0,-1,7.44,9.68)" stroke-width=".69739" stroke-linecap="butt" stroke-miterlimit="10" stroke-linejoin="miter" fill="none" stroke="#000000" d="M17.95-27.36 35.90-17.00"/>
+<path transform="matrix(1,0,0,-1,7.44,9.68)" stroke-width=".69739" stroke-linecap="butt" stroke-miterlimit="10" stroke-linejoin="miter" fill="none" stroke="#000000" d="M35.90-17.00 53.85-27.36"/>
+<path transform="matrix(1,0,0,-1,7.44,9.68)" stroke-width=".69739" stroke-linecap="butt" stroke-miterlimit="10" stroke-linejoin="miter" fill="none" stroke="#000000" d="M53.85-27.36V-48.09"/>
+<path transform="matrix(1,0,0,-1,7.44,9.68)" stroke-width=".69739" stroke-linecap="butt" stroke-miterlimit="10" stroke-linejoin="miter" fill="none" stroke="#000000" d="M53.85-48.09 35.90-58.45"/>
+<use xlink:href="#f37724font_1_42" transform="matrix(10.90,0,0,-10.90,73.79,71.86)"/>
+<use xlink:href="#f37724font_1_72" transform="matrix(10.90,0,0,-10.90,81.67,71.86)"/>
+<path transform="matrix(1,0,0,-1,7.44,9.68)" stroke-width=".69739" stroke-linecap="butt" stroke-miterlimit="10" stroke-linejoin="miter" fill="none" stroke="#000000" d="M53.85-48.09 64.62-54.31"/>
+<path transform="matrix(1,0,0,-1,7.44,9.68)" stroke-width=".69739" stroke-linecap="butt" stroke-miterlimit="10" stroke-linejoin="miter" fill="none" stroke="#000000" d="M53.85-27.36 71.80-17.00"/>
+<path transform="matrix(1,0,0,-1,7.44,9.68)" stroke-width=".69739" stroke-linecap="butt" stroke-miterlimit="10" stroke-linejoin="miter" fill="none" stroke="#000000" d="M71.80-17.00 89.75-27.36"/>
+<path transform="matrix(1,0,0,-1,7.44,9.68)" stroke-width=".69739" stroke-linecap="butt" stroke-miterlimit="10" stroke-linejoin="miter" fill="none" stroke="#000000" d="M89.75-27.36 107.70-17.00"/>
+</svg>

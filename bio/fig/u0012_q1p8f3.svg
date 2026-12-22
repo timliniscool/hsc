@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="94.7" height="93.8" viewBox="0 0 70.13 69.47">
+<defs>
+<clipPath id="f50828clip_1">
+<path transform="matrix(1,0,0,-1,1.99,67.47)" d="M0 0V65.49H66.15V0ZM66.15 65.49"/>
+</clipPath>
+</defs>
+<g clip-path="url(#f50828clip_1)">
+<path transform="matrix(1,0,0,-1,1.99,67.47)" d="M56.12 44.71C55.10 43.69 51.91 45.21 49.01 48.11 46.10 51.02 44.58 54.20 45.61 55.23 46.63 56.25 49.81 54.73 52.72 51.82 55.62 48.92 57.15 45.74 56.12 44.71"/>
+<path transform="matrix(1,0,0,-1,1.99,67.47)" stroke-width=".49998" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#000000" d="M56.12 44.71C55.10 43.69 51.91 45.21 49.01 48.11 46.10 51.02 44.58 54.20 45.61 55.23 46.63 56.25 49.81 54.73 52.72 51.82 55.62 48.92 57.15 45.74 56.12 44.71"/>
+<path transform="matrix(1,0,0,-1,1.99,67.47)" d="M9 45.94 19.55 56.49 23.41 52.62 12.87 42.07"/>
+<path transform="matrix(1,0,0,-1,1.99,67.47)" stroke-width=".49998" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#000000" d="M9 45.94 12.87 42.07 23.41 52.62 19.55 56.49ZM35.73 9V30.30L50.64 46.58 47.69 49.28 33.73 34.04 19.76 49.28 16.81 46.58 31.73 30.30V9M24.82 37.92 27.57 40.67M39.99 40.67 42.74 37.92"/>
+</g>
+</svg>
