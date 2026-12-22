@@ -40,7 +40,7 @@
 <!-- /share -->
 <script>
 // the version stamp of every script, style and bank (set by tools/stamp.cjs): the service worker keeps a stamped file for good
-self.QBV='4cd35bad5e';
+self.QBV='0e8934db78';
 // the first subject's questions start downloading at once, beside the scripts
 (function(){var h=Route.hash(),s=/^#physics/.test(h)?['physics/bank-phys.json']:/^#english/.test(h)?['english/bank-eng.json']:/^#quant/.test(h)?['quant/bank-quant.json']:/^#music/.test(h)?[]:['maths/banks.json','maths/bank-adv.json','maths/bank-mx1.json','maths/bank-mx2.json'];
   s.forEach(function(u){var l=document.createElement('link');l.rel='preload';l.as='fetch';l.crossOrigin='anonymous';l.href=u+'?v='+QBV;document.head.appendChild(l)});
@@ -55,7 +55,7 @@ self.QBV='4cd35bad5e';
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="css/site.css?v=4cd35bad5e">
+<link rel="stylesheet" href="css/site.css?v=0e8934db78">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -166,12 +166,12 @@ self.QBV='4cd35bad5e';
       <div class="spanel" role="tabpanel" id="sp-data" aria-labelledby="st-data"><div class="set"><span class="sl"><span class="st">Back up to a file</span><small>Ticks, flags, answers, handwriting and settings</small></span><button type="button" class="btn small" id="bkSave">Save a backup</button></div><div class="set"><span class="sl"><span class="st">Restore from a file</span><small>Adds to what is here. Nothing is replaced by something older</small></span><button type="button" class="btn small" id="bkLoad">Choose a file</button><input type="file" id="bkFile" accept="application/json,.json" hidden></div><div class="set"><span class="sl"><span class="st">Anonymous visit counts</span><small>With GoatCounter: no cookies, and nothing about your work. RecallHSC uses the same switch</small></span><input type="checkbox" class="sw" id="stats" aria-label="Anonymous visit counts"></div><div class="set"><span class="sl"><span class="st">Clear ticks and flags</span><small>In every subject. Answers and handwriting stay</small></span><button type="button" class="btn small danger" id="sClear">Clear</button></div></div></div></div></div>
 <div id="toast" class="toast glass" role="status"></div><div id="sr" class="sr" aria-live="polite"></div><div id="srAlert" class="sr" aria-live="assertive"></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="lgm" viewBox="0 0 512 512"><rect width="512" height="512" rx="144" fill="url(#lg)"/><rect x="136" y="140" width="240" height="56" rx="28" fill="#fff"/><rect x="136" y="228" width="176" height="56" rx="28" fill="#fff" opacity=".7"/><rect x="136" y="316" width="112" height="56" rx="28" fill="#fff" opacity=".42"/></symbol></svg>
-<script src="js/lazy.js?v=4cd35bad5e"></script>
-<script src="js/analytics.js?v=4cd35bad5e"></script>
-<script src="js/site.js?v=4cd35bad5e"></script>
-<script src="js/sync/core.js?v=4cd35bad5e"></script>
-<script src="js/sync/sync.js?v=4cd35bad5e"></script>
-<script src="js/settings.js?v=4cd35bad5e"></script>
-<script src="js/fx.js?v=4cd35bad5e"></script>
+<script src="js/lazy.js?v=0e8934db78"></script>
+<script src="js/analytics.js?v=0e8934db78"></script>
+<script src="js/site.js?v=0e8934db78"></script>
+<script src="js/sync/core.js?v=0e8934db78"></script>
+<script src="js/sync/sync.js?v=0e8934db78"></script>
+<script src="js/settings.js?v=0e8934db78"></script>
+<script src="js/fx.js?v=0e8934db78"></script>
 </body>
 </html>

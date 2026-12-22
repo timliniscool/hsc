@@ -7,7 +7,8 @@ body.classList.toggle('fx-pc',fine);if(reduce||!fine)body.classList.add('reduce'
 const isDark=()=>doc.classList.contains('dark');
 const syncDark=()=>{body.classList.toggle('dark',isDark());document.querySelector('meta[name=theme-color]').content=isDark()?'#131312':'#f4f9ff'};syncDark();
 
-/* ---------- subjects: add one here (and its bank) to bring it to life ---------- */
+/* ---------- subjects: add one here (and its bank) to bring it to life. Their order: Mathematics, Physics, Chemistry, Biology (both
+   to come), English, Music, Quant ---------- */
 const NAV={practice:['Practice','i-list'],theory:['Theory','i-english'],flagged:['Flagged','i-flag'],ticked:['Ticked off','i-check'],h3:['H3','i-star'],ib:['Integration Bee','i-int'],guides:['Guides','i-guide'],aural:['Aural','i-ear']};
 const SUBJECTS=[
   {id:'maths',name:'Mathematics',icon:'i-maths',live:true,nav:['practice','flagged','ticked','h3','ib'],
