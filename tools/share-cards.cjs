@@ -93,7 +93,7 @@ function pages(){
 ${meta}
 <meta name="theme-color" content="#0ea5e9">
 <link rel="icon" href="${up}icons/icon.svg" type="image/svg+xml">
-<script>var q=/[?&]q=(\\w+)/.exec(location.search);location.replace('${up}#${p.go.split('/')[0]}'+(q?'/q-'+q[1]:'${p.go.includes('/')?'/'+p.go.split('/')[1]:''}'))</script>
+<script>var q=/[?&]q=(\\w+)/.exec(location.search);location.replace('${up}'+(!q&&location.hash?location.hash:'#${p.go.split('/')[0]}'+(q?'/q-'+q[1]:'${p.go.includes('/')?'/'+p.go.split('/')[1]:''}')))</script>
 </head>
 <body><p><a href="${up}#${p.go}">${esc(p.title)}</a></p></body>
 </html>
