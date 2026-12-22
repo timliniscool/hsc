@@ -367,14 +367,14 @@ function onClick(e){
   if(t.id==='mxClr'){pick.t=[];pick.s=[];redraw();return}
   if(t.dataset.x){const k=t.dataset.x;if(expanded.has(k))expanded.delete(k);else expanded.add(k);redraw();return}
   if(t.id==='mxMinus'||t.id==='mxPlus'){pick.n=Math.max(1,Math.min(50,pick.n+(t.id==='mxPlus'?1:-1)));savePick();$('mxN').textContent=pick.n;$('mxMinus').disabled=pick.n<=1;$('mxPlus').disabled=pick.n>=50;return}
-  if(t.id==='mxGo'){press(t,()=>{open=null;set=draw(pick.n);keepSet();enter=true;preload(set).then(()=>{render();
+  if(t.id==='mxGo'){press(t,()=>{open=null;set=draw(pick.n);keepSet();if(self.QBStats)QBStats.event('generate-'+V);enter=true;preload(set).then(()=>{render();
     const f=root.querySelector('.mx-q');if(f)f.scrollIntoView({block:'start',behavior:still()?'auto':'smooth'});
     if(self.announce)announce(set.length+' questions generated.')})});return}
   if(t.id==='mxPrint'){print();return}
   if(t.id==='mxMoreDone'){shownDone+=20;redraw();return}
   const card=t.closest('.mx-q');if(!card)return;const id=card.dataset.id;
   if(t.classList.contains('mx-try')){tryIt(id);return}
-  if(t.classList.contains('mx-link')){const u=location.href.replace(/#.*$/,'')+'#'+V+'/q-'+id;(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>toast('Link copied')).catch(()=>prompt('Copy this link',u));return}
+  if(t.classList.contains('mx-link')){shareLink(id);return}
   if(t.classList.contains('mx-done')||t.classList.contains('mx-flag'))pop(t);
   if(t.classList.contains('mx-done')){setMark(id,1,!done(id));card.classList.toggle('done',done(id));t.setAttribute('aria-pressed',String(done(id)));refreshTabs();
     // ticked off while practising: it leaves the list

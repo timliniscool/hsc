@@ -63,12 +63,20 @@ function show(){
   if(!s.live){$('soonH').textContent=s.name;$('soonIc').setAttribute('href','#'+s.icon)}
   document.querySelectorAll('#subjects .nav').forEach(a=>a.classList.toggle('on',a.dataset.s===s.id));
   const sn=$('subNav');sn.hidden=!s.live;
-  if(s.live&&sn.dataset.s!==s.id){sn.dataset.s=s.id;sn.innerHTML=`<h2 class="side-h">${s.name}</h2>`+s.nav.map(r=>`<a class="nav" href="./#${s.id}${r==='practice'?'':'/'+r}" data-r="${r}"><svg><use href="#${NAV[r][1]}"/></svg><span class="nl">${NAV[r][0]}</span></a>`).join('')+(s.id==='physics'?'<a class="nav" href="https://d-arora.github.io/VisualPhysics/" target="_blank" rel="noopener"><svg><use href="#i-physics"/></svg><span class="nl">Visual Physics</span><svg class="ext"><use href="#i-out"/></svg></a>':'')}
+  if(s.live&&sn.dataset.s!==s.id){sn.dataset.s=s.id;sn.innerHTML=`<h2 class="side-h">${s.name}</h2>`+s.nav.map(r=>`<a class="nav" href="./#${s.id}${r==='practice'?'':'/'+r}" data-r="${r}"><svg><use href="#${NAV[r][1]}"/></svg><span class="nl">${NAV[r][0]}</span></a>`).join('')+(s.id==='physics'?'<a class="nav" href="https://d-arora.github.io/VisualPhysics/" target="_blank" rel="noopener"><svg><use href="#i-physics"/></svg><span class="nl">Visual Physics</span><svg class="ext"><use href="#i-out"/></svg></a>':s.id==='english'?'<a class="nav" href="https://timliniscool.github.io/recallhsc/#guide" target="_blank" rel="noopener"><svg><use href="#i-guide"/></svg><span class="nl">Guide</span><svg class="ext"><use href="#i-out"/></svg></a>':'')}
   const mr=LABEL[sub]?sub:'practice';
   sn.querySelectorAll('.nav').forEach(a=>{const on=a.dataset.r===mr;a.classList.toggle('on',on);on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
   $('crumb').innerHTML=`<span>${s.name}</span>${s.live&&LABEL[sub]?'<svg><use href="#i-right"/></svg><b>'+LABEL[sub]+'</b>':''}`;
   glide();
+  at_=s.id+(['theory','h3','ib'].includes(sub)?'/'+sub:'');if(self.QBStats)QBStats.page(at_+(at_===s.id&&(sub==='flagged'||sub==='ticked')?'/'+sub:''),document.title);
 }
+/* sharing: each page has an address of its own (physics/, maths/ib/ …: tools/share-cards.cjs), whose link preview shows that
+   page; what follows # in an address never reaches the app drawing the preview */
+let at_='maths';
+self.shareUrl=q=>new URL(at_.split('/')[0]===at_||!q?at_+'/':at_.split('/')[0]+'/',location.href.replace(/[?#].*$/,'')).href+(q?'?q='+q:'');
+self.shareLink=q=>{const u=shareUrl(q),copy=()=>(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>toast('Link copied')).catch(()=>prompt('Copy this link',u));
+  if(!fine&&navigator.share)navigator.share({title:document.title,url:u}).catch(e=>{if(e.name!=='AbortError')copy()});else copy()};
+$('share').onclick=()=>shareLink();
 function mount(s){
   $('eyebrow').textContent=s.name;$('lede').textContent='';
   let r=ROOTS[s.id];if(!r){r=ROOTS[s.id]=document.createElement('div');r.className='qb-root';r.id='root-'+s.id;$('roots').appendChild(r)}
@@ -105,6 +113,8 @@ const onScroll=()=>body.classList.toggle('scrolled',scrollY>4);addEventListener(
 const CMDS=[
   ...SUBJECTS.filter(s=>s.live).flatMap(s=>s.nav.map(r=>({l:r==='practice'?s.name:NAV[r][0],d:r==='practice'?'Practice':s.name,h:'./#'+s.id+(r==='practice'?'':'/'+r),i:r==='practice'?s.icon:NAV[r][1]}))),
   ...SUBJECTS.filter(s=>!s.live).map(s=>({l:s.name,d:'Coming soon',h:'./#'+s.id,i:s.icon})),
+  {l:'Share this page',d:'Copies its link',f:()=>shareLink(),i:'i-share'},
+  {l:'English guide',d:'Opens in RecallHSC',h:'https://timliniscool.github.io/recallhsc/#guide',i:'i-guide'},
   {l:'Back up my progress',d:'Saves a file',f:()=>$('bkSave').click(),i:'i-check'},
   {l:'Restore my progress',d:'From a backup file',f:()=>$('bkLoad').click(),i:'i-check'},
   {l:'Switch theme',d:'Light or dark',f:()=>$('theme').click(),i:'i-moon'},
