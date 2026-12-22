@@ -115,11 +115,11 @@ function lesson(d){
   // blanks to fill in, kept per lesson
   let k=0;b.querySelectorAll('.mq-blank').forEach(s=>{const key='hscqb.fill.'+li+'.'+(k++),i=document.createElement('input');i.className='mq-fill';i.type='text';i.placeholder=' ';i.setAttribute('aria-label','Fill in the blank');i.spellcheck=false;
     try{i.value=localStorage.getItem(key)||''}catch(_){}const fit=()=>{i.style.width=Math.max(6,i.value.length+1.5)+'ch'};fit();
-    i.addEventListener('input',()=>{fit();try{i.value?localStorage.setItem(key,i.value):localStorage.removeItem(key)}catch(_){}});s.replaceWith(i)});
+    i.addEventListener('input',()=>{fit();try{i.value?localStorage.setItem(key,i.value):localStorage.removeItem(key)}catch(_){}});addEventListener('synced',e=>{if(key in e.detail){i.value=e.detail[key]||'';fit()}});s.replaceWith(i)});
   // notes and tips: a 'Got it' tick, remembered
   b.querySelectorAll('.mq-call,.mq-dp').forEach((c,j)=>{const key='hscqb.got.'+li+'.'+j,g=document.createElement('button');g.type='button';g.className='th-got';
     const set=v=>{c.classList.toggle('got',v);g.setAttribute('aria-pressed',v);g.innerHTML=(v?'✓ Got it':'Got it?')};let v=false;try{v=localStorage.getItem(key)==='1'}catch(_){}set(v);
-    g.addEventListener('click',()=>{v=!v;set(v);try{v?localStorage.setItem(key,'1'):localStorage.removeItem(key)}catch(_){}});c.appendChild(g)});
+    g.addEventListener('click',()=>{v=!v;set(v);try{v?localStorage.setItem(key,'1'):localStorage.removeItem(key)}catch(_){}});addEventListener('synced',e=>{if(key in e.detail)set(v=e.detail[key]==='1')});c.appendChild(g)});
   // section summaries
   let inSum=false;[...b.children].forEach(c=>{if(c.matches('h4.mq-h'))inSum=/summary/i.test(c.textContent);else if(inSum)c.classList.add('mq-sumblk')});
   // the lesson's contents and reading bar

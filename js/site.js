@@ -42,6 +42,8 @@ $('subjects').innerHTML=SUBJECTS.map(s=>s.live
 const K='hscqb.marks';let mq={};try{mq=JSON.parse(localStorage.getItem(K))||{}}catch(_){}
 self.SET={view:'maths',mq};
 self.saveSettings=()=>{try{localStorage.setItem(K,JSON.stringify(SET.mq))}catch(_){}};
+// another tab of this site saved something: take it in, so this tab doesn't save an older copy over it
+addEventListener('storage',e=>{if(!e.key||!e.key.startsWith('hscqb.'))return;if(e.key===K){try{SET.mq=JSON.parse(e.newValue)||{}}catch(_){return}if(!document.querySelector('.mx-type,.mx-pad,#mxPop'))dispatchEvent(new Event('marks'))}else dispatchEvent(new CustomEvent('synced',{detail:{[e.key]:e.newValue}}))});
 self.toast=t=>{const el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('show'),2400)};
 let at=0;self.announce=m=>{const el=$('sr');clearTimeout(at);el.textContent='';at=setTimeout(()=>{el.textContent=m},60)};
 
@@ -125,7 +127,7 @@ const CMDS=[
   {l:'Share this page',d:'Copies its link',f:()=>shareLink(),i:'i-share'},
   {l:'English guide',d:'Opens in RecallHSC',h:'https://timliniscool.github.io/recallhsc/#guide',i:'i-guide'},
   {l:'Train the music reader on my writing',d:'Aural',f:()=>music().then(()=>MusicPage.train()),i:'i-music'},
-  {l:'Settings',d:'Theme, text size, data',f:()=>Settings.open('look'),i:'i-gear'},
+  {l:'Settings',d:'Theme, text size, contrast, shortcuts',f:()=>Settings.open('look'),i:'i-gear'},
   {l:'Account and sync',d:'Settings',f:()=>Settings.open('sync'),i:'i-gear'},
   {l:'Back up my progress',d:'Saves a file',f:()=>$('bkSave').click(),i:'i-check'},
   {l:'Restore my progress',d:'From a backup file',f:()=>$('bkLoad').click(),i:'i-check'},

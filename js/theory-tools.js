@@ -97,7 +97,7 @@ function deck(b,li){const seen=new Set(),cards=[];
   const draw=()=>{const c=cards[order[pos%order.length]];sec.innerHTML=`<header><b>Test yourself: key terms</b><span>${known.size} of ${cards.length} known</span></header><div class="th-card${shown?' flip':''}"><p class="th-q">${esc(c.blank)}</p>${shown?`<p class="th-a">${esc(c.term)}</p>`:''}</div>
     <div class="th-deck-b">${shown?'<button type="button" data-a="no">Not yet</button><button type="button" data-a="yes" class="pri">Knew it</button>':'<button type="button" data-a="show" class="pri">Show the term</button>'}<button type="button" data-a="skip" class="ghost">Skip</button></div><div class="th-dots">${cards.map(x=>`<i class="${known.has(x.term)?'k':''}${x===c?' cur':''}"></i>`).join('')}</div>`};
   sec.addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(!a)return;const c=cards[order[pos%order.length]];if(a.dataset.a==='show'){shown=true;draw();return}
-    if(a.dataset.a==='yes'){known.add(c.term);ls.set(K,[...known])}if(a.dataset.a==='no'){known.delete(c.term);ls.set(K,[...known])}shown=false;pos++;draw()});draw();b.appendChild(sec)}
+    if(a.dataset.a==='yes'){known.add(c.term);ls.set(K,[...known])}if(a.dataset.a==='no'){known.delete(c.term);ls.set(K,[...known])}shown=false;pos++;draw()});addEventListener('synced',e=>{if(!(K in e.detail))return;known.clear();(ls.get(K)||[]).forEach(x=>known.add(x));draw()});draw();b.appendChild(sec)}
 
 /* ---------- formula sheet for the open lesson ---------- */
 let fab=null,sheet=null;
@@ -119,7 +119,7 @@ function marks(root){const S=done();(root||D).querySelectorAll('.mx-les').forEac
   (root||D).querySelectorAll('.mx-th-mod').forEach(m=>{const all=m.querySelectorAll('.mx-les'),n=[...all].filter(d=>S.has(d.dataset.l)).length;let p=m.querySelector('.th-prog');if(!p){p=D.createElement('span');p.className='th-prog';const h=m.querySelector('header');if(h)h.appendChild(p)}
     p.innerHTML=`<svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15"/><circle cx="18" cy="18" r="15" class="fg" style="stroke-dasharray:${(n/Math.max(1,all.length)*94.2).toFixed(1)} 94.2"/></svg>${n} of ${all.length} done`})}
 function doneBtn(b,li){const w=D.createElement('div');w.className='th-ldone-b in';const set=()=>{const on=done().has(li);w.innerHTML=`<button type="button" aria-pressed="${on}">${on?'✓ Lesson done':'Mark this lesson as done'}</button>`};set();
-  w.addEventListener('click',()=>{const S=done();S.has(li)?S.delete(li):S.add(li);ls.set(DK,[...S]);set();marks()});b.appendChild(w)}
+  w.addEventListener('click',()=>{const S=done();S.has(li)?S.delete(li):S.add(li);ls.set(DK,[...S]);set();marks()});addEventListener('synced',e=>{if(DK in e.detail){set();marks()}});b.appendChild(w)}
 
 /* concept maps and flowcharts: drawn large and interactive by theory-maps.js */
 /* margin notes on wide screens: the lesson is a grid (text, notes, contents), so each note is given the row of the

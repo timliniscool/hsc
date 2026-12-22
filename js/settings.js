@@ -21,10 +21,17 @@ seg('sSize',()=>get('hscqb.size')||'m',v=>{put('hscqb.size',v==='m'?null:v);v===
 seg('sMotion',()=>get('hscqb.motion')==='off'?'off':'on',v=>{put('hscqb.motion',v==='off'?'off':null);sessionStorage.setItem('hscqb.reopen','look');location.reload()});
 const SRC=['','.phys2','.eng','.quant'].map(k=>'essayRecall2.mathsSrc'+k);
 $('sSrc').onchange=e=>{SRC.forEach(k=>put(k,e.target.checked?'1':'0'));dispatchEvent(new Event('prefs'))};
+$('sHc').onchange=e=>{put('hscqb.contrast',e.target.checked?'1':'0');doc.classList.toggle('hc',e.target.checked)};
+$('sKeys').onchange=e=>{put('hscqb.nokeys',e.target.checked?null:'1');paint()};
+// installing: the browser's own prompt where it offers one; iPhones and iPads do it from the Share menu
+let ask=null;const mine=matchMedia('(display-mode:standalone)').matches||navigator.standalone,ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1;
+function inst(){$('sInstall').hidden=!ask;$('insNote').textContent=mine?'You’re using the app.':ask?'Opens in its own window, from your home screen or taskbar':ios?'In Safari, tap Share, then Add to Home Screen':'Use “Install” or “Add to Home screen” in your browser’s menu'}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;inst()});addEventListener('appinstalled',()=>{ask=null;inst();toast('Installed')});$('sInstall').onclick=()=>{if(ask){ask.prompt();ask.userChoice.finally(()=>{ask=null;inst()})}};inst();
+$('sPriv').onclick=()=>{tab('sync',true);const d=box.querySelector('details');if(d)d.open=true};
 $('sCog').onchange=e=>{put('hscqb.nocog.phys2',e.target.checked?'1':'0');dispatchEvent(new Event('prefs'))};
 const sure=(b,ask,fn)=>{b.onclick=()=>{if(!b._sure){b._sure=b.textContent;b.textContent=ask;setTimeout(()=>{if(b._sure){b.textContent=b._sure;b._sure=null}},4000);return}b.textContent=b._sure;b._sure=null;fn()}};
 sure($('sClear'),'Tap again to clear',()=>{const t=Date.now();let n=0;for(const id in SET.mq)if(SET.mq[id][0]){SET.mq[id]=[0,t];n++}saveSettings();dispatchEvent(new Event('route'));toast(n?n+' cleared':'Nothing was ticked or flagged')});
-function paint(){['sTheme','sSize','sMotion'].forEach(k=>$(k)._show());$('sSrc').checked=SRC.some(k=>get(k)!=='0');$('sCog').checked=get('hscqb.nocog.phys2')==='1'}
+function paint(){['sTheme','sSize','sMotion'].forEach(k=>$(k)._show());$('sSrc').checked=SRC.some(k=>get(k)!=='0');$('sCog').checked=get('hscqb.nocog.phys2')==='1';$('sHc').checked=doc.classList.contains('hc');$('sKeys').checked=get('hscqb.nokeys')!=='1';$('keyList').classList.toggle('off',!$('sKeys').checked);document.body.classList.toggle('nokeys',!$('sKeys').checked)}
 
 /* ---------- account and sync ---------- */
 const box=$('syncBox'),Y=self.QBSync,PEND='hscqb.pending';box.className='sy';let busy='',msg='',asked=false;
@@ -51,6 +58,6 @@ function account(){
   sure($('syOut'),'Sign out of RecallHSC too?',()=>act(()=>Y.out(),'Signed out'));if(had&&$(had))$(had).focus();
 }
 Y.watch(()=>{if(!busy)account()});account();
-self.Settings={open,close};
+paint();self.Settings={open,close};
 try{const r=sessionStorage.getItem('hscqb.reopen');if(r){sessionStorage.removeItem('hscqb.reopen');open(r)}}catch(_){}
 })();

@@ -422,6 +422,7 @@ function setTip(v){tip=v;const b=$('mxInfo'),s=$('mxTip');if(b)b.setAttribute('a
 /* keys on the Maths page: G generates; J and K move between questions; T ticks off and F flags the current one
    (none while typing in a field, with a modifier, or with a dropdown open) */
 function onKey(e){
+  if(document.body.classList.contains('nokeys')||['setm','cmdk'].some(x=>$(x)&&!$(x).hidden))return;
   if(typeof SET==='undefined'||SET.view!==V||!root||!Q||open||e.ctrlKey||e.metaKey||e.altKey)return;
   const el=e.target;if(el&&(el.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)))return;
   if(document.querySelector('.modal:not([hidden])')||(self.MathsPad&&MathsPad.isOpen()))return; // a dialog is open
@@ -540,7 +541,11 @@ function typeIt(q,html){
   el.querySelector('.mx-tm-slot').replaceWith(timerEl());document.body.appendChild(el);document.body.classList.add('mx-padding');
   const ta=el.querySelector('textarea'),wc=el.querySelector('.mx-type-wc'),cnt=()=>{const n=(ta.value.match(/\S+/g)||[]).length;wc.textContent=n+' word'+(n===1?'':'s')};
   ta.value=v;cnt();setTimeout(()=>ta.focus(),30);let t=0;
-  ta.addEventListener('input',()=>{cnt();clearTimeout(t);t=setTimeout(()=>{try{ta.value?localStorage.setItem(k,ta.value):localStorage.removeItem(k)}catch(_){}},300)});
+  const keep=()=>{clearTimeout(t);t=0;try{if((localStorage.getItem(k)||'')!==ta.value)ta.value?localStorage.setItem(k,ta.value):localStorage.removeItem(k)}catch(_){}};
+  ta.addEventListener('input',()=>{cnt();clearTimeout(t);t=setTimeout(keep,300)});
+  // a sync, or another tab, changed this answer: show it, with the cursor kept where it was
+  const flush=()=>{if(t)keep()},fresh=e=>{if(t||!(k in e.detail))return;const n=e.detail[k]||'',o=ta.value;if(n===o)return;let i=0;while(i<o.length&&o[i]===n[i])i++;const at=x=>x<=i?x:Math.max(i,x+n.length-o.length),a=at(ta.selectionStart),z=at(ta.selectionEnd),y=ta.scrollTop;ta.value=n;ta.setSelectionRange(a,z);ta.scrollTop=y;cnt()};
+  addEventListener('syncflush',flush);addEventListener('synced',fresh);
   let pop=null,watch=0;
   const dock=()=>{clearInterval(watch);if(pop&&pop.close&&!pop.closed)pop.close();if(pop&&pop.remove)pop.remove();pop=null;el.classList.remove('popped');el.querySelector('.mx-back-in').hidden=true};
   const popOut=()=>{const w=window.open('','qbstim','popup,width=640,height=860');if(!w){floatOut();return}
@@ -554,7 +559,7 @@ function typeIt(q,html){
     bar.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;bar.setPointerCapture(e.pointerId);const r=f.getBoundingClientRect();sx=e.clientX;sy=e.clientY;ox=r.left;oy=r.top});
     bar.addEventListener('pointermove',e=>{if(sx==null)return;f.style.left=Math.max(0,Math.min(innerWidth-80,ox+e.clientX-sx))+'px';f.style.top=Math.max(0,Math.min(innerHeight-40,oy+e.clientY-sy))+'px';f.style.right='auto'});
     bar.addEventListener('pointerup',()=>{sx=null})};
-  const close=()=>{dock();try{ta.value?localStorage.setItem(k,ta.value):localStorage.removeItem(k)}catch(_){}el.remove();document.body.classList.remove('mx-padding');const c=root&&root.querySelector('.mx-q[data-id="'+q.id+'"] .mx-try');if(c){c.classList.toggle('inked',!!ta.value||hasInk(q.id));c.focus()}};
+  const close=()=>{dock();keep();removeEventListener('syncflush',flush);removeEventListener('synced',fresh);el.remove();document.body.classList.remove('mx-padding');const c=root&&root.querySelector('.mx-q[data-id="'+q.id+'"] .mx-try');if(c){c.classList.toggle('inked',!!ta.value||hasInk(q.id));c.focus()}};
   el.addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;if(b.dataset.t==='pop'){popOut();return}if(b.dataset.t==='back'){dock();return}close();if(b.dataset.t==='hand')padIt(q)});
   el.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();close()}});
 }
