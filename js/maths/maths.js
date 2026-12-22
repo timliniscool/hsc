@@ -14,7 +14,7 @@ self.QBEngine=function(CFG){
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const M=self.MathsSelect;
-const KX='js/vendor/katex-0.16.11/';
+const KX='js/vendor/katex-0.16.11/',VQ=self.QBV?'?v='+self.QBV:'';
 const COURSE=CFG.course||{adv:'Advanced',mx1:'Extension 1',mx2:'Extension 2',h3:'H3',ib:'Integration Bee'},SHORT=CFG.short||{adv:'Adv',mx1:'Ext 1',mx2:'Ext 2'};
 const HSC=CFG.order||['adv','mx1','mx2'];const KEY=CFG.key||'';let TH=null,hideCog=(()=>{try{return localStorage.getItem('hscqb.nocog'+KEY)==='1'}catch(_){return false}})();
 // what each level means, per course, from the banks' own lists (maths/banks.json)
@@ -36,13 +36,28 @@ function bank(){
   return loading||(loading=Promise.all([
     lazyStyle(KX+'katex.min.css'),
     lazyScript([KX+'katex.min.js',KX+'auto-render.min.js']),
-    CFG.files?Promise.all(CFG.files.map(f=>fetch(CFG.dir+f).then(r=>{if(!r.ok)throw new Error('The question bank isn’t available yet.');return r.json()}))):
+    CFG.files?Promise.all(CFG.files.map(f=>fetch(CFG.dir+f+VQ).then(r=>{if(!r.ok)throw new Error('The question bank isn’t available yet.');return r.json()}))):
     self.__mathsBanks?Promise.resolve(self.__mathsBanks): // tests: a small made-up bank
-    fetch('maths/banks.json').then(r=>{if(!r.ok)throw new Error('The question bank isn’t available yet.');return r.json()})
-      .then(m=>Promise.all(m.banks.map(b=>fetch('maths/'+b.file).then(r=>r.json()).then(x=>Object.assign({levels:b.levels},x)))))
-  ]).then(([,,banks])=>{Q=[];for(const b of banks){if(b.levels&&b.course)LEVELS[b.course]=b.levels;for(const q of b.questions)if(!byId.has(q.id)){byId.set(q.id,q);Q.push(q)}}return Q})
+    fetch('maths/banks.json'+VQ).then(r=>{if(!r.ok)throw new Error('The question bank isn’t available yet.');return r.json()})
+      .then(m=>{const get=b=>fetch('maths/'+b.file+VQ).then(r=>r.json()).then(x=>Object.assign({levels:b.levels},x)),alone=b=>M.ALONE.includes(b.course),main=m.banks.filter(b=>!alone(b));
+        // the HSC courses first; H3 and the Integration Bee follow in the background, unless one of them is what's open
+        if(M.alone(pick)||/\b(h3|ib|flagged|ticked|q-\w+)$/.test(location.hash)||!main.length)return Promise.all(m.banks.map(get));
+        later=m.banks.filter(alone).map(b=>b.course);
+        return Promise.all(main.map(get)).then(r=>{whenIdle(()=>Promise.all(m.banks.filter(alone).map(get)).then(more).catch(()=>{}));return r})})
+  ]).then(([,,banks])=>{Q=[];add(banks);set=savedSet();return Q})
     .catch(e=>{loading=null;throw e}));
 }
+function add(banks){for(const b of banks){if(b.levels&&b.course)LEVELS[b.course]=b.levels;for(const q of b.questions)if(!byId.has(q.id)){byId.set(q.id,q);Q.push(q)}}}
+// the banks that came later: a page showing their questions is drawn again, any other only has its counts updated
+let later=[];
+function more(banks){add(banks);later=[];if(!root||SET.view!==V)return;if(!set.length)set=savedSet();
+  if(!open&&(M.alone(pick)||tab==='flag'||tab==='done'))redraw();else refreshTabs()}
+/* the set on screen comes back after a reload */
+const SETK='hscqb.set'+KEY;
+const keepSet=()=>{try{localStorage.setItem(SETK,JSON.stringify(set.map(q=>q.id)))}catch(_){}};
+function savedSet(){try{return(JSON.parse(localStorage.getItem(SETK))||[]).map(i=>byId.get(i)).filter(q=>q&&!done(q.id))}catch(_){return[]}}
+/* long solutions are kept in a file of their own (CFG.sols), fetched once questions that have one are on screen */
+let SOL=null;const sols=()=>SOL||(SOL=fetch(CFG.dir+CFG.sols+VQ).then(r=>{if(!r.ok)throw new Error('sols');return r.json()}).catch(e=>{SOL=null;throw e}));
 const theory=()=>TH?Promise.resolve(TH):fetch(CFG.dir+CFG.theory).then(r=>r.json()).then(j=>TH=j.lessons);
 
 /* ---------- ticks and flags ---------- */
@@ -73,7 +88,7 @@ function draw(n){
 }
 function counts(skip,keyOf){const m=new Map();for(const q of Q){if(!passes(q,skip))continue;const k=keyOf(q);if(k!=null)m.set(k,(m.get(k)||0)+1)}return m}
 const allCourses=()=>HSC.filter(c=>Q.some(q=>q.course===c));
-const aloneCourses=()=>M.ALONE.filter(c=>Q.some(q=>q.course===c));
+const aloneCourses=()=>M.ALONE.filter(c=>later.includes(c)||Q.some(q=>q.course===c));
 // the level text for what's chosen: that course's, else the first HSC course's
 function levelText(){const a=M.alone(pick);return(a?LEVELS[a]:LEVELS[pick.c[0]]||LEVELS.adv||LEVELS.mx1||LEVELS.mx2)||{}}
 
@@ -149,7 +164,7 @@ function qHtml(q,i){const id=q.dup||q.id;
     `<button type="button" class="mx-try${hasInk(id)?' inked':''}" aria-label="Try it by hand" title="Try it: work it out by hand">${ICON.pen}Try</button>`+
     `<button type="button" class="mx-ic mx-done" aria-pressed="${done(id)}" aria-label="Tick off" title="Tick off: never shown again">${ICON.tick}</button>`+
     `<button type="button" class="mx-ic mx-flag" aria-pressed="${flagged(id)}" aria-label="Flag" title="Flag: keep under Flagged">${ICON.flag}</button></span></header>`+
-    `<div class="mx-body">${q.body}</div>${q.data?'<details class="mx-sol"><summary>Sample data</summary><div class="mx-body">'+q.data+'</div></details>':''}${q.sol?'<details class="mx-sol"><summary>Solution</summary><div class="mx-body">'+q.sol+'</div></details>':''}${sourceLine(q)?`<p class="mx-src">${sourceLine(q)}</p>`:''}${catLine(q)?`<p class="mx-cat">${catLine(q)}</p>`:''}</article>`;
+    `<div class="mx-body">${q.body}</div>${q.data?'<details class="mx-sol"><summary>Sample data</summary><div class="mx-body">'+q.data+'</div></details>':''}${q.sol?'<details class="mx-sol"><summary>Solution</summary><div class="mx-body">'+q.sol+'</div></details>':q.s?'<details class="mx-sol" data-sol="'+q.id+'"><summary>Solution</summary><div class="mx-body"></div></details>':''}${sourceLine(q)?`<p class="mx-src">${sourceLine(q)}</p>`:''}<p class="mx-cat"><span>${catLine(q)}</span><button type="button" class="mx-link" aria-label="Copy a link to this question">Copy link</button></p></article>`;
 }
 /* a long, mixed list can be grouped by topic or by difficulty (kept between visits); numbering follows the order shown */
 const GRP='essayRecall2.mathsGroup'+KEY;
@@ -202,7 +217,8 @@ const SUB={flagged:'flag',ticked:'done',practice:'pick',theory:'theory'};
 function fromHash(){
   const m=new RegExp('^#(?:'+V+'(?:/([\\w-]+))?'+(V==='maths'?'|([\\w-]+)':'')+')?$').exec(location.hash);if(!m||!Q)return;const s=m[1]||m[2]||'practice';if(s==='theory'&&!CFG.theory)return;
   if(SUB[s]){tab=SUB[s];return}
-  if(M.ALONE.includes(s)&&Q.some(q=>q.course===s)){tab='pick';M.setCourses(pick,[s]);savePick()}
+  const one=/^q-(\w+)$/.exec(s);if(one){const q=byId.get(one[1]);tab='pick';if(q){set=[q];keepSet()}else if(self.toast)toast('That question isn’t in the bank any more');return}
+  if(M.ALONE.includes(s)&&aloneCourses().includes(s)){tab='pick';M.setCourses(pick,[s]);savePick()}
 }
 function syncHash(){
   if(typeof SET==='undefined'||SET.view!==V)return;
@@ -219,6 +235,16 @@ function chipsHtml(){
   const one=hsc.length+al.length<2,grp=CFG.chips,eff=pick.c.length?pick.c:hsc;
   return '<div class="mx-chips" role="group" aria-label="Course">'+(CFG.topicChips?CFG.topicChips.map(g=>{const k=HSC[0]+'|'+g.t;return `<button type="button" class="mx-chip" data-tch="${esc(k)}" aria-pressed="${!pick.t||pick.t.includes(k)}">${esc(g.l)}</button>`}).join(''):'')+(grp?grp.map(g=>`<button type="button" class="mx-chip" data-grp="${g.k}" aria-pressed="${g.c.every(c=>eff.includes(c))}">${esc(g.l)}</button>`).join(''):'')+(grp||one?[]:hsc.concat(al)).map(c=>`<button type="button" class="mx-chip${M.ALONE.includes(c)?' alone':''}" data-chip="${c}" aria-pressed="${on(c)}">${esc(SHORT[c]||COURSE[c])}</button>`).join('')+
     `<span class="mx-chips-sep"></span>${srcHtml()}${CFG.cog?`<button type="button" class="mx-chip mx-srcchip" id="mxCog" aria-pressed="${hideCog}" title="For students who’ve seen Cognito’s questions">Hide Cognito</button>`:''}<button type="button" class="mx-chip mx-srcchip" id="mxSrc" aria-pressed="${showSrc}">Show source</button></div>`;
+}
+/* Ticked off opens with how far each topic has come: the topics with a tick, the most complete first */
+let shownDone=20;
+function topicsDone(dn){
+  if(!dn.length)return'';
+  const all=new Map(),got=new Map(),key=q=>q.course+'|'+(q.topic||'Other');
+  for(const q of Q)all.set(key(q),(all.get(key(q))||0)+1);for(const q of dn)got.set(key(q),(got.get(key(q))||0)+1);
+  const rows=[...got].map(([k,n])=>({c:k.split('|')[0],t:k.slice(k.indexOf('|')+1),n,a:all.get(k)})).sort((x,y)=>y.n/y.a-x.n/x.a||y.n-x.n);
+  const wk=Date.now()-6048e5,w=dn.filter(q=>SET.mq[q.id][1]>wk).length;
+  return `<section class="mx-tp" aria-label="Progress by topic"><p class="mx-tp-h"><b>${dn.length}</b> ticked off, <b>${w}</b> in the last 7 days</p><ul>`+rows.map(r=>`<li><span class="mx-tp-t">${esc(r.t)}<i>${esc(SHORT[r.c]||COURSE[r.c]||'')}</i></span><span class="mx-bar"><span style="transform:scaleX(${Math.max(.01,r.n/r.a).toFixed(3)})"></span></span><span class="mx-tp-n">${r.n} of ${r.a}</span></li>`).join('')+'</ul></section>';
 }
 function srcHtml(){
   if(!srcOn())return'';
@@ -242,11 +268,12 @@ function render(){
   root.classList.toggle('mx-nosrc',!showSrc);
   root.innerHTML='<header class="mx-head"><h2 class="sr">'+(CFG.name||'Maths')+' questions</h2><div class="mx-tabs" role="tablist">'+tabs.map(([k,l])=>`<button type="button" role="tab" class="mx-tab${tab===k?' on':''}" data-tab="${k}" aria-selected="${tab===k}">${l}</button>`).join('')+'</div></header>'+
     '<div class="mx-pane'+(fade?' mx-fade':'')+'">'+
-    (tab==='pick'?chipsHtml()+progressHtml()+pickHtml()+(set.length?listHtml(set,''):EMPTY):tab==='theory'?theoryHtml():tab==='flag'?listHtml(fl,'Nothing flagged yet. Flag a question to keep it here.'):listHtml(dn,'Nothing ticked off yet.'))+'</div>';
+    (tab==='pick'?chipsHtml()+progressHtml()+pickHtml()+(set.length?'<div class="mx-tools"><button type="button" id="mxPrint">Print this set</button></div>'+listHtml(set,''):EMPTY):tab==='theory'?theoryHtml():tab==='flag'?listHtml(fl,'Nothing flagged yet. Flag a question to keep it here.'):topicsDone(dn)+listHtml(dn.slice().sort((a,b)=>SET.mq[b.id][1]-SET.mq[a.id][1]).slice(0,shownDone),'Nothing ticked off yet. Tick a question once you’ve done it, and it won’t come up again.')+(dn.length>shownDone?'<p class="mx-moreb"><button type="button" class="btn" id="mxMoreDone">Show more</button></p>':''))+'</div>';
   fade=false;
   root.querySelectorAll('input[data-mixed]').forEach(i=>{i.indeterminate=true});
   document.body.classList.toggle('mx-sheet',!!open);
   typeset(root);sizeFigures(root);wideMaths(root);syncHash();
+  if(CFG.sols&&root.querySelector('[data-sol]'))whenIdle(()=>sols().catch(()=>{}));
   if(enter){enter=false;fadeIn()}
 }
 // draw again, keeping focus and the list's scroll where they were
@@ -337,15 +364,18 @@ function onClick(e){
   if(t.id==='mxClr'){pick.t=[];pick.s=[];redraw();return}
   if(t.dataset.x){const k=t.dataset.x;if(expanded.has(k))expanded.delete(k);else expanded.add(k);redraw();return}
   if(t.id==='mxMinus'||t.id==='mxPlus'){pick.n=Math.max(1,Math.min(50,pick.n+(t.id==='mxPlus'?1:-1)));savePick();$('mxN').textContent=pick.n;$('mxMinus').disabled=pick.n<=1;$('mxPlus').disabled=pick.n>=50;return}
-  if(t.id==='mxGo'){press(t,()=>{open=null;set=draw(pick.n);enter=true;preload(set).then(()=>{render();
+  if(t.id==='mxGo'){press(t,()=>{open=null;set=draw(pick.n);keepSet();enter=true;preload(set).then(()=>{render();
     const f=root.querySelector('.mx-q');if(f)f.scrollIntoView({block:'start',behavior:still()?'auto':'smooth'});
     if(self.announce)announce(set.length+' questions generated.')})});return}
+  if(t.id==='mxPrint'){print();return}
+  if(t.id==='mxMoreDone'){shownDone+=20;redraw();return}
   const card=t.closest('.mx-q');if(!card)return;const id=card.dataset.id;
   if(t.classList.contains('mx-try')){tryIt(id);return}
+  if(t.classList.contains('mx-link')){const u=location.href.replace(/#.*$/,'')+'#'+V+'/q-'+id;(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>toast('Link copied')).catch(()=>prompt('Copy this link',u));return}
   if(t.classList.contains('mx-done')||t.classList.contains('mx-flag'))pop(t);
   if(t.classList.contains('mx-done')){setMark(id,1,!done(id));card.classList.toggle('done',done(id));t.setAttribute('aria-pressed',String(done(id)));refreshTabs();
     // ticked off while practising: it leaves the list
-    if(done(id)&&tab==='pick'){set=set.filter(q=>q.id!==id);leave(card)}}
+    if(done(id)&&tab==='pick'){set=set.filter(q=>q.id!==id);keepSet();leave(card)}}
   if(t.classList.contains('mx-flag')){setMark(id,2,!flagged(id));card.classList.toggle('flag',flagged(id));t.setAttribute('aria-pressed',String(flagged(id)));refreshTabs()}
 }
 // checkboxes in the dropdowns ([] = all for courses and levels; never none)
@@ -395,11 +425,17 @@ function onKey(e){
 function focusQ(qs,i){const q=qs[i];if(!q)return;qs.forEach(x=>x.classList.toggle('mx-cur',x===q));q.tabIndex=-1;q.focus({preventScroll:true});q.scrollIntoView({block:'start',behavior:still()?'auto':'smooth'})}
 
 // the try-it pad (js/maths/pad.js, loaded on first use): the question on top, a page to work on below
+// a question as one line of plain text (for the search results)
+const TEXCH={pi:'π',theta:'θ',alpha:'α',beta:'β',gamma:'γ',lambda:'λ',mu:'μ',omega:'ω',sigma:'σ',phi:'φ',Delta:'Δ',le:'≤',leq:'≤',ge:'≥',geq:'≥',ne:'≠',neq:'≠',times:'×',cdot:'·',pm:'±',infty:'∞',int:'∫',sum:'Σ',sqrt:'√',in:'∈',to:'→',rightarrow:'→',circ:'°',angle:'∠',triangle:'△',dots:'…',ldots:'…',cdots:'…'};
+function plainTex(h){
+  return h.replace(/<[^>]+>/g,' ').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&').replace(/\\begin\{[^}]*\}(\{[^}]*\})?|\\end\{[^}]*\}/g,' ').replace(/\\[dt]?frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}/g,(m,a,b)=>(a.length>2?'('+a+')':a)+'/'+(b.length>2?'('+b+')':b))
+    .replace(/\\([a-zA-Z]+)/g,(m,w)=>TEXCH[w]||(/^(sin|cos|tan|sec|cosec|cot|ln|log|arg|Arg|lim|cis)$/.test(w)?w:'')).replace(/\\[^a-zA-Z]/g,' ').replace(/[{}$]/g,'').replace(/\s+/g,' ').trim()}
+const noOrig=h=>h.replace(/<details class="mx-sol eq-orig"[\s\S]*?<\/details>/g,'');
 const hasInk=id=>{try{return !!localStorage.getItem('essayRecall2.mathsInk.'+id)}catch(_){return false}};
-function tryIt(id){const q=byId.get(id);if(!q)return;if(CFG.typed&&fine){const b=root&&root.querySelector('.mx-q[data-id="'+id+'"] .mx-body');typeIt(q,b?b.innerHTML:q.body);return}padIt(q)}
+function tryIt(id){const q=byId.get(id);if(!q)return;if(CFG.typed&&fine){const b=root&&root.querySelector('.mx-q[data-id="'+id+'"] .mx-body');typeIt(q,noOrig(b?b.innerHTML:q.body));return}padIt(q)}
 function padIt(q){const id=q.id;
   const b=root&&root.querySelector('.mx-q[data-id="'+id+'"] .mx-body');
-  lazyScript('js/maths/pad.js').then(()=>{MathsPad.open(q,b?b.innerHTML:q.body,{text:CFG.typed});const d=CFG.typed&&document.querySelector('.mx-pad-done');if(d)d.before(timerEl())}).catch(e=>{if(self.toast)toast('Couldn’t open the pad (offline?)')})}
+  lazyScript('js/maths/pad.js').then(()=>{MathsPad.open(q,noOrig(b?b.innerHTML:q.body),{text:CFG.typed});const d=CFG.typed&&document.querySelector('.mx-pad-done');if(d)d.before(timerEl())}).catch(e=>{if(self.toast)toast('Couldn’t open the pad (offline?)')})}
 const APP={_inked:id=>{const b=root&&root.querySelector('.mx-q[data-id="'+id+'"] .mx-try');if(b)b.classList.toggle('inked',hasInk(id))},
   show(el){
     root=el;
@@ -415,6 +451,13 @@ const APP={_inked:id=>{const b=root&&root.querySelector('.mx-q[data-id="'+id+'"]
     if(Q){fromHash();render();return}
     bank().then(()=>{fromHash();render()}).catch(e=>{root.innerHTML='<p class="mx-empty">'+esc(e.message||'Couldn’t load the questions.')+'</p>'});
   },
+  /* the search in Jump to: every word must appear in the question, its source or its topic; whole phrases first */
+  search(s,max){
+    if(!Q)return[];const plain=x=>x.toLowerCase().replace(/[‘’]/g,"'"),ws=plain(s).split(/\s+/).filter(Boolean),out=[],ph=plain(s).trim();if(!ws.length)return[];
+    for(const q of Q){const t=q._t||(q._t=plain([q.body.replace(/<[^>]+>/g,' ').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&').replace(/\s+/g,' ').trim(),q.source||'',q.ref||'',q.topic||'',q.subtopic||''].join(' \u00b7 ')));
+      if(ws.every(w=>t.includes(w)))out.push([t.includes(ph)?0:1,q])}
+    out.sort((a,b)=>a[0]-b[0]);
+    return{n:out.length,list:out.slice(0,max||12).map(([,q])=>({id:q.id,text:plainTex(noOrig(q.body)).slice(0,150),src:[q.source,q.ref].filter(Boolean).join(', ')}))}},
   // tests
   _draw:draw,_pool:()=>pool(),get questions(){return Q},LEVELS,MACROS,
   _set(ids){set=ids.map(i=>byId.get(i)).filter(Boolean);tab='pick';open=null;render()}
@@ -423,9 +466,9 @@ const APP={_inked:id=>{const b=root&&root.querySelector('.mx-q[data-id="'+id+'"]
    transition); on touch screens they load one at a time, in order, after the questions show */
 const fine=matchMedia('(hover:hover) and (pointer:fine)').matches;
 function preload(list){
-  const srcs=[...new Set(list.flatMap(q=>[...q.body.matchAll(/<img src="([^"]+)"/g)].map(m=>m[1])))];
+  const srcs=[...new Set(list.flatMap(q=>[...q.body.replace(/<details[\s\S]*?<\/details>/g,'').matchAll(/<img src="([^"]+)"/g)].map(m=>m[1])))];
   if(!srcs.length)return Promise.resolve();
-  if(!fine){setTimeout(()=>{const imgs=[...root.querySelectorAll('.mx-list img')];imgs.forEach(i=>{i.loading='eager';i.dataset.s=i.src;i.removeAttribute('src')});
+  if(!fine){setTimeout(()=>{const imgs=[...root.querySelectorAll('.mx-list img')].filter(i=>!i.closest('.eq-orig'));imgs.forEach(i=>{i.loading='eager';i.dataset.s=i.src;i.removeAttribute('src')});
     const next=k=>{const i=imgs[k];if(!i)return;i.onload=i.onerror=()=>next(k+1);i.src=i.dataset.s};next(0)},0);return Promise.resolve()}
   root.classList.add('mx-busy');
   return Promise.race([Promise.all(srcs.map(u=>new Promise(r=>{const i=new Image();i.onload=i.onerror=r;i.src=u}))),new Promise(r=>setTimeout(r,2500))]).then(()=>root.classList.remove('mx-busy'));
@@ -442,7 +485,7 @@ function theoryHtml(){
       m.ls.map(i=>{const l=TH[i],n=l.kind==='exam'?'★':l.kind==='booklet'?(/Booklet\s*(\d+)/.exec(l.title)||[])[1]||'·':l.lesson!=null?l.lesson:'·';
         return `<details class="mx-les" data-l="${i}"><summary><span class="mx-les-n">${n}</span><span class="mx-les-t">${esc(clean(l.title))}</span>${KIND[l.kind]?`<span class="mx-les-k">${KIND[l.kind]}</span>`:''}<svg class="mx-les-c" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg></summary><div class="mx-body"></div></details>`}).join('')+'</section>'}).join('')+'</div>';
 }
-function lessonOpen(e){const d=e.target;if(d.classList&&d.classList.contains('mx-sol')&&d.open){sizeFigures(d);wideMaths(d);return}if(!d.classList||!d.classList.contains('mx-les')||!d.open)return;const b=d.querySelector('.mx-body');if(b.childNodes.length)return;b.innerHTML=TH[+d.dataset.l].html;typeset(b);sizeFigures(b);wideMaths(b)}
+function lessonOpen(e){const d=e.target;if(d.classList&&d.classList.contains('mx-sol')&&d.open){if(d.dataset.sol){const b=d.querySelector('.mx-body');if(!b.childNodes.length){b.innerHTML='<p class="mx-wait">Loading the solution…</p>';sols().then(S=>{b.innerHTML=S[d.dataset.sol]||'<p>No solution for this one.</p>';typeset(b);sizeFigures(b);wideMaths(b)}).catch(()=>{b.innerHTML='';d.open=false;if(self.toast)toast('Couldn’t load the solution. Check your connection')})}return}sizeFigures(d);wideMaths(d);return}if(!d.classList||!d.classList.contains('mx-les')||!d.open)return;const b=d.querySelector('.mx-body');if(b.childNodes.length)return;b.innerHTML=TH[+d.dataset.l].html;typeset(b);sizeFigures(b);wideMaths(b)}
 /* the timer (English): any length, in the pads' top bar; it keeps going when the student switches between typing and
    handwriting, and says when time's up */
 const TM={left:0,end:0,run:false,t:0};

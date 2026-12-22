@@ -67,7 +67,9 @@ for(const e of qs.filter(q=>q.isExp)){
 for(const q of qs){delete q.isExp;delete q.n}
 qs.splice(0,qs.length,...qs.filter(q=>!used.has(q)),...out);
 console.log('experiments',ex,'questions folded in',used.size-ex);
-fs.writeFileSync(path.join(OUT,'bank-phys.json'),JSON.stringify({v:1,subject:'physics',questions:qs}));
+// the solutions go in a file of their own (a third of the bank): the page fetches them once questions are on screen
+const solMap={};fs.writeFileSync(path.join(OUT,'bank-phys.json'),JSON.stringify({v:1,subject:'physics',questions:qs.map(q=>{if(!q.sol)return q;const{sol,...r}=q;solMap[q.id]=sol;return{...r,s:1}})}));
+fs.writeFileSync(path.join(OUT,'bank-phys-sol.json'),JSON.stringify(solMap));
 // theory: chapter = module, section = lesson
 const T=fs.readFileSync(path.join(SRC,'Cognito theory','Cognito HSC Physics - Homework Theory.tex'),'utf8');
 // the lesson text as real paragraphs, with dot points, examples and tips set apart

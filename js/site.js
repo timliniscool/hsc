@@ -14,7 +14,7 @@ const SUBJECTS=[
     lede:n=>n+' questions from HSC papers, school trials and textbooks: Advanced, Extension 1 and Extension 2, with H3 and the Integration Bee. Choose topics and a difficulty, then generate a set.',cfg:{hash:'maths'}},
   {id:'physics',name:'Physics',icon:'i-physics',live:true,nav:['practice','theory','flagged','ticked'],
     lede:n=>n+' questions from HSC papers, trials and Cognito, with marks and worked solutions, and Cognito’s theory lesson by lesson. Choose modules and topics, then generate a set.',
-    cfg:{hash:'physics',key:'.phys2',name:'Physics',dir:'physics/',files:['bank-phys.json'],theory:'theory.json?v=20261217j',cog:true,hello:'modules and dot points',courseTitle:'Modules',
+    cfg:{hash:'physics',key:'.phys2',name:'Physics',dir:'physics/',files:['bank-phys.json'],sols:'bank-phys-sol.json',theory:'theory.json?v='+self.QBV,cog:true,hello:'modules and dot points',courseTitle:'Modules',
       order:['m1','m2','m3','m4','m5','m6','m7','m8','ws','old'],defaultC:['m5','m6','m7','m8'],
       course:{m1:'Module 1: Kinematics',m2:'Module 2: Dynamics',m3:'Module 3: Waves and Thermodynamics',m4:'Module 4: Electricity and Magnetism',m5:'Module 5: Advanced Mechanics',m6:'Module 6: Electromagnetism',m7:'Module 7: The Nature of Light',m8:'Module 8: From the Universe to the Atom',ws:'Working Scientifically',old:'Former syllabus'},
       short:{m1:'Mod 1',m2:'Mod 2',m3:'Mod 3',m4:'Mod 4',m5:'Mod 5',m6:'Mod 6',m7:'Mod 7',m8:'Mod 8',ws:'WS',old:'Former syllabus'},
@@ -54,7 +54,7 @@ function show(){
     shown=v;if(s.live)mount(s);
   }
   const lb=LABEL[sub]?LABEL[sub]+' · ':'';
-  const th=s.live&&sub==='theory';if(th&&!self.__thfx){self.__thfx=1;lazyScript('js/theory-fx.js?v=20261217j').catch(()=>{self.__thfx=0})}document.body.classList.toggle('on-theory',th);document.querySelector('#vMaths .phead h1').textContent=th?'Theory':'Question bank';
+  const th=s.live&&sub==='theory';if(th&&!self.__thfx){self.__thfx=1;lazyScript('js/theory-fx.js?v='+self.QBV).catch(()=>{self.__thfx=0})}document.body.classList.toggle('on-theory',th);document.querySelector('#vMaths .phead h1').textContent=th?'Theory':'Question bank';
 
   document.title=s.live?lb+s.name+' · HSC Question Bank':s.name+' (coming soon) · HSC Question Bank';
   if(!s.live){$('soonH').textContent=s.name;$('soonIc').setAttribute('href','#'+s.icon)}
@@ -102,13 +102,18 @@ const onScroll=()=>body.classList.toggle('scrolled',scrollY>4);addEventListener(
 const CMDS=[
   ...SUBJECTS.filter(s=>s.live).flatMap(s=>s.nav.map(r=>({l:r==='practice'?s.name:NAV[r][0],d:r==='practice'?'Practice':s.name,h:'./#'+s.id+(r==='practice'?'':'/'+r),i:r==='practice'?s.icon:NAV[r][1]}))),
   ...SUBJECTS.filter(s=>!s.live).map(s=>({l:s.name,d:'Coming soon',h:'./#'+s.id,i:s.icon})),
+  {l:'Back up my progress',d:'Saves a file',f:()=>$('bkSave').click(),i:'i-check'},
+  {l:'Restore my progress',d:'From a backup file',f:()=>$('bkLoad').click(),i:'i-check'},
   {l:'Switch theme',d:'Light or dark',f:()=>$('theme').click(),i:'i-moon'},
   {l:'RecallHSC',d:'Opens the sister app',h:'https://timliniscool.github.io/recallhsc/',i:'i-out'}];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let cs=[],ci=0,lastFocus=null;
 function drawCmd(){
   const q=$('cmdQ').value.trim().toLowerCase();
-  cs=CMDS.filter(c=>!q||(c.l+' '+c.d).toLowerCase().includes(q));ci=Math.min(ci,Math.max(0,cs.length-1));
-  $('cmdList').innerHTML=cs.length?cs.map((c,i)=>`<div class="co" role="option" id="co${i}" data-i="${i}" aria-selected="${i===ci}"><svg><use href="#${c.i}"/></svg><span class="co-l">${c.l}</span><span class="co-d">${c.d}</span></div>`).join(''):'<p class="co-none">Nothing matches.</p>';
+  cs=CMDS.filter(c=>!q||(c.l+' '+c.d).toLowerCase().includes(q));
+  const S=SUBJECTS.find(s=>s.id===SET.view),R=q.length>2&&S&&APPS[S.id]?APPS[S.id].search(q,12):null;
+  if(R&&R.n)cs=cs.concat(R.list.map(x=>({q:1,l:esc(x.text),d:esc(x.src),h:'./#'+S.id+'/q-'+x.id,i:S.icon})));ci=Math.min(ci,Math.max(0,cs.length-1));
+  $('cmdList').innerHTML=cs.length?cs.map((c,i)=>`${c.q&&!(cs[i-1]||{}).q?`<p class="co-h" role="presentation">${R.n} ${S.name} question${R.n===1?'':'s'}${R.n>R.list.length?', the first '+R.list.length+' shown':''}</p>`:''}<div class="co${c.q?' co-q':''}" role="option" id="co${i}" data-i="${i}" aria-selected="${i===ci}"><svg><use href="#${c.i}"/></svg><span class="co-l">${c.l}</span><span class="co-d">${c.d}</span></div>`).join(''):'<p class="co-none">Nothing matches. Search looks through '+((S||{}).name||'')+' questions, sources and topics.</p>';
   $('cmdQ').setAttribute('aria-activedescendant',cs.length?'co'+ci:'');
 }
 function openCmd(){lastFocus=document.activeElement;closeSide();$('cmdk').hidden=false;$('cmdQ').value='';ci=0;drawCmd();requestAnimationFrame(()=>{$('cmdk').classList.add('on');$('cmdQ').focus()});body.classList.add('locked')}
@@ -153,8 +158,24 @@ function glide(){
     if(p.style.transition==='none')requestAnimationFrame(()=>requestAnimationFrame(()=>p.style.transition=''));
   })}
 
+/* ---------- backup: ticks, flags, choices and handwriting live only in this browser, so they can be saved to a file and
+   merged back in (the newer tick wins; nothing here is thrown away) ---------- */
+const MINE=/^(hscqb\.|essayRecall2\.maths)/;
+$('bkSave').onclick=()=>{const d={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(MINE.test(k))d[k]=localStorage.getItem(k)}
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({app:'hscqb',v:1,at:new Date().toISOString(),data:d})],{type:'application/json'}));
+  a.download='hsc-question-bank-'+new Date().toLocaleDateString('en-CA')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('Backup saved to your downloads')};
+$('bkLoad').onclick=()=>$('bkFile').click();
+$('bkFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{const b=JSON.parse(await f.text());if(b.app!=='hscqb'||!b.data||typeof b.data!=='object')throw 0;
+    let n=0;const inn=JSON.parse(b.data[K]||'{}');for(const id in inn){const v=inn[id],o=SET.mq[id];if(Array.isArray(v)&&(!o||v[1]>o[1])){SET.mq[id]=[v[0]|0,+v[1]||0];n++}}saveSettings();
+    for(const k in b.data)if(k!==K&&MINE.test(k)&&typeof b.data[k]==='string'&&localStorage.getItem(k)==null)try{localStorage.setItem(k,b.data[k])}catch(_){}
+    toast(n?n+' tick'+(n===1?'':'s')+' and flags restored':'Everything in that file is already here');dispatchEvent(new Event('hashchange'));
+  }catch(_){toast('That isn’t a backup from this site')}};
+/* printing: always the light page */
+let wasDark=false;addEventListener('beforeprint',()=>{wasDark=isDark();doc.classList.remove('dark')});addEventListener('afterprint',()=>{if(wasDark)doc.classList.add('dark')});
+
 /* ---------- start ---------- */
-engine=Promise.all([lazyStyle('css/maths.css?v=20261217j'),lazyScript(['js/maths/select.js?v=20261217j','js/maths/maths.js?v=20261217j'])]);
+engine=Promise.all([lazyStyle('css/maths.css?v='+self.QBV),lazyScript(['js/maths/select.js?v='+self.QBV,'js/maths/maths.js?v='+self.QBV])]);
 show();
 
 /* the skip link: focus the main column without changing the address (the hash is the route). main is focusable only
