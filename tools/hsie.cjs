@@ -29,8 +29,10 @@ for(const SUB of Object.keys(SUBS)){if(ONLY.length&&!ONLY.includes(SUB))continue
       else if(m[1]==='section'){if(C.ch&&course&&course!=='old'){topic=x;sub=null}else if(!C.ch)sub=null}
       else sub=x;continue}
     const ai=m[2]==='writtenproblem',[a,i]=args(body,re.lastIndex,ai?3:5),end=body.indexOf('\\end{'+m[2]+'}',i),raw=body.slice(i,end).trim();re.lastIndex=end;if(!course)continue;
-    const src=ai?'AI-generated':plain(a[1]),ref=ai?'':plain(a[2]),mk=/(\d+)\s*marks?/.exec(ai?a[1]:a[3]),old=course==='old'||topic==='Former syllabus'||/oos/.test(ai?a[1]:a[3]),h=conv(prep(own(raw)));
-    const q={id:sha(SUB+src+ref+raw,12),course,topic:topic||'General',subtopic:sub,level:null,marks:mk?+mk[1]:null,source:src||null,ref:ref||null,oos:old,body:h};
+    // History's old topics are a course of their own, like every other subject's: off until somebody asks for them
+    let kc=course,kt=topic;if(C.parts&&topic==='Former syllabus'){kc='old';kt={anc:'Ancient History',mod:'Modern History',ext:'History Extension'}[course]}
+    const src=ai?'AI-generated':plain(a[1]),ref=ai?'':plain(a[2]),mk=/(\d+)\s*marks?/.exec(ai?a[1]:a[3]),old=course==='old'||kc==='old'||topic==='Former syllabus'||/oos/.test(ai?a[1]:a[3]),h=conv(prep(own(raw)));
+    const q={id:sha(SUB+src+ref+raw,12),course:kc,topic:kt||'General',subtopic:sub,level:null,marks:mk?+mk[1]:null,source:src||null,ref:ref||null,oos:old,body:h};
     q.shape=/mq-choices/.test(h)||q.marks===1&&/<td>\s*A\s*<\/td>/.test(h)?'mc':/mq-parts/.test(h)?'multi':'short';if(q.shape!=='mc'&&q.marks>=(SUB==='history'||SUB==='legal'?6:4))q.shape='long';
     const s=sols.get(a[0]);if(s&&s.trim()){const z=conv(prep(own(s)));if(z.trim())q.sol=z}if(ai)q.ai=1;qs.push(q)}
   const seen=new Map();for(const q of qs){const n=seen.get(q.id)||0;seen.set(q.id,n+1);if(n)q.id=sha(q.id+n,12)}
@@ -39,5 +41,10 @@ for(const SUB of Object.keys(SUBS)){if(ONLY.length&&!ONLY.includes(SUB))continue
   console.log(SUB,qs.length,'questions of',(body.match(/\\begin\{(?:written)?problem\}/g)||[]).length,JSON.stringify(c),JSON.stringify(sh),'AI',qs.filter(q=>q.ai).length,'| solutions',Object.keys(S).length,'of',sols.size,'| topics',new Set(qs.map(q=>q.course+q.topic)).size,'| pictures missing',lost.size,[...lost].slice(0,5),'| LaTeX left',JSON.stringify(left));
   // ---- the notes
   const N=require('./sci/hsie-notes.cjs')(SUB,figs),lessons=[];for(const[k]of C.notes){const f=all.find(f=>/Full Syllabus/.test(f)&&f.includes(k));lessons.push(...N.lessons(read(path.join(D,f)),k))}
+  // the students' essays and typed-up notes: only their titles come with the notes; each is fetched when it is opened (library-sol). One is
+  // left out: a whole History Extension project of 2026 that tells the reader about its writer
+  const lib={};let kept=0,held=0;for(const f of all.filter(f=>/(Essays|Notes Library)\.tex$/.test(f))){const part=SUB==='history'?(/Ancient|Modern|Extension/.exec(f)||[''])[0]:'';for(const e of N.shelf(read(path.join(D,f)),/Essays/.test(f)?'essays':'library',part)){
+    if(/Extension: History Project/.test(e.module)){held++;continue}const id=sha(SUB+e.part+e.module+e.title+e.lesson,12);lib[id]=e.html;lessons.push({...e,html:'',ref:id});kept++}}
+  fs.writeFileSync(path.join(OUT,'library-sol.json'),JSON.stringify(lib));console.log('   library:',lessons.filter(l=>l.part==='essays').length,'essays,',lessons.filter(l=>l.part==='library').length,'sets of notes,',Math.round(JSON.stringify(lib).length/1048576*10)/10,'MB, left out',held,', links taken out',N.links());
   fs.writeFileSync(path.join(OUT,'theory.json'),JSON.stringify({v:1,lessons}));console.log('   notes:',lessons.length,'lessons',Math.round(JSON.stringify(lessons).length/1024)+' KB','not checked yet',lessons.filter(l=>l.draft).length,'| pictures missing',[...N.gone].length,'| not understood',JSON.stringify(N.lost));
 }
