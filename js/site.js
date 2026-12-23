@@ -43,14 +43,13 @@ const SUBJECTS=[
   {id:'quant',name:'Quant',icon:'i-quant',live:true,nav:['practice','flagged','ticked'],
     cfg:{hash:'quant',key:'.quant',name:'Quant',dir:'quant/',files:['bank-quant'],sols:'bank-quant-sol',hello:'topics and a difficulty',firms:true,levels:['','Basic','Easy','Medium','Hard'],
       order:['quant'],course:{quant:'Quant interview problems'},short:{quant:'Quant'}}}];
-/* on their way: shown greyed in the menu and where subjects are chosen, with a rough date (a passed one just says soon). When one arrives,
-   it moves to SUBJECTS */
-const SOON=[['Legal Studies','2026-12-25'],['Economics','2026-12-25'],['Business Studies','2026-12-25'],['History','2026-12-26']].map(([name,d])=>({name,when:new Date(d+'T23:59')>new Date()?'around '+new Date(d+'T12:00').toLocaleDateString('en-AU',{day:'numeric',month:'short'}):'soon'}));
+/* on their way: named where subjects are chosen, under a rough date (a passed one just says soon). When one arrives, it moves to SUBJECTS */
+const SOON=[['2026-12-25',['Legal Studies','Economics','Business Studies']],['2026-12-26',['History']]].map(([d,names])=>({names,when:new Date(d+'T23:59')>new Date()?'Coming around '+new Date(d+'T12:00').toLocaleDateString('en-AU',{day:'numeric',month:'long'}):'Coming soon'}));
+const soonHtml=()=>SOON.length?'<div class="cs">'+SOON.map(g=>`<div><h3>${g.when}</h3><ul>${g.names.map(n=>`<li>${n}</li>`).join('')}</ul></div>`).join('')+'</div>':'';
 const shownIds=()=>self.QBSUB||SUBJECTS.map(s=>s.id),home=()=>{const a=shownIds();return a.includes('maths')?'maths':a[0]};
 function drawSubjects(){$('subjects').innerHTML=SUBJECTS.filter(s=>shownIds().includes(s.id)).map(s=>s.live
   ?`<a class="nav" href="./#${s.id}" data-s="${s.id}"><svg aria-hidden="true"><use href="#${s.icon}"/></svg><span class="nl">${s.name}</span></a>`
   :`<a class="nav soon-nav" href="./#${s.id}" data-s="${s.id}"><svg aria-hidden="true"><use href="#${s.icon}"/></svg><span class="nl">${s.name}</span><span class="tag">Soon</span></a>`).join('')}
-if(SOON.length){const d=document.createElement('div');d.className='cs';d.innerHTML='<h3>Coming soon</h3>'+SOON.map(x=>`<p><span>${x.name}</span><small>${x.when}</small></p>`).join('');document.querySelector('.side-scroll').append(d)} // last in the menu
 drawSubjects();
 
 /* ---------- the engine's globals ---------- */
@@ -142,7 +141,7 @@ function pickNow(first){
   if(!$('subp').hidden)return;const orb=!!self.Home&&!Home.small();let pk=null; // computers: the orbits (js/home.js); else a list
   const m=$('subp'),was=document.activeElement,on=new Set(first?[]:shownIds());closeSide();
   m.innerHTML=`<form class="subp-in" novalidate><h2 id="subH">${first?'Choose your subjects':'Your subjects'}</h2><p id="subD">${first?(orb?'Drag the ones you study into orbit, or click them.':'Tick the ones you study.')+' You can change them at any time.':(orb?'Drag a subject into orbit to add it, or out to the side to remove it. A click works too.':'Tick the ones you want in your menu.')+' Your ticks, flags and answers are always kept.'}</p>`+
-    (orb?'<div class="subp-o"></div>':'<div class="subp-c">'+SUBJECTS.filter(s=>s.live).map(s=>`<label><span class="nl">${s.name}</span><input type="checkbox" value="${s.id}"${on.has(s.id)?' checked':''}><i aria-hidden="true"></i></label>`).join('')+SOON.map(x=>`<p class="subp-soon"><span class="nl">${x.name}</span><small>${x.when}</small></p>`).join('')+'</div>')+(orb&&SOON.length?'<div class="cs subp-s"><h3>Coming soon</h3>'+SOON.map(x=>`<p><span>${x.name}</span><small>${x.when}</small></p>`).join('')+'</div>':'')+
+    (orb?'<div class="subp-o"></div>':'<div class="subp-c">'+SUBJECTS.filter(s=>s.live).map(s=>`<label><span class="nl">${s.name}</span><input type="checkbox" value="${s.id}"${on.has(s.id)?' checked':''}><i aria-hidden="true"></i></label>`).join('')+'</div>')+soonHtml()+
     `<div class="subp-f"><button type="button" class="btn" data-all>Add all</button><span role="status"></span>${first?'':'<button type="button" class="btn" data-no>Cancel</button>'}<button type="submit" class="btn primary">${first?'Start':'Done'}</button></div></form>`;
   const f=m.querySelector('form'),boxes=[...m.querySelectorAll('input')],say=m.querySelector('[role=status]'),out=[document.querySelector('.col'),side].filter(Boolean);
   // the page opens and closes as a circle from the button that was pressed, like the theme (computers; fx.js)

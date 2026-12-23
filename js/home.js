@@ -48,7 +48,8 @@ function orbits(box,subs,o){
     const want=S.grab?.25:d<26?0:Math.min(1,(d-26)/230),f=hm.querySelector('.ob-s:focus-visible')?0:want;S.ts+=(f-S.ts)*Math.min(1,dt*5);S.near+=((S.grab&&S.drop?1:0)-S.near)*Math.min(1,dt*9);S.t+=dt*(.35+.65*S.ts);
     for(const b of B){if(b===S.grab)continue;
       if(!b.in){const[tx,ty]=tray(b);b.vx+=((tx-b.x)*90-b.vx*13)*dt;b.vy+=((ty-b.y)*90-b.vy*13)*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;continue}
-      const to=R(b.ring);b.vr+=((to-b.r)*b.k*b.k-2*b.z*b.k*b.vr)*dt;b.r+=b.vr*dt;const calm=Math.min(1,dt*.9);b.w+=(slow(b.r)-b.w)*calm;const kick=Math.abs(b.w)>slow(b.r)*3;b.th+=b.w*dt*(kick?1:S.ts);[b.x,b.y]=out(b.r,b.th)}
+      const to=R(b.ring);b.vr+=((to-b.r)*b.k*b.k-2*b.z*b.k*b.vr)*dt;b.r+=b.vr*dt;const calm=Math.min(1,dt*.9);b.w+=(slow(b.r)-b.w)*calm;if(b.to!=null){let d=b.to-b.th;d-=Math.round(d/TAU)*TAU;b.th+=d*Math.min(1,dt*2.6);if(Math.abs(d)<.04)b.to=null} // one that was clicked in flies round to a place of its own
+      const kick=Math.abs(b.w)>slow(b.r)*3;b.th+=b.w*dt*(kick?1:S.ts);[b.x,b.y]=out(b.r,b.th)}
     apart(1);
   }
   function frame(now){S.raf=requestAnimationFrame(frame);let dt=Math.min(.05,(now-(S.last||now))/1000);S.last=now;S.dt=dt*1000;for(let n=Math.ceil(dt/.012);n>0&&dt;n--)step(dt/Math.ceil(dt/.012));B.forEach(put);draw()}
@@ -57,7 +58,7 @@ function orbits(box,subs,o){
   function settle(b,ring,bounce){const was=b.in?b.ring:-1,q=B.find(x=>x!==b&&x.in&&x.ring===ring);b.in=true;b.ring=ring;if(q){const used=new Set(B.filter(x=>x.in&&x!==q).map(x=>x.ring));q.ring=was>=0&&!used.has(was)?was:[...Array(N).keys()].filter(i=>!used.has(i)).sort((x,y)=>Math.abs(x-ring)-Math.abs(y-ring))[0];q.k=3.4;q.z=.5}
     b.k=bounce?11:3.6;b.z=bounce?.2:.26;if(self.buzz)self.buzz('tap');S.pulse.push({r:R(ring),a:1});b.a.classList.remove('out');keep()}
   const say=t=>{if(self.announce)announce(t)},state=b=>{if(edit)b.a.setAttribute('aria-pressed',b.in)};
-  function toggle(b){if(b.in){b.in=false;b.ring=-1;b.vx=b.vy=0;b.a.classList.add('out');if(b.flip){b.flip=false;b.a.classList.remove('flip')}}else{const used=new Set(B.filter(x=>x.in).map(x=>x.ring)),r=[...Array(N).keys()].find(i=>!used.has(i));[b.r,b.th]=back(b.x,b.y);b.vr=0;b.w=slow(R(r))*5;settle(b,r,true)}changed(b)}
+  function toggle(b){if(b.in){b.in=false;b.ring=-1;b.vx=b.vy=0;b.a.classList.add('out');if(b.flip){b.flip=false;b.a.classList.remove('flip')}}else{const used=new Set(B.filter(x=>x.in).map(x=>x.ring)),r=[...Array(N).keys()].find(i=>!used.has(i));[b.r,b.th]=back(b.x,b.y);b.vr=0;b.w=slow(R(r));b.to=-1.15+b.slot*2.4;settle(b,r,true)}changed(b)}
   function changed(b){state(b);if(edit){b.in?o.set.add(b.id):o.set.delete(b.id);o.change&&o.change();say(b.a.textContent+(b.in?' in your menu':' taken out'))}if(still)rest()}
   const rest=()=>{for(const b of B){if(b.in){b.r=R(b.ring);[b.x,b.y]=out(b.r,b.th)}else[b.x,b.y]=tray(b)}apart(60);B.forEach(put);draw()};
   const go=b=>{const r=b.a.getBoundingClientRect();o.open(b.id,{clientX:r.left+r.width/2,clientY:r.top+r.height/2})};
@@ -67,7 +68,7 @@ function orbits(box,subs,o){
     b.a.addEventListener('dragstart',e=>e.preventDefault());
     b.a.addEventListener('keydown',e=>{if(!b.in||!/^Arrow(Up|Down)$/.test(e.key))return;e.preventDefault();settle(b,Math.max(0,Math.min(N-1,b.ring+(e.key==='ArrowUp'?1:-1))));if(still)rest();say('Orbit '+(b.ring+1)+' of '+N)});
     if(still)return;
-    b.a.addEventListener('pointerdown',e=>{if(e.button||e.pointerType==='touch')return;moved=0;b.a.setPointerCapture(e.pointerId);const h=hm.getBoundingClientRect(),ox=e.clientX-h.left-b.x,oy=e.clientY-h.top-b.y,sx=e.clientX,sy=e.clientY;let tr=[];
+    b.a.addEventListener('pointerdown',e=>{if(e.button||e.pointerType==='touch')return;moved=0;b.to=null;b.a.setPointerCapture(e.pointerId);const h=hm.getBoundingClientRect(),ox=e.clientX-h.left-b.x,oy=e.clientY-h.top-b.y,sx=e.clientX,sy=e.clientY;let tr=[];
       const mv=ev=>{moved=Math.max(moved,Math.hypot(ev.clientX-sx,ev.clientY-sy));if(moved<=6)return;if(S.grab!==b){S.grab=b;hm.classList.add('dragging');b.a.classList.add('held')}
         b.x=Math.max(8,Math.min(S.W-30,ev.clientX-h.left-ox));b.y=Math.max(20,Math.min(S.H-20,ev.clientY-h.top-oy));tr.push([performance.now(),b.x,b.y]);tr=tr.slice(-6);const[r]=back(b.x,b.y);S.drop=!edit&&Math.hypot(b.x-S.cx,b.y-S.cy)<64;S.gone=edit&&r>S.R1*1.22;S.aim=S.drop||S.gone?-1:nearest(r)};
       const up=()=>{b.a.removeEventListener('pointermove',mv);b.a.removeEventListener('pointerup',up);b.a.removeEventListener('pointercancel',up);if(S.grab!==b)return;S.grab=null;hm.classList.remove('dragging');b.a.classList.remove('held');if(S.drop){S.drop=false;go(b);return}
