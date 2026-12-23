@@ -75,7 +75,7 @@ function homePage(on){
   for(const k in ROOTS){ROOTS[k].innerHTML='';ROOTS[k].hidden=true}$('vMaths').hidden=$('vSoon').hidden=true;$('vMaths').classList.remove('wide');b.classList.remove('on-theory','view-aural','bar-over');if(wasAu)music().then(()=>MusicPage.aural(false));wasAu=false;const was0=shown;shown='home';SET.view='home';at_='';
   document.title='HSC Question Bank';$('crumb').innerHTML='<span>Subjects</span><svg aria-hidden="true"><use href="#i-down"/></svg>';document.querySelectorAll('.side .nav.on').forEach(a=>a.classList.remove('on'));$('subNav').hidden=true;scrollTo(0,0);if(self.QBStats)QBStats.page('home',document.title);
   const back=was0&&was0!=='home';lazyScript('js/home.js?v='+self.QBV).then(()=>{if(!b.classList.contains('view-home'))return;if(back&&!Home.next)Home.next={}; // coming back from a subject: the view draws out from the star
-    Home.show($('homeBox'),SUBJECTS.filter(s=>s.live&&shownIds().includes(s.id)),{still:reduce,
+    Home.show($('homeBox'),SUBJECTS.filter(s=>s.live&&shownIds().includes(s.id)),{still:reduce,total:SUBJECTS.filter(s=>s.live).length,
     open:(id,at)=>{const go=()=>{Route.go('#'+id);const h=document.querySelector('#vMaths .phead h1');h.tabIndex=-1;h.focus({preventScroll:true})};if(!at&&!reduce){go();b.classList.add('arrive');setTimeout(()=>b.classList.remove('arrive'),520)}else self.themeFrom&&!reduce?themeFrom(at,go):go()}})}).catch(()=>Route.go('#'+home()));
   return true}
 function show(){
@@ -140,7 +140,8 @@ mq1.addEventListener('change',()=>{if(!mq1.matches)closeSide()});
 const pickSubjects=first=>lazyScript('js/home.js?v='+self.QBV).catch(()=>{}).then(()=>pickNow(first));
 function pickNow(first){
   if(!$('subp').hidden)return;const orb=!!self.Home&&!Home.small();let pk=null; // computers: the orbits (js/home.js); else a list
-  const m=$('subp'),was=document.activeElement,on=new Set(first?[]:shownIds());closeSide();
+  const m=$('subp'),was=document.activeElement,on=new Set(first?[self.QBWANT].filter(Boolean):shownIds()); // someone new who came to one subject's page finds it chosen already
+ closeSide();
   m.innerHTML=`<form class="subp-in" novalidate><h2 id="subH">${first?'Choose your subjects':'Your subjects'}</h2><p id="subD">${first?(orb?'Drag the ones you study into orbit, or click them.':'Tick the ones you study.')+' You can change them at any time.':(orb?'Drag a subject into orbit to add it, or out to the side to remove it. A click works too.':'Tick the ones you want in your menu.')+' Your ticks, flags and answers are always kept.'}</p>`+
     (orb?'<div class="subp-o"></div>':'<div class="subp-c">'+SUBJECTS.filter(s=>s.live).map(s=>`<label><span class="nl">${s.name}</span><input type="checkbox" value="${s.id}"${on.has(s.id)?' checked':''}><i aria-hidden="true"></i></label>`).join('')+'</div>')+soonHtml()+
     `<div class="subp-f"><button type="button" class="btn" data-all>Add all</button><span role="status"></span>${first?'':'<button type="button" class="btn" data-no>Cancel</button>'}<button type="submit" class="btn primary">${first?'Start':'Done'}</button></div></form>`;
@@ -159,9 +160,9 @@ function pickNow(first){
   const no=()=>{shut();if(orb&&!Route.hash()){$('homeBox').innerHTML='';show();$('hmAdd').focus();return}if(was&&was.isConnected&&was.offsetParent)was.focus();else $('openSide').focus()};if(!first)m.querySelector('[data-no]').onclick=()=>zoom(Route.hash()?$('addSub'):$('hmAdd'),no);
   m.onkeydown=e=>{if(e.key==='Escape'){e.stopPropagation();if(!first)no();return}
     if(e.key==='Tab'){const q=[...m.querySelectorAll('input,button')],a=q[0],z=q[q.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}};
-  const open=()=>{m.classList.toggle('first',!!first);out.forEach(e=>e.inert=true);m.hidden=false;m.scrollTop=0;body.classList.add('locked');m.classList.toggle('orb',orb);if(orb)pk=Home.pick(m.querySelector('.subp-o'),SUBJECTS.filter(s=>s.live),on,{still:reduce,change:count,from:Route.hash()||first?{}:Home.state()||{}});start()};
+  const open=()=>{m.classList.toggle('first',!!first);out.forEach(e=>e.inert=true);m.hidden=false;m.scrollTop=0;body.classList.add('locked');m.classList.toggle('orb',orb);if(orb)pk=Home.pick(m.querySelector('.subp-o'),SUBJECTS.filter(s=>s.live),on,{still:reduce,change:count,total:SUBJECTS.filter(s=>s.live).length,from:Route.hash()||first?{}:Home.state()||{}});start()};
   if(first)open();else zoom(was===$('addSub')||was===$('hmAdd')?was:null,open)}
-$('addSub').onclick=$('hmAdd').onclick=()=>pickSubjects();$('hmSet').onclick=()=>Settings.open('look');
+$('addSub').onclick=$('hmAdd').onclick=()=>pickSubjects();$('hmSoon').textContent=SOON.map((g,i)=>g.when+': '+g.names.join(', ')).join('  ·  ');$('hmSet').onclick=()=>Settings.open('look');
 /* the Generate bar is glass: while questions pass under it, they fade out behind it and the glass turns denser (site.css) */
 {const edge=document.createElement('div');edge.className='bar-edge';edge.setAttribute('aria-hidden','true');document.querySelector('.col').append(edge);let q=0;
   const look=()=>{q=0;const g=!mq1.matches&&[...document.querySelectorAll('.mx-gen')].find(x=>x.offsetParent),t=g&&g.getBoundingClientRect().top,over=!!g&&scrollY>4&&t<=parseFloat(getComputedStyle(g).top)+1;body.classList.toggle('bar-over',over)};
