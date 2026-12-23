@@ -4,7 +4,7 @@
 (function(){
 'use strict';
 const on=()=>{try{return localStorage.getItem('hscqb.buzz')!=='0'}catch(_){return true}},touch=matchMedia('(pointer:coarse)').matches;
-const P={tick:8,tap:14,go:22,done:[14,60,26],undo:[8,40,8],flag:[20,45,12],up:[60,90,60,90,140],bad:[30,50,30]};
+const P={tick:14,tap:18,go:28,done:[18,60,30],undo:[14,40,14],flag:[24,45,16],up:[60,90,60,90,140],bad:[30,50,30]};
 let sw=null;const ios=()=>{if(!sw){sw=document.createElement('label');sw.setAttribute('aria-hidden','true');sw.style.cssText='position:fixed;left:-99px;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none';sw.innerHTML='<input type="checkbox" switch tabindex="-1">';document.body.appendChild(sw)}sw.click()};
 let last=0;self.buzz=k=>{if(!touch||!on())return;const t=performance.now();if(t-last<28)return;last=t;const p=P[k]||P.tick;try{if(navigator.vibrate){if(!navigator.userActivation||navigator.userActivation.hasBeenActive)navigator.vibrate(p)}else if('switch' in HTMLInputElement.prototype){ios();if(Array.isArray(p))setTimeout(ios,110)}}catch(_){}};
 if(!touch)return;
