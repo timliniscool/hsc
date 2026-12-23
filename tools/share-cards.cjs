@@ -42,8 +42,13 @@ const PAGES=[
     art:'<h4>Excerpt 1</h4><p>Listen, then write the melody. You have six playings.</p>'},
   {dir:'quant',go:'quant',big:'Quant',title:'Quant interview problems · HSC Question Bank',text:`${n(quant.length)} quant interview problems with worked solutions: brainteasers, probability, markets and coding, tagged with the firms that asked them.`,hue:150,
     art:`<h4>Josephus problem</h4><p>People numbered 1 to 100 stand in a circle. Number 1 eliminates 2 and passes the sword to 3, who eliminates 4, and so on. Who is left?</p><pre>${code}</pre>`}];
+// new and still being checked: kept out of search engines (noindex) until they are not
+{const B={legal:['Legal Studies',24,'Crime, Human Rights and the options'],economics:['Economics',158,'all four topics'],business:['Business Studies',44,'Operations, Marketing, Finance and Human Resources'],history:['History',8,'Ancient, Modern and Extension']};
+  const UP=JSON.parse(fs.readFileSync(path.join(__dirname,'beta.json'),'utf8'));for(const k in B){if(!UP.includes(k))continue;const Q=J(`${k}/bank-${k}.json`),[name,hue,what]=B[k],q=Q.find(q=>q.shape==='mc'&&q.source==='HSC'&&!/<img|<table/.test(q.body)&&q.body.length<620)||Q[0];
+    PAGES.push({dir:k,go:k,noindex:1,big:name,title:name+' · HSC Question Bank',text:`${n(Q.length)} HSC ${name} questions from HSC papers and trials, on ${what}, with answers and notes. In beta: still being checked.`,hue,art:'<h4>'+q.source+' '+q.ref+'</h4>'+q.body},
+      {dir:k+'/theory',go:k+'/theory',noindex:1,img:k,big:name+' theory',title:name+' theory · HSC Question Bank',text:`Notes for HSC ${name}, syllabus point by syllabus point. In beta: still being checked.`,hue})}}
 // Flagged and Ticked off have an address too (for a refresh), with their subject's picture
-for(const p of PAGES.filter(p=>/^(maths|physics|chem|bio|english|quant)$/.test(p.dir)))for(const[k,l]of[['flagged','Flagged'],['ticked','Ticked off']])PAGES.push({...p,dir:p.dir+'/'+k,go:p.dir+'/'+k,big:p.big+': '+l,title:l+' · '+p.title,img:p.dir});
+for(const p of PAGES.filter(p=>/^(maths|physics|chem|bio|english|quant|legal|economics|business|history)$/.test(p.dir)))for(const[k,l]of[['flagged','Flagged'],['ticked','Ticked off']])PAGES.push({...p,dir:p.dir+'/'+k,go:p.dir+'/'+k,big:p.big+': '+l,title:l+' · '+p.title,img:p.dir});
 const esc=s=>s.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;'),pic=p=>'icons/share/'+((p.img||p.dir).replace(/\//g,'-')||'home')+'.png';
 
 const CARD=p=>`<!doctype html><html><head><meta charset="utf-8"><base href="/"><link rel="stylesheet" href="css/site.css"><link rel="stylesheet" href="css/maths.css"><link rel="stylesheet" href="js/vendor/katex-0.16.11/katex.min.css"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Literata:opsz,wght@7..72,400&display=block"><style>
@@ -60,13 +65,14 @@ h1{margin:auto 0 0;font:400 ${p.big.length>14?66:p.big.length>10?72:88}px/1.06 L
 </style></head><body><div class="l"><div class="b"><svg viewBox="0 0 512 512"><rect width="512" height="512" rx="144" fill="hsl(${p.hue} 72% 40%)"/><rect x="136" y="140" width="240" height="56" rx="28" fill="#fff"/><rect x="136" y="228" width="176" height="56" rx="28" fill="#fff" opacity=".7"/><rect x="136" y="316" width="112" height="56" rx="28" fill="#fff" opacity=".42"/></svg>${p.dir?'HSC Question Bank':'timliniscool.github.io/hsc'}</div><h1>${p.big}</h1><p class="t">${p.card||p.text.split(/[:.](?= )|, from |, with | from /)[0]}</p></div>
 <div class="s${p.sim?' simbox':''}" id="s">${p.art||''}</div><script src="js/vendor/katex-0.16.11/katex.min.js"></script><script src="js/vendor/katex-0.16.11/auto-render.min.js"></script><script>if(document.getElementById('s').textContent)renderMathInElement(document.getElementById('s'),{delimiters:[{left:'\\\\[',right:'\\\\]',display:true},{left:'$',right:'$',display:false}]})</script></body></html>`;
 
+const ONLY=process.argv.filter(a=>a.startsWith('--only=')).flatMap(a=>a.slice(7).split(',')); // --only=legal,history draws just those
 async function draw(){
   const {chromium}=require(path.join(R,'../main-wt/node_modules/playwright')),MT={'.css':'text/css','.js':'text/javascript','.svg':'image/svg+xml','.json':'application/json','.woff2':'font/woff2','.jpg':'image/jpeg','.png':'image/png','.webp':'image/webp'};
   const srv=http.createServer((q,s)=>{const u=decodeURIComponent(q.url.split('?')[0]),m=/^\/card\/(\d+)$/.exec(u);if(m){s.writeHead(200,{'content-type':'text/html'});return s.end(CARD(PAGES[+m[1]]))}
     const at=path.join(R,u);fs.readFile(fs.existsSync(at)?at:path.join(R,'../hsc-media',u),(e,b)=>{if(e){s.writeHead(404);return s.end()}s.writeHead(200,{'content-type':MT[path.extname(u)]||'text/plain'});s.end(b)})});
   await new Promise(r=>srv.listen(8820,'127.0.0.1',r));fs.mkdirSync(path.join(R,'icons/share'),{recursive:true});
   const b=await chromium.launch({channel:'msedge'}),p=await b.newPage({viewport:{width:1200,height:630}});p.on('pageerror',e=>console.log('ERR',e.message));
-  for(let i=0;i<PAGES.length;i++){if(PAGES[i].img)continue;await p.goto('http://127.0.0.1:8820/card/'+i);const S=PAGES[i].sim;if(PAGES[i].img)continue;
+  for(let i=0;i<PAGES.length;i++){if(PAGES[i].img||ONLY.length&&!ONLY.includes(PAGES[i].dir))continue;await p.goto('http://127.0.0.1:8820/card/'+i);const S=PAGES[i].sim;if(PAGES[i].img)continue;
     if(S){await p.addScriptTag({url:'/js/theory-sims.js'});if(S[3])await p.addScriptTag({url:'/js/sims-'+S[3]+'.js'});await p.evaluate(async([id,o,k])=>{const e=TheorySims.make(id,o);document.getElementById('s').appendChild(e);await new Promise(r=>setTimeout(r,300));TheorySims.list[id].h=440;for(let j=0;j<k;j++)e._sim.frame(.04)},S)}
     if(PAGES[i].vrv){const ex=JSON.parse(fs.readFileSync(path.join(R,'js/music/guide-scores.json'),'utf8')).ex[PAGES[i].vrv];if(!ex)throw new Error('no example '+PAGES[i].vrv);
       await p.evaluate(()=>{self.QBV='x'});await p.addScriptTag({url:'/js/music/vrv.js'});
@@ -99,7 +105,7 @@ function pages(){
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(p.title)}</title>
 ${meta}
-<meta name="theme-color" content="#0ea5e9">
+${p.noindex?'<meta name="robots" content="noindex">\n':''}<meta name="theme-color" content="#0ea5e9">
 <link rel="icon" href="${up}icons/icon.svg" type="image/svg+xml">
 <script>var q=/[?&]q=(\\w+)/.exec(location.search);location.replace('${up}'+(!q&&location.hash?location.hash:'#${p.go.split('/')[0]}'+(q?'/q-'+q[1]:'${p.go.includes('/')?'/'+p.go.split('/')[1]:''}')))</script>
 </head>

@@ -168,7 +168,7 @@ function zoom(img){const o=document.createElement('div');o.className='th-zoom';o
 function cards(root){
   root.querySelectorAll('.mx-th-mod:not([data-th])').forEach(m=>{m.dataset.th=1;
     const k=(/Module (\d)/.exec(m.querySelector('header p')?.textContent||'')||[])[1],kind=m.dataset.scene||(k?'m'+k:'ws');
-    if(FX){const cv=document.createElement('canvas');cv.className='th-scene';cv.setAttribute('aria-hidden','true');m.querySelector('header').appendChild(cv);scene(cv,kind);
+    if(FX&&!m.closest('#root-legal,#root-economics,#root-business,#root-history')){const cv=document.createElement('canvas');cv.className='th-scene';cv.setAttribute('aria-hidden','true');m.querySelector('header').appendChild(cv);scene(cv,kind);
       m.addEventListener('pointermove',e=>{if(e.target.closest('.mx-les[open]'))return;const r=m.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=Math.min(.5,(e.clientY-r.top)/Math.min(r.height,500)-.5);m.style.setProperty('--tx',(x*3).toFixed(2)+'deg');m.style.setProperty('--ty',(-y*3).toFixed(2)+'deg')});
       m.addEventListener('pointerleave',()=>{m.style.removeProperty('--tx');m.style.removeProperty('--ty')})}});
 }

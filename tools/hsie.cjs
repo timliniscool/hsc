@@ -1,0 +1,43 @@
+/* Legal Studies, Economics, Business Studies and History from their upload (a folder for each, with "Problems in HSC ….tex" and "… Notes -
+   Full Syllabus.tex"): <subject>/bank-<subject>.json, its solutions, and <subject>/theory.json. Word for word. What was written by AI says
+   so, a chapter nobody has checked yet says so, and every question keeps its source.
+   Pictures first: tools/sci/hsie-figs.py.   node tools/hsie.cjs "<upload folder>" [legal economics business history] */
+'use strict';
+const fs=require('fs'),path=require('path'),crypto=require('crypto'),[UP,...ONLY]=process.argv.slice(2),R=path.join(__dirname,'..'),sha=(s,n)=>crypto.createHash('sha1').update(s).digest('hex').slice(0,n);
+const SUBS={
+  legal:{dir:'Legal Studies',notes:[['','Legal Studies Notes']],where(k,x){let m;if(k==='chapter'){if(m=/^Crime: (.*)/.exec(x))return['crime',m[1]];if(m=/^Human Rights: (.*)/.exec(x))return['hr',m[1]];if(m=/^Option: (.*)/.exec(x))return['opt',m[1]];if(/^Preliminary/.test(x))return['y11','Preliminary course'];if(/^Former/.test(x))return['old','Former syllabus'];return[null]}}},
+  economics:{dir:'Economics',notes:[['','Economics Notes']],ch:{'The Global Economy':'t1',"Australia's Place in the Global Economy":'t2','Economic Issues':'t3','Economic Policies and Management':'t4','Year 11 content':'y11','Former syllabus':'old'}},
+  business:{dir:'Business Studies',notes:[['','Business Studies Notes']],ch:{Operations:'ops',Marketing:'mkt',Finance:'fin','Human Resources':'hr','Year 11 content':'y11','Former syllabus':'old'}},
+  history:{dir:'History',notes:[['Ancient','Ancient History Notes'],['Modern','Modern History Notes']],parts:{'Ancient History':'anc','Modern History':'mod','History Extension':'ext'}}};
+const read=f=>fs.readFileSync(f,'utf8').replace(/\r\n/g,'\n');
+for(const SUB of Object.keys(SUBS)){if(ONLY.length&&!ONLY.includes(SUB))continue;
+  const C=SUBS[SUB],D=path.join(UP,C.dir),OUT=path.join(R,SUB),figs=new Map();for(const f of fs.readdirSync(path.join(OUT,'fig')))figs.set(f.replace(/\.[a-z]+$/i,''),f);
+  const{prep,conv,lost,arg}=require('./sci/conv.cjs')(SUB,figs),all=fs.readdirSync(D),book=read(path.join(D,all.find(f=>/^Problems/.test(f))));
+  const args=(t,i,n)=>{const a=[];for(let k=0;k<n;k++){while(/\s/.test(t[i]))i++;const r=arg(t,i);a.push(r[0]);i=r[1]}return[a,i]},cmd=(t,c,n,f)=>{let i=0;while((i=t.indexOf('\\'+c+'{',i))>=0){const[a,j]=args(t,i+c.length+1,n),x=f(...a);t=t.slice(0,i)+x+t.slice(j);i+=0}return t};
+  const plain=s=>s.replace(/\\texorpdfstring\{((?:[^{}]|\{[^{}]*\})*)\}\{((?:[^{}]|\{[^{}]*\})*)\}/g,'$2').replace(/\\[a-zA-Z]+\s*/g,'').replace(/\\([&%#])/g,'$1').replace(/[{}$]/g,'').replace(/---/g,'—').replace(/--/g,'–').replace(/``/g,'“').replace(/''/g,'”').replace(/'/g,'’').replace(/\s+/g,' ').trim();
+  // the books' own commands
+  const own=t=>{t=t.replace(/\\v\{([a-zA-Z])\}|\\v ([a-zA-Z])/g,(_,x,y)=>((x||y)+'\u030c').normalize('NFC')).replace(/\\textcent(\{\})?/g,'¢').replace(/\\texttrademark(\{\})?/g,'™').replace(/\\sharedcrit\{(\w+)\}/g,(_,k)=>shared.has(k)?'\n\n'+shared.get(k)+'\n\n':(lost.add('criteria '+k),'')).replace(/^\\(?:ifinclude\w+|fi|else)\s*$/gm,'').replace(/\\(?:begin|end)\{mcq\}/g,'').replace(/\\srctag\b/g,'').replace(/\\fromcentre\b/g,'\n\n\\textit{Comments from the marking centre}\n\n').replace(/\\addlinespace(?:\[[^\]]*\])?/g,'').replace(/\\cmidrule(?:\([^)]*\))?\{[^}]*\}/g,'').replace(/\\(?:toprule|midrule|bottomrule)(?:\[[^\]]*\])?/g,'\\hline ').replace(/\\(?:begin|end)\{criteria\}/g,'\n\n').replace(/\\(?:enspace|blacklozenge)\b/g,' ');
+    t=cmd(t,'crow',2,(n,x)=>`\n\n\\textbf{${n.trim()} mark${n.trim()==='1'?'':'s'}}\n\n${x}\n\n`);t=cmd(t,'ainote',2,(a,x)=>`\n\n\\textbf{AI-generated answer: ${a}.} ${x}\n\n`);t=t.replace(/\\textcolor\{aiq\}\{/g,'\\textit{').replace(/\\textup\{/g,'\\mbox{');return t};
+  const shared=new Map();for(const m of book.matchAll(/\\hypertarget\{cr:(\w+)\}\{\}\\subsection\*\{[^}]*\}\s*([\s\S]*?\\end\{criteria\})/g))shared.set(m[1],m[2]);
+  const b0=book.indexOf('\\begin{document}'),sAt=book.indexOf('\\chapter{Solutions}'),body=book.slice(b0,sAt).replace(/(?<!\\)%.*$/gm,'');let rest=book.slice(sAt);{const e=rest.search(/\\chapter\{(?:Shared marking|What is missing)/);if(e>0)rest=rest.slice(0,e)}
+  const sols=new Map();for(const b of rest.split(/\\hypertarget\{s:/).slice(1)){const id=b.slice(0,b.indexOf('}')),x=b.slice(b.indexOf('\\par',b.indexOf('\\backbtn'))+4).replace(/\\par\\medskip[\s\S]*$/,'').replace(/\\end\{document\}[\s\S]*/,'');sols.set(id,x)}
+  const qs=[],re=/\\(part|chapter|section)\{|\\dphead\{|\\begin\{(problem|writtenproblem)\}/g;let m,part=null,course=null,topic=null,sub=null;
+  while((m=re.exec(body))){
+    if(!m[2]){const a=arg(body,re.lastIndex-1),x=plain(a[0]);re.lastIndex=a[1];
+      if(m[1]==='part'){part=C.parts?C.parts[a[0].trim()]||null:null;course=part}
+      else if(m[1]==='chapter'){sub=null;if(C.where){[course,topic]=C.where('chapter',x)}else if(C.parts){course=part;topic=x}else{course=C.ch[a[0].trim()]||null;topic=course==='old'?'Former syllabus':null}}
+      else if(m[1]==='section'){if(C.ch&&course&&course!=='old'){topic=x;sub=null}else if(!C.ch)sub=null}
+      else sub=x;continue}
+    const ai=m[2]==='writtenproblem',[a,i]=args(body,re.lastIndex,ai?3:5),end=body.indexOf('\\end{'+m[2]+'}',i),raw=body.slice(i,end).trim();re.lastIndex=end;if(!course)continue;
+    const src=ai?'AI-generated':plain(a[1]),ref=ai?'':plain(a[2]),mk=/(\d+)\s*marks?/.exec(ai?a[1]:a[3]),old=course==='old'||topic==='Former syllabus'||/oos/.test(ai?a[1]:a[3]),h=conv(prep(own(raw)));
+    const q={id:sha(SUB+src+ref+raw,12),course,topic:topic||'General',subtopic:sub,level:null,marks:mk?+mk[1]:null,source:src||null,ref:ref||null,oos:old,body:h};
+    q.shape=/mq-choices/.test(h)||q.marks===1&&/<td>\s*A\s*<\/td>/.test(h)?'mc':/mq-parts/.test(h)?'multi':'short';if(q.shape!=='mc'&&q.marks>=(SUB==='history'||SUB==='legal'?6:4))q.shape='long';
+    const s=sols.get(a[0]);if(s&&s.trim()){const z=conv(prep(own(s)));if(z.trim())q.sol=z}if(ai)q.ai=1;qs.push(q)}
+  const seen=new Map();for(const q of qs){const n=seen.get(q.id)||0;seen.set(q.id,n+1);if(n)q.id=sha(q.id+n,12)}
+  const S={};fs.writeFileSync(path.join(OUT,`bank-${SUB}.json`),JSON.stringify({v:1,subject:SUB,questions:qs.map(q=>{if(!q.sol)return q;const{sol,...r}=q;S[q.id]=sol;return{...r,s:1}})}));fs.writeFileSync(path.join(OUT,`bank-${SUB}-sol.json`),JSON.stringify(S));
+  const left={},c={},sh={};for(const q of qs){c[q.course]=(c[q.course]||0)+1;sh[q.shape]=(sh[q.shape]||0)+1}for(const x of qs.map(q=>q.body+(q.sol||'')).join('\n').replace(/<span class="mq-usd">\$<\/span>/g,'').replace(/\$[^$]*\$|\\\[[\s\S]*?\\\]|\\\([\s\S]*?\\\)/g,'').match(/\\[a-zA-Z]+/g)||[])left[x]=(left[x]||0)+1;
+  console.log(SUB,qs.length,'questions of',(body.match(/\\begin\{(?:written)?problem\}/g)||[]).length,JSON.stringify(c),JSON.stringify(sh),'AI',qs.filter(q=>q.ai).length,'| solutions',Object.keys(S).length,'of',sols.size,'| topics',new Set(qs.map(q=>q.course+q.topic)).size,'| pictures missing',lost.size,[...lost].slice(0,5),'| LaTeX left',JSON.stringify(left));
+  // ---- the notes
+  const N=require('./sci/hsie-notes.cjs')(SUB,figs),lessons=[];for(const[k]of C.notes){const f=all.find(f=>/Full Syllabus/.test(f)&&f.includes(k));lessons.push(...N.lessons(read(path.join(D,f)),k))}
+  fs.writeFileSync(path.join(OUT,'theory.json'),JSON.stringify({v:1,lessons}));console.log('   notes:',lessons.length,'lessons',Math.round(JSON.stringify(lessons).length/1024)+' KB','not checked yet',lessons.filter(l=>l.draft).length,'| pictures missing',[...N.gone].length,'| not understood',JSON.stringify(N.lost));
+}

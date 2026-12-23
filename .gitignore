@@ -5,6 +5,10 @@
 /bio/*.json
 /english/*.json
 /quant/*.json
+/legal/*.json
+/economics/*.json
+/business/*.json
+/history/*.json
 # pictures and recordings: github.com/timliniscool/hsc-media
 /audio
 /maths/fig
@@ -13,3 +17,7 @@
 /physics/fig
 /english/fig
 /chem/fig
+/legal/fig
+/economics/fig
+/business/fig
+/history/fig

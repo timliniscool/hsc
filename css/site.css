@@ -807,9 +807,9 @@ body.fx-pc .pcno,body:not(.fx-pc) .pcon{display:none}
 .qb-root .mx-body .mq-extra{border-style:dashed}.qb-root .mx-body .mq-extra .mq-tag{letter-spacing:0;text-transform:none;font-size:var(--t2)}
 #root-chem .mq-new,#root-bio .mq-new{border-left-color:#c2570c}#root-chem .mq-newlab,#root-bio .mq-newlab{background:rgba(234,120,40,.14);color:#9a3f06}:root.dark :is(#root-chem,#root-bio) .mq-newlab{color:#ffb98a}:root.dark :is(#root-chem,#root-bio) .mq-new{border-left-color:#f08a45}
 .mq-k1{color:#2b5fd0}.mq-k2{color:#25744a}.mq-k3{color:#9a3f06}.mq-k4{color:var(--ink)}:root.dark .mq-k1{color:#7fa8ff}:root.dark .mq-k2{color:#5cc48a}:root.dark .mq-k3{color:#ffb98a}
-:is(#root-chem,#root-bio) .mx-les>.mx-body .mq-tab{display:table;width:auto;max-width:100%;text-align:left}:is(#root-chem,#root-bio) .mx-les>.mx-body .mq-tab td{min-width:64px;vertical-align:top;line-height:1.4;overflow-wrap:normal}:is(#root-chem,#root-bio) .mx-les>.mx-body .mq-c{overflow-x:auto;text-align:left}
-@media (max-width:640px){:is(#root-chem,#root-bio) .mx-les>.mx-body .mq-tab{font-size:12.5px}:is(#root-chem,#root-bio) .mx-les>.mx-body .mq-tab td{padding:5px 7px}}
-:is(#root-chem,#root-bio) .mx-les>.mx-body :is(.mq-call,.mq-dp) .mq-tag{display:block!important;width:auto!important;white-space:normal!important;padding-right:64px}.qb-root .mx-les>.mx-body .mq-extra{padding-right:16px}
+:is(#root-chem,#root-bio,#root-legal,#root-economics,#root-business,#root-history) .mx-les>.mx-body .mq-tab{display:table;width:auto;max-width:100%;text-align:left}:is(#root-chem,#root-bio,#root-legal,#root-economics,#root-business,#root-history) .mx-les>.mx-body .mq-tab td{min-width:64px;vertical-align:top;line-height:1.4;overflow-wrap:normal}:is(#root-chem,#root-bio,#root-legal,#root-economics,#root-business,#root-history) .mx-les>.mx-body .mq-c{overflow-x:auto;text-align:left}
+@media (max-width:640px){:is(#root-chem,#root-bio,#root-legal,#root-economics,#root-business,#root-history) .mx-les>.mx-body .mq-tab{font-size:12.5px}:is(#root-chem,#root-bio,#root-legal,#root-economics,#root-business,#root-history) .mx-les>.mx-body .mq-tab td{padding:5px 7px}}
+:is(#root-chem,#root-bio,#root-legal,#root-economics,#root-business,#root-history) .mx-les>.mx-body :is(.mq-call,.mq-dp) .mq-tag{display:block!important;width:auto!important;white-space:normal!important;padding-right:64px}.qb-root .mx-les>.mx-body .mq-extra{padding-right:16px}
 
 /* ==========================================================================================================
    The frame, as RecallHSC draws it: a menu of words, a serif title with one quiet line under it, tabs on a hairline, flat controls,
@@ -925,14 +925,9 @@ main{padding:0 var(--gut) 72px}.view{max-width:880px}
 .mx-body .mq-tab.mx-tsc td{word-break:normal;overflow-wrap:normal}
 .qb-root .mx-tp{margin-left:0;margin-right:0}
 
-/* a long question takes the width of the page, its words in columns (js/maths/maths.js spread) */
-.view.wide{max-width:1560px}.view.wide .mx-q.mx-wq,.view.wide .mx-list,.view.wide .mx-groupbar{max-width:none}
-.view.wide .mx-q:not(.mx-wq),.view.wide .mx-q.mx-wq>.mx-sol:not(.mx-ws){max-width:74ch}
-.mx-cols{column-gap:48px;column-rule:1px solid var(--line);orphans:2;widows:2}
-.mx-cols+.mx-cols{margin-top:24px;padding-top:24px;border-top:1px solid var(--line)}.mx-cols+.mx-full,.mx-full+.mx-cols{margin-top:14px}
-.mx-full-t{max-width:88ch}.mx-full .mq-img img,.mx-full .eq-fig img{max-width:min(100%,700px)}.mx-ut{margin-bottom:.6em}.mx-ut>.mq-pb:last-child{display:none}.mx-full .eq-t{margin-top:.9em}
-.mx-u.mx-kw{break-after:avoid;break-inside:avoid}.mx-cols :is(img,tr,.katex-display,.mq-img,.eq-fig){break-inside:avoid}.mx-cols .mx-u>:first-child{margin-top:0}
-.mx-cols .mx-u>ol{margin-bottom:0}
+/* how wide the page is: a lesson, and a set of questions (js/maths/maths.js layout) */
+.view.wide{max-width:1560px}
+.view.mx-one{max-width:var(--qw,760px)}.view.mx-one :is(.mx-q,.mx-list,.mx-groupbar){max-width:none}
 .qb-root .mx-list{position:relative}.mx-stretch{position:absolute;inset:0 -18px auto;z-index:-1;border-radius:16px;background:var(--surface);box-shadow:0 0 0 1px var(--line);transform-origin:0 0;pointer-events:none}
 /* the card behind a question is for the one the keyboard is on (J, K), not for the mouse passing over */
 @media (hover:hover){.qb-root .mx-q:hover:not(.mx-cur):not(:focus-visible)::after{opacity:0}}
@@ -995,19 +990,14 @@ main{padding:0 var(--gut) 72px}.view{max-width:880px}
 @media (prefers-reduced-transparency:reduce){body .qb-root .mx-gen{background:var(--surface)!important}}
 @media print{.bar-edge{display:none!important}}
 
-/* an open lesson in columns (js/maths/maths.js lessonCols) */
-.qb-root .mx-les.mx-lw[open]>.mx-body.mx-body{display:block;position:relative;max-width:none;padding-left:36px;padding-right:36px}.qb-root .mx-les.mx-lw[open]>.mx-body.mx-body::after{display:none}
-.qb-root .mx-les.mx-lw.mx-lt{position:relative}.qb-root .mx-les.mx-lw.mx-lt[open]>.mx-body.mx-body{padding-right:282px}.mx-les.mx-lw>.mx-body>*{grid-row:auto!important}
-/* in columns the eye doesn't follow the scroll, so nothing waits to be written out */
-body.th-fx .mx-lw .th-dl.th-dl,body.th-fx .mx-lw .th-w.th-w{opacity:1;filter:none;transform:none;clip-path:none;transition:none}
+/* an open lesson on a wide screen (js/maths/maths.js lessonCols): one reading column, what's in the lesson beside it */
+.view.wide:has(.mx-les.mx-lw){max-width:1280px}
+.qb-root .mx-les.mx-lw[open]>.mx-body.mx-body{display:block;position:relative;max-width:none;padding:12px 40px 40px}.qb-root .mx-les.mx-lw[open]>.mx-body.mx-body::after{display:none}
+.qb-root .mx-les.mx-lw.mx-lt{position:relative}.qb-root .mx-les.mx-lw.mx-lt[open]>.mx-body.mx-body{padding-right:288px}
+.qb-root .mx-les.mx-lw[open]>.mx-body.mx-body>*{grid-row:auto!important;box-sizing:border-box;max-width:680px;margin-left:auto;margin-right:auto}
+.qb-root .mx-les.mx-lw[open]>.mx-body.mx-body>:is(.mx-span,.sim,.tm,canvas,.th-deck){max-width:min(100%,980px)}
+.qb-root .mx-les.mx-lw[open]>.mx-body.mx-body>.mq-side.mq-side{float:none;width:auto;margin-top:6px;margin-bottom:14px}
 .mx-les.mx-lw>.th-toc.th-toc{display:block;align-self:stretch;position:absolute;bottom:0;right:32px;width:206px;padding:0 0 0 18px}.mx-lw .th-toc-in{position:sticky;top:calc(var(--top-h) + 76px);max-height:calc(100vh - var(--top-h) - 150px);overflow-y:auto;padding:14px 0;scrollbar-width:thin}
-.qb-root .mx-les.mx-lw[open]>.mx-body.mx-body>.mq-side.mq-side{float:none;width:auto;margin:6px 0 14px;break-inside:avoid}
-.mx-les.mx-lw>.mx-body{column-gap:48px;column-rule:1px solid var(--line);orphans:2;widows:2}
-.mx-les.mx-lw>.mx-body>:is(h3,h4,.mq-h,.mx-span,.mx-brk,.sim,.tm,.mq-dp,canvas,.th-ldone-b,.th-deck){column-span:all}.mx-brk{display:block;height:1px;margin:18px 0;background:var(--line)}
-.mx-les.mx-lw>.mx-body>:is(.mq-dp,p.mx-span){max-width:88ch}.mx-les.mx-lw>.mx-body>:is(.sim,.tm){max-width:980px;margin-left:auto;margin-right:auto}
-.mx-les.mx-lw>.mx-body :is(img,tr,.katex-display,.mq-img,figure,.mq-call){break-inside:avoid}.mx-les.mx-lw>.mx-body :is(.mq-sh,.mq-sp,.mq-newlab){break-after:avoid}.mx-les.mx-lw>.mx-body .mq-new{-webkit-box-decoration-break:clone;box-decoration-break:clone}
-
-.mx-les.mx-lw>.mx-body :is(.mq-by,.mq-src){break-before:avoid}
 
 /* the leaderboard's podium, first three places, and the frosted list for people who aren't signed in */
 #boardBtn svg{width:22px;height:22px}#boardBtn .st{fill:currentColor;stroke:none}
@@ -1066,3 +1056,12 @@ body.view-home #main{padding:0;overflow:hidden}#vHome{position:relative;width:10
 .ob-n{position:fixed;inset:0;opacity:0;overflow:hidden;pointer-events:none}.ob-n i,.ob-n b{position:absolute;inset:0;opacity:0;will-change:opacity}.ob-n i{background:linear-gradient(#93aed1,#abc3df 55%,#c6d8ea)}.ob-n b{background:linear-gradient(rgba(150,160,215,.55),rgba(236,190,205,.6) 58%,rgba(255,206,160,.95) 88%,#ffd9ae)}
 .dark .ob-n{background:linear-gradient(#22405f,#2d4a63 60%,#3a5466)}.dark .ob-n i{background:linear-gradient(#070a12,#0b0f19)}.dark .ob-n b{background:linear-gradient(rgba(38,34,74,.8),rgba(82,44,72,.8) 58%,rgba(128,70,44,.85) 90%,#8a5030)}
 .hl-v{position:fixed;inset:0;width:100%;height:100%;z-index:5;pointer-events:none}.hl-c{display:inline-block;white-space:pre}
+/* subjects still in beta: the word beside their name */
+.tag.beta{flex:none;text-transform:none;padding:3px 6px;border-radius:999px;background:var(--accent-soft);color:var(--accent-ink);font:600 10.5px/1.1 var(--sans);letter-spacing:0}.nav:has(.tag.beta){gap:8px;padding-right:8px}.nav .tag.beta{margin-left:auto}@media (max-width:430px){#crumb .tag.beta{display:none}}.phead h1 .tag.beta{display:inline-block;margin-left:12px;padding:5px 10px;font-size:var(--t3);vertical-align:middle}#crumb .tag.beta{margin-left:2px}
+.ob-s .tag.beta,.wh-l .tag.beta{display:inline-block;margin-left:8px;font-size:11px;vertical-align:middle}
+/* the notes of Legal Studies, Economics, Business Studies and History: key terms, examples, advice and warnings each have a line of their own colour */
+.qb-root .mx-body :is(.mq-note,.mq-eg,.mq-tip,.mq-warn){border-left:3px solid var(--note-c)}.mq-note{--note-c:#2b5fd0}.mq-eg{--note-c:#2f8a57}.mq-tip{--note-c:#c2570c}.mq-warn{--note-c:#c0392b}:root.dark .mq-note{--note-c:#7fa8ff}:root.dark .mq-eg{--note-c:#5cc48a}:root.dark .mq-tip{--note-c:#f08a45}:root.dark .mq-warn{--note-c:#ff8a7a}
+.qb-root .mx-body .mq-key{margin:1.4em 0;padding:10px 16px;border:1px solid var(--line);border-radius:12px}.qb-root .mx-body .mq-key summary{cursor:pointer;min-height:28px;font:600 var(--t3)/1.8 var(--sans);color:var(--accent-ink)}
+:is(#root-legal,#root-economics,#root-business,#root-history) .mx-les>.mx-body .mq-call{padding-right:18px}
+/* the lessons of a topic, one under the other */
+@media (min-width:1280px){.qb-root .mx-th-mod{grid-template-columns:minmax(0,1fr)}.qb-root .mx-th-mod .mx-les{border-right:0}}
