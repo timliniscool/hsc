@@ -101,7 +101,7 @@ addEventListener('storage',e=>{if(e.key===SEENK)seen=null});
 /* a balanced mix of shapes, new questions first (select.js) */
 const draw=n=>{const m=seenMap();return M.fresh(pool(),CFG.nat?{...pick,nat:1}:pick,n,q=>m.get(tag(q)))};
 // (with nothing chosen yet, the topics still say how many they hold)
-function counts(skip,keyOf){const m=new Map(),was=pick.none,bare=was&&(skip.includes('t')||CFG.empty);if(bare){delete pick.none;pick._c=pick.c;pick.c=[]}try{for(const q of Q){if(!passes(q,skip))continue;const k=keyOf(q);if(k!=null)m.set(k,(m.get(k)||0)+1)}}finally{if(bare){pick.none=was;pick.c=pick._c;delete pick._c}}return m}
+function counts(skip,keyOf){const m=new Map(),was=pick.none,bare=was&&(skip.includes('t')||CFG.empty);const kc=pick.c,kt=pick.t;if(bare){delete pick.none;pick.c=[];pick.t=null}try{for(const q of Q){if(!passes(q,skip))continue;const k=keyOf(q);if(k!=null)m.set(k,(m.get(k)||0)+1)}}finally{if(bare){pick.none=was;pick.c=kc;pick.t=kt}}return m}
 const allCourses=()=>HSC.filter(c=>Q.some(q=>q.course===c));
 const aloneCourses=()=>M.ALONE.filter(c=>later.includes(c)||Q.some(q=>q.course===c));
 // the level text for what's chosen: that course's, else the first HSC course's
