@@ -47,7 +47,7 @@ function bank(){
         return Promise.all(main.map(get)).then(r=>{whenIdle(()=>Promise.all(m.banks.filter(alone).map(get)).then(more).catch(()=>{}));return r})})
   ]).then(([,,banks])=>{Q=[];add(banks);if(pick.t&&!later.length){const T=new Set(Q.map(M.topicKey)),t=pick.t.filter(k=>T.has(k));if(t.length!==pick.t.length){pick.t=t.length?t:null;pick.s=pick.t?pick.s.filter(k=>pick.t.includes(M.parentOf(k))):[];savePick()}} // topics renamed since
     if(SC&&pick.v!==2){M.sciLoad(pick,Q,SC);savePick()}
-    set=savedSet();return Q})
+    set=savedSet();if(self.QBSync&&QBSync.tally)QBSync.tally(V,()=>Q);return Q})
     .catch(e=>{loading=null;throw e}));
 }
 function add(banks){for(const b of banks){if(b.levels&&b.course)LEVELS[b.course]=b.levels;for(const q of b.questions)if(!byId.has(q.id)){byId.set(q.id,q);if(!q.inv)Q.push(q)}}} // inv: an old second copy of an investigation, kept only for its links
@@ -479,7 +479,7 @@ function onClick(e){
   if(t.id==='mxGo'){press(t,()=>{open=null;fo=false;set=nextSet();saw(set);keepSet();if(self.QBStats)QBStats.event('generate-'+V);enter=true;preload(set).then(()=>{render();
     const f=root.querySelector('.mx-q');if(f)f.scrollIntoView({block:'start',behavior:still()?'auto':'smooth'});
     if(self.announce)announce(set.length+' question'+(set.length===1?'':'s')+' generated.');lookAhead()})});return}
-  if(t.id==='mxPrint'){print();return}
+  if(t.id==='mxPrint'){lazyScript('js/print.js').then(()=>printSet(set,{title:(CFG.name||'Mathematics'),typeset,sizeFigures,wideMaths,sols,pics,source:q=>(sourceLine(q)||'').replace(/<[^>]+>/g,'')})).catch(()=>print());return}
   if(t.id==='mxMoreDone'){shownDone+=20;redraw();return}
   const card=t.closest('.mx-q');if(!card)return;const id=card.dataset.id;
   if(t.classList.contains('mx-try')){tryIt(id);return}
@@ -560,7 +560,7 @@ function padWide(qb,pane,w){
   qb.style.maxWidth=W+'px';spread(qb,W,Math.max(300,H-40));return W}
 function padIt(q){const id=q.id;
   const b=root&&root.querySelector('.mx-q[data-id="'+id+'"] .mx-body');
-  lazyScript('js/maths/pad.js').then(()=>{MathsPad.open(q,noOrig(b?flatHtml(b):pics(q.body)),{text:CFG.typed,wide:padWide});const d=CFG.typed&&document.querySelector('.mx-pad-done');if(d)d.before(timerEl())}).catch(e=>{if(self.toast)toast('Couldn’t open the pad (offline?)')})}
+  lazyScript('js/maths/pad.js').then(()=>{MathsPad.open(q,noOrig(b?flatHtml(b):pics(q.body)),{text:CFG.typed,wide:padWide});const d=CFG.typed&&document.querySelector('.mx-pad-done');if(d)d.before(QBTimer.el())}).catch(e=>{if(self.toast)toast('Couldn’t open the pad (offline?)')})}
 const APP={_inked:id=>{const b=root&&root.querySelector('.mx-q[data-id="'+id+'"] .mx-try');if(b)b.classList.toggle('inked',hasInk(id))},
   show(el){
     root=el;drawn=false;el._fit=relayout;
@@ -628,38 +628,13 @@ function theoryHtml(){
 // a long solution under a wide question is set the same way
 function solWide(d){const c=d.closest('.mx-wq'),b=d.querySelector(':scope>.mx-body'),W=roomFor()-34;if(!c||W<860||!b||d.classList.contains('eq-orig')||b.offsetHeight<LONG*.8||words(b)<WORDS)return;flat(b);d.classList.add('mx-ws');spread(b,W,Math.max(420,innerHeight-190))}
 function lessonOpen(e){const d=e.target;if(d.classList&&d.classList.contains('mx-sol')&&d.open){if(d.dataset.sol){const b=d.querySelector('.mx-body');if(!b.childNodes.length){b.innerHTML='<p class="mx-wait">Loading the solution…</p>';sols([d.dataset.sol]).then(S=>{b.innerHTML=pics(S[d.dataset.sol])||'<p>No solution for this one.</p>';typeset(b);sizeFigures(b);wideMaths(b);solWide(d)}).catch(()=>{b.innerHTML='';d.open=false;if(self.toast)toast('Couldn’t load the solution. Check your connection')})}return}if(d.querySelector(':scope>.mx-spread'))return;sizeFigures(d);wideMaths(d);solWide(d);return}if(!d.classList||!d.classList.contains('mx-les')||!d.open)return;const b=d.querySelector('.mx-body');if(b.childNodes.length)return;b.innerHTML=pics(TH[+d.dataset.l.replace(/\D/g,'')].html);if(CFG.lesson){CFG.lesson(b);return}typeset(b);sizeFigures(b);wideMaths(b)}
-/* the timer (English): any length, in the pads' top bar; it keeps going when the student switches between typing and
-   handwriting, and says when time's up */
-const TM={left:0,end:0,run:false,t:0};
-const fmt=ms=>{const t=Math.max(0,Math.ceil(ms/1000)),h=Math.floor(t/3600),m=Math.floor(t%3600/60),x=t%60;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')};
-function timerEl(){
-  const w=document.createElement('div');w.className='mx-tm';
-  const draw=()=>{const left=TM.run?TM.end-Date.now():TM.left;
-    if(!TM.run&&!TM.left&&!TM.done){w.innerHTML='<button type="button" class="mx-pad-b mx-tm-b" data-tm="set" aria-expanded="false">'+CLOCK+'Timer</button>';return}
-    const up=TM.done&&!TM.run&&!TM.left;w.innerHTML=`<button type="button" class="mx-tm-pill${up?' up':''}${TM.run?'':' paused'}" data-tm="${up?'clear':'toggle'}" aria-label="${up?'Time’s up. Clear the timer':TM.run?'Pause the timer':'Start the timer'}">${up?CLOCK:TM.run?PAUSE:PLAY}<span>${up?'Time’s up':fmt(left)}</span></button>`+(up?'':'<button type="button" class="mx-tm-x" data-tm="clear" aria-label="Clear the timer">×</button>')};
-  const tick=()=>{if(!w.isConnected||!TM.run)return;draw();if(TM.run&&TM.end-Date.now()<=0){TM.run=false;TM.left=0;TM.end=0;TM.done=1;draw();w.querySelector('.mx-tm-pill').classList.add('up');if(self.toast)toast('Time’s up');if(self.announce)announce('Time’s up')}};
-  const start=min=>{if(!(min>0))return;TM.left=min*60000;TM.end=0;TM.run=false;draw()}; // set, not started: the student starts it (after reading time, say)
-  w.addEventListener('click',e=>{const b=e.target.closest('[data-tm]');if(!b)return;const a=b.dataset.tm;
-    if(a==='set'){const open=!w.querySelector('.mx-tm-pop');if(!open){w.querySelector('.mx-tm-pop').remove();b.setAttribute('aria-expanded','false');return}b.setAttribute('aria-expanded','true');
-      const p=document.createElement('div');p.className='mx-tm-pop';p.setAttribute('role','dialog');p.setAttribute('aria-label','Set a timer');
-      p.innerHTML='<div class="mx-tm-chips">'+[5,10,15,20,30,40,45,60].map(m=>`<button type="button" data-min="${m}">${m}</button>`).join('')+'</div><form class="mx-tm-own"><input type="number" min="1" max="300" inputmode="numeric" placeholder="Minutes" aria-label="Minutes"><button type="submit" class="btn small primary">Set</button></form><p class="mx-tm-note">Then press the time to start, and again to pause.</p>';
-      w.appendChild(p);p.querySelector('input').focus();
-      p.addEventListener('click',e2=>{const c=e2.target.closest('[data-min]');if(c){e2.stopPropagation();p.querySelectorAll('[data-min]').forEach(x=>x.classList.toggle('on',x===c));const i=p.querySelector('input');i.value=c.dataset.min;i.focus()}});
-      p.querySelector('form').addEventListener('submit',e2=>{e2.preventDefault();start(+p.querySelector('input').value)});return}
-    if(a==='toggle'){if(TM.run){TM.left=TM.end-Date.now();TM.run=false}else{TM.end=Date.now()+TM.left;TM.left=0;TM.run=true}draw();return}
-    if(a==='clear'){TM.run=false;TM.left=0;TM.end=0;TM.done=0;draw()}});
-  w.addEventListener('keydown',e=>{if(e.key==='Escape'&&w.querySelector('.mx-tm-pop')){e.stopPropagation();draw()}});
-  draw();const iv=setInterval(()=>{if(!w.isConnected){clearInterval(iv);return}tick()},250);return w;
-}
-const PLAY='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>',PAUSE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.5v13M15.5 5.5v13"/></svg>';
-const CLOCK='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="7.5"/><path d="M12 9.5V13l2.5 2M9.5 3.5h5"/></svg>';
 /* the typed answer (English, on computers): the question on the left, the writing on the right; kept per question */
 function typeIt(q,html){
   const k='hscqb.typed.'+q.id,el=document.createElement('div');let v='';try{v=localStorage.getItem(k)||''}catch(_){}
   el.className='mx-type'+(q.topic==='Extended response'&&q.subtopic!=='The Craft of Writing'?' essay':''); // essays (not Module C): the question across the topel.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Type your answer');
   el.innerHTML='<div class="mx-type-bar"><b>'+esc((q.source||'')+(q.ref?' · '+q.ref:''))+'</b><button type="button" class="mx-pad-b mx-back-in" data-t="back" hidden>Bring text back</button><span class="mx-tm-slot"></span><button type="button" class="mx-pad-b" data-t="hand">Handwrite instead</button><button type="button" class="mx-pad-b mx-pad-done" data-t="done">Done</button></div>'+
     '<div class="mx-type-cols"><div class="mx-type-q mx-body"><button type="button" class="mx-pop-out" data-t="pop" title="Open the text in its own window"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 4.5h6v6M19.5 4.5l-8 8M17 14v4.5a1 1 0 0 1-1 1H5.5a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1H10"/></svg>Pop out</button>'+html+'</div><div class="mx-type-a"><textarea spellcheck="true" placeholder="Write your answer…" aria-label="Your answer"></textarea><span class="mx-type-wc" aria-live="off"></span></div></div>';
-  el.querySelector('.mx-tm-slot').replaceWith(timerEl());document.body.appendChild(el);document.body.classList.add('mx-padding');
+  el.querySelector('.mx-tm-slot').replaceWith(QBTimer.el());document.body.appendChild(el);document.body.classList.add('mx-padding');
   const ta=el.querySelector('textarea'),wc=el.querySelector('.mx-type-wc'),cnt=()=>{const n=(ta.value.match(/\S+/g)||[]).length;wc.textContent=n+' word'+(n===1?'':'s')};
   ta.value=v;cnt();setTimeout(()=>ta.focus(),30);let t=0;
   const keep=()=>{clearTimeout(t);t=0;try{if((localStorage.getItem(k)||'')!==ta.value)ta.value?localStorage.setItem(k,ta.value):localStorage.removeItem(k)}catch(_){}};
