@@ -7,6 +7,16 @@
 'use strict';
 const URL_='https://fcnqhlcumstgoyfovuzt.supabase.co',PUB='sb_publishable_YLDb1WPZSDEAeE5LlKs86g_yF-Du1py',T='hsc_bank',META='hscqb.cloud',AUTH='essayRecall2.auth',C=self.QBSyncCore;
 const meta=()=>{try{return JSON.parse(localStorage.getItem(META))||{}}catch(_){return{}}},setMeta=m=>{try{raw.call(localStorage,META,JSON.stringify(m))}catch(_){}};
+/* the leaderboard: off until supabase/migrations/20261223180000_hsc_leaderboard.sql has been run in the project, then true */
+const BOARD=self.__BOARD__||false,TB='hsc_board',COUNTS='hscqb.board',bank={},bd=()=>{try{return JSON.parse(localStorage.getItem(COUNTS))||{}}catch(_){return{}}},setBd=b=>{try{raw.call(localStorage,COUNTS,JSON.stringify(b))}catch(_){}};
+/* ticks by subject: a subject is counted from its bank once that has been opened here; until then the account's own number stands */
+async function board(){
+  if(!BOARD||!user)return;const b=bd(),me=user.id,M=JSON.parse(localStorage.getItem(C.MARKS)||'{}'),on=id=>Array.isArray(M[id])&&M[id][0]&1;
+  if(b.user!==me){const r=need(await sb.from(TB).select('counts,hidden').eq('user_id',me))[0];b.user=me;b.sent=r?r.counts:{};b.hidden=!!(r&&r.hidden)}
+  const n={...b.sent,all:Object.keys(M).filter(on).length};for(const k in bank)n[k]=bank[k]().filter(q=>on(q.dup||q.id)).length;
+  const key=o=>JSON.stringify(Object.entries(o).sort());if(b.ok&&key(n)===key(b.sent)){setBd(b);return}
+  need(await sb.from(TB).upsert({user_id:me,counts:n,hidden:b.hidden,updated_at:new Date().toISOString()}).select('user_id'));b.sent=n;b.ok=1;setBd(b);
+}
 const raw=Storage.prototype.setItem;let sb=null,loading=null,user=null,state='off',why='',timer=0,running=null,fails=0,applying=false;const subs=new Set();
 const tell=(s,w)=>{state=s;why=w||'';subs.forEach(f=>f())};
 const client=()=>sb?Promise.resolve(sb):loading||(loading=(self.__SB__?Promise.resolve():lazyScript('js/vendor/supabase-2.117.3.js')).then(()=>{
@@ -50,20 +60,23 @@ async function pass(){
 const turn=f=>navigator.locks?navigator.locks.request('hscqb.sync',f):f();
 function run(){
   if(running)return running;const m=meta();if(!m.on)return Promise.resolve();if(!navigator.onLine){tell('offline');return Promise.resolve()}
-  return running=client().then(()=>{if(!user){tell('out');return}if(m.user!==user.id){tell('other');return}tell('syncing');return turn(pass).then(()=>{fails=0;tell('ok')})})
+  return running=client().then(()=>{if(!user){tell('out');return}if(m.user!==user.id){tell('other');return}tell('syncing');return turn(pass).then(()=>{fails=0;tell('ok');return board().catch(()=>{})})})
     .catch(e=>{const none=/PGRST205|42P01/.test(e.code||'')||/schema cache|does not exist/i.test(e.message);if(none){tell('missing');return}fails++;tell(navigator.onLine?'error':'offline',e.message);clearTimeout(timer);timer=setTimeout(run,Math.min(3e5,3000*2**fails)*(.6+Math.random()*.6))}).finally(()=>{running=null});
 }
 function start(){const m=meta();if(m.on&&user&&m.user===user.id)run()}
 self.QBSync={
   get view(){const m=meta();return{state,why,user:user&&{id:user.id,email:user.email},on:!!m.on,last:m.last,other:!!(m.user&&user&&m.user!==user.id)}},
   watch(f){subs.add(f)},open:()=>client().then(()=>tell(state)),run,
+  hasBoard:BOARD,get hidden(){return!!bd().hidden},tally(k,f){bank[k]=f},
+  async board(){await client();return need(await sb.rpc('hsc_leaderboard'))||{}},
+  async hide(v){await client();await board();const b=bd();need(await sb.from(TB).update({hidden:v}).eq('user_id',user.id).select('user_id'));b.hidden=v;setBd(b)},
   known:()=>{try{return!!localStorage.getItem(AUTH)}catch(_){return false}},
   code:async email=>{await client();need(await sb.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin+'/recallhsc/'}}))},
   verify:async(email,token)=>{await client();let r=await sb.auth.verifyOtp({email,token,type:'email'});if(r.error&&/expired|invalid/i.test(r.error.message||'')){const q=await sb.auth.verifyOtp({email,token,type:'signup'});if(!q.error)r=q}need(r);user=r.data.user||user;tell(state);start()},
   on(){const m=meta(),same=m.user===user.id;setMeta({on:true,user:user.id,sh:same?m.sh:undefined,last:same?m.last:0});if(self.QBStats)QBStats.event('sync-on');return run()},
   off(){const m=meta();m.on=false;setMeta(m);clearTimeout(timer);tell('off')},
   async out(){this.off();await sb.auth.signOut({scope:'local'});user=null;tell('off')},
-  async wipe(){this.off();need(await sb.from(T).delete().eq('user_id',user.id));const m=meta();delete m.sh;delete m.last;setMeta(m);tell('off')}};
+  async wipe(){this.off();need(await sb.from(T).delete().eq('user_id',user.id));if(BOARD){need(await sb.from(TB).delete().eq('user_id',user.id));setBd({})}const m=meta();delete m.sh;delete m.last;setMeta(m);tell('off')}};
 addEventListener('online',()=>soon(300));document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')soon(500);else if(meta().on&&timer){clearTimeout(timer);run()}});setInterval(()=>soon(0),3e5);
 if(meta().on)(self.whenIdle||setTimeout)(run);
 })();

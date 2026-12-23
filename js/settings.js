@@ -66,4 +66,9 @@ function account(){
 Y.watch(()=>{if(!busy)account()});account();
 paint();self.Settings={open,close};
 try{const r=sessionStorage.getItem('hscqb.reopen');if(r){sessionStorage.removeItem('hscqb.reopen');open(r)}}catch(_){}
+/* ---------- the leaderboard (only once it is switched on: js/sync/sync.js) ---------- */
+if(QBSync.hasBoard){const b=$('boardBtn');b.hidden=false;b.onclick=()=>lazyScript('js/board.js').then(()=>openBoard()).catch(()=>toast('Couldn’t open the leaderboard. Check your connection'));
+  const row=$('lbSet'),h=$('sHide'),show=()=>{row.hidden=!QBSync.view.on;h.checked=QBSync.hidden};QBSync.watch(show);show();
+  h.onchange=()=>{const v=h.checked;h.disabled=true;QBSync.hide(v).then(()=>toast(v?'You’re off the leaderboard':'You’re on the leaderboard')).catch(()=>{h.checked=!v;toast('Couldn’t save that. Check your connection')}).finally(()=>{h.disabled=false})};
+  if(QBSync.view.on&&!get('hscqb.boardnote')){put('hscqb.boardnote','1');setTimeout(()=>{const t=$('toast');toast('New: a leaderboard shows your partly hidden email and tick count to signed-in students. You can hide in Settings, App and privacy');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),9000)},2500)}}
 })();
