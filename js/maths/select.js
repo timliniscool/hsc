@@ -77,7 +77,7 @@ function slots(n,have,rnd){
 const shapeOf=q=>SHARES[q.shape]!=null?q.shape:'multi';
 // n from the pool in the shares above (random within each shape, out of syllabus at half weight), in a shuffled order
 function mix(pool,pick,n,rnd){
-  rnd=rnd||Math.random;
+  rnd=rnd||Math.random;if(pick.nat)return draw(pool,pick,n,rnd); // as the papers have them, with no fixed share for multiple choice
   const by={};for(const q of pool)(by[shapeOf(q)]=by[shapeOf(q)]||[]).push(q);
   const have={};for(const k in by)have[k]=by[k].length;
   const s=slots(n,have,rnd),out=[];
