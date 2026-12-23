@@ -9,14 +9,14 @@
    Home.show(box, subjects, {open, still}) · Home.pick(box, subjects, chosen Set, {still, change}) · Home.stop() */
 (function(){
 'use strict';
-const DENT=13,TAU=Math.PI*2,K=.56,TILT=-.13,CT=Math.cos(TILT),ST=Math.sin(TILT),RINGS='hscqb.orbits',live=new Set();
+const DENT=8,TAU=Math.PI*2,K=.56,TILT=-.13,CT=Math.cos(TILT),ST=Math.sin(TILT),RINGS='hscqb.orbits',live=new Set();
 const el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
 function orbits(box,subs,o){
   const edit=!!o.edit,still=!!o.still,hm=el('div','ob'+(edit?' ob-edit':'')),cv=el('canvas'),g=cv.getContext('2d');cv.setAttribute('aria-hidden','true');hm.append(cv);
   const L=el('ul','ob-l');hm.append(L);box.replaceChildren(hm);let saved={};try{saved=JSON.parse(localStorage.getItem(RINGS))||{}}catch(_){}
-  const N=subs.length+1,S={W:0,H:0,cx:0,cy:0,R0:0,R1:0,t:4,ts:1,last:0,raf:0,grab:null,px:-1e4,py:-1e4,col:{},pulse:[],near:0,spin:0,turn:0,hand:false};
+  const N=subs.length+1,S={W:0,H:0,cx:0,cy:0,R0:0,R1:0,t:4,ts:1,last:0,raf:0,grab:null,px:-1e4,py:-1e4,col:{},pulse:[],near:0,spin:0,turn:0,hand:false,boom:[]};
   const B=subs.map((s,i)=>{const li=el('li'),a=el(edit?'button':'a','ob-s',`<i></i><span>${s.name}</span>`);if(edit){a.type='button'}else a.href='./#'+s.id;a.draggable=false;a.dataset.id=s.id;li.append(a);L.append(li);
-    return{id:s.id,a,in:!edit||o.set.has(s.id),ring:-1,r:0,vr:0,th:-1.15+i*2.4,w:0,x:0,y:0,vx:0,vy:0,k:10,z:.32,wd:0,flip:false,slot:i}});
+    return{id:s.id,a,in:!edit||o.set.has(s.id),ring:-1,r:0,vr:0,th:-1.15+i*2.4,w:0,x:0,y:0,vx:0,vy:0,k:10,z:.32,wd:0,flip:false,slot:i,stuck:0,ease:1}});
   {const free=new Set([...Array(N).keys()]);for(const b of B)if(b.in&&free.has(saved[b.id])){b.ring=saved[b.id];free.delete(b.ring)}for(const b of B)if(b.in&&b.ring<0){b.ring=[...free][0];free.delete(b.ring)}}
   const keep=()=>{try{const m={...saved};for(const b of B)if(b.in)m[b.id]=b.ring;localStorage.setItem(RINGS,JSON.stringify(m))}catch(_){}};
   const R=i=>S.R0+(S.R1-S.R0)*i/Math.max(1,N-1),dep=r=>S.A*(1/(r/S.R0+.2)-1/(S.R1/S.R0+.2)),flat=(u,v)=>[S.cx+u*CT-v*K*ST,S.cy+u*ST+v*K*CT],out=(r,th)=>{const[x,y]=flat(Math.cos(th)*r,Math.sin(th)*r);return[x,y+dep(r)+DENT]},
@@ -43,25 +43,27 @@ function orbits(box,subs,o){
   function apart(n){while(n-->0){let hit=false;for(let i=0;i<B.length;i++)for(let j=i+1;j<B.length;j++){const a=B[i],b=B[j];if(!a.in||!b.in||a===S.grab||b===S.grab||a.two||b.two)continue;const al=a.flip?a.x-a.wd:a.x,bl=b.flip?b.x-b.wd:b.x,dy=a.y-b.y;if(Math.abs(dy)>38||al>bl+b.wd+14||bl>al+a.wd+14)continue;hit=true;const s=dy>=0?1:-1,q=(38-Math.abs(dy))/38*.012+.0008;for(const[m,d]of[[a,s],[b,-s]]){const up=Math.cos(m.th)*K*CT-Math.sin(m.th)*ST;m.th+=d*(up>=0?1:-1)*q;[m.x,m.y]=out(m.r,m.th)}}if(!hit)return}}
   function draw(){
     const c=S.col,t=S.t,D=document.documentElement.classList.contains('dark');g.clearRect(0,0,S.W,S.H);g.lineWidth=1;g.lineCap='round';
-    const W=B.filter(b=>b.in||b===S.grab).map(b=>{const h=b===S.grab;let q=b.r,a=b.th;if(h)[q,a]=back(b.x,b.y);return[Math.cos(a)*q,Math.sin(a)*q,h?30:DENT+1,h?2*62*62:2*34*34]});
-    const pt=(u,v)=>{const[x,y]=flat(u,v);let z=dep(Math.max(Math.hypot(u,v),S.R0*.17));for(const m of W){const a=u-m[0],b=v-m[1],d=a*a+b*b;if(d<m[3]*4)z+=m[2]*Math.exp(-d/m[3])}return[x,y+z]};
+    const W=B.filter(b=>b.in||b===S.grab).map(b=>{const h=b===S.grab;let q=b.r,a=b.th;if(h)[q,a]=back(b.x,b.y);return[Math.cos(a)*q,Math.sin(a)*q,h?22:DENT+.5,h?2*60*60:2*32*32]});
+    const pt=(u,v)=>{const[x,y]=flat(u,v);let z=dep(Math.max(Math.hypot(u,v),S.R0*.17));for(const m of W){const a=u-m[0],b=v-m[1],d=a*a+b*b;if(d<m[3]*4)z+=m[2]*Math.exp(-d/m[3])}for(const q of S.boom){const h=Math.hypot(u-q.u,v-q.v)-q.r;if(Math.abs(h)<90)z-=q.f*Math.cos(h/22)*Math.exp(-h*h/1500)}return[x,y+z]};
     const ring=(r,style,al,cu,cv)=>{g.beginPath();for(let i=0;i<=132;i++){const a=i/132*TAU,[x,y]=pt((cu||0)+Math.cos(a)*r,(cv||0)+Math.sin(a)*r);i?g.lineTo(x,y):g.moveTo(x,y)}g.strokeStyle=style;g.globalAlpha=al;g.stroke()};
     // the sheet: lines falling in towards the star, then the orbits
-    g.strokeStyle=c.line;g.globalAlpha=D?.55:.5;g.beginPath();for(let k=0;k<36;k++){const a=k/36*TAU+S.turn*.35;for(let i=0;i<=24;i++){const q=S.R0*.17+(S.R1*1.02-S.R0*.17)*Math.pow(i/24,1.5),[x,y]=pt(Math.cos(a)*q,Math.sin(a)*q);i?g.lineTo(x,y):g.moveTo(x,y)}}g.stroke();
-    for(const q of[.24,.4,.62])ring(S.R0*q,c.line,.6);const aim=S.grab&&S.aim;for(let i=0;i<N;i++)ring(R(i),aim===i?c.acc:c.line,1);
+    g.strokeStyle=c.line;g.globalAlpha=D?.55:.5;g.beginPath();for(let k=0;k<72;k++){const a=k/72*TAU+S.turn*.35;for(let i=k%2?7:0;i<=24;i++){const q=S.R0*.17+(S.R1*1.02-S.R0*.17)*Math.pow(i/24,1.5),[x,y]=pt(Math.cos(a)*q,Math.sin(a)*q);i?g.lineTo(x,y):g.moveTo(x,y)}}g.stroke();
+    for(const q of[.24,.33,.45,.6,.8])ring(S.R0*q,c.line,.6);for(let i=0;i<N-1;i++)for(const q of(N<7?[.33,.67]:[.5]))ring(R(i+q),c.line,.42);const aim=S.grab&&S.aim;for(let i=0;i<N;i++)ring(R(i),aim===i?c.acc:c.line,1);
     S.pulse=S.pulse.filter(p=>(p.a-=.016*(S.dt||16)/16)>0);for(const p of S.pulse)ring(p.r+(1-p.a)*46,c.acc,p.a*.6);
     // the pull between two that are near each other
     g.strokeStyle=c.acc;for(let i=0;i<B.length;i++)for(let j=i+1;j<B.length;j++){const a=B[i],b=B[j];if(!(a.in||a===S.grab)||!(b.in||b===S.grab)||a.two&&a.two===b.two)continue;const d=Math.hypot(a.x-b.x,(a.y-b.y)/K);if(d<190){g.globalAlpha=(1-d/190)*.75;g.beginPath();g.moveTo(a.x,a.y);g.lineTo(b.x,b.y);g.stroke()}}
     // a pair: the path they share, and the waves it sends out
     for(const p of new Set(B.map(b=>b.two).filter(Boolean))){const u=Math.cos(p.th)*p.r,v=Math.sin(p.th)*p.r;ring(p.sep/2,c.acc,.8,u,v);for(let k=0;k<2;k++){const f=(t*.5+k/2)%1;ring(p.sep/2+f*74,c.acc,.4*(1-f)*(1-f),u,v)}}
+    // a boom: what flies off it
+    g.fillStyle=c.acc;for(const q of S.boom){const k=q.t/1.5;if(k>=1)continue;g.globalAlpha=(1-k)*.95;g.beginPath();for(const[a,v,z]of q.bits){const d=v*(1-Math.exp(-q.t*2.6)),[x,y]=pt(q.u+Math.cos(a)*d,q.v+Math.sin(a)*d),h=y-z*Math.sin(Math.min(1,q.t/.9)*Math.PI),m=2.6*(1-k);g.moveTo(x+m,h);g.arc(x,h,m,0,TAU)}g.fill()}
     star(c,t,D);
   }
   /* the star: a sphere of dots, turning on a leaning axis. On light paper the dots are the shade towards its rim; in the dark they are its
      light. Round it, short strokes that come and go */
   const DOTS=[...Array(1900)].map((_,i)=>{const z=1-2*(i+.5)/1900,a=i*2.39996,q=Math.sqrt(1-z*z),n=Math.sin(a*3.1+z*7)*Math.cos(z*11-a*1.7);return[Math.cos(a)*q,z,Math.sin(a)*q,.62+.38*n]});
   function star(c,t,D){
-    const x0=S.cx,y0=S.sy,q=S.star*(1+S.near*.16),sp=t*.34+S.turn,cs=Math.cos(sp),sn=Math.sin(sp),ct=Math.cos(.38),st=Math.sin(.38);g.globalAlpha=1;g.fillStyle=c.bg;g.beginPath();g.arc(x0,y0,q+2.5,0,TAU);g.fill();
-    g.strokeStyle=c.acc;g.lineWidth=1;for(let i=0;i<84;i++){const a=i/84*TAU,w=Math.sin(i*2.7+t*.9)*Math.sin(i*1.3-t*.55),l=q*(.07+.2*w*w)+S.near*7;g.globalAlpha=.28+.5*w*w;g.beginPath();g.moveTo(x0+Math.cos(a)*(q+4.5),y0+Math.sin(a)*(q+4.5));g.lineTo(x0+Math.cos(a)*(q+4.5+l),y0+Math.sin(a)*(q+4.5+l));g.stroke()}
+    const x0=S.cx,y0=S.sy,q=S.star*(1+S.near*.16+(S.flare||0)*.07),sp=t*.34+S.turn,cs=Math.cos(sp),sn=Math.sin(sp),ct=Math.cos(.38),st=Math.sin(.38);g.globalAlpha=1;g.fillStyle=c.bg;g.beginPath();g.arc(x0,y0,q+2.5,0,TAU);g.fill();
+    g.strokeStyle=c.acc;g.lineWidth=1;for(let i=0;i<84;i++){const a=i/84*TAU,w=Math.sin(i*2.7+t*.9)*Math.sin(i*1.3-t*.55),l=q*(.07+.2*w*w)+S.near*7+(S.flare||0)*16;g.globalAlpha=.28+.5*w*w;g.beginPath();g.moveTo(x0+Math.cos(a)*(q+4.5),y0+Math.sin(a)*(q+4.5));g.lineTo(x0+Math.cos(a)*(q+4.5+l),y0+Math.sin(a)*(q+4.5+l));g.stroke()}
     g.fillStyle=c.acc;g.globalAlpha=D?.95:.9;g.beginPath();const m=q/50;for(const[a,b,d,n]of DOTS){const X=a*cs+d*sn,Z0=d*cs-a*sn,Y=b*ct-Z0*st,Z=b*st+Z0*ct;if(Z<=0)continue;const f=D?(.22+Math.pow(Z,.7)*1.02)*(.35+.85*n):(.36+Math.pow(1-Z,1.05)*.95)*(.42+.95*(1-n));if(f<.24)continue;const x=x0+X*q,y=y0+Y*q;g.moveTo(x+f*m,y);g.arc(x,y,f*m,0,TAU)}g.fill();
     g.globalAlpha=.85;g.beginPath();g.arc(x0,y0,q+.8,0,TAU);g.stroke();g.globalAlpha=1;
   }
@@ -73,18 +75,31 @@ function orbits(box,subs,o){
   function part(b){const p=b.two;if(!p)return;const q=p.a===b?p.b:p.a;b.two=q.two=null;q.ring=p.ring;q.vr=(q.r-p.r)*5+60;q.w=slow(q.r)*4;q.k=3.6;q.z=.26}
   const say=t=>{if(self.announce)announce(t)};
   function camera(dt){const c=S.cam,T=S.T;c.p=Math.min(1,c.p+dt/(c.z?1.15:.95));const p=c.p,e=p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;lens(c.cx+(T.cx-c.cx)*e,c.cy+(T.cy-c.cy)*e,(c.R1+(T.R1-c.R1)*e)*(1+c.z*Math.pow(Math.sin(Math.PI*p),1.6)));if(p>=1){S.cam=null;lens(T.cx,T.cy,T.R1)}for(const b of B)if(b.in&&b!==S.grab)[b.x,b.y]=out(b.r,b.th)}
+  /* too close for too long: a clump (or a pair, once it has wound in) goes off. The sheet carries the wave, and each one is thrown back to a
+     place of its own, spread round the star */
+  const disc=b=>{const[q,a]=b.two?[b.r,b.th]:back(b.x,b.y);return[Math.cos(a)*q,Math.sin(a)*q]};
+  function boom(l){
+    let u=0,v=0;for(const b of l){const q=disc(b);u+=q[0]/l.length;v+=q[1]/l.length}S.boom.push({u,v,r:6,f:26+l.length*5,t:0,bits:[...Array(34+l.length*10)].map(()=>[Math.random()*TAU,60+Math.random()*190,Math.random()*46])});S.flare=1;
+    for(const b of l)part(b);const all=B.filter(b=>b.in&&b!==S.grab),n=all.length,t0=Math.atan2(v,u);all.sort((x,y)=>x.ring-y.ring).forEach((b,i)=>{const hit=l.includes(b);b.ease=0;b.stuck=0;b.to=t0+Math.PI*.5+i*2.4;b.k=3.4;b.z=.3;const[x,y]=disc(b),h=Math.hypot(x-u,y-v)||1,m=Math.hypot(x,y)||1,out=((x-u)*x+(y-v)*y)/h/m;if(hit)b.vr+=(out>=0?1:-1)*(240+Math.random()*160)});
+  }
+  function crowd(dt){
+    const l=B.filter(b=>b.in&&b!==S.grab&&!b.two),P=l.map(disc),near=l.map(()=>[]);for(let i=0;i<l.length;i++)for(let j=i+1;j<l.length;j++)if(Math.hypot(P[i][0]-P[j][0],P[i][1]-P[j][1])<92){near[i].push(j);near[j].push(i)}
+    l.forEach((b,i)=>{b.stuck=near[i].length?b.stuck+dt*(near[i].length>1?1.35:1):Math.max(0,b.stuck-dt*2);b.ease=Math.min(1,b.ease+dt/5)});
+    const i=l.findIndex(b=>b.stuck>4.5);if(i>=0){const seen=new Set([i]),q=[i];while(q.length)for(const j of near[q.pop()])if(!seen.has(j)){seen.add(j);q.push(j)}boom([...seen].map(j=>l[j]))}
+  }
   function step(dt){
+    for(const q of S.boom){q.t+=dt;q.r+=dt*430;q.f*=Math.exp(-dt*1.5)}S.boom=S.boom.filter(q=>q.t<3);S.flare=Math.max(0,(S.flare||0)-dt*.9);
     if(!S.hand&&S.spin){spin(S.spin*dt);S.spin*=Math.exp(-dt/1.5);if(Math.abs(S.spin)<.01)S.spin=0}
     let d=1e9;if(S.px>-1e3)for(const b of B)if(b.in){const l=b.flip?b.x-b.wd:b.x,dx=Math.max(l-S.px,0,S.px-l-b.wd),dy=Math.max(0,Math.abs(S.py-b.y)-16);d=Math.min(d,Math.hypot(dx,dy))}
     const want=S.grab?.3:d<26?.16:Math.min(1,.16+(d-26)/210),f=hm.querySelector('.ob-s:focus-visible')?Math.min(.16,want):want;S.ts+=(f-S.ts)*Math.min(1,dt*5);S.near+=((S.grab&&S.drop?1:0)-S.near)*Math.min(1,dt*9);S.t+=dt*(.35+.65*S.ts);
-    for(const p of pairs()){p.vr+=((R(p.ring)-p.r)*9-3.2*p.vr)*dt;p.r+=p.vr*dt;p.w=slow(p.r);p.th+=p.w*dt*S.ts;p.sep+=(96-p.sep)*Math.min(1,dt*3);p.ph+=dt*(1.15*(.3+.7*S.ts))*96/Math.max(40,p.sep);const u=Math.cos(p.th)*p.r,v=Math.sin(p.th)*p.r;for(const[b,e]of[[p.a,0],[p.b,Math.PI]]){const x=u+Math.cos(p.ph+e)*p.sep/2,y=v+Math.sin(p.ph+e)*p.sep/2;b.r=Math.hypot(x,y);b.th=Math.atan2(y,x);b.w=slow(b.r);[b.x,b.y]=out(b.r,b.th)}}
+    for(const p of pairs()){p.vr+=((R(p.ring)-p.r)*9-3.2*p.vr)*dt;p.r+=p.vr*dt;p.w=slow(p.r);p.th+=p.w*dt*S.ts;p.age=(p.age||0)+dt*(.35+.65*S.ts);const in_=Math.max(0,Math.min(1,(p.age-3)/7));p.sep+=(96-74*in_*in_-p.sep)*Math.min(1,dt*3);p.ph+=dt*1.15*(.3+.7*S.ts)*Math.pow(96/Math.max(20,p.sep),1.5);if(p.age>10.2){boom([p.a,p.b]);continue}const u=Math.cos(p.th)*p.r,v=Math.sin(p.th)*p.r;for(const[b,e]of[[p.a,0],[p.b,Math.PI]]){const x=u+Math.cos(p.ph+e)*p.sep/2,y=v+Math.sin(p.ph+e)*p.sep/2;b.r=Math.hypot(x,y);b.th=Math.atan2(y,x);b.w=slow(b.r);[b.x,b.y]=out(b.r,b.th)}}
     // what two bodies do to each other as they pass: each is pulled a little off its orbit
-    for(let i=0;i<B.length;i++)for(let j=i+1;j<B.length;j++){const a=B[i],b=B[j];if(!a.in||!b.in||a.two||b.two)continue;let ga=back(a.x,a.y),gb=back(b.x,b.y);const ax=Math.cos(ga[1])*ga[0],ay=Math.sin(ga[1])*ga[0],bx=Math.cos(gb[1])*gb[0],by=Math.sin(gb[1])*gb[0],dx=bx-ax,dy=by-ay,q2=dx*dx+dy*dy;if(q2>36100)continue;const f=1.5e6*(b===S.grab||a===S.grab?2.6:1)/(q2+2600)/Math.sqrt(q2+400)*dt;for(const[m,x,y,s]of[[a,ax,ay,1],[b,bx,by,-1]]){if(m===S.grab)continue;const h=Math.hypot(x,y)||1;m.vr+=s*f*(dx*x+dy*y)/h;m.w+=s*f*(dy*x-dx*y)/h/h}}
+    for(let i=0;i<B.length;i++)for(let j=i+1;j<B.length;j++){const a=B[i],b=B[j];if(!a.in||!b.in||a.two||b.two)continue;let ga=back(a.x,a.y),gb=back(b.x,b.y);const ax=Math.cos(ga[1])*ga[0],ay=Math.sin(ga[1])*ga[0],bx=Math.cos(gb[1])*gb[0],by=Math.sin(gb[1])*gb[0],dx=bx-ax,dy=by-ay,q2=dx*dx+dy*dy;if(q2>36100)continue;const f=9e5*a.ease*b.ease*(b===S.grab||a===S.grab?2.6:1)/(q2+2600)/Math.sqrt(q2+400)*dt;for(const[m,x,y,s]of[[a,ax,ay,1],[b,bx,by,-1]]){if(m===S.grab)continue;const h=Math.hypot(x,y)||1;m.vr+=s*f*(dx*x+dy*y)/h;m.w+=s*f*(dy*x-dx*y)/h/h}}
     for(const b of B){if(b===S.grab||b.two)continue;
       if(!b.in){const[tx,ty]=tray(b);b.vx+=((tx-b.x)*90-b.vx*13)*dt;b.vy+=((ty-b.y)*90-b.vy*13)*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;continue}
       const to=R(b.ring);b.vr+=((to-b.r)*b.k*b.k-2*b.z*b.k*b.vr)*dt;b.r+=b.vr*dt;const calm=Math.min(1,dt*.9);b.w+=(slow(b.r)-b.w)*calm;if(b.to!=null){let d=b.to-b.th;d-=Math.round(d/TAU)*TAU;b.th+=d*Math.min(1,dt*2.6);if(Math.abs(d)<.04)b.to=null} // one that was clicked in flies round to a place of its own
       const kick=Math.abs(b.w)>slow(b.r)*3;b.th+=b.w*dt*(kick?1:S.ts);[b.x,b.y]=out(b.r,b.th)}
-    apart(1);
+    apart(2);crowd(dt);
   }
   function frame(now){S.raf=requestAnimationFrame(frame);let dt=Math.min(.05,(now-(S.last||now))/1000);S.last=now;S.dt=dt*1000;if(!edit&&document.body.classList.contains('locked')&&!document.getElementById('subp').hidden)return;if(S.cam)camera(dt);for(let n=Math.ceil(dt/.012);n>0&&dt;n--)step(dt/Math.ceil(dt/.012));B.forEach(put);draw()}
   /* putting a subject on a ring: the nearest one; whoever is there moves to the place it came from, or the nearest that's free */
@@ -114,7 +129,7 @@ function orbits(box,subs,o){
   const mv=e=>{const h=hm.getBoundingClientRect();S.px=e.clientX-h.left;S.py=e.clientY-h.top},lv=()=>{S.px=S.py=-1e4},vis=()=>{cancelAnimationFrame(S.raf);S.last=0;if(!still&&!document.hidden)S.raf=requestAnimationFrame(frame)};
   if(!still){
     hm.addEventListener('pointerdown',e=>{if(e.button||e.pointerType==='touch'||e.target.closest('.ob-s'))return;e.preventDefault();const h=hm.getBoundingClientRect(),at=ev=>back(ev.clientX-h.left,ev.clientY-h.top),wrap=d=>d-Math.round(d/TAU)*TAU;let[r,th]=at(e),tr=[],sum=0;if(r<8)return;
-      S.hand=true;S.spin=0;hm.setPointerCapture(e.pointerId);hm.classList.add('dragging');for(const b of B)b.to=null;
+      S.hand=true;S.spin=0;hm.setPointerCapture(e.pointerId);hm.classList.add('dragging');for(const b of B){b.to=null}
       const m=ev=>{const[r2,t2]=at(ev);if(r2<14)return;const d=wrap(t2-th);th=t2;spin(d);sum+=d;tr.push([performance.now(),sum]);tr=tr.slice(-7)},u=()=>{hm.removeEventListener('pointermove',m);hm.removeEventListener('pointerup',u);hm.removeEventListener('pointercancel',u);S.hand=false;hm.classList.remove('dragging');const f=tr[0],z=tr[tr.length-1];if(f&&z!==f&&performance.now()-z[0]<90)S.spin=Math.max(-9,Math.min(9,(z[1]-f[1])/Math.max(.016,(z[0]-f[0])/1000)))};
       hm.addEventListener('pointermove',m);hm.addEventListener('pointerup',u);hm.addEventListener('pointercancel',u)});
     hm.addEventListener('pointermove',mv,{passive:true});hm.addEventListener('pointerleave',lv);document.addEventListener('visibilitychange',vis)}
