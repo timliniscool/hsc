@@ -924,3 +924,15 @@ main{padding:0 var(--gut) 72px}.view{max-width:880px}
 @media (min-width:641px){.mx-body .mq-tab.mx-tsc{display:block;width:auto;max-width:100%;overflow-x:auto}.mx-body .mq-tab.mx-tsc td{min-width:72px;white-space:normal;line-height:1.4}}
 .mx-body .mq-tab.mx-tsc td{word-break:normal;overflow-wrap:normal}
 .qb-root .mx-tp{margin-left:0;margin-right:0}
+
+/* a long question takes the width of the page, its words in columns (js/maths/maths.js spread) */
+.view.wide{max-width:1560px}.view.wide .mx-q.mx-wq,.view.wide .mx-list,.view.wide .mx-groupbar{max-width:none}
+.view.wide .mx-q:not(.mx-wq),.view.wide .mx-q.mx-wq>.mx-sol:not(.mx-ws){max-width:74ch}
+.mx-cols{column-gap:48px;column-rule:1px solid var(--line);orphans:2;widows:2}
+.mx-cols+.mx-cols{margin-top:24px;padding-top:24px;border-top:1px solid var(--line)}.mx-cols+.mx-full,.mx-full+.mx-cols{margin-top:14px}
+.mx-full-t{max-width:88ch}.mx-full .mq-img img,.mx-full .eq-fig img{max-width:min(100%,700px)}.mx-ut{margin-bottom:.6em}.mx-ut>.mq-pb:last-child{display:none}.mx-full .eq-t{margin-top:.9em}
+.mx-u.mx-kw{break-after:avoid;break-inside:avoid}.mx-cols :is(img,tr,.katex-display,.mq-img,.eq-fig){break-inside:avoid}.mx-cols .mx-u>:first-child{margin-top:0}
+.mx-cols .mx-u>ol{margin-bottom:0}
+.qb-root .mx-list{position:relative}.mx-stretch{position:absolute;inset:0 -18px auto;z-index:-1;border-radius:16px;background:var(--surface);box-shadow:0 0 0 1px var(--line);transform-origin:0 0;pointer-events:none}
+/* the card behind a question is for the one the keyboard is on (J, K), not for the mouse passing over */
+@media (hover:hover){.qb-root .mx-q:hover:not(.mx-cur):not(:focus-visible)::after{opacity:0}}

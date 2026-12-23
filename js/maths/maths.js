@@ -276,11 +276,12 @@ function progressHtml(){
 const EMPTY='<div class="mx-empty mx-hello">'+
   '<p class="mx-hello-h">Ready when you are</p><p class="mx-hello-m">Tap <b>Start</b> for a question.</p><p class="mx-hello-d">Choose '+(CFG.hello||'a course, topics and levels')+', then <b>Generate</b>.<span class="mx-keys-i"> Or press <kbd>G</kbd>.</span></p></div>';
 const tl=(l,n)=>phone.matches?n?l+' '+n:l:l+' ('+n+')';
+let drawn=false; // this subject is on screen already (its first drawing isn't animated)
 function render(){
   if(!root||!Q)return;
   const fl=Q.filter(q=>flagged(q.id)),dn=Q.filter(q=>done(q.id));
   const tabs=[['pick','Practice'],['flag',tl('Flagged',fl.length)],['done',tl('Ticked off',dn.length)]].concat(CFG.theory?[['theory','Theory']]:[]);
-  cur=-1;srcCheck();
+  cur=-1;srcCheck();const v0=view(),r0=drawn&&v0?v0.getBoundingClientRect():null;
   root.classList.toggle('mx-nosrc',!showSrc);
   root.innerHTML=(CFG.guide?'<header class="mx-head"><h2 class="sr">'+CFG.name+'</h2></header>':'<header class="mx-head"><h2 class="sr">'+(CFG.name||'Maths')+' questions</h2><div class="mx-tabs" role="tablist">'+tabs.map(([k,l])=>`<button type="button" role="tab" class="mx-tab${tab===k?' on':''}" data-tab="${k}" aria-selected="${tab===k}">${l}</button>`).join('')+'</div></header>')+
     '<div class="mx-pane'+(fade?' mx-fade':'')+'">'+
@@ -288,9 +289,9 @@ function render(){
   fade=false;
   root.querySelectorAll('input[data-mixed]').forEach(i=>{i.indeterminate=true});
   document.body.classList.toggle('mx-sheet',!!open||fo&&tab==='pick'&&phone.matches);
-  typeset(root);sizeFigures(root);wideMaths(root);syncHash();
+  typeset(root);sizeFigures(root);const moved=layout();wideMaths(root);syncHash();drawn=true;
   if(CFG.sols&&root.querySelector('[data-sol]'))whenIdle(()=>sols().catch(()=>{}));
-  if(enter){enter=false;fadeIn()}
+  const st=moved&&r0&&stretch(r0);if(enter){enter=false;if(!st)fadeIn()}
 }
 // draw again, keeping focus and the list's scroll where they were
 function redraw(){
@@ -300,6 +301,68 @@ function redraw(){
   render();
   const b2=root.querySelector('.mx-pop-body');if(b2)b2.scrollTop=st;scrollTo(0,y);
   const f=sel&&root.querySelector(sel);if(f)f.focus();
+}
+/* ---------- long questions use the width (never on phones). Long: taller than LONG px at the normal width, with more than a few
+   lines of words. Its text then runs in columns, in spreads no taller than the screen, so each is read down one column, then the
+   next, without scrolling back up. The words, their order and a poem's lines stay as they are; anything wider than a column (a
+   table, a big picture, a poem with long lines) keeps the full width ---------- */
+const LONG=760,WORDS=700,GAP=48,MAXW=1560,BLOCK=/^(P|DIV|OL|UL|TABLE|H[1-6]|DETAILS|FIGURE|PRE|HR|SECTION)$/;
+const view=()=>root&&root.closest('.view');
+const roomFor=()=>{if(phone.matches)return 0;const m=$('main'),s=getComputedStyle(m),w=Math.min(MAXW,m.clientWidth-parseFloat(s.paddingLeft)-parseFloat(s.paddingRight));return w>=900?w:0};
+const words=el=>{let n=0;for(const c of el.childNodes)if(c.nodeName!=='DETAILS')n+=c.textContent.length;return n};
+const flat=b=>{if(b._flat!=null){b.innerHTML=b._flat;b._flat=null;b.classList.remove('mx-spread')}};
+const flatHtml=b=>b._flat!=null?b._flat:b.innerHTML;
+// b: the box of the words; W: the width there is; H: how tall a spread may be
+function spread(b,W,H){
+  if(b._flat==null)b._flat=b.innerHTML;b.classList.add('mx-spread');
+  const host=b.querySelector(':scope>.eq')||b,n=Math.max(2,Math.min(3,Math.floor((W+GAP)/480))),cw1=Math.floor((W-GAP*(n-1))/n),units=[];
+  let run=null;const unit=()=>{const u=document.createElement('div');u.className='mx-u';units.push(u);return u};
+  for(const c of [...host.childNodes]){
+    if(c.nodeType===1&&BLOCK.test(c.nodeName)){run=null;
+      // a long list of parts can be shared between spreads: each piece goes on counting from the one before
+      const ct=c.nodeName==='OL'&&(c.classList.contains('mq-parts')?'pa':c.classList.contains('mq-sub')?'pr':c.classList.contains('mq-choices')?'pc':'');
+      if((ct||c.classList.contains('mq-bullets'))&&c.children.length>1&&!c.querySelector(':scope>:not(li)')){[...c.children].forEach((li,i)=>{const o=c.cloneNode(false);if(ct)o.style.counterReset=ct+' '+i;o.append(li);const u=unit();u.append(o)});c.remove()}
+      else unit().append(c);continue}
+    if(!run){if(c.nodeType===3&&!c.data.trim())continue;run=unit();run.classList.add('mx-ut')}run.append(c);
+    if(c.nodeName==='BR'&&c.classList.contains('mq-pb'))run=null}
+  host.append(...units);host.style.width=cw1+'px';
+  for(const u of units){const el=u.firstElementChild,only=u.childNodes.length===1&&el;
+    u._full=!!(only&&el.matches('details,.eq-q,.eq-t,.eq-hr'))||[...u.querySelectorAll('table')].some(t=>t.scrollWidth>t.clientWidth+2||t.getBoundingClientRect().right>u.getBoundingClientRect().right+2)||[...u.querySelectorAll('img')].some(i=>(parseFloat(i.style.width)||i.naturalWidth)>cw1*1.2);
+    if(!u._full&&only&&el.classList.contains('eq-v')){el.style.width='max-content';u._full=el.offsetWidth>cw1;el.style.width=''}
+    const tx=u.textContent.trim(),bd=u.querySelector('b,h3,h4');if(bd&&tx.length<90&&bd.textContent.trim().length>=tx.length-2)u.classList.add('mx-kw')} // a heading stays with what follows it
+  wideMaths(host,true);
+  const hs=units.map(u=>u._full?0:u.offsetHeight+10),out=[];let sp=null;
+  units.forEach((u,i)=>{if(u._full){sp=null;const f=document.createElement('div');f.className='mx-full'+(u.querySelector('table,img')?'':' mx-full-t');f.append(u);out.push(f);return}
+    if(sp&&sp._h+hs[i]>n*H&&!sp._last.classList.contains('mx-kw'))sp=null;
+    if(!sp){sp=document.createElement('div');sp.className='mx-cols';sp._h=0;sp._n=[];out.push(sp)}sp._h+=hs[i];sp._n.push(u);sp._last=u});
+  // a last few lines join the spread before them; a few lines on their own need no columns
+  for(let i=out.length-1;i>0;i--){const a=out[i-1],z=out[i];if(a._n&&z._n&&z._h<n*H*.3&&a._h+z._h<n*H*1.25){a._n.push(...z._n);a._h+=z._h;out.splice(i,1)}}
+  for(const s of out)if(s._n){s.append(...s._n);const k=Math.min(n,Math.floor(s._h/210));if(k<2)s.className='mx-full mx-full-t';else s.style.columnCount=k}
+  host.style.width='';host.replaceChildren(...out);
+}
+// the long questions on the page get the width, and with them the page; true when that changed the page's width
+function layout(){
+  const v=view();if(!v)return false;const was=v.classList.contains('wide'),W=roomFor(),cards=[...root.querySelectorAll('.mx-list .mx-q')];
+  if(was)v.classList.remove('wide');
+  const long=W?cards.filter(c=>{const b=c.querySelector(':scope>.mx-body');return b.offsetHeight>LONG&&words(b.querySelector(':scope>.eq')||b)>WORDS}):[];
+  v.classList.toggle('wide',!!long.length);
+  for(const c of long){c.classList.add('mx-wq');spread(c.querySelector(':scope>.mx-body'),W,Math.max(420,innerHeight-190))}
+  return was!==!!long.length;
+}
+// the window changed, or a font came late: set the long ones again
+function relayout(){if(!root||!Q)return;root.querySelectorAll('.mx-wq').forEach(c=>{c.classList.remove('mx-wq');flat(c.querySelector(':scope>.mx-body'))});layout();wideMaths(root)}
+/* from the normal width to the wide one and back (computers only): a panel stretches from the old width to the new one while the
+   words, already set in their new lines, fade in on it; the title, tabs and choices slide to their new place. Transforms, opacity
+   and one small clip only, so nothing is laid out again on the way */
+function stretch(a){
+  if(still()||!fine||!root.animate)return false;const v=view(),z=v.getBoundingClientRect(),dx=a.left-z.left,dr=z.right-a.right;if(Math.abs(dx)<2&&Math.abs(dr)<2)return false;
+  const o={duration:320,easing:'cubic-bezier(.2,.7,.2,1)'},slide=el=>el&&el.animate([{transform:`translateX(${dx}px)`},{transform:'none'}],o);
+  slide(v.querySelector('.phead'));root.querySelectorAll('.mx-chips,.mx-pick,.mx-prog,.mx-groupbar,.mx-head .mx-tab,.mx-gen>*').forEach(slide);
+  root.querySelectorAll('.mx-head .mx-tabs,.mx-gen').forEach(el=>el.animate([{clipPath:`inset(-40px ${Math.max(0,dr)}px -40px ${Math.max(0,dx)}px round 18px)`},{clipPath:'inset(-40px -40px -40px -40px round 18px)'}],o));
+  const l=root.querySelector('.mx-list');if(!l)return true;
+  const p=document.createElement('div');p.className='mx-stretch';p.setAttribute('aria-hidden','true');p.style.height=Math.min(l.offsetHeight,innerHeight)+'px';l.prepend(p);
+  p.animate([{transform:`translateX(${dx}px) scaleX(${a.width/z.width})`,opacity:1},{transform:'none',opacity:1,offset:.75},{transform:'none',opacity:0}],{...o,duration:420}).finished.finally(()=>p.remove());
+  l.querySelectorAll('.mx-q,.mx-grph').forEach(q=>q.animate([{opacity:0},{opacity:0,offset:.4},{opacity:1}],{...o,duration:340}));return true;
 }
 /* maths never scrolls sideways. A formula wider than its column is scaled down to fit (to 0.7 at least); one that would
    need more is re-set so it can break at its top-level relations and operators (KaTeX breaks inline maths there), then
@@ -320,15 +383,16 @@ function scaleTo(k,c){
   return s>=FIT_MIN;
 }
 function unfit(k){const wr=k.parentElement;k.classList.remove('mx-fit');k.style.width=k.style.transform=k.style.maxWidth='';if(wr&&wr.classList.contains('mx-fitw'))wr.replaceWith(k)}
-function wideMaths(el){
-  el.querySelectorAll('.mx-body .mx-fit').forEach(unfit);
-  el.querySelectorAll('.mx-body .mx-wrap,.mx-body .mx-own').forEach(k=>k.classList.remove('mx-wrap','mx-own'));
-  el.querySelectorAll('.mx-body .mx-brk').forEach(b=>{if(b._orig){b.replaceWith(b._orig)}});
+function wideMaths(el,own){
+  const skip=k=>!own&&k.closest('.mx-spread'); // set in columns already (spread)
+  el.querySelectorAll('.mx-body .mx-fit').forEach(k=>skip(k)||unfit(k));
+  el.querySelectorAll('.mx-body .mx-wrap,.mx-body .mx-own').forEach(k=>skip(k)||k.classList.remove('mx-wrap','mx-own'));
+  el.querySelectorAll('.mx-body .mx-brk').forEach(b=>{if(b._orig&&!skip(b)){b.replaceWith(b._orig)}});
   // tables can't break: a wide one is scaled to the column (on a phone one that would be too small to read keeps its size: its cells wrap, then it slides sideways; so do those added to the theory for the new syllabus)
-  el.querySelectorAll('.mx-body table').forEach(tb=>{const box=tb.parentElement;if(!box||tb.closest('.mq-new,#root-chem .mx-les,#root-bio .mx-les'))return;tb.classList.remove('mx-tsc');tb.style.maxWidth='none';const c=cw(box),w=tb.getBoundingClientRect().width;if(w>c+1&&c/w<.8){tb.style.maxWidth='';tb.classList.add('mx-tsc')}else if(w>c+1)scaleTo(tb,c);else tb.style.maxWidth=''});
+  el.querySelectorAll('.mx-body table').forEach(tb=>{const box=tb.parentElement;if(!box||skip(tb)||own&&tb.closest('.mx-u')._full||tb.closest('.mq-new,#root-chem .mx-les,#root-bio .mx-les'))return;tb.classList.remove('mx-tsc');tb.style.maxWidth='none';const c=cw(box),w=tb.getBoundingClientRect().width;if(w>c+1&&c/w<.8){tb.style.maxWidth='';tb.classList.add('mx-tsc')}else if(w>c+1)scaleTo(tb,c);else tb.style.maxWidth=''});
   el.querySelectorAll('.mx-body .katex').forEach(k=>{
-    if(k.closest('.mx-brk,table'))return;
-    const disp=k.closest('.katex-display'),box=disp||k.closest('li,p,td,.mx-body');if(!box)return;
+    if(k.closest('.mx-brk,table')||skip(k))return;
+    const disp=k.closest('.katex-display'),box=disp||k.closest('li,p,td,.mx-u,.mx-body');if(!box)return;
     const c=cw(box);if(!c)return;
     if(!disp){ // inline: one that runs past the column's edge may break (at its relations), or is scaled
       const br=box.getBoundingClientRect(),kr=k.getBoundingClientRect();if(kr.right<=br.right+1)return;
@@ -348,8 +412,8 @@ function wideMaths(el){
 function pieces(k,c){k.querySelectorAll('.katex-html>.base').forEach(p=>{if(p.getBoundingClientRect().width>c+1)scaleTo(p,c)})}
 if(!self.__mxFitR){self.__mxFitR=1;
   // a font that arrives later (KaTeX loads its fonts as glyphs need them) changes widths: fit again
-  if(document.fonts&&document.fonts.addEventListener)document.fonts.addEventListener('loadingdone',()=>{const r=document.querySelector('.qb-root:not([hidden])');if(r)requestAnimationFrame(()=>wideMaths(r))});
-  let rt=0,lw=innerWidth;addEventListener('resize',()=>{if(innerWidth===lw)return;lw=innerWidth;clearTimeout(rt);rt=setTimeout(()=>{const r=document.querySelector('.qb-root:not([hidden])');if(r)wideMaths(r)},150)},{passive:true})}
+  if(document.fonts&&document.fonts.addEventListener)document.fonts.addEventListener('loadingdone',()=>{const r=document.querySelector('.qb-root:not([hidden])');if(r)requestAnimationFrame(()=>r._fit?r._fit():wideMaths(r))});
+  let rt=0,lw=innerWidth;addEventListener('resize',()=>{if(innerWidth===lw)return;lw=innerWidth;clearTimeout(rt);rt=setTimeout(()=>{const r=document.querySelector('.qb-root:not([hidden])');if(r)r._fit?r._fit():wideMaths(r)},150)},{passive:true})}
 function typeset(el){
   if(!self.renderMathInElement)return;
   try{renderMathInElement(el,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'$',right:'$',display:false}],macros:Object.assign({},MACROS),throwOnError:false,strict:'ignore',ignoredClasses:['mx-pick','mx-gen']})}catch(_){}
@@ -459,13 +523,17 @@ function plainTex(h){
     .replace(/\\([a-zA-Z]+)/g,(m,w)=>TEXCH[w]||(/^(sin|cos|tan|sec|cosec|cot|ln|log|arg|Arg|lim|cis)$/.test(w)?w:'')).replace(/\\[^a-zA-Z]/g,' ').replace(/[{}$]/g,'').replace(/\s+/g,' ').trim()}
 const noOrig=h=>h.replace(/<details class="mx-sol eq-orig"[\s\S]*?<\/details>/g,'');
 const hasInk=id=>{try{return !!localStorage.getItem('essayRecall2.mathsInk.'+id)}catch(_){return false}};
-function tryIt(id){const q=byId.get(id);if(!q)return;if(CFG.typed&&fine){const b=root&&root.querySelector('.mx-q[data-id="'+id+'"] .mx-body');typeIt(q,noOrig(b?b.innerHTML:q.body));return}padIt(q)}
+function tryIt(id){const q=byId.get(id);if(!q)return;if(CFG.typed&&fine){const b=root&&root.querySelector('.mx-q[data-id="'+id+'"] .mx-body');typeIt(q,noOrig(b?flatHtml(b):q.body));return}padIt(q)}
+// the pad's question area: a long one takes the width of the window, in the same spreads
+function padWide(qb,pane,w){
+  const W=Math.min(w||1e4,pane.clientWidth-2*GAP);if(W<900||phone.matches)return 0;sizeFigures(qb);const H=pane.clientHeight;if(!w&&(qb.offsetHeight<H*1.25||words(qb.querySelector(':scope>.eq')||qb)<WORDS))return 0;
+  qb.style.maxWidth=W+'px';spread(qb,W,Math.max(300,H-40));return W}
 function padIt(q){const id=q.id;
   const b=root&&root.querySelector('.mx-q[data-id="'+id+'"] .mx-body');
-  lazyScript('js/maths/pad.js').then(()=>{MathsPad.open(q,noOrig(b?b.innerHTML:q.body),{text:CFG.typed});const d=CFG.typed&&document.querySelector('.mx-pad-done');if(d)d.before(timerEl())}).catch(e=>{if(self.toast)toast('Couldn’t open the pad (offline?)')})}
+  lazyScript('js/maths/pad.js').then(()=>{MathsPad.open(q,noOrig(b?flatHtml(b):q.body),{text:CFG.typed,wide:padWide});const d=CFG.typed&&document.querySelector('.mx-pad-done');if(d)d.before(timerEl())}).catch(e=>{if(self.toast)toast('Couldn’t open the pad (offline?)')})}
 const APP={_inked:id=>{const b=root&&root.querySelector('.mx-q[data-id="'+id+'"] .mx-try');if(b)b.classList.toggle('inked',hasInk(id))},
   show(el){
-    root=el;
+    root=el;drawn=false;el._fit=relayout;
     if(!root._mx){root._mx=1;root.addEventListener('click',onClick);root.addEventListener('toggle',lessonOpen,true);root.addEventListener('change',onChange);root.addEventListener('input',onInput);
       root.addEventListener('keydown',e=>{if(e.key==='Escape'&&tip){e.stopPropagation();setTip(false);const b=$('mxInfo');if(b)b.focus();return}if(e.key==='Escape'&&open){e.stopPropagation();close()}});
       document.addEventListener('keydown',onKey);
@@ -527,7 +595,9 @@ function theoryHtml(){
       m.ls.map(i=>{const l=TH[i],n=l.kind==='exam'?'★':l.kind==='booklet'?(/Booklet\s*(\d+)/.exec(l.title)||[])[1]||'·':l.lesson!=null?l.lesson:'·';
         return `<details class="mx-les" data-l="${CFG.lp||CFG.guide||''}${i}"><summary><span class="mx-les-n">${n}</span><span class="mx-les-t">${esc(clean(l.title))}</span>${KIND[l.kind]?`<span class="mx-les-k">${KIND[l.kind]}</span>`:''}<svg class="mx-les-c" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg></summary><div class="mx-body"></div></details>`}).join('')+'</section>'}).join('')+'</div>';
 }
-function lessonOpen(e){const d=e.target;if(d.classList&&d.classList.contains('mx-sol')&&d.open){if(d.dataset.sol){const b=d.querySelector('.mx-body');if(!b.childNodes.length){b.innerHTML='<p class="mx-wait">Loading the solution…</p>';sols().then(S=>{b.innerHTML=S[d.dataset.sol]||'<p>No solution for this one.</p>';typeset(b);sizeFigures(b);wideMaths(b)}).catch(()=>{b.innerHTML='';d.open=false;if(self.toast)toast('Couldn’t load the solution. Check your connection')})}return}sizeFigures(d);wideMaths(d);return}if(!d.classList||!d.classList.contains('mx-les')||!d.open)return;const b=d.querySelector('.mx-body');if(b.childNodes.length)return;b.innerHTML=TH[+d.dataset.l.replace(/\D/g,'')].html;if(CFG.lesson){CFG.lesson(b);return}typeset(b);sizeFigures(b);wideMaths(b)}
+// a long solution under a wide question is set the same way
+function solWide(d){const c=d.closest('.mx-wq'),b=d.querySelector(':scope>.mx-body'),W=roomFor()-34;if(!c||W<860||!b||d.classList.contains('eq-orig')||b.offsetHeight<LONG*.8||words(b)<WORDS)return;flat(b);d.classList.add('mx-ws');spread(b,W,Math.max(420,innerHeight-190))}
+function lessonOpen(e){const d=e.target;if(d.classList&&d.classList.contains('mx-sol')&&d.open){if(d.dataset.sol){const b=d.querySelector('.mx-body');if(!b.childNodes.length){b.innerHTML='<p class="mx-wait">Loading the solution…</p>';sols().then(S=>{b.innerHTML=S[d.dataset.sol]||'<p>No solution for this one.</p>';typeset(b);sizeFigures(b);wideMaths(b);solWide(d)}).catch(()=>{b.innerHTML='';d.open=false;if(self.toast)toast('Couldn’t load the solution. Check your connection')})}return}if(d.querySelector(':scope>.mx-spread'))return;sizeFigures(d);wideMaths(d);solWide(d);return}if(!d.classList||!d.classList.contains('mx-les')||!d.open)return;const b=d.querySelector('.mx-body');if(b.childNodes.length)return;b.innerHTML=TH[+d.dataset.l.replace(/\D/g,'')].html;if(CFG.lesson){CFG.lesson(b);return}typeset(b);sizeFigures(b);wideMaths(b)}
 /* the timer (English): any length, in the pads' top bar; it keeps going when the student switches between typing and
    handwriting, and says when time's up */
 const TM={left:0,end:0,run:false,t:0};

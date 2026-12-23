@@ -55,10 +55,12 @@ function open(q,html,opt){opt=opt||{};
   document.body.appendChild(root);document.body.classList.add('mx-padding');
   const [qcv,wcv]=root.querySelectorAll('canvas'),sheet=root.querySelector('.mx-pad-sheet'),page=root.querySelector('.mx-pad-page');
   const hist=[],undoB=root.querySelector('[data-pad="undo"]');let saveT=0;
-  const save=()=>{clearTimeout(saveT);saveT=setTimeout(()=>{const d={q:qS.strokes.map(s=>({pts:s.pts})),w:wS.strokes.map(s=>({pts:s.pts})),h:sheet.offsetHeight};put(KEY+q.id,d.q.length||d.w.length?JSON.stringify(d):null)},300)};
+  const save=()=>{clearTimeout(saveT);saveT=setTimeout(()=>{const d={q:qS.strokes.map(s=>({pts:s.pts})),w:wS.strokes.map(s=>({pts:s.pts})),h:sheet.offsetHeight,wd};put(KEY+q.id,d.q.length||d.w.length?JSON.stringify(d):null)},300)};
   const changed=a=>{hist.push(a);if(hist.length>200)hist.shift();undoB.disabled=false;save()};
   const qS=Surface(qcv,clean(saved.q),changed),wS=Surface(wcv,clean(saved.w),changed);
   // the page grows downward as you write near its end
+  // a long question takes the window's width; one already written on keeps the width it was written at
+  const qb=root.querySelector('.mx-pad-qb');let wd=qS.strokes.length&&!saved.wd?0:opt.wide?opt.wide(qb,root.querySelector('.mx-pad-q'),qS.strokes.length?saved.wd:0):0;
   const minH=()=>Math.max(page.clientHeight+GROW/2,+saved.h||0);
   sheet.style.height=minH()+'px';
   wS.onDraw=y=>{if(y>sheet.offsetHeight-300){sheet.style.height=(sheet.offsetHeight+GROW)+'px';wS.fit()}};
@@ -79,7 +81,7 @@ function open(q,html,opt){opt=opt||{};
   const onResize=()=>requestAnimationFrame(fitAll);
   addEventListener('keydown',onKey,true);addEventListener('resize',onResize);
   const was=document.activeElement;
-  ui={root,q,flush:()=>{clearTimeout(saveT);const d={q:qS.strokes.map(s=>({pts:s.pts})),w:wS.strokes.map(s=>({pts:s.pts})),h:sheet.offsetHeight};put(KEY+q.id,d.q.length||d.w.length?JSON.stringify(d):null)},
+  ui={root,q,flush:()=>{clearTimeout(saveT);const d={q:qS.strokes.map(s=>({pts:s.pts})),w:wS.strokes.map(s=>({pts:s.pts})),h:sheet.offsetHeight,wd};put(KEY+q.id,d.q.length||d.w.length?JSON.stringify(d):null)},
     off:()=>{removeEventListener('keydown',onKey,true);removeEventListener('resize',onResize);if(was&&was.focus)try{was.focus({preventScroll:true})}catch(_){}}};
   root.querySelector('.mx-pad-done').focus({preventScroll:true});
 }

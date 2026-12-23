@@ -71,7 +71,7 @@ function show(){
     for(const k in ROOTS)if(k!==v){ROOTS[k].innerHTML='';ROOTS[k].hidden=true}
     shown=v;if(s.live&&!au)mount(s);
   }else if(s.id==='music'&&!au&&!APPS.music)mount(s);
-  $('auralBox').hidden=!au;$('roots').hidden=au;if(au||wasAu)music().then(()=>MusicPage.aural(au));wasAu=au;
+  if(au||v==='soon')$('vMaths').classList.remove('wide');$('auralBox').hidden=!au;$('roots').hidden=au;if(au||wasAu)music().then(()=>MusicPage.aural(au));wasAu=au;
   const lb=LABEL[sub]?LABEL[sub]+' · ':'';
   const th=s.live&&(sub==='theory'||!!s.cfg.guide&&!au);if(th&&!self.__thfx){self.__thfx=1;lazyScript('js/theory-fx.js?v='+self.QBV).catch(()=>{self.__thfx=0})}document.body.classList.toggle('on-theory',th);document.querySelector('#vMaths .phead h1').textContent=sub==='h3'||sub==='ib'||au?LABEL[sub]:s.name;{const a=APPS[s.id],n=a&&a.questions?a.questions.length:0;$('lede').textContent=au?'':th?(s.cfg.guide?'Guides':'Theory'):sub==='h3'||sub==='ib'?'Mathematics':n?n.toLocaleString('en-AU')+' questions':'\u00a0'}
 
