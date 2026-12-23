@@ -155,11 +155,11 @@ function pickHtml(){
     return `<div class="mx-filt" id="mxFilt" role="dialog" aria-label="Choose questions"${fo?'':' hidden'}><div class="mx-filt-h"><b>Choose questions</b><button type="button" class="btn small" id="mxFx">Done</button></div>`+chipsHtml()+picks+`<div class="mx-row"><span>How many at a time</span>${step}</div>`+progressHtml()+'</div>'+
       `<div class="mx-gen"><button type="button" class="mx-fbtn" id="mxF" aria-haspopup="dialog" aria-expanded="${fo}"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-gear"/></svg><span><b>${esc(sum)}</b><small role="status">${n} question${n===1?'':'s'}</small></span></button><button type="button" class="btn primary" id="mxGo"${n?'':' disabled'}>${set.length?'Next':'Start'}</button></div>`}
   return chipsHtml()+picks+progressHtml()+
-    `<div class="mx-gen"><button type="button" class="mx-printb" id="mxPrint" aria-label="Print this set" title="${set.length?'Print this set':'Generate a set to print it'}"${set.length?'':' disabled'}><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-print"/></svg><span>Print</span></button>${step}`+
-    `<button type="button" class="btn primary" id="mxGo"${n?'':' disabled'}>Generate<kbd aria-hidden="true">G</kbd></button><span class="mx-left" role="status">${n} available`+
+    `<div class="mx-gen"><button type="button" class="mx-printb" id="mxPrint" aria-label="Print this set" title="${set.length?'Print this set':'Generate a set to print it'}"${set.length?'':' disabled'}><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-print"/></svg></button>${step}`+
+    `<button type="button" class="btn primary" id="mxGo"${n?'':' disabled'}>Generate</button><span class="mx-left" role="status">${n} available`+
     (pick.t||a||!Q.some(q=>q.oos)?'':' <span class="mx-infow"><button type="button" class="mx-info" id="mxInfo" aria-expanded="'+tip+'" aria-controls="mxTip" aria-label="About out-of-syllabus questions">i</button>'+
       '<span class="mx-tip" id="mxTip" role="note"'+(tip?'':' hidden')+'>With all topics, out-of-syllabus questions can come up too, at half the usual chance. Choose their topic to get them every time.</span></span>')+'</span>'+
-    '</div>';
+    '<span class="mx-keys" aria-hidden="true"><kbd>G</kbd> generate · <kbd>J</kbd><kbd>K</kbd> move · <kbd>T</kbd> tick · <kbd>F</kbd> flag</span></div>';
 }
 
 /* ---------- the questions ---------- */
