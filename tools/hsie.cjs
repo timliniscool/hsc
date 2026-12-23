@@ -5,7 +5,7 @@
 'use strict';
 const fs=require('fs'),path=require('path'),crypto=require('crypto'),[UP,...ONLY]=process.argv.slice(2),R=path.join(__dirname,'..'),sha=(s,n)=>crypto.createHash('sha1').update(s).digest('hex').slice(0,n);
 const SUBS={
-  legal:{dir:'Legal Studies',notes:[['','Legal Studies Notes']],where(k,x){let m;if(k==='chapter'){if(m=/^Crime: (.*)/.exec(x))return['crime',m[1]];if(m=/^Human Rights: (.*)/.exec(x))return['hr',m[1]];if(m=/^Option: (.*)/.exec(x))return['opt',m[1]];if(/^Preliminary/.test(x))return['y11','Preliminary course'];if(/^Former/.test(x))return['old','Former syllabus'];return[null]}}},
+  legal:{dir:'Legal Studies',notes:[['','Legal Studies Notes']],where(k,x){let m;if(k==='chapter'){if(m=/^Crime: (.*)/.exec(x))return['crime',m[1]];if(m=/^Human Rights: (.*)/.exec(x))return['hr',m[1]];if(m=/^Option: (.*)/.exec(x))return[{Consumers:'cons','Global environmental protection':'env',Family:'fam','Indigenous peoples':'ind',Shelter:'shel',Workplace:'work','World order':'wo'}[m[1]]||'old',m[1]];if(/^Preliminary/.test(x))return['y11','Preliminary course'];if(/^Former/.test(x))return['old','Former syllabus'];return[null]}}},
   economics:{dir:'Economics',notes:[['','Economics Notes']],ch:{'The Global Economy':'t1',"Australia's Place in the Global Economy":'t2','Economic Issues':'t3','Economic Policies and Management':'t4','Year 11 content':'y11','Former syllabus':'old'}},
   business:{dir:'Business Studies',notes:[['','Business Studies Notes']],ch:{Operations:'ops',Marketing:'mkt',Finance:'fin','Human Resources':'hr','Year 11 content':'y11','Former syllabus':'old'}},
   history:{dir:'History',notes:[['Ancient','Ancient History Notes'],['Modern','Modern History Notes']],parts:{'Ancient History':'anc','Modern History':'mod','History Extension':'ext'}}};
@@ -37,7 +37,7 @@ for(const SUB of Object.keys(SUBS)){if(ONLY.length&&!ONLY.includes(SUB))continue
     const src=ai?'AI-generated':plain(a[1]),ref=ai?'':plain(a[2]),mk=/(\d+)\s*marks?/.exec(ai?a[1]:a[3]),old=course==='old'||kc==='old'||topic==='Former syllabus'||/oos/.test(ai?a[1]:a[3]),h=conv(prep(own(raw)));
     const q={id:sha(SUB+src+ref+raw,12),course:kc,topic:kt||'General',subtopic:sub,level:null,marks:mk?+mk[1]:null,source:src||null,ref:ref||null,oos:old,body:h};
     q.shape=/mq-choices/.test(h)||q.marks===1&&/<td>\s*A\s*<\/td>/.test(h)?'mc':/mq-parts/.test(h)?'multi':'short';if(q.shape!=='mc'&&q.marks>=(SUB==='history'||SUB==='legal'?6:4))q.shape='long';
-    q.level=q.shape==='mc'?1:q.marks?q.marks<=5?2:q.marks<15?3:4:sec||null;
+    q.level=q.shape==='mc'?1:q.marks?q.marks<=5?2:q.marks<15?3:4:sec||null;if(SUB==='business'&&q.level===4)q.level=/business report|(?:write|prepare|present)[^.]{0,40}report|in report form|report format/i.test(h.replace(/<[^>]+>/g,' '))?4:5;
     const s=sols.get(a[0]);if(s&&s.trim()){const z=conv(prep(own(s)));if(z.trim())q.sol=z}if(ai)q.ai=1;qs.push(q)}
   const seen=new Map();for(const q of qs){const n=seen.get(q.id)||0;seen.set(q.id,n+1);if(n)q.id=sha(q.id+n,12)}
   const S={};fs.writeFileSync(path.join(OUT,`bank-${SUB}.json`),JSON.stringify({v:1,subject:SUB,questions:qs.map(q=>{if(!q.sol)return q;const{sol,...r}=q;S[q.id]=sol;return{...r,s:1}})}));fs.writeFileSync(path.join(OUT,`bank-${SUB}-sol.json`),JSON.stringify(S));

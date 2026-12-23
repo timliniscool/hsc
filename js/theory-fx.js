@@ -176,9 +176,9 @@ function cards(root){
 const mo=new MutationObserver(()=>{const th=document.querySelector('.mx-theory');if(th){cards(th);if(self.TheoryTools&&!th.querySelector('.th-prog'))TheoryTools.marks(th)}});
 mo.observe(document.getElementById('roots')||body,{childList:true,subtree:true});
 /* one lesson open at a time: opening one closes the rest, and the opened lesson stays where it was on screen */
-document.addEventListener('toggle',e=>{const d=e.target;if(!d.classList||!d.classList.contains('mx-les')||!d.open)return;if(d.classList.contains('mx-lib')&&!d.querySelector('.mx-body').childNodes.length&&d.classList.contains('mx-get'))return;
+document.addEventListener('toggle',e=>{const d=e.target;if(!d.classList||!d.classList.contains('mx-les')||!d.open)return;
   const others=[...document.querySelectorAll('.mx-les[open]')].filter(x=>x!==d);if(others.length){const t0=d.getBoundingClientRect().top;others.forEach(x=>x.open=false);const dy=d.getBoundingClientRect().top-t0;if(Math.abs(dy)>1)scrollBy(0,dy)}
-  if(!d.classList.contains('mx-lib'))setTimeout(()=>lesson(d),0)},true);
+  setTimeout(()=>lesson(d),0)},true);
 
 /* ---------- derivations: the page holds still and each scroll writes the next line ---------- */
 const DER=[];let dAct=null,dLast=0,dAcc=0,dHint=null;
