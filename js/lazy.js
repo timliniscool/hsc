@@ -36,6 +36,21 @@ const idle=fn=>{if('requestIdleCallback' in self)requestIdleCallback(fn,{timeout
 const whenIdle=fn=>{if(document.readyState==='complete')idle(fn);else addEventListener('load',()=>idle(fn),{once:true})};
 self.lazyScript=lazyScript;self.lazyStyle=lazyStyle;self.whenIdle=whenIdle;
 
+/* the question, solution and theory files (tools/pack-banks.cjs): loadData('physics/bank-phys') fetches d/<its name>.bin, takes the
+   scramble off, unzips and reads it. loadSols('physics/bank-phys-sol',ids) gets the parts holding those questions' solutions, once
+   each. A file not in the list (music) is plain JSON */
+const F=()=>self.QBF||{};
+function unscramble(buf,name){let s=2166136261;for(let i=0;i<name.length;i++)s=Math.imul(s^name.charCodeAt(i),16777619);s|=1;
+  const n=buf.byteLength,w=n>>2,a=new Int32Array(buf,0,w),b=new Uint8Array(buf);for(let i=0;i<w;i++){s^=s<<13;s^=s>>>17;s^=s<<5;a[i]^=s}for(let i=w*4;i<n;i++)b[i]^=s>>>8*(i&3);return b}
+async function unzip(b){
+  if(self.DecompressionStream)return new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).json();
+  await lazyScript('js/vendor/tiny-inflate/tiny-inflate.js'); // older browsers. Gzip: a 10-byte head, the data, a check, then the size it had
+  const out=new Uint8Array(new DataView(b.buffer).getUint32(b.length-4,true));tinyInflate(b.subarray(10,b.length-8),out);return JSON.parse(new TextDecoder().decode(out))}
+const bin=n=>fetch('d/'+n+'.bin').then(r=>{if(!r.ok)throw new Error('The question bank isn’t available yet.');return r.arrayBuffer()}).then(b=>unzip(unscramble(b,n)));
+self.loadData=f=>F()[f]?bin(F()[f]):fetch(f+'.json?v='+self.QBV).then(r=>{if(!r.ok)throw new Error('The question bank isn’t available yet.');return r.json()});
+const parts={};
+self.loadSols=(f,ids)=>Promise.all([...new Set(ids.map(i=>parseInt(i.slice(0,2),16)%32))].map(p=>{const n=F()[f]+'-'+String(p).padStart(2,'0');return parts[n]||(parts[n]=bin(n).catch(e=>{delete parts[n];throw e}))})).then(l=>Object.assign({},...l));
+
 /* stand-ins for Don (js/pet.js) and arcade mode (js/game.js) until they load: app.js calls them directly. Each script
    declares the real one (const Pet / const Game), which takes over the name from then on. */
 const noop=()=>{};
