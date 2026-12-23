@@ -27,6 +27,7 @@ $('sFs').onchange=()=>{const v=fs();put('hscqb.size',v===1?null:String(v));dispa
 const SRC=['','.phys2','.eng','.quant'].map(k=>'essayRecall2.mathsSrc'+k);
 $('sSrc').onchange=e=>{SRC.forEach(k=>put(k,e.target.checked?'1':'0'));dispatchEvent(new Event('prefs'))};
 $('sHc').onchange=e=>{put('hscqb.contrast',e.target.checked?'1':'0');doc.classList.toggle('hc',e.target.checked)};
+$('buzzSet').hidden=!matchMedia('(pointer:coarse)').matches;$('sBuzz').checked=get('hscqb.buzz')!=='0';$('sBuzz').onchange=e=>{put('hscqb.buzz',e.target.checked?null:'0');if(e.target.checked&&self.buzz)buzz('done')};
 $('sKeys').onchange=e=>{put('hscqb.nokeys',e.target.checked?null:'1');paint()};
 // installing: the browser's own prompt where it offers one; iPhones and iPads do it from the Share menu
 let ask=null;const mine=matchMedia('(display-mode:standalone)').matches||navigator.standalone,ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1;

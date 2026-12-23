@@ -62,7 +62,6 @@ let at=0;self.announce=m=>{const el=$('sr');clearTimeout(at);el.textContent='';a
 // #maths, #maths/flagged, #physics/theory, #english …; a bare #flagged, #h3 or #ib (and old #maths links) is Mathematics
 const parse=()=>{const m=/^#([\w-]+)(?:\/([\w-]+))?/.exec(Route.hash())||[];const s=SUBJECTS.find(x=>x.id===m[1]);return s?{s,sub:m[2]||''}:{s:SUBJECTS[0],sub:m[1]||''}};
 const LABEL={flagged:'Flagged',ticked:'Ticked off',h3:'H3',ib:'Integration Bee',theory:'Theory',aural:'Aural'};
-const HUE={maths:212,physics:190,chem:262,bio:145,english:26,music:322,quant:172};
 let at_='maths';
 const APPS={},ROOTS={};let shown='',engine=null;
 let wasAu=false;const music=()=>lazyScript('js/music/page.js?v='+self.QBV); // Music's own page: Aural, the engraved examples
@@ -72,7 +71,7 @@ function homePage(on){
   if(was&&$('homeBox').firstChild)return true;
   for(const k in ROOTS){ROOTS[k].innerHTML='';ROOTS[k].hidden=true}$('vMaths').hidden=$('vSoon').hidden=true;$('vMaths').classList.remove('wide');b.classList.remove('on-theory','view-aural','bar-over');if(wasAu)music().then(()=>MusicPage.aural(false));wasAu=false;shown='home';SET.view='home';at_='';
   document.title='HSC Question Bank';$('crumb').innerHTML='<span>Subjects</span><svg aria-hidden="true"><use href="#i-down"/></svg>';document.querySelectorAll('.side .nav.on').forEach(a=>a.classList.remove('on'));$('subNav').hidden=true;scrollTo(0,0);if(self.QBStats)QBStats.page('home',document.title);
-  lazyScript('js/home.js?v='+self.QBV).then(()=>{if(!b.classList.contains('view-home'))return;Home.show($('homeBox'),SUBJECTS.filter(s=>s.live&&shownIds().includes(s.id)),{hue:HUE,still:!fine||reduce||document.documentElement.dataset.gfx==='low',
+  lazyScript('js/home.js?v='+self.QBV).then(()=>{if(!b.classList.contains('view-home'))return;Home.show($('homeBox'),SUBJECTS.filter(s=>s.live&&shownIds().includes(s.id)),{still:reduce,
     open:(id,at)=>{const go=()=>{Route.go('#'+id);const h=document.querySelector('#vMaths .phead h1');h.tabIndex=-1;h.focus({preventScroll:true})};self.themeFrom&&!reduce?themeFrom(at,go):go()}})}).catch(()=>Route.go('#'+home()));
   return true}
 function show(){
@@ -134,27 +133,29 @@ mq1.addEventListener('change',()=>{if(!mq1.matches)closeSide()});
 
 /* ---------- the subjects in the menu: chosen on a first launch, changed with "Add subjects". One left out is only hidden: its ticks,
    flags and answers stay, Jump to still finds it, and a link to it still opens ---------- */
-function pickSubjects(first){
+const pickSubjects=first=>lazyScript('js/home.js?v='+self.QBV).catch(()=>{}).then(()=>pickNow(first));
+function pickNow(first){
+  if(!$('subp').hidden)return;const orb=!!self.Home&&!Home.small();let pk=null; // computers: the orbits (js/home.js); else a list
   const m=$('subp'),was=document.activeElement,on=new Set(first?[]:shownIds());closeSide();
-  m.innerHTML=`<form class="subp-in" novalidate><h2 id="subH">${first?'Choose your subjects':'Your subjects'}</h2><p id="subD">${first?'These go in the menu. You can change them at any time.':'Choose what the menu shows. Hiding one keeps your ticks, flags and answers.'}</p><div class="subp-l">`+
-    SUBJECTS.filter(s=>s.live).map((s,i)=>`<label style="--h:${HUE[s.id]||205};--i:${i}"><svg class="subp-bg" aria-hidden="true"><use href="#${s.icon}"/></svg><svg class="subp-ic" aria-hidden="true"><use href="#${s.icon}"/></svg><span class="nl">${s.name}</span><span class="nn">${(self.QBN||{})[s.id]?self.QBN[s.id].toLocaleString('en-AU')+' questions':s.id==='music'?'Guides and aural':''}</span><input type="checkbox" value="${s.id}"${on.has(s.id)?' checked':''}><i class="subp-ck" aria-hidden="true"></i></label>`).join('')+
-    `</div><div class="subp-f"><button type="button" class="btn" data-all>${first?'Show all':'Tick all'}</button><span role="status"></span>${first?'':'<button type="button" class="btn" data-no>Cancel</button>'}<button type="submit" class="btn primary">${first?'Start':'Done'}</button></div></form>`;
+  m.innerHTML=`<form class="subp-in" novalidate><h2 id="subH">${first?'Choose your subjects':'Your subjects'}</h2><p id="subD">${first?(orb?'Drag the ones you study into orbit, or click them.':'Tick the ones you study.')+' You can change them at any time.':(orb?'Drag a subject into orbit to add it, or out to the side to remove it. A click works too.':'Tick the ones you want in your menu.')+' Your ticks, flags and answers are always kept.'}</p>`+
+    (orb?'<div class="subp-o"></div>':'<div class="subp-c">'+SUBJECTS.filter(s=>s.live).map(s=>`<label><span class="nl">${s.name}</span><input type="checkbox" value="${s.id}"${on.has(s.id)?' checked':''}><i aria-hidden="true"></i></label>`).join('')+'</div>')+
+    `<div class="subp-f"><button type="button" class="btn" data-all>Add all</button><span role="status"></span>${first?'':'<button type="button" class="btn" data-no>Cancel</button>'}<button type="submit" class="btn primary">${first?'Start':'Done'}</button></div></form>`;
   const f=m.querySelector('form'),boxes=[...m.querySelectorAll('input')],say=m.querySelector('[role=status]'),out=[document.querySelector('.col'),side].filter(Boolean);
   // the page opens and closes as a circle from the button that was pressed, like the theme (computers; fx.js)
   const from=b=>{const r=b&&b.getBoundingClientRect();return r&&r.width?{clientX:r.left+r.width/2,clientY:r.top+r.height/2}:null},zoom=(b,go)=>self.themeFrom&&!body.classList.contains('reduce')?themeFrom(from(b),go):go();
-  const count=()=>{const n=boxes.filter(b=>b.checked).length;say.classList.remove('bad');say.textContent=n?n+' chosen':''};
-  const shut=()=>{m.hidden=true;m.innerHTML='';out.forEach(e=>e.inert=false);body.classList.remove('locked')};
+  const ids=()=>SUBJECTS.filter(s=>s.live&&on.has(s.id)).map(s=>s.id),start=()=>pk?pk.focus():boxes[0].focus({preventScroll:true});boxes.forEach(b=>b.onchange=()=>{b.checked?on.add(b.value):on.delete(b.value)});
+  const count=()=>{const n=ids().length;say.classList.remove('bad');say.textContent=n?n+' chosen':''};
+  const shut=()=>{if(pk){pk.stop();pk=null}m.hidden=true;m.innerHTML='';out.forEach(e=>e.inert=false);body.classList.remove('locked')};
   const save=ids=>{const all=ids.length===SUBJECTS.filter(s=>s.live).length;self.QBSUB=ids;try{localStorage.setItem('hscqb.subjects',JSON.stringify(ids))}catch(_){}
     shut();drawSubjects();if(first){self.QBFIRST=false;show()}
     else{if(!Route.hash()){$('homeBox').innerHTML=''}show();toast(all?'All subjects shown':ids.length+' subject'+(ids.length===1?'':'s')+' in the menu');const b=!Route.hash()?$('hmAdd'):mq1.matches?$('openSide'):$('addSub');b.focus()}};
-  const ids=()=>boxes.filter(b=>b.checked).map(b=>b.value);
-  f.onsubmit=e=>{e.preventDefault();const l=ids();if(!l.length){say.classList.add('bad');say.textContent='Choose at least one';boxes[0].focus();return}zoom(f.querySelector('[type=submit]'),()=>save(l))};
+  f.onsubmit=e=>{e.preventDefault();const l=ids();if(!l.length){say.classList.add('bad');say.textContent='Choose at least one';start();return}zoom(f.querySelector('[type=submit]'),()=>save(l))};
   f.onchange=count;count();
-  m.querySelector('[data-all]').onclick=()=>{boxes.forEach(b=>b.checked=true);count();if(first)zoom(m.querySelector('[data-all]'),()=>save(ids()))};
+  m.querySelector('[data-all]').onclick=()=>{if(pk)pk.all();else boxes.forEach(b=>{b.checked=true;on.add(b.value)});count()};
   const no=()=>{shut();if(was&&was.isConnected&&was.offsetParent)was.focus();else $('openSide').focus()};if(!first)m.querySelector('[data-no]').onclick=()=>zoom(Route.hash()?$('addSub'):$('hmAdd'),no);
   m.onkeydown=e=>{if(e.key==='Escape'){e.stopPropagation();if(!first)no();return}
     if(e.key==='Tab'){const q=[...m.querySelectorAll('input,button')],a=q[0],z=q[q.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}};
-  const open=()=>{m.classList.toggle('first',!!first);out.forEach(e=>e.inert=true);m.hidden=false;m.scrollTop=0;body.classList.add('locked');boxes[0].focus({preventScroll:true})};
+  const open=()=>{m.classList.toggle('first',!!first);out.forEach(e=>e.inert=true);m.hidden=false;m.scrollTop=0;body.classList.add('locked');m.classList.toggle('orb',orb);if(orb)pk=Home.pick(m.querySelector('.subp-o'),SUBJECTS.filter(s=>s.live),on,{still:reduce,change:count});start()};
   if(first)open();else zoom(was===$('addSub')||was===$('hmAdd')?was:null,open)}
 $('addSub').onclick=$('hmAdd').onclick=()=>pickSubjects();$('hmSet').onclick=()=>Settings.open('look');
 /* the Generate bar is glass: while questions pass under it, they fade out behind it and the glass turns denser (site.css) */

@@ -13,7 +13,7 @@ const say=t=>{if(self.announce)announce(t)},keep=()=>{try{localStorage.setItem(K
 const each=f=>views.forEach(v=>v.w.isConnected||v.top?f(v):views.delete(v)),changed=()=>{keep();each(v=>v.draw());beat()};
 function beat(){clearInterval(iv);iv=run()?setInterval(tick,250):0}
 function beep(){if(!T.sound||!ac)return;[0,.35].forEach(d=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=660;g.gain.setValueAtTime(.0001,ac.currentTime+d);g.gain.exponentialRampToValueAtTime(.12,ac.currentTime+d+.02);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d+.28);o.connect(g).connect(ac.destination);o.start(ac.currentTime+d);o.stop(ac.currentTime+d+.3)})}
-function tick(){if(run()&&T.end<=Date.now()){const late=Date.now()-T.end>6e4;T.doneAt=T.end;T.end=0;T.left=0;T.done=true;changed();if(!late){if(self.toast)toast('Time’s up');say('Time’s up');beep()}return}each(v=>v.time())}
+function tick(){if(run()&&T.end<=Date.now()){const late=Date.now()-T.end>6e4;T.doneAt=T.end;T.end=0;T.left=0;T.done=true;changed();if(!late){if(self.toast)toast('Time’s up');say('Time’s up');beep();if(self.buzz)buzz('up')}return}each(v=>v.time())}
 const set=(min,go)=>{if(!(min>0))return false;min=Math.min(600,min);T.of=T.left=min*6e4;T.end=0;T.done=false;if(go)start();else changed();return true};
 function start(){if(!T.left)return;T.end=Date.now()+T.left;T.left=0;T.done=false;if(T.sound)try{ac=ac||new(self.AudioContext||self.webkitAudioContext)();ac.resume()}catch(_){}changed();say('Timer started')}
 function pause(){T.left=left();T.end=0;changed();say('Timer paused, '+fmt(T.left)+' left')}
