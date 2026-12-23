@@ -86,6 +86,19 @@ function mix(pool,pick,n,rnd){
   return out;
 }
 
+/* ---------- no repeats: n from the pool, counting what has been shown before ----------
+   seen(q) says when q, or a copy of it (q.g), was last shown: undefined if never, else a number that grows with time. New ones first,
+   in the usual shares (a shape with nothing new gives its place to the others); once everything has been shown, the longest ago.
+   A set never holds two copies of one question while there is anything else */
+const keyOf=q=>q.g||q.dup||q.id;
+function fresh(pool,pick,n,seen,rnd){
+  rnd=rnd||Math.random;const by=new Map(),old=[];
+  for(const q of pool){const k=keyOf(q),l=by.get(k);l?l.push(q):by.set(k,[q])}
+  const nu=[];for(const l of by.values()){const q=l.length>1?l[Math.floor(rnd()*l.length)]:l[0],t=seen(q);t==null?nu.push(q):old.push([t,q])}
+  const out=mix(nu,pick,n,rnd);if(out.length<n)out.push(...old.sort((a,b)=>a[0]-b[0]).slice(0,n-out.length).map(x=>x[1]));
+  if(out.length<n){const had=new Set(out);for(const q of pool){if(out.length>=n)break;if(!had.has(q))out.push(q)}} // a tiny selection: copies too
+  return out}
+
 /* ---------- the sciences: years, modules, and two groups with rules of their own ----------
    S is {y11:[modules],y12:[modules]}. A pick's courses (c) are whole years there, and a module chosen by itself is its topics (t).
      Working Scientifically (course 'ws', on when c has it): a question that belongs to a module comes with that module, whole (an
@@ -179,6 +192,6 @@ function load(p){
   let c=arr(ok&&p.c,x=>typeof x==='string');const a=c.find(x=>ALONE.includes(x));if(a)c=[a];
   return{c,t,s:t?arr(p.s,x=>typeof x==='string'):[],l:arr(ok&&p.l,x=>Number.isInteger(x)),v:ok&&p.v===2?2:0,y:ok&&(p.y===0||p.y===1)?p.y:null,n:ok&&Number.isInteger(p.n)&&p.n>0&&p.n<=50?p.n:1} // the last count chosen; 1 the first time;
 }
-const api={sci,sciLoad,toggleModule,tidy,explicit,ALONE,alone,topicKey,subKey,parentOf,passes,weight,draw,mix,slots,SHARES,tree,topicState,subOn,toggleTopic,toggleSub,setCourses,topicSummary,load};
+const api={fresh,keyOf,sci,sciLoad,toggleModule,tidy,explicit,ALONE,alone,topicKey,subKey,parentOf,passes,weight,draw,mix,slots,SHARES,tree,topicState,subOn,toggleTopic,toggleSub,setCourses,topicSummary,load};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.MathsSelect=api;
 })(typeof self!=='undefined'?self:this);

@@ -83,15 +83,16 @@ let sx=null,sk='';const sci=()=>{const k=JSON.stringify([pick.c,pick.t,pick.s,pi
 const inPick=(q,skip,dn)=>SC?!(dn&&dn(q.id))&&sci().fits(q,skip):M.passes(q,pick,skip,dn);
 const passes=(q,skip)=>!(hideCog&&q.cog)&&srcPass(q)&&inPick(q,skip,done);
 const pool=()=>Q.filter(q=>passes(q));
-/* a balanced mix of shapes (select.js). Never repeats what is on screen now: the questions just shown are left out,
-   and only come back to fill the count when too few others are left (or when the selection has one question only). */
-function draw(n){
-  const all=pool(),prev=new Set(set.map(q=>q.id)),fresh=all.filter(q=>!prev.has(q.id));
-  if(!fresh.length)return M.mix(all,pick,n);
-  const out=M.mix(fresh,pick,n);
-  if(out.length<n)out.push(...M.mix(all.filter(q=>prev.has(q.id)),pick,n-out.length));
-  return out;
-}
+/* what has been shown, on this device only: four letters a question (a short hash of its id, or of its copies' shared one), the oldest
+   first, so at most four times the size of the bank. Nothing comes back until the rest of the selection has been shown */
+const SEENK='hscqb.seen'+KEY,B64='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';let seen=null,clock=0;
+const tag=q=>{let h=2166136261;for(const c of M.keyOf(q))h=Math.imul(h^c.charCodeAt(0),16777619);h=(h^h>>>24)&0xffffff;return B64[h>>18]+B64[h>>12&63]+B64[h>>6&63]+B64[h&63]};
+const seenMap=()=>{if(!seen){seen=new Map();let s='';try{s=localStorage.getItem(SEENK)||''}catch(_){}for(let i=0;i+4<=s.length;i+=4)seen.set(s.slice(i,i+4),clock++)}return seen};
+function saw(list){const m=seenMap();for(const q of list){const t=tag(q);m.delete(t);m.set(t,clock++)}const over=m.size-Q.length;if(over>0)for(const k of [...m.keys()].slice(0,over))m.delete(k);try{localStorage.setItem(SEENK,[...m.keys()].join(''))}catch(_){}}
+// another tab showed some: take them in
+addEventListener('storage',e=>{if(e.key===SEENK)seen=null});
+/* a balanced mix of shapes, new questions first (select.js) */
+const draw=n=>{const m=seenMap();return M.fresh(pool(),pick,n,q=>m.get(tag(q)))};
 function counts(skip,keyOf){const m=new Map();for(const q of Q){if(!passes(q,skip))continue;const k=keyOf(q);if(k!=null)m.set(k,(m.get(k)||0)+1)}return m}
 const allCourses=()=>HSC.filter(c=>Q.some(q=>q.course===c));
 const aloneCourses=()=>M.ALONE.filter(c=>later.includes(c)||Q.some(q=>q.course===c));
@@ -251,7 +252,7 @@ function fromHash(){
   const m=new RegExp('^#(?:'+V+'(?:/([\\w-]+))?'+(V==='maths'?'|([\\w-]+)':'')+')?$').exec(Route.hash());if(!m||!Q)return;const s=m[1]||m[2]||'practice';if(s==='theory'&&!CFG.theory)return;
   if(s==='practice'&&V==='maths'&&Route.hash()==='#maths'&&M.alone(pick)){M.setCourses(pick,[]);savePick()} // Practice is the HSC courses again after H3 or the Integration Bee
   if(SUB[s]){tab=SUB[s];return}
-  const one=/^q-(\w+)$/.exec(s);if(one){const q=byId.get(one[1]);tab='pick';if(q){set=[q];keepSet()}else if(self.toast)toast('That question isn’t in the bank any more');return}
+  const one=/^q-(\w+)$/.exec(s);if(one){const q=byId.get(one[1]);tab='pick';if(q){set=[q];saw(set);keepSet()}else if(self.toast)toast('That question isn’t in the bank any more');return}
   if(M.ALONE.includes(s)&&aloneCourses().includes(s)){tab='pick';M.setCourses(pick,[s]);savePick()}
 }
 function syncHash(){
@@ -472,7 +473,7 @@ function onClick(e){
   if(t.id==='mxMinus'||t.id==='mxPlus'){pick.n=Math.max(1,Math.min(50,pick.n+(t.id==='mxPlus'?1:-1)));savePick();$('mxN').textContent=pick.n;$('mxMinus').disabled=pick.n<=1;$('mxPlus').disabled=pick.n>=50;return}
   if(t.id==='mxF'){fo=!fo;redraw();const x=$('mxFx');if(fo&&x)x.focus();return}
   if(t.id==='mxFx'){shut();return}
-  if(t.id==='mxGo'){press(t,()=>{open=null;fo=false;set=nextSet();keepSet();if(self.QBStats)QBStats.event('generate-'+V);enter=true;preload(set).then(()=>{render();
+  if(t.id==='mxGo'){press(t,()=>{open=null;fo=false;set=nextSet();saw(set);keepSet();if(self.QBStats)QBStats.event('generate-'+V);enter=true;preload(set).then(()=>{render();
     const f=root.querySelector('.mx-q');if(f)f.scrollIntoView({block:'start',behavior:still()?'auto':'smooth'});
     if(self.announce)announce(set.length+' question'+(set.length===1?'':'s')+' generated.');lookAhead()})});return}
   if(t.id==='mxPrint'){print();return}
@@ -595,7 +596,7 @@ const APP={_inked:id=>{const b=root&&root.querySelector('.mx-q[data-id="'+id+'"]
 /* phones and tablets: the next set is drawn while this one is being read, and its pictures fetched, so the next tap works at once
    and in a tunnel. Dropped if the choices change or one of its questions is ticked off meanwhile */
 let ahead=null;const aKey=()=>JSON.stringify([pick,srcSel,hideCog]);
-function nextSet(){const a=ahead;ahead=null;return a&&a.k===aKey()&&!a.s.some(q=>done(q.id))&&!a.s.some(q=>set.includes(q))?a.s:draw(pick.n)}
+function nextSet(){const a=ahead;ahead=null;return a&&a.k===aKey()&&!a.s.some(q=>done(q.id))&&!a.s.some(q=>set.includes(q)&&pool().length>set.length)?a.s:draw(pick.n)}
 function lookAhead(){if(fine||navigator.connection&&navigator.connection.saveData)return;whenIdle(()=>{ahead={k:aKey(),s:draw(pick.n)};if(pick.n<=5)for(const m of ahead.s.map(q=>q.body.split('<details')[0]).join('').matchAll(/<img src="([^"]+)"/g))new Image().src=m[1]})}
 function shut(){fo=false;open=null;redraw();const f=$('mxF');if(f)f.focus()}
 /* figures: on computers the new set's pictures load during a short pause (at most 2.5 s, with the button's own
