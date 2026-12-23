@@ -100,5 +100,5 @@ function over(g,s){
     if(b<0&&!s.gulp){st.gt-=s.dt;if(st.gt<0){st.gt=rnd(.3,.7);const e=rnd(0,TAU);st.go.push({x:Math.max(50,Math.min(s.W-50,q.x+Math.cos(e)*r*rnd(.45,.75))),y:Math.max(90,Math.min(s.H-50,q.y-q.h*.55*(up?1:-1)+Math.sin(e)*q.h*.5)),z:s.H*rnd(.04,.1),r:rnd(-.25,.25),t:0,d:rnd(1.6,2.8),n:Math.floor(rnd(0,99))})}}}
   st.go=st.go.filter(q=>(q.t+=s.dt)<q.d&&!s.gulp);for(const q of st.go)sign(g,s,q);g.globalAlpha=1;
 }
-const api=self.Heaven={ok:false,load,plan,draw,over};
+const api=self.Heaven={ok:false,load,plan,draw,over,sky:()=>({up:Math.sin(st.sun),sw:st.sw||0})};
 })();
