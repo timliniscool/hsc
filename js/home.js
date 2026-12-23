@@ -1,7 +1,8 @@
 /* HSC Question Bank · the home page and the subject picker, drawn as orbits.
    Computers: a sheet of space seen from the side, sinking into a well round a star (a sphere drawn in dots, turning). Each subject is
    a word on an orbit of its own and makes a small dent. They go slower the nearer the pointer is, never quite stopping. Two that pass
-   close tug on each other; one dropped on another makes a pair, going round each other as they go round the star. A subject can be
+   close tug on each other; now and then one drifts over to another and they go round each other, and more may join (one dropped on another
+   does the same), until they wind in and go off. All the subjects there are, in one group: see finale(). A subject can be
    pulled to another orbit, swings past and settles; let go over the star, it falls in, and a moment later out of the sky. Dragging the space between spins everything. In
    the picker the same words are dragged in from the side (they bounce, then carry on round) and out again.
    Less motion: all of it stands still, and a click does everything. Phones and tablets: a list that scrolls under one glass lens, with
@@ -26,7 +27,7 @@ function orbits(box,subs,o){
   const colors=()=>{const c=getComputedStyle(document.documentElement),v=k=>c.getPropertyValue(k).trim();S.col={line:v('--line-2'),ink:v('--ink'),acc:v('--accent-ink'),bg:v('--bg')}};
   // a word never lies across the point in the middle: it goes to the other side of its dot
   const mid=(b,m)=>b.x<S.cx&&b.x+b.wd+m>S.cx-S.star-16&&Math.abs(b.y-S.sy)<S.star+22+m;
-  const put=b=>{const w=b.wd,fl=!b.in&&b!==S.grab||b.sky?false:b.two?b.x<(b.two.a===b?b.two.b:b.two.a).x+(b.flip?6:-6):b.in&&b!==S.grab?(b.flip?b.x-w<30?false:b.x+w>S.W-60||mid(b,24):b.x+w>S.W-22||mid(b,0)):b.flip;if(fl!==b.flip){b.flip=fl;b.a.classList.toggle('flip',fl)}b.a.style.transform=`translate(${b.x.toFixed(2)}px,${b.y.toFixed(2)}px)`+(b.sky?` scale(${b.sky.sc.toFixed(3)})`:'')};
+  const put=b=>{const w=b.wd,fl=!b.in&&b!==S.grab||b.sky?false:b.two&&b!==S.grab?b.x<(b.two.x||b.x)+(b.flip?6:-6):b.in&&b!==S.grab?(b.flip?b.x-w<30?false:b.x+w>S.W-60||mid(b,24):b.x+w>S.W-22||mid(b,0)):b.flip;if(fl!==b.flip){b.flip=fl;b.a.classList.toggle('flip',fl)}b.a.style.transform=`translate(${b.x.toFixed(2)}px,${b.y.toFixed(2)}px)`+(b.sky?` scale(${b.sky.sc.toFixed(3)})`:'')};
   // where the view is and how close: everything on the sheet scales with it
   const lens=(cx,cy,R1)=>{const k=S.R1?R1/S.R1:1;for(const b of B)if(b.in&&k!==1){b.r*=k;b.vr*=k}for(const p of new Set(B.map(b=>b.two).filter(Boolean)))p.r*=k;S.cx=cx;S.cy=cy;S.R1=R1;S.R0=R1*.36;const z=S.T?R1/S.T.R1:1;S.A=S.L*.062*z;S.star=Math.max(28,Math.min(60,(S.T?S.T.R1:R1)*.36*.31))*z;S.sy=cy+dep(S.R0*.5)*.62};
   function size(){
@@ -40,20 +41,20 @@ function orbits(box,subs,o){
     if(still||fresh)apart(60);B.forEach(put);draw();
   }
   // two words that would sit on each other move apart along their orbits
-  function apart(n){while(n-->0){let hit=false;for(let i=0;i<B.length;i++)for(let j=i+1;j<B.length;j++){const a=B[i],b=B[j];if(!a.in||!b.in||a===S.grab||b===S.grab||a.two||b.two||a.sky||b.sky)continue;const al=a.flip?a.x-a.wd:a.x,bl=b.flip?b.x-b.wd:b.x,dy=a.y-b.y;if(Math.abs(dy)>38||al>bl+b.wd+14||bl>al+a.wd+14)continue;hit=true;const s=dy>=0?1:-1,q=(38-Math.abs(dy))/38*.012+.0008;for(const[m,d]of[[a,s],[b,-s]]){const up=Math.cos(m.th)*K*CT-Math.sin(m.th)*ST;m.th+=d*(up>=0?1:-1)*q;[m.x,m.y]=out(m.r,m.th)}}if(!hit)return}}
+  function apart(n){while(n-->0){let hit=false;for(let i=0;i<B.length;i++)for(let j=i+1;j<B.length;j++){const a=B[i],b=B[j];if(!a.in||!b.in||a===S.grab||b===S.grab||a.two||b.two||a.sky||b.sky||a.lure||b.lure||a.sink||b.sink)continue;const al=a.flip?a.x-a.wd:a.x,bl=b.flip?b.x-b.wd:b.x,dy=a.y-b.y;if(Math.abs(dy)>38||al>bl+b.wd+14||bl>al+a.wd+14)continue;hit=true;const s=dy>=0?1:-1,q=(38-Math.abs(dy))/38*.012+.0008;for(const[m,d]of[[a,s],[b,-s]]){const up=Math.cos(m.th)*K*CT-Math.sin(m.th)*ST;m.th+=d*(up>=0?1:-1)*q;[m.x,m.y]=out(m.r,m.th)}}if(!hit)return}}
   function draw(){
     const c=S.col,t=S.t,D=document.documentElement.classList.contains('dark');g.clearRect(0,0,S.W,S.H);g.lineWidth=1;g.lineCap='round';
     const W=B.filter(b=>(b.in||b===S.grab)&&!b.sky).map(b=>{const h=b===S.grab;let q=b.r,a=b.th;if(h)[q,a]=back(b.x,b.y);return[Math.cos(a)*q,Math.sin(a)*q,h?22:DENT+.5,h?2*60*60:2*32*32]});
-    const pt=(u,v)=>{const[x,y]=flat(u,v);let z=dep(Math.max(Math.hypot(u,v),S.R0*.17));for(const m of W){const a=u-m[0],b=v-m[1],d=a*a+b*b;if(d<m[3]*4)z+=m[2]*Math.exp(-d/m[3])}for(const q of S.boom){const h=Math.hypot(u-q.u,v-q.v)-q.r;if(Math.abs(h)<90)z-=q.f*Math.cos(h/22)*Math.exp(-h*h/1500)}return[x,y+z]};
+    const Z=S.end,W0=Z&&Z.on?[]:W;if(Z&&Z.on&&!Z.bh){const a=Z.sep*(1-Z.own);W0.push([Math.cos(Z.a)*a,Math.sin(Z.a)*a,46,2*58*58])}const pt=(u,v)=>{if(Z&&Z.twist){let q=Math.hypot(u,v),a=Math.atan2(v,u)+Z.twist*S.R0/(q+S.R0*.45);q*=1-Z.fall;u=Math.cos(a)*q;v=Math.sin(a)*q}const[x,y]=flat(u,v);let z=dep(Math.max(Math.hypot(u,v),S.R0*.17))*(Z?Z.deep*(1-Z.fall):1);for(const m of W0){const a=u-m[0],b=v-m[1],d=a*a+b*b;if(d<m[3]*4)z+=m[2]*Math.exp(-d/m[3])}for(const q of S.boom){const h=Math.hypot(u-q.u,v-q.v)-q.r;if(Math.abs(h)<90)z-=q.f*Math.cos(h/22)*Math.exp(-h*h/1500)}return[x,y+z]};
     const ring=(r,style,al,cu,cv)=>{g.beginPath();for(let i=0;i<=132;i++){const a=i/132*TAU,[x,y]=pt((cu||0)+Math.cos(a)*r,(cv||0)+Math.sin(a)*r);i?g.lineTo(x,y):g.moveTo(x,y)}g.strokeStyle=style;g.globalAlpha=al;g.stroke()};
     // the sheet: lines falling in towards the star, then the orbits
     g.strokeStyle=c.line;g.globalAlpha=D?.55:.5;g.beginPath();for(let k=0;k<72;k++){const a=k/72*TAU+S.turn*.35;for(let i=k%2?7:0;i<=24;i++){const q=S.R0*.17+(S.R1*1.02-S.R0*.17)*Math.pow(i/24,1.5),[x,y]=pt(Math.cos(a)*q,Math.sin(a)*q);i?g.lineTo(x,y):g.moveTo(x,y)}}g.stroke();
     for(const q of[.24,.33,.45,.6,.8])ring(S.R0*q,c.line,.6);for(let i=0;i<N-1;i++)for(const q of(N<7?[.33,.67]:[.5]))ring(R(i+q),c.line,.42);const aim=S.grab&&S.aim;for(let i=0;i<N;i++)ring(R(i),aim===i?c.acc:c.line,1);
     S.pulse=S.pulse.filter(p=>(p.a-=.016*(S.dt||16)/16)>0);for(const p of S.pulse)ring(p.r+(1-p.a)*46,c.acc,p.a*.6);
     // the pull between two that are near each other
-    g.strokeStyle=c.acc;for(let i=0;i<B.length;i++)for(let j=i+1;j<B.length;j++){const a=B[i],b=B[j];if(a.sky||b.sky||!(a.in||a===S.grab)||!(b.in||b===S.grab)||a.two&&a.two===b.two)continue;const d=Math.hypot(a.x-b.x,(a.y-b.y)/K);if(d<190){g.globalAlpha=(1-d/190)*.75;g.beginPath();g.moveTo(a.x,a.y);g.lineTo(b.x,b.y);g.stroke()}}
-    // a pair: the path they share, and the waves it sends out
-    for(const p of new Set(B.map(b=>b.two).filter(Boolean))){const u=Math.cos(p.th)*p.r,v=Math.sin(p.th)*p.r;ring(p.sep/2,c.acc,.8,u,v);for(let k=0;k<2;k++){const f=(t*.5+k/2)%1;ring(p.sep/2+f*74,c.acc,.4*(1-f)*(1-f),u,v)}}
+    g.strokeStyle=c.acc;if(!S.end)for(let i=0;i<B.length;i++)for(let j=i+1;j<B.length;j++){const a=B[i],b=B[j];if(a.sky||b.sky||!(a.in||a===S.grab)||!(b.in||b===S.grab)||a.two&&a.two===b.two)continue;const d=Math.hypot(a.x-b.x,(a.y-b.y)/K);if(d<190){g.globalAlpha=(1-d/190)*.75;g.beginPath();g.moveTo(a.x,a.y);g.lineTo(b.x,b.y);g.stroke()}}
+    // a group: the path they share, and the waves it sends out
+    if(!Z)for(const p of pairs()){const u=Math.cos(p.th)*p.r,v=Math.sin(p.th)*p.r;ring(p.rad,c.acc,.7,u,v);for(let k=0;k<2;k++){const f=(t*.5+k/2)%1;ring(p.rad+f*74,c.acc,.4*(1-f)*(1-f),u,v)}}
     // a boom: what flies off it
     g.fillStyle=c.acc;for(const q of S.boom){const k=q.t/1.5;if(k>=1)continue;g.globalAlpha=(1-k)*.95;g.beginPath();for(const[a,v,z]of q.bits){const d=v*(1-Math.exp(-q.t*2.6)),[x,y]=pt(q.u+Math.cos(a)*d,q.v+Math.sin(a)*d),h=y-z*Math.sin(Math.min(1,q.t/.9)*Math.PI),m=2.6*(1-k);g.moveTo(x+m,h);g.arc(x,h,m,0,TAU)}g.fill()}
     star(c,t,D);if(S.dive){const v=S.dive;ball(c,D,v.b.x,v.b.y,v.q,t*.5,v.al)}
@@ -67,6 +68,7 @@ function orbits(box,subs,o){
     g.strokeStyle=c.acc;g.lineWidth=1;g.globalAlpha=.85*al;g.beginPath();g.arc(x0,y0,q+.8,0,TAU);g.stroke();g.globalAlpha=1;
   }
   function star(c,t,D){
+    const Z=S.end;if(Z&&Z.on){last(c,t,D,Z);return}if(Z){const[x,y]=out(Z.r,Z.th);if(Z.mass)ball(c,D,x,y,3+S.star*.62*Z.mass,t*.8,1)}
     const x0=S.cx,y0=S.sy,q=S.star*(1+S.near*.16+(S.flare||0)*.07);ball(c,D,x0,y0,q,t*.34+S.turn,1);
     g.strokeStyle=c.acc;g.lineWidth=1;for(let i=0;i<84;i++){const a=i/84*TAU,w=Math.sin(i*2.7+t*.9)*Math.sin(i*1.3-t*.55),l=q*(.07+.2*w*w)+S.near*7+(S.flare||0)*16;g.globalAlpha=.28+.5*w*w;g.beginPath();g.moveTo(x0+Math.cos(a)*(q+4.5),y0+Math.sin(a)*(q+4.5));g.lineTo(x0+Math.cos(a)*(q+4.5+l),y0+Math.sin(a)*(q+4.5+l));g.stroke()}
     g.globalAlpha=1;
@@ -74,11 +76,21 @@ function orbits(box,subs,o){
   // the whole system turned by hand: every body goes round by the same angle, and it coasts on after
   const spin=d=>{S.turn+=d;for(const b of B)if(b.in&&b!==S.grab)b.th+=d;for(const p of pairs())p.th+=d};
   const pairs=()=>new Set(B.map(b=>b.two).filter(Boolean));
-  /* two of them: b dropped on q. They share q's orbit, half a turn apart; part() lets the other one swing off */
-  function pair(b,q){b.in=true;const p={a:q,b,ring:q.ring,r:q.r,vr:0,th:q.th,ph:0,sep:20,w:slow(q.r)};b.ring=q.ring;b.two=q.two=p;b.to=q.to=null;p.ph=0;b.a.classList.remove('out');S.pulse.push({r:p.r,a:1});if(self.buzz)self.buzz('done');keep();say(b.a.textContent+' and '+q.a.textContent+' are a pair')}
-  function part(b){const p=b.two;if(!p)return;const q=p.a===b?p.b:p.a;b.two=q.two=null;q.ring=p.ring;q.vr=(q.r-p.r)*5+60;q.w=slow(q.r)*4;q.k=3.6;q.z=.26}
+  /* bodies going round each other: a group G has the orbit of the first; each member keeps in mind the orbit it had (home) */
+  const wide=n=>24+n*15.5,taken=b=>{const u=new Set();for(const x of B)if(x.in&&x!==b&&!(x.two&&x.two===b.two))u.add(x.ring);return u},open=(b,want)=>{const u=taken(b),l=[...Array(N).keys()].filter(i=>!u.has(i));return l.length?l.sort((x,y)=>Math.abs(x-want)-Math.abs(y-want))[0]:want};
+  function join(b,q){
+    if(b.two&&b.two===q.two)return;part(b);const fresh=!b.in;b.in=true;let G=q.two;if(!G){G={m:[q],ring:q.ring,r:q.r,vr:0,th:q.th,ph:0,rad:12,age:0,w:slow(q.r)};q.home=q.ring;q.two=G;q.to=q.lure=null}
+    b.home=fresh||b.ring<0?null:b.ring;b.ring=G.ring;b.two=G;b.to=b.lure=null;b.gx=b.gy=null;b.sink=q.sink=0;G.m.push(b);G.age=0;b.a.classList.remove('out');S.pulse.push({r:G.r,a:.8});return G}
+  function part(b){const G=b.two;b.lure=null;if(!G)return;G.m=G.m.filter(x=>x!==b);b.two=null;const back1=x=>{x.two=null;x.ring=-1;x.ring=open(x,x.home!=null?x.home:G.ring);x.vr=60;x.w=slow(x.r)*3;x.k=3.6;x.z=.26};if(b!==S.grab)back1(b);else b.ring=-1;if(G.m.length===1){const q=G.m[0];G.m=[];back1(q)}}
   const say=t=>{if(self.announce)announce(t)};
-  function camera(dt){const c=S.cam,T=S.T;c.p=Math.min(1,c.p+dt/(c.z?1.15:.95));const p=c.p,e=p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;lens(c.cx+(T.cx-c.cx)*e,c.cy+(T.cy-c.cy)*e,(c.R1+(T.R1-c.R1)*e)*(1+c.z*Math.pow(Math.sin(Math.PI*p),1.6)));if(p>=1){S.cam=null;lens(T.cx,T.cy,T.R1)}for(const b of B)if(b.in&&b!==S.grab)[b.x,b.y]=out(b.r,b.th)}
+  function camera(dt){const c=S.cam,T=S.T;c.p=Math.min(1,c.p+dt/(c.z?1.15:.95));const p=c.p,e=p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;lens(c.cx+(T.cx-c.cx)*e,c.cy+(T.cy-c.cy)*e,(c.R1+(T.R1-c.R1)*e)*(1+c.z*Math.pow(Math.sin(Math.PI*p),1.6)));if(p>=1){S.cam=null;lens(T.cx,T.cy,T.R1)}for(const b of B)if(b.in&&b!==S.grab)[b.x,b.y]=out(b.r,b.th);S.idle=8}
+  // the two stars, then the hole: a black disc, the ring of light round it, the disc of matter seen from the side and bent over the top
+  function last(c,t,D,Z){
+    if(!Z.bh){const o1=Z.sep*(1-Z.own),o2=Z.sep*Z.own,[x,y]=flat(Math.cos(Z.a)*o1,Math.sin(Z.a)*o1),[x2,y2]=flat(-Math.cos(Z.a)*o2,-Math.sin(Z.a)*o2),h=S.sy-S.cy,l=[[x,y+h,S.star*.65,1],[x2,y2+h,S.star,0]].sort((a,b)=>a[1]-b[1]);for(const q of l)ball(c,D,q[0],q[1],q[2],t*(q[3]?1.3:.5),1);return}
+    const k=Math.max(0,1-Z.fall),q=S.star*1.12*Math.min(1,(Z.t-PH[1])*2.4+.25)*Math.pow(k,.55),x=S.cx,y=S.sy+(1-k)*0;if(Z.t>=PH[3]){const p=(Z.t-PH[3])/.42;if(p<1){g.globalAlpha=1;g.fillStyle=c.ink;g.beginPath();g.arc(x,y,2.4*(1-p),0,TAU);g.fill()}return}
+    const ink=D?'#000':c.ink,arc=(f,n,al)=>{g.strokeStyle=c.acc;for(let i=0;i<n;i++){const w=q*(1.5+i*.13);g.globalAlpha=al*(1-i/n)*k;g.beginPath();if(f)g.ellipse(x,y,w,w*.24,TILT,0,Math.PI);else g.ellipse(x,y,w,w*.24,TILT,Math.PI,TAU);g.stroke()}};
+    arc(false,9,.8);g.globalAlpha=1;g.fillStyle=c.bg;g.beginPath();g.arc(x,y,q*1.3,0,TAU);g.fill();g.strokeStyle=c.acc;for(let i=0;i<5;i++){g.globalAlpha=(.95-i*.17)*k;g.beginPath();g.arc(x,y,q*(1.08+i*.055),0,TAU);g.stroke()}g.globalAlpha=1;g.fillStyle=ink;g.beginPath();g.arc(x,y,Math.max(2.4,q),0,TAU);g.fill();arc(true,9,.95);g.globalAlpha=1;
+  }
   /* too close for too long: a clump (or a pair, once it has wound in) goes off. The sheet carries the wave, and each one is thrown back to a
      place of its own, spread round the star */
   const disc=b=>{const[q,a]=b.two?[b.r,b.th]:back(b.x,b.y);return[Math.cos(a)*q,Math.sin(a)*q]};
@@ -88,6 +100,10 @@ function orbits(box,subs,o){
   }
   /* dropped on the star: it winds in and is gone; then it comes down from above the page, faster and faster, onto its orbit */
   function fall(b){const had=b.in;b.in=true;if(b.ring<0){const u=new Set(B.filter(x=>x.in&&x!==b).map(x=>x.ring));b.ring=[...Array(N).keys()].find(i=>!u.has(i))}b.to=null;b.sky={t:0,x:b.x,y:b.y,sc:1,had,hit:false};b.a.classList.remove('out');b.a.classList.add('sky');if(self.buzz)self.buzz('bad')}
+  function sink(b,dt){
+    const l=.35+.65*S.ts;b.sink+=dt*l;const k=Math.min(1,b.sink/6);b.r-=dt*l*(S.R0-S.star)*(.05+.42*k*k*k+.1*k);b.w=TAU/44*Math.pow(S.R0/Math.max(b.r,S.star*.8),2.1)*(1+k);b.vr=0;b.th+=b.w*dt*l;[b.x,b.y]=out(b.r,b.th);
+    if(b.r<S.star*1.35){b.sink=0;if(!pairs().size){B.filter(x=>x.in&&x!==b).sort((x,y)=>x.ring-y.ring).forEach((x,i)=>{x.ring=i;x.k=1.6;x.z=.7});b.ring=N-1}fall(b)} // the others each move in by one, and it comes back on the outside
+  }
   function sky(b,dt){
     const q=b.sky;q.t+=dt;const IN=.7,WAIT=.65;
     if(q.t<IN){const e=Math.pow(q.t/IN,2.2),a=e*5.2,x=q.x-S.cx,y=(q.y-S.sy)/.8,k=1-e;b.x=S.cx+(x*Math.cos(a)-y*Math.sin(a))*k;b.y=S.sy+(x*Math.sin(a)+y*Math.cos(a))*k*.8;q.sc=Math.max(.02,1-e*1.02);return}
@@ -95,11 +111,32 @@ function orbits(box,subs,o){
     b.th+=b.w*dt;const[x,y]=out(b.r,b.th);b.x=x;const f=q.t-IN-WAIT;if(f<0){b.y=-120;q.sc=.02;return}q.sc=1;b.y=-120+1500*f*f;
     if(b.y>=y){b.y=y;b.sky=null;b.a.classList.remove('sky');b.ease=0;b.stuck=0;b.k=6;b.z=.16;b.vr=(b.ring<N/2?1:-1)*210;S.boom.push({u:Math.cos(b.th)*b.r,v:Math.sin(b.th)*b.r,r:4,f:20,t:0,bits:[...Array(22)].map(()=>[Math.random()*TAU,30+Math.random()*110,10+Math.random()*50])});if(self.buzz)self.buzz('done');keep();if(!q.had)changed(b)}
   }
+  /* left to themselves: every so often one is drawn over to another (or to a group of two or three) and they start going round each other */
+  function drift(dt){
+    for(const b of B){const q=b.lure;if(!q)continue;const G=q.b.two;if(b===S.grab||b.two||b.sky||!b.in||!q.b.in||q.b===S.grab||q.b.sky||(q.t+=dt)>16||G&&G.m.length>3){b.lure=null;continue}const r=G?G.r:q.b.r,th=G?G.th:q.b.th;let d=th-b.th;d-=Math.round(d/TAU)*TAU;const l=.3+.7*S.ts;b.th+=Math.max(-.55,Math.min(.55,d*1.1))*dt*l;b.vr+=((r-b.r)*8-(R(b.ring)-b.r)*b.k*b.k-3*b.vr)*dt;const x=Math.cos(b.th)*b.r-Math.cos(th)*r,y=Math.sin(b.th)*b.r-Math.sin(th)*r;if(Math.hypot(x,y)<(G?G.rad+26:66)){b.lure=null;join(b,q.b)}}
+    S.idle=(S.idle==null?7+Math.random()*6:S.idle)-dt*(.3+.7*S.ts);if(S.idle>0||S.grab||S.cam||S.boom.length||B.some(b=>b.lure||b.sky||b.sink))return;S.idle=8+Math.random()*9;
+    const G=[...pairs()][0],l=B.filter(b=>b.in&&!b.two&&b.ease>.9);
+    // the closest orbit is the one that decays: whoever is on it may wind down into the star
+    if(!G&&l.length>2&&Math.random()<.34){const b=l.find(x=>x.ring===0);if(b){b.sink=.001;S.idle=9;return}}if(G){if(G.m.length<4&&l.length&&l.length>1&&G.m.length+1<(o.total||99)&&Math.random()<(G.m.length<3?.8:.5)){G.age=Math.min(G.age,.5);l[Math.floor(Math.random()*l.length)].lure={b:G.m[0],t:0};S.idle=3}return}
+    if(l.length<2)return;let best=null;for(const a of l)for(const b of l)if(a!==b){let d=a.th-b.th;d-=Math.round(d/TAU)*TAU;const s=Math.abs(d)+Math.abs(a.ring-b.ring)*.35+Math.random()*1.4;if(!best||s<best.s)best={a,b,s}}best.a.lure={b:best.b,t:0};S.idle=5;
+  }
   function crowd(dt){
-    const l=B.filter(b=>b.in&&b!==S.grab&&!b.two&&!b.sky),P=l.map(disc),near=l.map(()=>[]);for(let i=0;i<l.length;i++)for(let j=i+1;j<l.length;j++)if(Math.hypot(P[i][0]-P[j][0],P[i][1]-P[j][1])<92){near[i].push(j);near[j].push(i)}
+    const l=B.filter(b=>b.in&&b!==S.grab&&!b.two&&!b.sky&&!b.sink),P=l.map(disc),near=l.map(()=>[]);for(let i=0;i<l.length;i++)for(let j=i+1;j<l.length;j++)if(Math.hypot(P[i][0]-P[j][0],P[i][1]-P[j][1])<92){near[i].push(j);near[j].push(i)}
     l.forEach((b,i)=>{b.stuck=near[i].length?b.stuck+dt*(near[i].length>1?1.35:1):Math.max(0,b.stuck-dt*2);b.ease=Math.min(1,b.ease+dt/5)});
     const i=l.findIndex(b=>b.stuck>4.5);if(i>=0){const seen=new Set([i]),q=[i];while(q.length)for(const j of near[q.pop()])if(!seen.has(j)){seen.add(j);q.push(j)}boom([...seen].map(j=>l[j]))}
   }
+  /* every subject there is, gathered in one group: they melt into a second star; the two go round each other, faster as they close, and
+     merge into a black hole; the sheet is drawn into it, down to a point; nothing at all; and then everything is back. A click ends it */
+  const PH=[1.7,8.2,11,13.4,14.9];
+  function finale(dt){
+    const z=S.end,[M,Y,H,Q,E]=PH;z.t+=dt;S.t+=dt;const t=z.t,ea=x=>x*x*(3-2*x),cl=x=>Math.max(0,Math.min(1,x));for(const q of S.boom){q.t+=dt;q.r+=dt*430;q.f*=Math.exp(-dt*1.5)}S.boom=S.boom.filter(q=>q.t<3);S.flare=Math.max(0,(S.flare||0)-dt*.7);
+    const u=Math.cos(z.th)*z.r,v=Math.sin(z.th)*z.r;if(t<M){const k=1-ea(cl(t/M));z.G.m.forEach((b,i)=>{const a=z.G.ph+i/z.G.m.length*TAU+t*3.4,x=u+Math.cos(a)*z.G.rad*k,y=v+Math.sin(a)*z.G.rad*k;b.r=Math.hypot(x,y);b.th=Math.atan2(y,x);[b.x,b.y]=out(b.r,b.th)});z.mass=ea(cl(t/M))}
+    if(t>=M&&t<Y){if(!z.on){z.on=1;S.flare=1;z.a=z.th;z.wave=0;S.boom.push({u,v,r:4,f:24,t:0,bits:[]})}const p=(t-M)/(Y-M);z.sep=z.r+(S.star*.75-z.r)*(1-Math.pow(1-p,1.15));z.own=ea(cl(p*2.2))*.5;const om=1.5*Math.pow(z.r/z.sep,1.5)*1.25;z.a+=om*dt;z.wave+=om*dt;if(z.wave>Math.PI*1.5){z.wave=0;S.boom.push({u:0,v:0,r:z.sep*.6,f:10+p*12,t:0,bits:[]})}}
+    if(t>=Y&&!z.bh){z.bh=1;S.flare=1;S.boom=[{u:0,v:0,r:5,f:46,t:0,bits:[...Array(110)].map(()=>[Math.random()*TAU,90+Math.random()*420,Math.random()*70])}]}
+    z.deep=t<Y?1+.25*cl((t-M)/(Y-M)):1.25+2.1*ea(cl((t-Y)/(H-Y)));z.twist=t<Y?.5*Math.pow(cl((t-M)/(Y-M)),3):.5+3.4*Math.pow((t-Y),1.35)*.5;z.fall=t<H?0:Math.pow(cl((t-H)/(Q-H)),2.4);
+    if(t>=E)reset();
+  }
+  function reset(){const G=S.end.G,l=G.m.slice();S.end=null;S.boom=[];S.pulse=[];S.flare=0;S.idle=14;G.m=[];hm.classList.remove('ending');l.forEach((b,i)=>{b.two=b.lure=b.to=null;b.gx=null;b.ring=i%N;b.stuck=0;b.ease=0;b.vr=0;b.k=3.6;b.z=.3});l.forEach((b,i)=>{b.r=R(b.ring);b.th=-1.15+b.slot*2.4;b.w=slow(b.r);[b.x,b.y]=out(b.r,b.th)});apart(60);keep()}
   /* into a planet: the view closes in on the subject that was chosen while its dot grows into a world and past the edges of the screen */
   function dive(dt){
     const v=S.dive,b=v.b;v.p=Math.min(1,v.p+dt/.9);const p=v.p,e=p*p*(3-2*p),k=Math.pow(8,Math.pow(p,1.7));lens(S.cx,S.cy,v.R1*k);const[x,y]=out(b.r,b.th);lens(S.cx+v.x+(S.W/2-v.x)*e-x,S.cy+v.y+(S.H/2-v.y)*e-y,S.R1);
@@ -110,43 +147,49 @@ function orbits(box,subs,o){
     if(!S.hand&&S.spin){spin(S.spin*dt);S.spin*=Math.exp(-dt/1.5);if(Math.abs(S.spin)<.01)S.spin=0}
     let d=1e9;if(S.px>-1e3)for(const b of B)if(b.in){const l=b.flip?b.x-b.wd:b.x,dx=Math.max(l-S.px,0,S.px-l-b.wd),dy=Math.max(0,Math.abs(S.py-b.y)-16);d=Math.min(d,Math.hypot(dx,dy))}
     const want=S.grab?.3:d<26?.16:Math.min(1,.16+(d-26)/210),f=hm.querySelector('.ob-s:focus-visible')?Math.min(.16,want):want;S.ts+=(f-S.ts)*Math.min(1,dt*5);S.near+=((S.grab&&S.drop?1:0)-S.near)*Math.min(1,dt*9);S.t+=dt*(.35+.65*S.ts);
-    for(const p of pairs()){p.vr+=((R(p.ring)-p.r)*9-3.2*p.vr)*dt;p.r+=p.vr*dt;p.w=slow(p.r);p.th+=p.w*dt*S.ts;p.age=(p.age||0)+dt*(.35+.65*S.ts);const in_=Math.max(0,Math.min(1,(p.age-3)/7));p.sep+=(96-74*in_*in_-p.sep)*Math.min(1,dt*3);p.ph+=dt*1.15*(.3+.7*S.ts)*Math.pow(96/Math.max(20,p.sep),1.5);if(p.age>10.2){boom([p.a,p.b]);continue}const u=Math.cos(p.th)*p.r,v=Math.sin(p.th)*p.r;for(const[b,e]of[[p.a,0],[p.b,Math.PI]]){const x=u+Math.cos(p.ph+e)*p.sep/2,y=v+Math.sin(p.ph+e)*p.sep/2;b.r=Math.hypot(x,y);b.th=Math.atan2(y,x);b.w=slow(b.r);[b.x,b.y]=out(b.r,b.th)}}
+    for(const p of pairs()){
+      const n=p.m.length,all=n===o.total&&n>2,l=.35+.65*S.ts;p.age+=dt*l;p.vr+=((R(p.ring)-p.r)*9-3.2*p.vr)*dt;p.r+=p.vr*dt;p.w=slow(p.r);p.th+=p.w*dt*S.ts;const wind=all?0:Math.max(0,Math.min(1,(p.age-3)/7));
+      p.rad+=(wide(n)*(1-.77*wind*wind)-p.rad)*Math.min(1,dt*3);p.ph+=dt*1.15*l*Math.pow(wide(n)/Math.max(10,p.rad),1.5)*(n>2?.8:1);const u=Math.cos(p.th)*p.r,v=Math.sin(p.th)*p.r;[p.x]=out(p.r,p.th);
+      p.m.forEach((b,i)=>{if(b===S.grab)return;const a=p.ph+i/n*TAU+(n>2?.28*Math.sin(p.ph*1.31+i*2.3):0),q=p.rad*(n>2?1+.2*Math.sin(p.ph*1.73+i*1.9):1),x=u+Math.cos(a)*q,y=v+Math.sin(a)*q;if(b.gx==null){b.gx=Math.cos(b.th)*b.r;b.gy=Math.sin(b.th)*b.r}const k=Math.min(1,dt*5+wind*.4);b.gx+=(x-b.gx)*k;b.gy+=(y-b.gy)*k;b.r=Math.hypot(b.gx,b.gy);b.th=Math.atan2(b.gy,b.gx);b.w=slow(b.r);[b.x,b.y]=out(b.r,b.th)});
+      if(all&&p.age>1.6&&!S.grab){S.end={t:0,G:p,r:p.r,th:p.th};hm.classList.add('ending');return}
+      if(p.age>10.2){boom(p.m.slice());continue}}
+    drift(dt);
     // what two bodies do to each other as they pass: each is pulled a little off its orbit
-    for(let i=0;i<B.length;i++)for(let j=i+1;j<B.length;j++){const a=B[i],b=B[j];if(!a.in||!b.in||a.two||b.two||a.sky||b.sky)continue;let ga=back(a.x,a.y),gb=back(b.x,b.y);const ax=Math.cos(ga[1])*ga[0],ay=Math.sin(ga[1])*ga[0],bx=Math.cos(gb[1])*gb[0],by=Math.sin(gb[1])*gb[0],dx=bx-ax,dy=by-ay,q2=dx*dx+dy*dy;if(q2>36100)continue;const f=9e5*a.ease*b.ease*(b===S.grab||a===S.grab?2.6:1)/(q2+2600)/Math.sqrt(q2+400)*dt;for(const[m,x,y,s]of[[a,ax,ay,1],[b,bx,by,-1]]){if(m===S.grab)continue;const h=Math.hypot(x,y)||1;m.vr+=s*f*(dx*x+dy*y)/h;m.w+=s*f*(dy*x-dx*y)/h/h}}
-    for(const b of B){if(b===S.grab||b.two)continue;if(b.sky){sky(b,dt);continue}
+    for(let i=0;i<B.length;i++)for(let j=i+1;j<B.length;j++){const a=B[i],b=B[j];if(!a.in||!b.in||a.two||b.two||a.sky||b.sky||a.sink||b.sink)continue;let ga=back(a.x,a.y),gb=back(b.x,b.y);const ax=Math.cos(ga[1])*ga[0],ay=Math.sin(ga[1])*ga[0],bx=Math.cos(gb[1])*gb[0],by=Math.sin(gb[1])*gb[0],dx=bx-ax,dy=by-ay,q2=dx*dx+dy*dy;if(q2>36100)continue;const f=9e5*a.ease*b.ease*(b===S.grab||a===S.grab?2.6:1)/(q2+2600)/Math.sqrt(q2+400)*dt;for(const[m,x,y,s]of[[a,ax,ay,1],[b,bx,by,-1]]){if(m===S.grab)continue;const h=Math.hypot(x,y)||1;m.vr+=s*f*(dx*x+dy*y)/h;m.w+=s*f*(dy*x-dx*y)/h/h}}
+    for(const b of B){if(b===S.grab||b.two)continue;if(b.sky){sky(b,dt);continue}if(b.sink){sink(b,dt);continue}
       if(!b.in){const[tx,ty]=tray(b);b.vx+=((tx-b.x)*90-b.vx*13)*dt;b.vy+=((ty-b.y)*90-b.vy*13)*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;continue}
       const to=R(b.ring);b.vr+=((to-b.r)*b.k*b.k-2*b.z*b.k*b.vr)*dt;b.r+=b.vr*dt;const calm=Math.min(1,dt*.9);b.w+=(slow(b.r)-b.w)*calm;if(b.to!=null){let d=b.to-b.th;d-=Math.round(d/TAU)*TAU;b.th+=d*Math.min(1,dt*2.6);if(Math.abs(d)<.04)b.to=null} // one that was clicked in flies round to a place of its own
       const kick=Math.abs(b.w)>slow(b.r)*3;b.th+=b.w*dt*(kick?1:S.ts);[b.x,b.y]=out(b.r,b.th)}
     apart(2);crowd(dt);
   }
-  function frame(now){S.raf=requestAnimationFrame(frame);let dt=Math.min(.05,(now-(S.last||now))/1000);S.last=now;S.dt=dt*1000;if(!edit&&document.body.classList.contains('locked')&&!document.getElementById('subp').hidden)return;if(S.dive){dive(dt);B.forEach(put);draw();return}if(S.cam)camera(dt);for(let n=Math.ceil(dt/.012);n>0&&dt;n--)step(dt/Math.ceil(dt/.012));B.forEach(put);draw()}
+  function frame(now){S.raf=requestAnimationFrame(frame);let dt=Math.min(.05,(now-(S.last||now))/1000);S.last=now;S.dt=dt*1000;if(!edit&&document.body.classList.contains('locked')&&!document.getElementById('subp').hidden)return;if(S.dive){dive(dt);B.forEach(put);draw();return}if(S.end){finale(dt);B.forEach(put);draw();return}if(S.cam)camera(dt);for(let n=Math.ceil(dt/.012);n>0&&dt;n--)step(dt/Math.ceil(dt/.012));B.forEach(put);draw()}
   /* putting a subject on a ring: the nearest one; whoever is there moves to the place it came from, or the nearest that's free */
   const nearest=r=>{let m=0;for(let i=1;i<N;i++)if(Math.abs(R(i)-r)<Math.abs(R(m)-r))m=i;return m};
   function settle(b,ring,bounce){part(b);const was=b.in?b.ring:-1;{const p=[...pairs()].find(x=>x.ring===ring);if(p){const used=new Set(B.filter(x=>x.in&&x!==b).map(x=>x.ring));ring=[...Array(N).keys()].filter(i=>!used.has(i)).sort((x,y)=>Math.abs(x-ring)-Math.abs(y-ring))[0]}}const q=B.find(x=>x!==b&&x.in&&x.ring===ring);b.in=true;b.ring=ring;if(q){const used=new Set(B.filter(x=>x.in&&x!==q).map(x=>x.ring));q.ring=was>=0&&!used.has(was)?was:[...Array(N).keys()].filter(i=>!used.has(i)).sort((x,y)=>Math.abs(x-ring)-Math.abs(y-ring))[0];q.k=3.4;q.z=.5}
     b.k=bounce?11:3.6;b.z=bounce?.2:.26;if(self.buzz)self.buzz('tap');S.pulse.push({r:R(ring),a:1});b.a.classList.remove('out');keep()}
   const state=b=>{if(edit)b.a.setAttribute('aria-pressed',b.in)};
-  function toggle(b){if(b.sky)return;if(b.in){part(b);b.in=false;b.ring=-1;b.vx=b.vy=0;b.a.classList.add('out');if(b.flip){b.flip=false;b.a.classList.remove('flip')}}else{const used=new Set(B.filter(x=>x.in).map(x=>x.ring)),r=[...Array(N).keys()].find(i=>!used.has(i));[b.r,b.th]=back(b.x,b.y);b.vr=0;b.w=slow(R(r));b.to=-1.15+b.slot*2.4;settle(b,r,true)}changed(b)}
+  function toggle(b){if(b.sky||S.end)return;b.sink=0;if(b.in){part(b);b.in=false;b.ring=-1;b.vx=b.vy=0;b.a.classList.add('out');if(b.flip){b.flip=false;b.a.classList.remove('flip')}}else{const used=new Set(B.filter(x=>x.in).map(x=>x.ring)),r=[...Array(N).keys()].find(i=>!used.has(i));[b.r,b.th]=back(b.x,b.y);b.vr=0;b.w=slow(R(r));b.to=-1.15+b.slot*2.4;settle(b,r,true)}changed(b)}
   function changed(b){state(b);if(edit){b.in?o.set.add(b.id):o.set.delete(b.id);o.change&&o.change();say(b.a.textContent+(b.in?' in your menu':' taken out'))}if(still)rest()}
   const rest=()=>{for(const b of B){if(b.in){b.r=R(b.ring);[b.x,b.y]=out(b.r,b.th)}else[b.x,b.y]=tray(b)}apart(60);B.forEach(put);draw()};
-  const go=b=>{if(!still&&!edit){if(S.dive||b.sky)return;S.cam=null;S.grab=null;S.dive={b,p:0,q:5,al:1,x:b.x,y:b.y,R1:S.R1};hm.classList.add('diving');b.a.classList.add('to');return}const r=b.a.getBoundingClientRect();o.open(b.id,{clientX:r.left+r.width/2,clientY:r.top+r.height/2})};
+  const go=b=>{if(!still&&!edit){if(S.dive||b.sky||S.end)return;S.cam=null;S.grab=null;S.dive={b,p:0,q:5,al:1,x:b.x,y:b.y,R1:S.R1};hm.classList.add('diving');b.a.classList.add('to');return}const r=b.a.getBoundingClientRect();o.open(b.id,{clientX:r.left+r.width/2,clientY:r.top+r.height/2})};
   let moved=0;
   B.forEach(b=>{state(b);
     b.a.addEventListener('click',e=>{if(e.ctrlKey||e.metaKey||e.shiftKey||e.button)return;e.preventDefault();e.stopPropagation();if(moved>6&&e.detail){moved=0;return}edit?toggle(b):go(b)});
     b.a.addEventListener('dragstart',e=>e.preventDefault());
     b.a.addEventListener('keydown',e=>{if(!b.in||b.sky||!/^Arrow(Up|Down)$/.test(e.key))return;e.preventDefault();settle(b,Math.max(0,Math.min(N-1,b.ring+(e.key==='ArrowUp'?1:-1))));if(still)rest();say('Orbit '+(b.ring+1)+' of '+N)});
     if(still)return;
-    b.a.addEventListener('pointerdown',e=>{if(e.button||e.pointerType==='touch'||b.sky||S.dive)return;moved=0;b.to=null;b.a.setPointerCapture(e.pointerId);const h=hm.getBoundingClientRect(),ox=e.clientX-h.left-b.x,oy=e.clientY-h.top-b.y,sx=e.clientX,sy=e.clientY;let tr=[];
+    b.a.addEventListener('pointerdown',e=>{if(e.button||e.pointerType==='touch'||b.sky||S.dive||S.end)return;moved=0;b.lure=null;b.sink=0;b.to=null;b.a.setPointerCapture(e.pointerId);const h=hm.getBoundingClientRect(),ox=e.clientX-h.left-b.x,oy=e.clientY-h.top-b.y,sx=e.clientX,sy=e.clientY;let tr=[];
       const mv=ev=>{moved=Math.max(moved,Math.hypot(ev.clientX-sx,ev.clientY-sy));if(moved<=6)return;if(S.grab!==b){part(b);S.grab=b;hm.classList.add('dragging');b.a.classList.add('held')}
-        b.x=Math.max(8,Math.min(S.W-30,ev.clientX-h.left-ox));b.y=Math.max(20,Math.min(S.L-20,ev.clientY-h.top-oy));tr.push([performance.now(),b.x,b.y]);tr=tr.slice(-6);const[r]=back(b.x,b.y);S.drop=Math.hypot(b.x-S.cx,b.y-S.sy)<S.star+18;S.gone=edit&&r>S.R1*1.22;S.mate=S.drop||S.gone?null:B.filter(x=>x!==b&&x.in&&!x.two&&Math.hypot(x.x-b.x,x.y-b.y)<46).sort((x,y)=>Math.hypot(x.x-b.x,x.y-b.y)-Math.hypot(y.x-b.x,y.y-b.y))[0]||null;S.aim=S.drop||S.gone?-1:S.mate?S.mate.ring:nearest(r)};
+        b.x=Math.max(8,Math.min(S.W-30,ev.clientX-h.left-ox));b.y=Math.max(20,Math.min(S.L-20,ev.clientY-h.top-oy));tr.push([performance.now(),b.x,b.y]);tr=tr.slice(-6);const[r]=back(b.x,b.y);S.drop=Math.hypot(b.x-S.cx,b.y-S.sy)<S.star+18;S.gone=edit&&r>S.R1*1.22;S.mate=S.drop||S.gone?null:B.filter(x=>x!==b&&x.in&&!x.sky&&Math.hypot(x.x-b.x,x.y-b.y)<(x.two?70:46)).sort((x,y)=>Math.hypot(x.x-b.x,x.y-b.y)-Math.hypot(y.x-b.x,y.y-b.y))[0]||null;S.aim=S.drop||S.gone?-1:S.mate?S.mate.ring:nearest(r)};
       const up=()=>{b.a.removeEventListener('pointermove',mv);b.a.removeEventListener('pointerup',up);b.a.removeEventListener('pointercancel',up);if(S.grab!==b)return;S.grab=null;hm.classList.remove('dragging');b.a.classList.remove('held');if(S.drop){S.drop=false;fall(b);return}
-        if(S.mate){const q=S.mate,had=b.in;S.mate=null;pair(b,q);if(!had)changed(b);return}
+        if(S.mate){const q=S.mate,had=b.in;S.mate=null;b.r=back(b.x,b.y)[0];b.th=back(b.x,b.y)[1];const G=join(b,q);if(self.buzz)self.buzz('done');say(b.a.textContent+' joins '+q.a.textContent+(G?', '+G.m.length+' together':''));if(!had)changed(b);return}
         const f=tr[0],z=tr[tr.length-1],dt=f&&z&&performance.now()-z[0]<80?Math.max(.016,(z[0]-f[0])/1000):0,vx=dt?(z[1]-f[1])/dt:0,vy=dt?(z[2]-f[2])/dt:0;
         if(S.gone){S.gone=false;const was=b.in;b.in=false;b.ring=-1;b.vx=vx*.3;b.vy=vy*.3;b.a.classList.add('out');if(was)changed(b);return}
         const had=b.in,[r,th]=back(b.x,b.y),[r2,th2]=back(b.x+vx*.05,b.y+vy*.05);b.r=r;b.th=th;b.vr=Math.max(-700,Math.min(700,(r2-r)/.05*.7));let dth=th2-th;dth-=Math.round(dth/TAU)*TAU;b.w=Math.max(-2.4,Math.min(2.4,dth/.05*.5))||slow(r);settle(b,nearest(r+b.vr*.12),edit&&!had);if(!had)changed(b)};
       b.a.addEventListener('pointermove',mv);b.a.addEventListener('pointerup',up);b.a.addEventListener('pointercancel',up)})});
   const mv=e=>{const h=hm.getBoundingClientRect();S.px=e.clientX-h.left;S.py=e.clientY-h.top},lv=()=>{S.px=S.py=-1e4},vis=()=>{cancelAnimationFrame(S.raf);S.last=0;if(!still&&!document.hidden)S.raf=requestAnimationFrame(frame)};
   if(!still){
-    hm.addEventListener('pointerdown',e=>{if(e.button||e.pointerType==='touch'||S.dive||e.target.closest('.ob-s'))return;e.preventDefault();const h=hm.getBoundingClientRect(),at=ev=>back(ev.clientX-h.left,ev.clientY-h.top),wrap=d=>d-Math.round(d/TAU)*TAU;let[r,th]=at(e),tr=[],sum=0;if(r<8)return;
+    hm.addEventListener('pointerdown',e=>{if(e.button||e.pointerType==='touch'||S.dive||!S.end&&e.target.closest('.ob-s'))return;if(S.end){reset();return}e.preventDefault();const h=hm.getBoundingClientRect(),at=ev=>back(ev.clientX-h.left,ev.clientY-h.top),wrap=d=>d-Math.round(d/TAU)*TAU;let[r,th]=at(e),tr=[],sum=0;if(r<8)return;
       S.hand=true;S.spin=0;hm.setPointerCapture(e.pointerId);hm.classList.add('dragging');for(const b of B){b.to=null}
       const m=ev=>{const[r2,t2]=at(ev);if(r2<14)return;const d=wrap(t2-th);th=t2;spin(d);sum+=d;tr.push([performance.now(),sum]);tr=tr.slice(-7)},u=()=>{hm.removeEventListener('pointermove',m);hm.removeEventListener('pointerup',u);hm.removeEventListener('pointercancel',u);S.hand=false;hm.classList.remove('dragging');const f=tr[0],z=tr[tr.length-1];if(f&&z!==f&&performance.now()-z[0]<90)S.spin=Math.max(-9,Math.min(9,(z[1]-f[1])/Math.max(.016,(z[0]-f[0])/1000)))};
       hm.addEventListener('pointermove',m);hm.addEventListener('pointerup',u);hm.addEventListener('pointercancel',u)});
