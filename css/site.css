@@ -920,7 +920,7 @@ main{padding:0 var(--gut) 72px}.view{max-width:880px}
 }
 
 /* red in a formula, dark enough to read */
-.katex [style*="color:red"]{color:#b91c1c!important}:root[data-theme=dark] .katex [style*="color:red"]{color:#f87171!important}
+.katex :is([style*="color:red"],[style*="color: red"]){color:#b91c1c!important}:root.dark .katex :is([style*="color:red"],[style*="color: red"]){color:#f87171!important}
 @media (min-width:641px){.mx-body .mq-tab.mx-tsc{display:block;width:auto;max-width:100%;overflow-x:auto}.mx-body .mq-tab.mx-tsc td{min-width:72px;white-space:normal;line-height:1.4}}
 .mx-body .mq-tab.mx-tsc td{word-break:normal;overflow-wrap:normal}
 .qb-root .mx-tp{margin-left:0;margin-right:0}
