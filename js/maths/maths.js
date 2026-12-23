@@ -37,10 +37,10 @@ function bank(){
   return loading||(loading=Promise.all([
     lazyStyle(KX+'katex.min.css'),
     lazyScript([KX+'katex.min.js',KX+'auto-render.min.js']),
-    CFG.files?Promise.all(CFG.files.map(f=>fetch(CFG.dir+f+VQ).then(r=>{if(!r.ok)throw new Error('The question bank isn’t available yet.');return r.json()}))):
+    CFG.files?Promise.all(CFG.files.map(f=>loadData(CFG.dir+f))):
     self.__mathsBanks?Promise.resolve(self.__mathsBanks): // tests: a small made-up bank
-    fetch('maths/banks.json'+VQ).then(r=>{if(!r.ok)throw new Error('The question bank isn’t available yet.');return r.json()})
-      .then(m=>{const get=b=>fetch('maths/'+b.file+VQ).then(r=>r.json()).then(x=>Object.assign({levels:b.levels},x)),alone=b=>M.ALONE.includes(b.course),main=m.banks.filter(b=>!alone(b));
+    loadData('maths/banks')
+      .then(m=>{const get=b=>loadData('maths/'+b.file.replace(/\.json$/,'')).then(x=>Object.assign({levels:b.levels},x)),alone=b=>M.ALONE.includes(b.course),main=m.banks.filter(b=>!alone(b));
         // the HSC courses first; H3 and the Integration Bee follow in the background, unless one of them is what's open
         if(M.alone(pick)||/\b(h3|ib|flagged|ticked|q-\w+)$/.test(Route.hash())||!main.length)return Promise.all(m.banks.map(get));
         later=m.banks.filter(alone).map(b=>b.course);
@@ -59,9 +59,10 @@ function more(banks){add(banks);later=[];if(!root||SET.view!==V)return;if(!set.l
 const SETK='hscqb.set'+KEY;
 const keepSet=()=>{try{localStorage.setItem(SETK,JSON.stringify(set.map(q=>q.id)))}catch(_){}};
 function savedSet(){try{return(JSON.parse(localStorage.getItem(SETK))||[]).map(i=>byId.get(i)).filter(q=>q&&!done(q.id))}catch(_){return[]}}
-/* long solutions are kept in a file of their own (CFG.sols), fetched once questions that have one are on screen */
-let SOL=null;const sols=()=>SOL||(SOL=fetch(CFG.dir+CFG.sols+VQ).then(r=>{if(!r.ok)throw new Error('sols');return r.json()}).catch(e=>{SOL=null;throw e}));
-const theory=()=>TH?Promise.resolve(TH):fetch(CFG.dir+CFG.theory).then(r=>r.json()).then(j=>TH=j.lessons);
+/* long solutions are kept apart (CFG.sols), in small parts: those of the questions on screen are fetched while the page is idle, or
+   when one is opened if the student saves data */
+const sols=ids=>loadSols(CFG.dir+CFG.sols,ids||set.filter(q=>q.s).map(q=>q.id)),saving=()=>!!(navigator.connection&&navigator.connection.saveData);
+const theory=()=>TH?Promise.resolve(TH):loadData(CFG.dir+'theory').then(j=>TH=j.lessons);
 
 /* ---------- ticks and flags ---------- */
 const mark=id=>{const v=SET.mq&&SET.mq[id];return v?v[0]:0};
@@ -316,7 +317,7 @@ function render(){
   root.querySelectorAll('input[data-mixed]').forEach(i=>{i.indeterminate=true});
   document.body.classList.toggle('mx-sheet',!!open||fo&&tab==='pick'&&phone.matches);
   typeset(root);sizeFigures(root);const moved=layout();wideMaths(root);syncHash();drawn=true;
-  if(CFG.sols&&root.querySelector('[data-sol]'))whenIdle(()=>sols().catch(()=>{}));
+  if(CFG.sols&&!saving()){const ids=[...root.querySelectorAll('[data-sol]')].slice(0,20).map(d=>d.dataset.sol);if(ids.length)whenIdle(()=>sols(ids).catch(()=>{}))}
   const st=moved&&r0&&stretch(r0);if(enter){enter=false;if(!st)fadeIn()}
 }
 // draw again, keeping focus and the list's scroll where they were
@@ -599,7 +600,7 @@ const APP={_inked:id=>{const b=root&&root.querySelector('.mx-q[data-id="'+id+'"]
    and in a tunnel. Dropped if the choices change or one of its questions is ticked off meanwhile */
 let ahead=null;const aKey=()=>JSON.stringify([pick,srcSel,hideCog]);
 function nextSet(){const a=ahead;ahead=null;return a&&a.k===aKey()&&!a.s.some(q=>done(q.id))&&!a.s.some(q=>set.includes(q)&&pool().length>set.length)?a.s:draw(pick.n)}
-function lookAhead(){if(fine||navigator.connection&&navigator.connection.saveData)return;whenIdle(()=>{ahead={k:aKey(),s:draw(pick.n)};if(pick.n<=5)for(const m of ahead.s.map(q=>pics(q.body.split('<details')[0])).join('').matchAll(/<img src="([^"]+)"/g))new Image().src=m[1]})}
+function lookAhead(){if(fine||saving())return;whenIdle(()=>{ahead={k:aKey(),s:draw(pick.n)};if(CFG.sols&&pick.n<=5)sols(ahead.s.filter(q=>q.s).map(q=>q.id)).catch(()=>{});if(pick.n<=5)for(const m of ahead.s.map(q=>pics(q.body.split('<details')[0])).join('').matchAll(/<img src="([^"]+)"/g))new Image().src=m[1]})}
 function shut(){fo=false;open=null;redraw();const f=$('mxF');if(f)f.focus()}
 /* figures: on computers the new set's pictures load during a short pause (at most 2.5 s, with the button's own
    transition); on touch screens they load one at a time, in order, after the questions show */
@@ -626,7 +627,7 @@ function theoryHtml(){
 }
 // a long solution under a wide question is set the same way
 function solWide(d){const c=d.closest('.mx-wq'),b=d.querySelector(':scope>.mx-body'),W=roomFor()-34;if(!c||W<860||!b||d.classList.contains('eq-orig')||b.offsetHeight<LONG*.8||words(b)<WORDS)return;flat(b);d.classList.add('mx-ws');spread(b,W,Math.max(420,innerHeight-190))}
-function lessonOpen(e){const d=e.target;if(d.classList&&d.classList.contains('mx-sol')&&d.open){if(d.dataset.sol){const b=d.querySelector('.mx-body');if(!b.childNodes.length){b.innerHTML='<p class="mx-wait">Loading the solution…</p>';sols().then(S=>{b.innerHTML=pics(S[d.dataset.sol])||'<p>No solution for this one.</p>';typeset(b);sizeFigures(b);wideMaths(b);solWide(d)}).catch(()=>{b.innerHTML='';d.open=false;if(self.toast)toast('Couldn’t load the solution. Check your connection')})}return}if(d.querySelector(':scope>.mx-spread'))return;sizeFigures(d);wideMaths(d);solWide(d);return}if(!d.classList||!d.classList.contains('mx-les')||!d.open)return;const b=d.querySelector('.mx-body');if(b.childNodes.length)return;b.innerHTML=pics(TH[+d.dataset.l.replace(/\D/g,'')].html);if(CFG.lesson){CFG.lesson(b);return}typeset(b);sizeFigures(b);wideMaths(b)}
+function lessonOpen(e){const d=e.target;if(d.classList&&d.classList.contains('mx-sol')&&d.open){if(d.dataset.sol){const b=d.querySelector('.mx-body');if(!b.childNodes.length){b.innerHTML='<p class="mx-wait">Loading the solution…</p>';sols([d.dataset.sol]).then(S=>{b.innerHTML=pics(S[d.dataset.sol])||'<p>No solution for this one.</p>';typeset(b);sizeFigures(b);wideMaths(b);solWide(d)}).catch(()=>{b.innerHTML='';d.open=false;if(self.toast)toast('Couldn’t load the solution. Check your connection')})}return}if(d.querySelector(':scope>.mx-spread'))return;sizeFigures(d);wideMaths(d);solWide(d);return}if(!d.classList||!d.classList.contains('mx-les')||!d.open)return;const b=d.querySelector('.mx-body');if(b.childNodes.length)return;b.innerHTML=pics(TH[+d.dataset.l.replace(/\D/g,'')].html);if(CFG.lesson){CFG.lesson(b);return}typeset(b);sizeFigures(b);wideMaths(b)}
 /* the timer (English): any length, in the pads' top bar; it keeps going when the student switches between typing and
    handwriting, and says when time's up */
 const TM={left:0,end:0,run:false,t:0};

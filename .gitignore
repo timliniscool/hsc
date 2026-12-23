@@ -1,0 +1,7 @@
+# the readable question files: on this computer only. What is published is d/ (tools/pack-banks.cjs, which can also write these again)
+/maths/*.json
+/physics/*.json
+/chem/*.json
+/bio/*.json
+/english/*.json
+/quant/*.json

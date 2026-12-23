@@ -24,24 +24,24 @@ const SUBJECTS=[
     lede:n=>n+' questions from HSC papers, school trials and textbooks: Advanced, Extension 1 and Extension 2, with H3 and the Integration Bee. Choose topics and a difficulty, then generate a set.',cfg:{hash:'maths'}},
   {id:'physics',name:'Physics',icon:'i-physics',live:true,nav:['practice','theory','flagged','ticked'],
     lede:n=>n+' questions from HSC papers, trials and Cognito, with marks and worked solutions, and Cognito’s theory lesson by lesson. Choose modules and topics, then generate a set.',
-    cfg:{hash:'physics',key:'.phys2',name:'Physics',dir:'physics/',files:['bank-phys.json'],sols:'bank-phys-sol.json',theory:'theory.json?v='+self.QBV,cog:true,hello:'modules and dot points',courseTitle:'Modules',
+    cfg:{hash:'physics',key:'.phys2',name:'Physics',dir:'physics/',files:['bank-phys'],sols:'bank-phys-sol',theory:true,cog:true,hello:'modules and dot points',courseTitle:'Modules',
       course:{m1:'Module 1: Kinematics',m2:'Module 2: Dynamics',m3:'Module 3: Waves and Thermodynamics',m4:'Module 4: Electricity and Magnetism',m5:'Module 5: Advanced Mechanics',m6:'Module 6: Electromagnetism',m7:'Module 7: The Nature of Light',m8:'Module 8: From the Universe to the Atom',ws:'Working Scientifically',old:'Former syllabus'},...MODULES}},
   {id:'chem',name:'Chemistry',icon:'i-chem',live:true,nav:['practice','theory','flagged','ticked'],
     lede:n=>n+' questions from HSC papers and trials, with marks and worked solutions, and notes dot point by dot point. Choose modules and topics, then generate a set.',
-    cfg:{hash:'chem',key:'.chem',name:'Chemistry',dir:'chem/',files:['bank-chem.json'],sols:'bank-chem-sol.json',theory:'theory.json?v='+self.QBV,lp:'ch',hello:'modules and dot points',courseTitle:'Modules',...MODULES,
+    cfg:{hash:'chem',key:'.chem',name:'Chemistry',dir:'chem/',files:['bank-chem'],sols:'bank-chem-sol',theory:true,lp:'ch',hello:'modules and dot points',courseTitle:'Modules',...MODULES,
       course:{m1:'Module 1: Properties and Structure of Matter',m2:'Module 2: Introduction to Quantitative Chemistry',m3:'Module 3: Reactive Chemistry',m4:'Module 4: Drivers of Reactions',m5:'Module 5: Equilibrium and Acid Reactions',m6:'Module 6: Acid/Base Reactions',m7:'Module 7: Organic Chemistry',m8:'Module 8: Applying Chemical Ideas',ws:'Working Scientifically',old:'Former syllabus'}}},
   {id:'bio',name:'Biology',icon:'i-bio',live:true,nav:['practice','theory','flagged','ticked'],
     lede:n=>n+' questions from HSC papers and trials, with marks and worked solutions, and notes dot point by dot point. Choose modules and topics, then generate a set.',
-    cfg:{hash:'bio',key:'.bio',name:'Biology',dir:'bio/',files:['bank-bio.json'],sols:'bank-bio-sol.json',theory:'theory.json?v='+self.QBV,lp:'bi',hello:'modules and dot points',courseTitle:'Modules',...MODULES,
+    cfg:{hash:'bio',key:'.bio',name:'Biology',dir:'bio/',files:['bank-bio'],sols:'bank-bio-sol',theory:true,lp:'bi',hello:'modules and dot points',courseTitle:'Modules',...MODULES,
       course:{m1:'Module 1: Cells as the Basis of Life',m2:'Module 2: Organisation of Living Things',m3:'Module 3: Biological Diversity',m4:'Module 4: Ecosystem Dynamics',m5:'Module 5: Heredity',m6:'Module 6: Genetic Change',m7:'Module 7: Infectious Disease',m8:'Module 8: Non-infectious Disease and Disorders',ws:'Working Scientifically',old:'Former syllabus'}}},
   {id:'english',name:'English',icon:'i-english',live:true,nav:['practice','flagged','ticked'],
     lede:n=>n+' short-answer and extended-response questions from HSC papers and trials, by module. Try one by typing beside it on a computer, or by hand on a tablet.',
-    cfg:{hash:'english',key:'.eng',topicChips:[{l:'SAQ',t:'Short answer'},{l:'Extended response',t:'Extended response'}],name:'English',dir:'english/',files:['bank-eng.json'],typed:true,all:'All modules',hello:'short answer or extended response, and the module',
+    cfg:{hash:'english',key:'.eng',topicChips:[{l:'SAQ',t:'Short answer'},{l:'Extended response',t:'Extended response'}],name:'English',dir:'english/',files:['bank-eng'],typed:true,all:'All modules',hello:'short answer or extended response, and the module',
       order:['adv'],course:{adv:'English Advanced'},short:{adv:'English Advanced'}}},
   {id:'music',name:'Music',icon:'i-music',live:true,nav:['guides','aural'],h1:'Music guides',
-    cfg:{hash:'music',key:'.music',name:'Music guides',dir:'music/',files:[],theory:'theory.json?v='+self.QBV,guide:'mu',lesson:b=>self.MusicPage&&MusicPage.lesson(b)}},
+    cfg:{hash:'music',key:'.music',name:'Music guides',dir:'music/',files:[],theory:true,guide:'mu',lesson:b=>self.MusicPage&&MusicPage.lesson(b)}},
   {id:'quant',name:'Quant',icon:'i-quant',live:true,nav:['practice','flagged','ticked'],
-    cfg:{hash:'quant',key:'.quant',name:'Quant',dir:'quant/',files:['bank-quant.json'],sols:'bank-quant-sol.json',hello:'topics and a difficulty',firms:true,levels:['','Basic','Easy','Medium','Hard'],
+    cfg:{hash:'quant',key:'.quant',name:'Quant',dir:'quant/',files:['bank-quant'],sols:'bank-quant-sol',hello:'topics and a difficulty',firms:true,levels:['','Basic','Easy','Medium','Hard'],
       order:['quant'],course:{quant:'Quant interview problems'},short:{quant:'Quant'}}}];
 const shownIds=()=>self.QBSUB||SUBJECTS.map(s=>s.id),home=()=>{const a=shownIds();return a.includes('maths')?'maths':a[0]};
 function drawSubjects(){$('subjects').innerHTML=SUBJECTS.filter(s=>shownIds().includes(s.id)).map(s=>s.live
@@ -250,14 +250,14 @@ if(self.QBFIRST)pickSubjects(true);else show();
    moves focus to main, which some browsers answer by scrolling main's top into view */
 {const sk=document.querySelector('a.skip'),mn=$('main');if(sk&&mn)sk.addEventListener('click',e=>{e.preventDefault();mn.tabIndex=-1;mn.focus();mn.addEventListener('blur',()=>mn.removeAttribute('tabindex'),{once:true})})}
 /* ---------- offline ---------- */
-if('serviceWorker' in navigator&&isSecureContext)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+if('serviceWorker' in navigator&&isSecureContext)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').then(()=>{let was;try{was=localStorage.getItem('hscqb.files')}catch(_){}if(was===self.QBD)return;return navigator.serviceWorker.ready.then(r=>{r.active.postMessage({files:Object.values(self.QBF||{})});try{localStorage.setItem('hscqb.files',self.QBD)}catch(_){}})}).catch(()=>{}));
 /* ---------- updates: when a new version is published, a bar offers "Update now" (it never reloads by itself) ----------
    The page reads the version in the server's index.html as it opens, when the tab comes back, and every half hour. */
 (()=>{let shownBar=false,later='';
   /* The page's own version (QBV) and when it was made (QBT) against the ones the server has now. Only a different version made
      LATER counts: no answer, a cached copy or an older one from another server is not an update */
-  const read=t=>({v:(/QBV='([^']+)'/.exec(t)||[])[1],t:+(/QBT=(\d+)/.exec(t)||[])[1]||0});
-  self.newVersion=()=>fetch('index.html?u='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():Promise.reject()).then(read).then(n=>n.v&&n.v!==self.QBV&&n.t>(self.QBT||0)?n.v:'');
+  const read=t=>({v:(/QBV='([^']+)'/.exec(t)||[])[1],t:+(/QBT=(\d+)/.exec(t)||[])[1]||0,d:(/QBD='([^']+)'/.exec(t)||[])[1]||''}); // QBD: the same for the question files
+  self.newVersion=()=>fetch('index.html?u='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():Promise.reject()).then(read).then(n=>n.v&&(n.v!==self.QBV||n.d!==self.QBD)&&n.t>(self.QBT||0)?n.v+n.d:'');
   let last=0;const check=()=>{if(navigator.onLine===false||Date.now()-last<5*60*1000)return;last=Date.now();newVersion().then(v=>{if(v&&v!==later)offer(v)}).catch(()=>{last=0})};
   function offer(v){if(shownBar)return;shownBar=true;const bar=document.createElement('div');bar.className='updbar glass';bar.setAttribute('role','status');
     bar.innerHTML='<span>A new version of the HSC Question Bank is ready.</span><button type="button" class="ub-go">Update now</button><button type="button" class="ub-no">Later</button>';

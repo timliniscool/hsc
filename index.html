@@ -40,7 +40,9 @@
 <!-- /share -->
 <script>
 // the version stamp of every script, style and bank (set by tools/stamp.cjs): the service worker keeps a stamped file for good
-self.QBV='e50237fed2';self.QBN={maths:6102,physics:8216,chem:11640,bio:5069,english:1332,quant:1760};self.QBT=1798008503;
+self.QBV='a82c23e039';self.QBD='f6c534a796';self.QBN={maths:6102,physics:8216,chem:11640,bio:5069,english:1332,quant:1760};self.QBT=1798008930;
+// the question files, each under a name made from its contents (tools/pack-banks.cjs); js/lazy.js opens them
+self.QBF={"maths/banks":"9046985233","maths/bank-adv":"85da6209fe","maths/bank-mx1":"a6a4f1f4b2","maths/bank-mx2":"d0add2bfed","maths/bank-h3":"f2d9ed195a","maths/bank-ib":"a54f063d32","physics/bank-phys":"e29e4b840e","physics/bank-phys-sol":"ffd848f1e2","physics/theory":"e4f44e7b32","physics/maps":"8625351c07","chem/bank-chem":"40e9accc54","chem/bank-chem-sol":"825be1c956","chem/theory":"ce164875a6","bio/bank-bio":"84be35fe26","bio/bank-bio-sol":"375cff5e84","bio/theory":"89a802588f","english/bank-eng":"16071424d5","quant/bank-quant":"db4bd7c71e","quant/bank-quant-sol":"573d4ee291"};
 // where the pictures and recordings are: github.com/timliniscool/hsc-media, beside this site on the same address ('' would be this folder)
 self.QBM='../hsc-media/';
 // the first subject's questions start downloading at once, beside the scripts
@@ -51,8 +53,8 @@ self.QBSUB=null;self.QBFIRST=false;(function(){try{var v=localStorage.getItem('h
   if(!v)for(var i=0;i<localStorage.length;i++)if(/^(hscqb\.|essayRecall2\.(maths|aural)|recallhsc\.music)/.test(localStorage.key(i)))n++;
   if(v&&had){a=JSON.parse(v);if(Array.isArray(a)&&a.length)self.QBSUB=a}else if(!n){if(Route.hash())localStorage.setItem('hscqb.subjects','later');else self.QBFIRST=true}}catch(_){}
   if(!Route.hash()&&QBSUB&&QBSUB.indexOf('maths')<0)Route.set('#'+QBSUB[0])})();
-if(!QBFIRST)(function(){var h=Route.hash(),s=/^#physics/.test(h)?['physics/bank-phys.json']:/^#english/.test(h)?['english/bank-eng.json']:/^#quant/.test(h)?['quant/bank-quant.json']:/^#music/.test(h)?[]:/^#chem/.test(h)?['chem/bank-chem.json']:/^#bio/.test(h)?['bio/bank-bio.json']:['maths/banks.json','maths/bank-adv.json','maths/bank-mx1.json','maths/bank-mx2.json'];
-  s.forEach(function(u){var l=document.createElement('link');l.rel='preload';l.as='fetch';l.crossOrigin='anonymous';l.href=u+'?v='+QBV;document.head.appendChild(l)});
+if(!QBFIRST)(function(){var h=Route.hash(),s=/^#physics/.test(h)?['physics/bank-phys']:/^#english/.test(h)?['english/bank-eng']:/^#quant/.test(h)?['quant/bank-quant']:/^#music/.test(h)?[]:/^#chem/.test(h)?['chem/bank-chem']:/^#bio/.test(h)?['bio/bank-bio']:['maths/banks','maths/bank-adv','maths/bank-mx1','maths/bank-mx2'];
+  s.forEach(function(u){var l=document.createElement('link');l.rel='preload';l.as='fetch';l.crossOrigin='anonymous';l.href='d/'+QBF[u]+'.bin';document.head.appendChild(l)});
   ['css/maths.css','js/maths/select.js','js/maths/maths.js','js/vendor/katex-0.16.11/katex.min.js'].forEach(function(u){var l=document.createElement('link');l.rel='preload';l.as=/css$/.test(u)?'style':'script';l.href=u+(/vendor/.test(u)?'':'?v='+QBV);document.head.appendChild(l)})})();
 // the theme before anything is drawn: the student's choice, else the device's
 (function(){var t;try{t=localStorage.getItem('hscqb.theme')}catch(_){}
@@ -67,7 +69,7 @@ if(!QBFIRST)(function(){var h=Route.hash(),s=/^#physics/.test(h)?['physics/bank-
 </script>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Literata:ital,opsz,wght@0,7..72,400..600;1,7..72,400&display=swap" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="css/site.css?v=e50237fed2">
+<link rel="stylesheet" href="css/site.css?v=a82c23e039">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -182,12 +184,12 @@ if(!QBFIRST)(function(){var h=Route.hash(),s=/^#physics/.test(h)?['physics/bank-
       <div class="spanel" role="tabpanel" id="sp-app" aria-labelledby="st-app"><div class="set"><span class="sl"><span class="st">Install as an app</span><small id="insNote"></small></span><button type="button" class="btn small" id="sInstall" hidden>Install</button></div><div class="set"><span class="sl"><span class="st">Offline</span><small id="offNote"></small></span></div><div class="set"><span class="sl"><span class="st">Updates</span><small id="verLine"></small></span><button type="button" class="btn small" id="sUpd">Check now</button></div><div class="set"><span class="sl"><span class="st">Anonymous visit counts</span><small>With GoatCounter: no cookies, and nothing about your work. RecallHSC uses the same switch</small></span><input type="checkbox" class="sw" id="stats" aria-label="Anonymous visit counts"></div><div class="set"><span class="sl"><span class="st">Privacy</span><small>Without an account, your work never leaves this device</small></span><button type="button" class="btn small" id="sPriv">What sync stores</button></div><div class="set"><span class="sl"><span class="st" id="copyr">Copyright and fair use</span><small>Questions, texts and pictures belong to their owners: NESA, schools, publishers and authors, named with each question where known. They are here for research and study only. The site is free, has no ads, and is not run or endorsed by any of them. If something of yours is here and you want it corrected or removed, <a href="https://github.com/timliniscool/hsc/issues" target="_blank" rel="noopener">ask here</a></small></span></div></div></div></div></div>
 <div id="toast" class="toast glass" role="status"></div><div id="sr" class="sr" aria-live="polite"></div><div id="srAlert" class="sr" aria-live="assertive"></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="lgm" viewBox="0 0 512 512"><rect width="512" height="512" rx="144" fill="url(#lg)"/><rect x="136" y="140" width="240" height="56" rx="28" fill="#fff"/><rect x="136" y="228" width="176" height="56" rx="28" fill="#fff" opacity=".7"/><rect x="136" y="316" width="112" height="56" rx="28" fill="#fff" opacity=".42"/></symbol></svg>
-<script src="js/lazy.js?v=e50237fed2"></script>
-<script src="js/analytics.js?v=e50237fed2"></script>
-<script src="js/site.js?v=e50237fed2"></script>
-<script src="js/sync/core.js?v=e50237fed2"></script>
-<script src="js/sync/sync.js?v=e50237fed2"></script>
-<script src="js/settings.js?v=e50237fed2"></script>
-<script>if(matchMedia('(hover:hover) and (pointer:fine)').matches)lazyScript('js/fx.js?v=e50237fed2')</script>
+<script src="js/lazy.js?v=a82c23e039"></script>
+<script src="js/analytics.js?v=a82c23e039"></script>
+<script src="js/site.js?v=a82c23e039"></script>
+<script src="js/sync/core.js?v=a82c23e039"></script>
+<script src="js/sync/sync.js?v=a82c23e039"></script>
+<script src="js/settings.js?v=a82c23e039"></script>
+<script>if(matchMedia('(hover:hover) and (pointer:fine)').matches)lazyScript('js/fx.js?v=a82c23e039')</script>
 </body>
 </html>

@@ -1,6 +1,6 @@
 /* HSC Question Bank · offline. The page, scripts and styles: network first (a new version shows at once), the
    cache when offline. The question banks, figures, fonts and KaTeX: stale-while-revalidate (instant, then refreshed). */
-const V='hscqb-v4',SHELL=['./','index.html','css/site.css','css/maths.css','js/site.js','js/lazy.js','js/maths/select.js','js/maths/maths.js','icons/icon.svg','manifest.webmanifest'];
+const V='hscqb-v5',SHELL=['./','index.html','css/site.css','css/maths.css','js/site.js','js/lazy.js','js/maths/select.js','js/maths/maths.js','icons/icon.svg','manifest.webmanifest'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V&&k!==PICS).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 /* pictures and instrument sounds (the hsc-media folder beside this one): the copy here first, so one seen before costs nothing and
@@ -18,12 +18,15 @@ const local=/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 const stamped=r=>caches.open(V).then(c=>c.match(r).then(hit=>hit||fetch(r).then(res=>{
   if(res.ok){const cp=res.clone(),p=new URL(r.url).pathname;c.keys().then(ks=>Promise.all(ks.filter(k=>new URL(k.url).pathname===p&&k.url!==r.url).map(k=>c.delete(k)))).then(()=>c.put(r,cp))}
   return res}).catch(()=>c.match(r,{ignoreSearch:true}).then(h=>h||Response.error()))));
+// the page says which question files this version uses: the others go
+self.addEventListener('message',e=>{const k=e.data&&e.data.files;if(Array.isArray(k))e.waitUntil(caches.open(V).then(c=>c.keys().then(ks=>Promise.all(ks.filter(r=>{const m=/\/d\/([0-9a-f]+)[\w-]*\.bin$/.exec(r.url);return m&&!k.includes(m[1])}).map(r=>c.delete(r))))))});
 self.addEventListener('fetch',e=>{
   const r=e.request,u=new URL(r.url);
   // Inter and Literata: once fetched, kept, so the pages look the same without a connection
   if(r.method==='GET'&&/^fonts\.(googleapis|gstatic)\.com$/.test(u.hostname)){e.respondWith(caches.open(V).then(c=>c.match(r).then(h=>h||fetch(r).then(x=>{if(x.ok||x.type==='opaque')c.put(r,x.clone());return x}))));return}
   if(r.method==='GET'&&u.origin===location.origin&&u.pathname.startsWith('/hsc-media/')){if(/\/audio\/dictation\//.test(u.pathname)||r.headers.has('range'))return;e.respondWith(media(r,e));return}
   if(r.method!=='GET'||u.origin!==location.origin||/\/(physics|chem|bio|english|quant)\/fig\/|\/audio\/dictation\//.test(u.pathname))return; // the big picture sets aren't kept offline
+  if(/\/d\/[\w-]+\.bin$/.test(u.pathname)){e.respondWith(caches.open(V).then(c=>c.match(r.url).then(h=>h||fetch(r).then(x=>{if(x.ok)e.waitUntil(c.put(r.url,x.clone()).catch(()=>{}));return x}))));return} // the question files: a name never changes what it holds
   if(u.searchParams.has('u'))return; // the check for a new version: always the server's answer
   if(!local&&u.searchParams.has('v')){e.respondWith(stamped(r));return}
   if(swr.test(u.pathname)&&!(own.test(u.pathname)&&!/\/vendor\//.test(u.pathname))){
