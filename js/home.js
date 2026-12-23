@@ -2,7 +2,7 @@
    Computers: a sheet of space seen from the side, sinking into a well round a star (a sphere drawn in dots, turning). Each subject is
    a word on an orbit of its own and makes a small dent. They go slower the nearer the pointer is, never quite stopping. Two that pass
    close tug on each other; one dropped on another makes a pair, going round each other as they go round the star. A subject can be
-   pulled to another orbit, swings past and settles; let go over the star, it opens. Dragging the space between spins everything. In
+   pulled to another orbit, swings past and settles; let go over the star, it falls in, and a moment later out of the sky. Dragging the space between spins everything. In
    the picker the same words are dragged in from the side (they bounce, then carry on round) and out again.
    Less motion: all of it stands still, and a click does everything. Phones and tablets: a list that scrolls under one glass lens, with
    a tick of vibration as each name passes. One colour; nothing runs while the page is hidden.
@@ -26,7 +26,7 @@ function orbits(box,subs,o){
   const colors=()=>{const c=getComputedStyle(document.documentElement),v=k=>c.getPropertyValue(k).trim();S.col={line:v('--line-2'),ink:v('--ink'),acc:v('--accent-ink'),bg:v('--bg')}};
   // a word never lies across the point in the middle: it goes to the other side of its dot
   const mid=(b,m)=>b.x<S.cx&&b.x+b.wd+m>S.cx-S.star-16&&Math.abs(b.y-S.sy)<S.star+22+m;
-  const put=b=>{const w=b.wd,fl=!b.in&&b!==S.grab?false:b.two?b.x<(b.two.a===b?b.two.b:b.two.a).x+(b.flip?6:-6):b.in&&b!==S.grab?(b.flip?b.x-w<30?false:b.x+w>S.W-60||mid(b,24):b.x+w>S.W-22||mid(b,0)):b.flip;if(fl!==b.flip){b.flip=fl;b.a.classList.toggle('flip',fl)}b.a.style.transform=`translate(${b.x.toFixed(2)}px,${b.y.toFixed(2)}px)`};
+  const put=b=>{const w=b.wd,fl=!b.in&&b!==S.grab||b.sky?false:b.two?b.x<(b.two.a===b?b.two.b:b.two.a).x+(b.flip?6:-6):b.in&&b!==S.grab?(b.flip?b.x-w<30?false:b.x+w>S.W-60||mid(b,24):b.x+w>S.W-22||mid(b,0)):b.flip;if(fl!==b.flip){b.flip=fl;b.a.classList.toggle('flip',fl)}b.a.style.transform=`translate(${b.x.toFixed(2)}px,${b.y.toFixed(2)}px)`+(b.sky?` scale(${b.sky.sc.toFixed(3)})`:'')};
   // where the view is and how close: everything on the sheet scales with it
   const lens=(cx,cy,R1)=>{const k=S.R1?R1/S.R1:1;for(const b of B)if(b.in&&k!==1){b.r*=k;b.vr*=k}for(const p of new Set(B.map(b=>b.two).filter(Boolean)))p.r*=k;S.cx=cx;S.cy=cy;S.R1=R1;S.R0=R1*.36;const z=S.T?R1/S.T.R1:1;S.A=S.L*.062*z;S.star=Math.max(28,Math.min(60,(S.T?S.T.R1:R1)*.36*.31))*z;S.sy=cy+dep(S.R0*.5)*.62};
   function size(){
@@ -40,10 +40,10 @@ function orbits(box,subs,o){
     if(still||fresh)apart(60);B.forEach(put);draw();
   }
   // two words that would sit on each other move apart along their orbits
-  function apart(n){while(n-->0){let hit=false;for(let i=0;i<B.length;i++)for(let j=i+1;j<B.length;j++){const a=B[i],b=B[j];if(!a.in||!b.in||a===S.grab||b===S.grab||a.two||b.two)continue;const al=a.flip?a.x-a.wd:a.x,bl=b.flip?b.x-b.wd:b.x,dy=a.y-b.y;if(Math.abs(dy)>38||al>bl+b.wd+14||bl>al+a.wd+14)continue;hit=true;const s=dy>=0?1:-1,q=(38-Math.abs(dy))/38*.012+.0008;for(const[m,d]of[[a,s],[b,-s]]){const up=Math.cos(m.th)*K*CT-Math.sin(m.th)*ST;m.th+=d*(up>=0?1:-1)*q;[m.x,m.y]=out(m.r,m.th)}}if(!hit)return}}
+  function apart(n){while(n-->0){let hit=false;for(let i=0;i<B.length;i++)for(let j=i+1;j<B.length;j++){const a=B[i],b=B[j];if(!a.in||!b.in||a===S.grab||b===S.grab||a.two||b.two||a.sky||b.sky)continue;const al=a.flip?a.x-a.wd:a.x,bl=b.flip?b.x-b.wd:b.x,dy=a.y-b.y;if(Math.abs(dy)>38||al>bl+b.wd+14||bl>al+a.wd+14)continue;hit=true;const s=dy>=0?1:-1,q=(38-Math.abs(dy))/38*.012+.0008;for(const[m,d]of[[a,s],[b,-s]]){const up=Math.cos(m.th)*K*CT-Math.sin(m.th)*ST;m.th+=d*(up>=0?1:-1)*q;[m.x,m.y]=out(m.r,m.th)}}if(!hit)return}}
   function draw(){
     const c=S.col,t=S.t,D=document.documentElement.classList.contains('dark');g.clearRect(0,0,S.W,S.H);g.lineWidth=1;g.lineCap='round';
-    const W=B.filter(b=>b.in||b===S.grab).map(b=>{const h=b===S.grab;let q=b.r,a=b.th;if(h)[q,a]=back(b.x,b.y);return[Math.cos(a)*q,Math.sin(a)*q,h?22:DENT+.5,h?2*60*60:2*32*32]});
+    const W=B.filter(b=>(b.in||b===S.grab)&&!b.sky).map(b=>{const h=b===S.grab;let q=b.r,a=b.th;if(h)[q,a]=back(b.x,b.y);return[Math.cos(a)*q,Math.sin(a)*q,h?22:DENT+.5,h?2*60*60:2*32*32]});
     const pt=(u,v)=>{const[x,y]=flat(u,v);let z=dep(Math.max(Math.hypot(u,v),S.R0*.17));for(const m of W){const a=u-m[0],b=v-m[1],d=a*a+b*b;if(d<m[3]*4)z+=m[2]*Math.exp(-d/m[3])}for(const q of S.boom){const h=Math.hypot(u-q.u,v-q.v)-q.r;if(Math.abs(h)<90)z-=q.f*Math.cos(h/22)*Math.exp(-h*h/1500)}return[x,y+z]};
     const ring=(r,style,al,cu,cv)=>{g.beginPath();for(let i=0;i<=132;i++){const a=i/132*TAU,[x,y]=pt((cu||0)+Math.cos(a)*r,(cv||0)+Math.sin(a)*r);i?g.lineTo(x,y):g.moveTo(x,y)}g.strokeStyle=style;g.globalAlpha=al;g.stroke()};
     // the sheet: lines falling in towards the star, then the orbits
@@ -51,7 +51,7 @@ function orbits(box,subs,o){
     for(const q of[.24,.33,.45,.6,.8])ring(S.R0*q,c.line,.6);for(let i=0;i<N-1;i++)for(const q of(N<7?[.33,.67]:[.5]))ring(R(i+q),c.line,.42);const aim=S.grab&&S.aim;for(let i=0;i<N;i++)ring(R(i),aim===i?c.acc:c.line,1);
     S.pulse=S.pulse.filter(p=>(p.a-=.016*(S.dt||16)/16)>0);for(const p of S.pulse)ring(p.r+(1-p.a)*46,c.acc,p.a*.6);
     // the pull between two that are near each other
-    g.strokeStyle=c.acc;for(let i=0;i<B.length;i++)for(let j=i+1;j<B.length;j++){const a=B[i],b=B[j];if(!(a.in||a===S.grab)||!(b.in||b===S.grab)||a.two&&a.two===b.two)continue;const d=Math.hypot(a.x-b.x,(a.y-b.y)/K);if(d<190){g.globalAlpha=(1-d/190)*.75;g.beginPath();g.moveTo(a.x,a.y);g.lineTo(b.x,b.y);g.stroke()}}
+    g.strokeStyle=c.acc;for(let i=0;i<B.length;i++)for(let j=i+1;j<B.length;j++){const a=B[i],b=B[j];if(a.sky||b.sky||!(a.in||a===S.grab)||!(b.in||b===S.grab)||a.two&&a.two===b.two)continue;const d=Math.hypot(a.x-b.x,(a.y-b.y)/K);if(d<190){g.globalAlpha=(1-d/190)*.75;g.beginPath();g.moveTo(a.x,a.y);g.lineTo(b.x,b.y);g.stroke()}}
     // a pair: the path they share, and the waves it sends out
     for(const p of new Set(B.map(b=>b.two).filter(Boolean))){const u=Math.cos(p.th)*p.r,v=Math.sin(p.th)*p.r;ring(p.sep/2,c.acc,.8,u,v);for(let k=0;k<2;k++){const f=(t*.5+k/2)%1;ring(p.sep/2+f*74,c.acc,.4*(1-f)*(1-f),u,v)}}
     // a boom: what flies off it
@@ -80,10 +80,19 @@ function orbits(box,subs,o){
   const disc=b=>{const[q,a]=b.two?[b.r,b.th]:back(b.x,b.y);return[Math.cos(a)*q,Math.sin(a)*q]};
   function boom(l){
     let u=0,v=0;for(const b of l){const q=disc(b);u+=q[0]/l.length;v+=q[1]/l.length}S.boom.push({u,v,r:6,f:26+l.length*5,t:0,bits:[...Array(34+l.length*10)].map(()=>[Math.random()*TAU,60+Math.random()*190,Math.random()*46])});S.flare=1;
-    for(const b of l)part(b);const all=B.filter(b=>b.in&&b!==S.grab),n=all.length,t0=Math.atan2(v,u);all.sort((x,y)=>x.ring-y.ring).forEach((b,i)=>{const hit=l.includes(b);b.ease=0;b.stuck=0;b.to=t0+Math.PI*.5+i*2.4;b.k=3.4;b.z=.3;const[x,y]=disc(b),h=Math.hypot(x-u,y-v)||1,m=Math.hypot(x,y)||1,out=((x-u)*x+(y-v)*y)/h/m;if(hit)b.vr+=(out>=0?1:-1)*(240+Math.random()*160)});
+    for(const b of l)part(b);const all=B.filter(b=>b.in&&b!==S.grab&&!b.sky),n=all.length,t0=Math.atan2(v,u);all.sort((x,y)=>x.ring-y.ring).forEach((b,i)=>{const hit=l.includes(b);b.ease=0;b.stuck=0;b.to=t0+Math.PI*.5+i*2.4;b.k=3.4;b.z=.3;const[x,y]=disc(b),h=Math.hypot(x-u,y-v)||1,m=Math.hypot(x,y)||1,out=((x-u)*x+(y-v)*y)/h/m;if(hit)b.vr+=(out>=0?1:-1)*(240+Math.random()*160)});
+  }
+  /* dropped on the star: it winds in and is gone; then it comes down from above the page, faster and faster, onto its orbit */
+  function fall(b){const had=b.in;b.in=true;if(b.ring<0){const u=new Set(B.filter(x=>x.in&&x!==b).map(x=>x.ring));b.ring=[...Array(N).keys()].find(i=>!u.has(i))}b.to=null;b.sky={t:0,x:b.x,y:b.y,sc:1,had,hit:false};b.a.classList.remove('out');b.a.classList.add('sky');if(self.buzz)self.buzz('bad')}
+  function sky(b,dt){
+    const q=b.sky;q.t+=dt;const IN=.7,WAIT=.65;
+    if(q.t<IN){const e=Math.pow(q.t/IN,2.2),a=e*5.2,x=q.x-S.cx,y=(q.y-S.sy)/.8,k=1-e;b.x=S.cx+(x*Math.cos(a)-y*Math.sin(a))*k;b.y=S.sy+(x*Math.sin(a)+y*Math.cos(a))*k*.8;q.sc=Math.max(.02,1-e*1.02);return}
+    if(!q.hit){q.hit=true;S.flare=1;S.pulse.push({r:S.R0*.3,a:1});b.r=R(b.ring);b.th=Math.atan2(Math.sin(b.th),Math.cos(b.th))+1.9;b.w=slow(b.r);b.vr=0}
+    b.th+=b.w*dt;const[x,y]=out(b.r,b.th);b.x=x;const f=q.t-IN-WAIT;if(f<0){b.y=-120;q.sc=.02;return}q.sc=1;b.y=-120+1500*f*f;
+    if(b.y>=y){b.y=y;b.sky=null;b.a.classList.remove('sky');b.ease=0;b.stuck=0;b.k=6;b.z=.16;b.vr=(b.ring<N/2?1:-1)*210;S.boom.push({u:Math.cos(b.th)*b.r,v:Math.sin(b.th)*b.r,r:4,f:20,t:0,bits:[...Array(22)].map(()=>[Math.random()*TAU,30+Math.random()*110,10+Math.random()*50])});if(self.buzz)self.buzz('done');keep();if(!q.had)changed(b)}
   }
   function crowd(dt){
-    const l=B.filter(b=>b.in&&b!==S.grab&&!b.two),P=l.map(disc),near=l.map(()=>[]);for(let i=0;i<l.length;i++)for(let j=i+1;j<l.length;j++)if(Math.hypot(P[i][0]-P[j][0],P[i][1]-P[j][1])<92){near[i].push(j);near[j].push(i)}
+    const l=B.filter(b=>b.in&&b!==S.grab&&!b.two&&!b.sky),P=l.map(disc),near=l.map(()=>[]);for(let i=0;i<l.length;i++)for(let j=i+1;j<l.length;j++)if(Math.hypot(P[i][0]-P[j][0],P[i][1]-P[j][1])<92){near[i].push(j);near[j].push(i)}
     l.forEach((b,i)=>{b.stuck=near[i].length?b.stuck+dt*(near[i].length>1?1.35:1):Math.max(0,b.stuck-dt*2);b.ease=Math.min(1,b.ease+dt/5)});
     const i=l.findIndex(b=>b.stuck>4.5);if(i>=0){const seen=new Set([i]),q=[i];while(q.length)for(const j of near[q.pop()])if(!seen.has(j)){seen.add(j);q.push(j)}boom([...seen].map(j=>l[j]))}
   }
@@ -94,8 +103,8 @@ function orbits(box,subs,o){
     const want=S.grab?.3:d<26?.16:Math.min(1,.16+(d-26)/210),f=hm.querySelector('.ob-s:focus-visible')?Math.min(.16,want):want;S.ts+=(f-S.ts)*Math.min(1,dt*5);S.near+=((S.grab&&S.drop?1:0)-S.near)*Math.min(1,dt*9);S.t+=dt*(.35+.65*S.ts);
     for(const p of pairs()){p.vr+=((R(p.ring)-p.r)*9-3.2*p.vr)*dt;p.r+=p.vr*dt;p.w=slow(p.r);p.th+=p.w*dt*S.ts;p.age=(p.age||0)+dt*(.35+.65*S.ts);const in_=Math.max(0,Math.min(1,(p.age-3)/7));p.sep+=(96-74*in_*in_-p.sep)*Math.min(1,dt*3);p.ph+=dt*1.15*(.3+.7*S.ts)*Math.pow(96/Math.max(20,p.sep),1.5);if(p.age>10.2){boom([p.a,p.b]);continue}const u=Math.cos(p.th)*p.r,v=Math.sin(p.th)*p.r;for(const[b,e]of[[p.a,0],[p.b,Math.PI]]){const x=u+Math.cos(p.ph+e)*p.sep/2,y=v+Math.sin(p.ph+e)*p.sep/2;b.r=Math.hypot(x,y);b.th=Math.atan2(y,x);b.w=slow(b.r);[b.x,b.y]=out(b.r,b.th)}}
     // what two bodies do to each other as they pass: each is pulled a little off its orbit
-    for(let i=0;i<B.length;i++)for(let j=i+1;j<B.length;j++){const a=B[i],b=B[j];if(!a.in||!b.in||a.two||b.two)continue;let ga=back(a.x,a.y),gb=back(b.x,b.y);const ax=Math.cos(ga[1])*ga[0],ay=Math.sin(ga[1])*ga[0],bx=Math.cos(gb[1])*gb[0],by=Math.sin(gb[1])*gb[0],dx=bx-ax,dy=by-ay,q2=dx*dx+dy*dy;if(q2>36100)continue;const f=9e5*a.ease*b.ease*(b===S.grab||a===S.grab?2.6:1)/(q2+2600)/Math.sqrt(q2+400)*dt;for(const[m,x,y,s]of[[a,ax,ay,1],[b,bx,by,-1]]){if(m===S.grab)continue;const h=Math.hypot(x,y)||1;m.vr+=s*f*(dx*x+dy*y)/h;m.w+=s*f*(dy*x-dx*y)/h/h}}
-    for(const b of B){if(b===S.grab||b.two)continue;
+    for(let i=0;i<B.length;i++)for(let j=i+1;j<B.length;j++){const a=B[i],b=B[j];if(!a.in||!b.in||a.two||b.two||a.sky||b.sky)continue;let ga=back(a.x,a.y),gb=back(b.x,b.y);const ax=Math.cos(ga[1])*ga[0],ay=Math.sin(ga[1])*ga[0],bx=Math.cos(gb[1])*gb[0],by=Math.sin(gb[1])*gb[0],dx=bx-ax,dy=by-ay,q2=dx*dx+dy*dy;if(q2>36100)continue;const f=9e5*a.ease*b.ease*(b===S.grab||a===S.grab?2.6:1)/(q2+2600)/Math.sqrt(q2+400)*dt;for(const[m,x,y,s]of[[a,ax,ay,1],[b,bx,by,-1]]){if(m===S.grab)continue;const h=Math.hypot(x,y)||1;m.vr+=s*f*(dx*x+dy*y)/h;m.w+=s*f*(dy*x-dx*y)/h/h}}
+    for(const b of B){if(b===S.grab||b.two)continue;if(b.sky){sky(b,dt);continue}
       if(!b.in){const[tx,ty]=tray(b);b.vx+=((tx-b.x)*90-b.vx*13)*dt;b.vy+=((ty-b.y)*90-b.vy*13)*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;continue}
       const to=R(b.ring);b.vr+=((to-b.r)*b.k*b.k-2*b.z*b.k*b.vr)*dt;b.r+=b.vr*dt;const calm=Math.min(1,dt*.9);b.w+=(slow(b.r)-b.w)*calm;if(b.to!=null){let d=b.to-b.th;d-=Math.round(d/TAU)*TAU;b.th+=d*Math.min(1,dt*2.6);if(Math.abs(d)<.04)b.to=null} // one that was clicked in flies round to a place of its own
       const kick=Math.abs(b.w)>slow(b.r)*3;b.th+=b.w*dt*(kick?1:S.ts);[b.x,b.y]=out(b.r,b.th)}
@@ -107,7 +116,7 @@ function orbits(box,subs,o){
   function settle(b,ring,bounce){part(b);const was=b.in?b.ring:-1;{const p=[...pairs()].find(x=>x.ring===ring);if(p){const used=new Set(B.filter(x=>x.in&&x!==b).map(x=>x.ring));ring=[...Array(N).keys()].filter(i=>!used.has(i)).sort((x,y)=>Math.abs(x-ring)-Math.abs(y-ring))[0]}}const q=B.find(x=>x!==b&&x.in&&x.ring===ring);b.in=true;b.ring=ring;if(q){const used=new Set(B.filter(x=>x.in&&x!==q).map(x=>x.ring));q.ring=was>=0&&!used.has(was)?was:[...Array(N).keys()].filter(i=>!used.has(i)).sort((x,y)=>Math.abs(x-ring)-Math.abs(y-ring))[0];q.k=3.4;q.z=.5}
     b.k=bounce?11:3.6;b.z=bounce?.2:.26;if(self.buzz)self.buzz('tap');S.pulse.push({r:R(ring),a:1});b.a.classList.remove('out');keep()}
   const state=b=>{if(edit)b.a.setAttribute('aria-pressed',b.in)};
-  function toggle(b){if(b.in){part(b);b.in=false;b.ring=-1;b.vx=b.vy=0;b.a.classList.add('out');if(b.flip){b.flip=false;b.a.classList.remove('flip')}}else{const used=new Set(B.filter(x=>x.in).map(x=>x.ring)),r=[...Array(N).keys()].find(i=>!used.has(i));[b.r,b.th]=back(b.x,b.y);b.vr=0;b.w=slow(R(r));b.to=-1.15+b.slot*2.4;settle(b,r,true)}changed(b)}
+  function toggle(b){if(b.sky)return;if(b.in){part(b);b.in=false;b.ring=-1;b.vx=b.vy=0;b.a.classList.add('out');if(b.flip){b.flip=false;b.a.classList.remove('flip')}}else{const used=new Set(B.filter(x=>x.in).map(x=>x.ring)),r=[...Array(N).keys()].find(i=>!used.has(i));[b.r,b.th]=back(b.x,b.y);b.vr=0;b.w=slow(R(r));b.to=-1.15+b.slot*2.4;settle(b,r,true)}changed(b)}
   function changed(b){state(b);if(edit){b.in?o.set.add(b.id):o.set.delete(b.id);o.change&&o.change();say(b.a.textContent+(b.in?' in your menu':' taken out'))}if(still)rest()}
   const rest=()=>{for(const b of B){if(b.in){b.r=R(b.ring);[b.x,b.y]=out(b.r,b.th)}else[b.x,b.y]=tray(b)}apart(60);B.forEach(put);draw()};
   const go=b=>{const r=b.a.getBoundingClientRect();o.open(b.id,{clientX:r.left+r.width/2,clientY:r.top+r.height/2})};
@@ -115,12 +124,12 @@ function orbits(box,subs,o){
   B.forEach(b=>{state(b);
     b.a.addEventListener('click',e=>{if(e.ctrlKey||e.metaKey||e.shiftKey||e.button)return;e.preventDefault();e.stopPropagation();if(moved>6&&e.detail){moved=0;return}edit?toggle(b):go(b)});
     b.a.addEventListener('dragstart',e=>e.preventDefault());
-    b.a.addEventListener('keydown',e=>{if(!b.in||!/^Arrow(Up|Down)$/.test(e.key))return;e.preventDefault();settle(b,Math.max(0,Math.min(N-1,b.ring+(e.key==='ArrowUp'?1:-1))));if(still)rest();say('Orbit '+(b.ring+1)+' of '+N)});
+    b.a.addEventListener('keydown',e=>{if(!b.in||b.sky||!/^Arrow(Up|Down)$/.test(e.key))return;e.preventDefault();settle(b,Math.max(0,Math.min(N-1,b.ring+(e.key==='ArrowUp'?1:-1))));if(still)rest();say('Orbit '+(b.ring+1)+' of '+N)});
     if(still)return;
-    b.a.addEventListener('pointerdown',e=>{if(e.button||e.pointerType==='touch')return;moved=0;b.to=null;b.a.setPointerCapture(e.pointerId);const h=hm.getBoundingClientRect(),ox=e.clientX-h.left-b.x,oy=e.clientY-h.top-b.y,sx=e.clientX,sy=e.clientY;let tr=[];
+    b.a.addEventListener('pointerdown',e=>{if(e.button||e.pointerType==='touch'||b.sky)return;moved=0;b.to=null;b.a.setPointerCapture(e.pointerId);const h=hm.getBoundingClientRect(),ox=e.clientX-h.left-b.x,oy=e.clientY-h.top-b.y,sx=e.clientX,sy=e.clientY;let tr=[];
       const mv=ev=>{moved=Math.max(moved,Math.hypot(ev.clientX-sx,ev.clientY-sy));if(moved<=6)return;if(S.grab!==b){part(b);S.grab=b;hm.classList.add('dragging');b.a.classList.add('held')}
-        b.x=Math.max(8,Math.min(S.W-30,ev.clientX-h.left-ox));b.y=Math.max(20,Math.min(S.L-20,ev.clientY-h.top-oy));tr.push([performance.now(),b.x,b.y]);tr=tr.slice(-6);const[r]=back(b.x,b.y);S.drop=!edit&&Math.hypot(b.x-S.cx,b.y-S.sy)<S.star+18;S.gone=edit&&r>S.R1*1.22;S.mate=S.drop||S.gone?null:B.filter(x=>x!==b&&x.in&&!x.two&&Math.hypot(x.x-b.x,x.y-b.y)<46).sort((x,y)=>Math.hypot(x.x-b.x,x.y-b.y)-Math.hypot(y.x-b.x,y.y-b.y))[0]||null;S.aim=S.drop||S.gone?-1:S.mate?S.mate.ring:nearest(r)};
-      const up=()=>{b.a.removeEventListener('pointermove',mv);b.a.removeEventListener('pointerup',up);b.a.removeEventListener('pointercancel',up);if(S.grab!==b)return;S.grab=null;hm.classList.remove('dragging');b.a.classList.remove('held');if(S.drop){S.drop=false;go(b);return}
+        b.x=Math.max(8,Math.min(S.W-30,ev.clientX-h.left-ox));b.y=Math.max(20,Math.min(S.L-20,ev.clientY-h.top-oy));tr.push([performance.now(),b.x,b.y]);tr=tr.slice(-6);const[r]=back(b.x,b.y);S.drop=Math.hypot(b.x-S.cx,b.y-S.sy)<S.star+18;S.gone=edit&&r>S.R1*1.22;S.mate=S.drop||S.gone?null:B.filter(x=>x!==b&&x.in&&!x.two&&Math.hypot(x.x-b.x,x.y-b.y)<46).sort((x,y)=>Math.hypot(x.x-b.x,x.y-b.y)-Math.hypot(y.x-b.x,y.y-b.y))[0]||null;S.aim=S.drop||S.gone?-1:S.mate?S.mate.ring:nearest(r)};
+      const up=()=>{b.a.removeEventListener('pointermove',mv);b.a.removeEventListener('pointerup',up);b.a.removeEventListener('pointercancel',up);if(S.grab!==b)return;S.grab=null;hm.classList.remove('dragging');b.a.classList.remove('held');if(S.drop){S.drop=false;fall(b);return}
         if(S.mate){const q=S.mate,had=b.in;S.mate=null;pair(b,q);if(!had)changed(b);return}
         const f=tr[0],z=tr[tr.length-1],dt=f&&z&&performance.now()-z[0]<80?Math.max(.016,(z[0]-f[0])/1000):0,vx=dt?(z[1]-f[1])/dt:0,vy=dt?(z[2]-f[2])/dt:0;
         if(S.gone){S.gone=false;const was=b.in;b.in=false;b.ring=-1;b.vx=vx*.3;b.vy=vy*.3;b.a.classList.add('out');if(was)changed(b);return}
