@@ -955,7 +955,7 @@ main{padding:0 var(--gut) 72px}.view{max-width:880px}
 .subp-c :checked~i{box-shadow:inset 0 0 0 1.5px var(--accent-ink)}.subp-c :checked~i::before{left:9px;top:9px;width:18px;height:18px;background:var(--accent-ink);box-shadow:none}
 .subp-c label:has(:focus-visible){outline:2px solid var(--focus);outline-offset:3px;border-radius:6px}
 .subp-f{display:flex;align-items:center;gap:10px;position:sticky;bottom:0;margin-top:auto;padding:14px 0 calc(16px + env(safe-area-inset-bottom));background:var(--bg)}.subp-f [role=status]{flex:1;font:500 var(--t3)/1.3 var(--sans);color:var(--muted)}.subp-f [role=status].bad{color:var(--danger,#b91c1c)}:root.dark .subp-f [role=status].bad{color:#fca5a5}.subp-f .btn{min-height:46px;padding:0 18px;border-radius:10px}.subp-f .btn.primary{min-width:104px}
-.subp.orb{overflow:hidden}.subp.orb .subp-in{position:relative;height:100%;max-width:none;padding:34px 40px 0;margin:0}.subp.orb :is(h2,p){position:relative;z-index:2;pointer-events:none}.subp.orb p{margin:0;max-width:34ch}.subp.orb .subp-o{position:absolute;inset:0 0 76px}.subp.orb .subp-f{z-index:2;padding:14px 0 16px}
+.subp.orb{overflow:hidden}.subp.orb .subp-f .btn{pointer-events:auto}.subp.orb .subp-in{position:relative;height:100%;max-width:none;padding:34px 40px 0;margin:0}.subp.orb :is(h2,p){position:relative;z-index:2;pointer-events:none}.subp.orb p{margin:0;max-width:34ch}.subp.orb .subp-o{position:absolute;inset:0}.subp.orb .subp-f{z-index:2;background:none;pointer-events:none;padding:14px 0 16px}
 #addSub{color:var(--muted)}
 @media print{.subp{display:none!important}}
 
@@ -1045,3 +1045,6 @@ body.view-home #main{padding:0;overflow:hidden}#vHome{position:relative;width:10
 .cs li::before{content:"";position:absolute;left:0;top:50%;width:7px;height:7px;margin-top:-3px;border-radius:50%;box-shadow:inset 0 0 0 1.25px var(--line-3)}
 .subp.orb .cs{position:absolute;z-index:2;right:40px;bottom:94px;display:flex;align-items:flex-start;gap:36px;text-shadow:0 0 6px var(--bg),0 0 6px var(--bg),0 0 10px var(--bg);text-align:left;pointer-events:none}
 .subp:not(.orb) .cs{padding:26px 0 30px}.subp:not(.orb) .cs div+div{margin-top:20px}.subp:not(.orb) .cs li{font-size:23px;line-height:1.55}
+
+/* into the picker and out of it: the view itself moves (js/home.js camera); its words come in once it has nearly arrived */
+@media (prefers-reduced-motion:no-preference){:root:not(.reduce) .subp.orb :is(h2,p,.subp-f,.cs){animation:subp-w .5s .5s ease-out backwards}:root:not(.reduce) .subp.orb.leave{opacity:0;transition:opacity .22s ease-in}:root:not(.reduce) body.view-home .hm-f{animation:subp-w .5s .55s ease-out backwards}}@keyframes subp-w{from{opacity:0}}

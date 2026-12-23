@@ -145,20 +145,20 @@ function pickNow(first){
     `<div class="subp-f"><button type="button" class="btn" data-all>Add all</button><span role="status"></span>${first?'':'<button type="button" class="btn" data-no>Cancel</button>'}<button type="submit" class="btn primary">${first?'Start':'Done'}</button></div></form>`;
   const f=m.querySelector('form'),boxes=[...m.querySelectorAll('input')],say=m.querySelector('[role=status]'),out=[document.querySelector('.col'),side].filter(Boolean);
   // the page opens and closes as a circle from the button that was pressed, like the theme (computers; fx.js)
-  const from=b=>{const r=b&&b.getBoundingClientRect();return r&&r.width?{clientX:r.left+r.width/2,clientY:r.top+r.height/2}:null},zoom=(b,go)=>self.themeFrom&&!body.classList.contains('reduce')?themeFrom(from(b),go):go();
+  const from=b=>{const r=b&&b.getBoundingClientRect();return r&&r.width?{clientX:r.left+r.width/2,clientY:r.top+r.height/2}:null},zoom=(b,go)=>orb?(Route.hash()&&!m.hidden&&!reduce?(m.classList.add('leave'),setTimeout(go,240)):go()):self.themeFrom&&!body.classList.contains('reduce')?themeFrom(from(b),go):go();
   const ids=()=>SUBJECTS.filter(s=>s.live&&on.has(s.id)).map(s=>s.id),start=()=>pk?pk.focus():boxes[0].focus({preventScroll:true});boxes.forEach(b=>b.onchange=()=>{b.checked?on.add(b.value):on.delete(b.value)});
   const count=()=>{const n=ids().length;say.classList.remove('bad');say.textContent=n?n+' chosen':''};
-  const shut=()=>{if(pk){pk.stop();pk=null}m.hidden=true;m.innerHTML='';out.forEach(e=>e.inert=false);body.classList.remove('locked')};
+  const shut=()=>{if(pk){if(!Route.hash())Home.next=pk.state();pk.stop();pk=null}m.classList.remove('leave');m.hidden=true;m.innerHTML='';out.forEach(e=>e.inert=false);body.classList.remove('locked')};
   const save=ids=>{const all=ids.length===SUBJECTS.filter(s=>s.live).length;self.QBSUB=ids;try{localStorage.setItem('hscqb.subjects',JSON.stringify(ids))}catch(_){}
     shut();drawSubjects();if(first){self.QBFIRST=false;show()}
     else{if(!Route.hash()){$('homeBox').innerHTML=''}show();toast(all?'All subjects shown':ids.length+' subject'+(ids.length===1?'':'s')+' in the menu');const b=!Route.hash()?$('hmAdd'):mq1.matches?$('openSide'):$('addSub');b.focus()}};
   f.onsubmit=e=>{e.preventDefault();const l=ids();if(!l.length){say.classList.add('bad');say.textContent='Choose at least one';start();return}zoom(f.querySelector('[type=submit]'),()=>save(l))};
   f.onchange=count;count();
   m.querySelector('[data-all]').onclick=()=>{if(pk)pk.all();else boxes.forEach(b=>{b.checked=true;on.add(b.value)});count()};
-  const no=()=>{shut();if(was&&was.isConnected&&was.offsetParent)was.focus();else $('openSide').focus()};if(!first)m.querySelector('[data-no]').onclick=()=>zoom(Route.hash()?$('addSub'):$('hmAdd'),no);
+  const no=()=>{shut();if(orb&&!Route.hash()){$('homeBox').innerHTML='';show();$('hmAdd').focus();return}if(was&&was.isConnected&&was.offsetParent)was.focus();else $('openSide').focus()};if(!first)m.querySelector('[data-no]').onclick=()=>zoom(Route.hash()?$('addSub'):$('hmAdd'),no);
   m.onkeydown=e=>{if(e.key==='Escape'){e.stopPropagation();if(!first)no();return}
     if(e.key==='Tab'){const q=[...m.querySelectorAll('input,button')],a=q[0],z=q[q.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}};
-  const open=()=>{m.classList.toggle('first',!!first);out.forEach(e=>e.inert=true);m.hidden=false;m.scrollTop=0;body.classList.add('locked');m.classList.toggle('orb',orb);if(orb)pk=Home.pick(m.querySelector('.subp-o'),SUBJECTS.filter(s=>s.live),on,{still:reduce,change:count});start()};
+  const open=()=>{m.classList.toggle('first',!!first);out.forEach(e=>e.inert=true);m.hidden=false;m.scrollTop=0;body.classList.add('locked');m.classList.toggle('orb',orb);if(orb)pk=Home.pick(m.querySelector('.subp-o'),SUBJECTS.filter(s=>s.live),on,{still:reduce,change:count,from:Route.hash()||first?{}:Home.state()||{}});start()};
   if(first)open();else zoom(was===$('addSub')||was===$('hmAdd')?was:null,open)}
 $('addSub').onclick=$('hmAdd').onclick=()=>pickSubjects();$('hmSet').onclick=()=>Settings.open('look');
 /* the Generate bar is glass: while questions pass under it, they fade out behind it and the glass turns denser (site.css) */
