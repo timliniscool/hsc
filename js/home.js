@@ -57,7 +57,7 @@ function orbits(box,subs,o){
     if(!Z)for(const p of pairs()){const u=Math.cos(p.th)*p.r,v=Math.sin(p.th)*p.r;ring(p.rad,c.acc,.7,u,v);for(let k=0;k<2;k++){const f=(t*.5+k/2)%1;ring(p.rad+f*74,c.acc,.4*(1-f)*(1-f),u,v)}}
     // a boom: what flies off it
     g.fillStyle=c.acc;for(const q of S.boom){const k=q.t/1.5;if(k>=1)continue;g.globalAlpha=(1-k)*.95;g.beginPath();for(const[a,v,z]of q.bits){const d=v*(1-Math.exp(-q.t*2.6)),[x,y]=pt(q.u+Math.cos(a)*d,q.v+Math.sin(a)*d),h=y-z*Math.sin(Math.min(1,q.t/.9)*Math.PI),m=2.6*(1-k);g.moveTo(x+m,h);g.arc(x,h,m,0,TAU)}g.fill()}
-    star(c,t,D);if(S.dive){const v=S.dive;ball(c,D,v.b.x,v.b.y,v.q,t*.5,v.al)}
+    const H=S.mih&&self.Heaven&&Heaven.ok?{t:S.mih.t,dt:S.mih.dt||0,d:S.mih.d,W:S.W,H:S.H,cx:S.cx,cy:S.cy,R1:S.R1,bg:c.bg,fg:c.ink,acc:c.acc,put:pt}:null;if(H)Heaven.draw(g,H,'back');star(c,t,D);if(H)Heaven.draw(g,H,'front');if(S.dive){const v=S.dive;ball(c,D,v.b.x,v.b.y,v.q,t*.5,v.al)}
   }
   /* the star: a sphere of dots, turning on a leaning axis. On light paper the dots are the shade towards its rim; in the dark they are its
      light. Round it, short strokes that come and go */
@@ -74,7 +74,7 @@ function orbits(box,subs,o){
     g.globalAlpha=1;
   }
   // the whole system turned by hand: every body goes round by the same angle, and it coasts on after
-  const spin=d=>{S.turn+=d;for(const b of B)if(b.in&&b!==S.grab)b.th+=d;for(const p of pairs())p.th+=d};
+  const spin=d=>{S.turn+=Math.max(-.07,Math.min(.07,d));for(const b of B)if(b.in&&b!==S.grab)b.th+=d;for(const p of pairs())p.th+=d};
   const pairs=()=>new Set(B.map(b=>b.two).filter(Boolean));
   /* bodies going round each other: a group G has the orbit of the first; each member keeps in mind the orbit it had (home) */
   const wide=n=>24+n*15.5,taken=b=>{const u=new Set();for(const x of B)if(x.in&&x!==b&&!(x.two&&x.two===b.two))u.add(x.ring);return u},open=(b,want)=>{const u=taken(b),l=[...Array(N).keys()].filter(i=>!u.has(i));return l.length?l.sort((x,y)=>Math.abs(x-want)-Math.abs(y-want))[0]:want};
@@ -100,6 +100,12 @@ function orbits(box,subs,o){
   }
   /* dropped on the star: it winds in and is gone; then it comes down from above the page, faster and faster, onto its orbit */
   function fall(b){const had=b.in;b.in=true;if(b.ring<0){const u=new Set(B.filter(x=>x.in&&x!==b).map(x=>x.ring));b.ring=[...Array(N).keys()].find(i=>!u.has(i))}b.to=null;b.sky={t:0,x:b.x,y:b.y,sc:1,had,hit:false};b.a.classList.remove('out');b.a.classList.add('sky');if(self.buzz)self.buzz('bad')}
+  /* spun hard enough, flick after flick, it stops slowing down: time runs away by itself, faster and faster, somebody turns up (drawn by
+     js/heaven.js, fetched once it is spinning at all fast), and then the universe starts again */
+  const call=()=>S.pics||(S.pics=lazyScript('js/heaven.js?v='+self.QBV).then(()=>Heaven.load()).catch(()=>{S.pics=null}));
+  function heaven(dt){const q=S.mih;call();if(!q.on){if(self.Heaven&&Heaven.ok){q.on=true;hm.classList.add('heaven')}else if((q.w=(q.w||0)+dt)<4)return}q.t+=dt;q.dt=dt;S.spin=q.d*Math.min(46,15*Math.exp(q.t*.15));S.flare=Math.max(S.flare,Math.min(.8,q.t*.12));if(q.t>9)again()}
+  // everything into a point, and back (the end of finale())
+  function again(){const l=B.filter(b=>b.in);for(const b of l){part(b);b.sky=null;b.sink=0;b.a.classList.remove('sky')}S.mih=null;hm.classList.remove('heaven');S.spin=0;S.boom=[];S.end={t:PH[2]-1.5,G:{m:l,ph:0,rad:20},r:0,th:0,on:1,bh:1,sep:1,own:.5,a:0,wave:0};hm.classList.add('ending')}
   function sink(b,dt){
     const l=.35+.65*S.ts;b.sink+=dt*l;const k=Math.min(1,b.sink/6);b.r-=dt*l*(S.R0-S.star)*(.05+.42*k*k*k+.1*k);b.w=TAU/44*Math.pow(S.R0/Math.max(b.r,S.star*.8),2.1)*(1+k);b.vr=0;b.th+=b.w*dt*l;[b.x,b.y]=out(b.r,b.th);
     if(b.r<S.star*1.35){b.sink=0;if(!pairs().size){B.filter(x=>x.in&&x!==b).sort((x,y)=>x.ring-y.ring).forEach((x,i)=>{x.ring=i;x.k=1.6;x.z=.7});b.ring=N-1}fall(b)} // the others each move in by one, and it comes back on the outside
@@ -114,13 +120,13 @@ function orbits(box,subs,o){
   /* left to themselves: every so often one is drawn over to another (or to a group of two or three) and they start going round each other */
   function drift(dt){
     for(const b of B){const q=b.lure;if(!q)continue;const G=q.b.two;if(b===S.grab||b.two||b.sky||!b.in||!q.b.in||q.b===S.grab||q.b.sky||(q.t+=dt)>16||G&&G.m.length>3){b.lure=null;continue}const r=G?G.r:q.b.r,th=G?G.th:q.b.th;let d=th-b.th;d-=Math.round(d/TAU)*TAU;const l=.3+.7*S.ts;b.th+=Math.max(-.55,Math.min(.55,d*1.1))*dt*l;b.vr+=((r-b.r)*8-(R(b.ring)-b.r)*b.k*b.k-3*b.vr)*dt;const x=Math.cos(b.th)*b.r-Math.cos(th)*r,y=Math.sin(b.th)*b.r-Math.sin(th)*r;if(Math.hypot(x,y)<(G?G.rad+26:66)){b.lure=null;join(b,q.b)}}
-    S.idle=(S.idle==null?7+Math.random()*6:S.idle)-dt*(.3+.7*S.ts);if(S.idle>0||S.grab||S.cam||S.boom.length||B.some(b=>b.lure||b.sky||b.sink))return;S.idle=8+Math.random()*9;
+    if(S.mih||Math.abs(S.spin)>4)return;S.idle=(S.idle==null?7+Math.random()*6:S.idle)-dt*(.3+.7*S.ts);if(S.idle>0||S.grab||S.cam||S.boom.length||B.some(b=>b.lure||b.sky||b.sink))return;S.idle=8+Math.random()*9;
     const G=[...pairs()][0],l=B.filter(b=>b.in&&!b.two&&b.ease>.9);
     // the closest orbit is the one that decays: whoever is on it may wind down into the star
     if(!G&&l.length>2&&Math.random()<.34){const b=l.find(x=>x.ring===0);if(b){b.sink=.001;S.idle=9;return}}if(G){if(G.m.length<4&&l.length&&l.length>1&&G.m.length+1<(o.total||99)&&Math.random()<(G.m.length<3?.8:.5)){G.age=Math.min(G.age,.5);l[Math.floor(Math.random()*l.length)].lure={b:G.m[0],t:0};S.idle=3}return}
     if(l.length<2)return;let best=null;for(const a of l)for(const b of l)if(a!==b){let d=a.th-b.th;d-=Math.round(d/TAU)*TAU;const s=Math.abs(d)+Math.abs(a.ring-b.ring)*.35+Math.random()*1.4;if(!best||s<best.s)best={a,b,s}}best.a.lure={b:best.b,t:0};S.idle=5;
   }
-  function crowd(dt){
+  function crowd(dt){if(S.mih||Math.abs(S.spin)>4)return;
     const l=B.filter(b=>b.in&&b!==S.grab&&!b.two&&!b.sky&&!b.sink),P=l.map(disc),near=l.map(()=>[]);for(let i=0;i<l.length;i++)for(let j=i+1;j<l.length;j++)if(Math.hypot(P[i][0]-P[j][0],P[i][1]-P[j][1])<92){near[i].push(j);near[j].push(i)}
     l.forEach((b,i)=>{b.stuck=near[i].length?b.stuck+dt*(near[i].length>1?1.35:1):Math.max(0,b.stuck-dt*2);b.ease=Math.min(1,b.ease+dt/5)});
     const i=l.findIndex(b=>b.stuck>4.5);if(i>=0){const seen=new Set([i]),q=[i];while(q.length)for(const j of near[q.pop()])if(!seen.has(j)){seen.add(j);q.push(j)}boom([...seen].map(j=>l[j]))}
@@ -144,11 +150,12 @@ function orbits(box,subs,o){
   }
   function step(dt){
     for(const q of S.boom){q.t+=dt;q.r+=dt*430;q.f*=Math.exp(-dt*1.5)}S.boom=S.boom.filter(q=>q.t<3);S.flare=Math.max(0,(S.flare||0)-dt*.9);
-    if(!S.hand&&S.spin){spin(S.spin*dt);S.spin*=Math.exp(-dt/1.5);if(Math.abs(S.spin)<.01)S.spin=0}
+    if(S.mih)heaven(dt);else if(!edit&&!S.hand&&Math.abs(S.spin)>15)S.mih={t:0,n:0,d:Math.sign(S.spin)};
+    if(!S.hand&&S.spin){spin(S.spin*dt);if(!S.mih)S.spin*=Math.exp(-dt/1.5);if(Math.abs(S.spin)<.01)S.spin=0}
     let d=1e9;if(S.px>-1e3)for(const b of B)if(b.in){const l=b.flip?b.x-b.wd:b.x,dx=Math.max(l-S.px,0,S.px-l-b.wd),dy=Math.max(0,Math.abs(S.py-b.y)-16);d=Math.min(d,Math.hypot(dx,dy))}
     const want=S.grab?.3:d<26?.16:Math.min(1,.16+(d-26)/210),f=hm.querySelector('.ob-s:focus-visible')?Math.min(.16,want):want;S.ts+=(f-S.ts)*Math.min(1,dt*5);S.near+=((S.grab&&S.drop?1:0)-S.near)*Math.min(1,dt*9);S.t+=dt*(.35+.65*S.ts);
     for(const p of pairs()){
-      const n=p.m.length,all=n===o.total&&n>2,l=.35+.65*S.ts;p.age+=dt*l;p.vr+=((R(p.ring)-p.r)*9-3.2*p.vr)*dt;p.r+=p.vr*dt;p.w=slow(p.r);p.th+=p.w*dt*S.ts;const wind=all?0:Math.max(0,Math.min(1,(p.age-3)/7));
+      const n=p.m.length,all=n===o.total&&n>2,l=.35+.65*S.ts;p.age+=dt*l;p.vr+=((Math.max(R(p.ring),Math.min(S.R1*.72,S.star*1.25+p.rad+26))-p.r)*9-3.2*p.vr)*dt;p.r+=p.vr*dt;p.w=slow(p.r);p.th+=p.w*dt*S.ts;const wind=all?0:Math.max(0,Math.min(1,(p.age-3)/7));
       p.rad+=(wide(n)*(1-.77*wind*wind)-p.rad)*Math.min(1,dt*3);p.ph+=dt*1.15*l*Math.pow(wide(n)/Math.max(10,p.rad),1.5)*(n>2?.8:1);const u=Math.cos(p.th)*p.r,v=Math.sin(p.th)*p.r;[p.x]=out(p.r,p.th);
       p.m.forEach((b,i)=>{if(b===S.grab)return;const a=p.ph+i/n*TAU+(n>2?.28*Math.sin(p.ph*1.31+i*2.3):0),q=p.rad*(n>2?1+.2*Math.sin(p.ph*1.73+i*1.9):1),x=u+Math.cos(a)*q,y=v+Math.sin(a)*q;if(b.gx==null){b.gx=Math.cos(b.th)*b.r;b.gy=Math.sin(b.th)*b.r}const k=Math.min(1,dt*5+wind*.4);b.gx+=(x-b.gx)*k;b.gy+=(y-b.gy)*k;b.r=Math.hypot(b.gx,b.gy);b.th=Math.atan2(b.gy,b.gx);b.w=slow(b.r);[b.x,b.y]=out(b.r,b.th)});
       if(all&&p.age>1.6&&!S.grab){S.end={t:0,G:p,r:p.r,th:p.th};hm.classList.add('ending');return}
@@ -171,7 +178,7 @@ function orbits(box,subs,o){
   function toggle(b){if(b.sky||S.end)return;b.sink=0;if(b.in){part(b);b.in=false;b.ring=-1;b.vx=b.vy=0;b.a.classList.add('out');if(b.flip){b.flip=false;b.a.classList.remove('flip')}}else{const used=new Set(B.filter(x=>x.in).map(x=>x.ring)),r=[...Array(N).keys()].find(i=>!used.has(i));[b.r,b.th]=back(b.x,b.y);b.vr=0;b.w=slow(R(r));b.to=-1.15+b.slot*2.4;settle(b,r,true)}changed(b)}
   function changed(b){state(b);if(edit){b.in?o.set.add(b.id):o.set.delete(b.id);o.change&&o.change();say(b.a.textContent+(b.in?' in your menu':' taken out'))}if(still)rest()}
   const rest=()=>{for(const b of B){if(b.in){b.r=R(b.ring);[b.x,b.y]=out(b.r,b.th)}else[b.x,b.y]=tray(b)}apart(60);B.forEach(put);draw()};
-  const go=b=>{if(!still&&!edit){if(S.dive||b.sky||S.end)return;S.cam=null;S.grab=null;S.dive={b,p:0,q:5,al:1,x:b.x,y:b.y,R1:S.R1};hm.classList.add('diving');b.a.classList.add('to');return}const r=b.a.getBoundingClientRect();o.open(b.id,{clientX:r.left+r.width/2,clientY:r.top+r.height/2})};
+  const go=b=>{if(!still&&!edit){if(S.dive||b.sky||S.end||S.mih)return;S.cam=null;S.grab=null;S.dive={b,p:0,q:5,al:1,x:b.x,y:b.y,R1:S.R1};hm.classList.add('diving');b.a.classList.add('to');return}const r=b.a.getBoundingClientRect();o.open(b.id,{clientX:r.left+r.width/2,clientY:r.top+r.height/2})};
   let moved=0;
   B.forEach(b=>{state(b);
     b.a.addEventListener('click',e=>{if(e.ctrlKey||e.metaKey||e.shiftKey||e.button)return;e.preventDefault();e.stopPropagation();if(moved>6&&e.detail){moved=0;return}edit?toggle(b):go(b)});
@@ -180,7 +187,8 @@ function orbits(box,subs,o){
     if(still)return;
     b.a.addEventListener('pointerdown',e=>{if(e.button||e.pointerType==='touch'||b.sky||S.dive||S.end)return;moved=0;b.lure=null;b.sink=0;b.to=null;b.a.setPointerCapture(e.pointerId);const h=hm.getBoundingClientRect(),ox=e.clientX-h.left-b.x,oy=e.clientY-h.top-b.y,sx=e.clientX,sy=e.clientY;let tr=[];
       const mv=ev=>{moved=Math.max(moved,Math.hypot(ev.clientX-sx,ev.clientY-sy));if(moved<=6)return;if(S.grab!==b){part(b);S.grab=b;hm.classList.add('dragging');b.a.classList.add('held')}
-        b.x=Math.max(8,Math.min(S.W-30,ev.clientX-h.left-ox));b.y=Math.max(20,Math.min(S.L-20,ev.clientY-h.top-oy));tr.push([performance.now(),b.x,b.y]);tr=tr.slice(-6);const[r]=back(b.x,b.y);S.drop=Math.hypot(b.x-S.cx,b.y-S.sy)<S.star+18;S.gone=edit&&r>S.R1*1.22;S.mate=S.drop||S.gone?null:B.filter(x=>x!==b&&x.in&&!x.sky&&Math.hypot(x.x-b.x,x.y-b.y)<(x.two?70:46)).sort((x,y)=>Math.hypot(x.x-b.x,x.y-b.y)-Math.hypot(y.x-b.x,y.y-b.y))[0]||null;S.aim=S.drop||S.gone?-1:S.mate?S.mate.ring:nearest(r)};
+        b.x=Math.max(8,Math.min(S.W-30,ev.clientX-h.left-ox));b.y=Math.max(20,Math.min(S.L-20,ev.clientY-h.top-oy));tr.push([performance.now(),b.x,b.y]);tr=tr.slice(-6);const[r]=back(b.x,b.y);S.gone=edit&&r>S.R1*1.22;const[br,bt]=back(b.x,b.y),bu=Math.cos(bt)*br,bv=Math.sin(bt)*br,far=x=>x.two?Math.max(0,Math.hypot(bu-Math.cos(x.two.th)*x.two.r,bv-Math.sin(x.two.th)*x.two.r)-x.two.rad-34):Math.hypot(x.x-b.x,x.y-b.y)-46; // anywhere inside a group's circle will do, and it comes before the star
+        S.mate=S.gone?null:B.filter(x=>x!==b&&x.in&&!x.sky&&!x.sink&&far(x)<=0).sort((x,y)=>(y.two?1:0)-(x.two?1:0)||far(x)-far(y))[0]||null;S.drop=!S.mate&&Math.hypot(b.x-S.cx,b.y-S.sy)<S.star+18;S.aim=S.drop||S.gone?-1:S.mate?S.mate.ring:nearest(r)};
       const up=()=>{b.a.removeEventListener('pointermove',mv);b.a.removeEventListener('pointerup',up);b.a.removeEventListener('pointercancel',up);if(S.grab!==b)return;S.grab=null;hm.classList.remove('dragging');b.a.classList.remove('held');if(S.drop){S.drop=false;fall(b);return}
         if(S.mate){const q=S.mate,had=b.in;S.mate=null;b.r=back(b.x,b.y)[0];b.th=back(b.x,b.y)[1];const G=join(b,q);if(self.buzz)self.buzz('done');say(b.a.textContent+' joins '+q.a.textContent+(G?', '+G.m.length+' together':''));if(!had)changed(b);return}
         const f=tr[0],z=tr[tr.length-1],dt=f&&z&&performance.now()-z[0]<80?Math.max(.016,(z[0]-f[0])/1000):0,vx=dt?(z[1]-f[1])/dt:0,vy=dt?(z[2]-f[2])/dt:0;
@@ -190,18 +198,29 @@ function orbits(box,subs,o){
   const mv=e=>{const h=hm.getBoundingClientRect();S.px=e.clientX-h.left;S.py=e.clientY-h.top},lv=()=>{S.px=S.py=-1e4},vis=()=>{cancelAnimationFrame(S.raf);S.last=0;if(!still&&!document.hidden)S.raf=requestAnimationFrame(frame)};
   if(!still){
     hm.addEventListener('pointerdown',e=>{if(e.button||e.pointerType==='touch'||S.dive||!S.end&&e.target.closest('.ob-s'))return;if(S.end){reset();return}e.preventDefault();const h=hm.getBoundingClientRect(),at=ev=>back(ev.clientX-h.left,ev.clientY-h.top),wrap=d=>d-Math.round(d/TAU)*TAU;let[r,th]=at(e),tr=[],sum=0;if(r<8)return;
-      S.hand=true;S.spin=0;hm.setPointerCapture(e.pointerId);hm.classList.add('dragging');for(const b of B){b.to=null}
-      const m=ev=>{const[r2,t2]=at(ev);if(r2<14)return;const d=wrap(t2-th);th=t2;spin(d);sum+=d;tr.push([performance.now(),sum]);tr=tr.slice(-7)},u=()=>{hm.removeEventListener('pointermove',m);hm.removeEventListener('pointerup',u);hm.removeEventListener('pointercancel',u);S.hand=false;hm.classList.remove('dragging');const f=tr[0],z=tr[tr.length-1];if(f&&z!==f&&performance.now()-z[0]<90)S.spin=Math.max(-9,Math.min(9,(z[1]-f[1])/Math.max(.016,(z[0]-f[0])/1000)))};
+      const was=S.spin,t0=performance.now();if(S.mih){again();return}S.hand=true;S.spin=0;hm.setPointerCapture(e.pointerId);hm.classList.add('dragging');for(const b of B){b.to=null}
+      const m=ev=>{const[r2,t2]=at(ev);if(r2<14)return;const d=wrap(t2-th);th=t2;spin(d);sum+=d;tr.push([performance.now(),sum]);tr=tr.slice(-7)},u=()=>{hm.removeEventListener('pointermove',m);hm.removeEventListener('pointerup',u);hm.removeEventListener('pointercancel',u);S.hand=false;hm.classList.remove('dragging');const f=tr[0],z=tr[tr.length-1];if(f&&z!==f&&performance.now()-z[0]<90){let k=Math.max(-8.5,Math.min(8.5,(z[1]-f[1])/Math.max(.016,(z[0]-f[0])/1000)));const old=was*Math.exp((t0-performance.now())/1500);if(k*old>0)k+=old*.72;S.spin=k;if(!edit&&Math.abs(k)>5)call()}};
       hm.addEventListener('pointermove',m);hm.addEventListener('pointerup',u);hm.addEventListener('pointercancel',u)});
     hm.addEventListener('pointermove',mv,{passive:true});hm.addEventListener('pointerleave',lv);document.addEventListener('visibilitychange',vis)}
   const ro=new ResizeObserver(size),mo=new MutationObserver(()=>{colors();draw()});colors();size();ro.observe(hm);mo.observe(document.documentElement,{attributes:true,attributeFilter:['class']});if(document.fonts)document.fonts.ready.then(()=>{B.forEach(b=>b.wd=b.a.offsetWidth)});vis();
   const me={state(){const h=hm.getBoundingClientRect(),m={};for(const b of B)if(b.in)m[b.id]={th:b.th,q:b.r/S.R1,ring:b.ring};return{cx:S.cx+h.left,cy:S.cy+h.top,R1:S.R1,B:m}},all(){let i=0;for(const b of B)if(!b.in)still?toggle(b):setTimeout(()=>{if(!b.in&&live.has(me))toggle(b)},90*i++)},focus:()=>B[0]&&B[0].a.focus({preventScroll:true}),stop(){cancelAnimationFrame(S.raf);ro.disconnect();mo.disconnect();document.removeEventListener('visibilitychange',vis);live.delete(me)}};live.add(me);return me;
 }
+/* a tick under a dragging finger on an iPhone. Safari has no vibration, but its switches tick when a finger drags their thumb over the
+   middle. So a very wide, unseen one lies over the dial, and for each tick it is moved so that the finger, where it is, has crossed over
+   (the idea is from github.com/ilyassesalama/vibration, MIT). Nothing elsewhere */
+function slide(hm){
+  if(navigator.vibrate||!('switch' in HTMLInputElement.prototype)||!CSS.supports('-webkit-touch-callout','none'))return null;
+  const box=el('div','wh-s'),i=el('input');box.setAttribute('aria-hidden','true');i.type='checkbox';i.setAttribute('switch','');i.tabIndex=-1;box.append(i);hm.append(box);const Wd=4000;let x=0,side=.25,due=false,down=false;
+  const lay=()=>{i.style.left=(x-box.getBoundingClientRect().left-Wd*side)+'px'},at=e=>{x=e.touches[0].clientX;if(due){due=false;side=side<.5?.75:.25}lay()};
+  addEventListener('touchstart',e=>{if(!box.isConnected||!box.contains(e.target)||e.touches.length>1)return;down=true;side=.25;due=false;at(e)},{capture:true,passive:true});
+  hm.addEventListener('touchmove',e=>{if(down&&e.touches.length)at(e)},{passive:true});const up=()=>{if(!down)return;down=false;due=false;i.style.display='none';setTimeout(()=>{i.style.display='';side=.25;i.style.left=-Wd*.25+innerWidth/2+'px'},280)};hm.addEventListener('touchend',up);hm.addEventListener('touchcancel',up);i.style.left=-Wd*.25+innerWidth/2+'px';
+  return{el:box,tick(){let ok=true;try{ok=localStorage.getItem('hscqb.buzz')!=='0'}catch(_){}if(!down)return false;if(ok)due=true;return true}};
+}
 /* phones and tablets: big names scrolling under a lens. The lens holds its own copy of the list, a little larger, moved with the scroll */
 function list(box,subs,o){
   const row=s=>`<span>${s.name}</span>`,hm=el('div','wh',`<svg class="wh-d" aria-hidden="true"></svg><ul class="wh-l">${subs.map(s=>`<li><a href="./#${s.id}" data-id="${s.id}">${s.name}</a></li>`).join('')}</ul><div class="wh-g" aria-hidden="true"><div>${subs.map(row).join('')}</div></div><button type="button" class="btn primary wh-go"></button>`);box.replaceChildren(hm);
   const l=hm.querySelector('.wh-l'),dr=hm.firstChild,inn=hm.querySelector('.wh-g>div'),go=hm.querySelector('.wh-go'),A=[...l.querySelectorAll('a')];let cur=-1,h=80,q=0,D={R:900,x:60};
-  const buzz=k=>self.buzz&&self.buzz(k||'tick');
+  const buzz=k=>{if(k||!hap||!hap.tick())self.buzz&&self.buzz(k||'tick')};let hap=null;
   const look=()=>{q=0;const y=l.scrollTop;inn.style.transform=`translate3d(0,${(-y).toFixed(1)}px,0)`;A.forEach((a,j)=>{const d=j*h-y;if(Math.abs(d)<innerHeight*.7)a.style.setProperty('--x',(D.x-D.R+Math.sqrt(Math.max(0,D.R*D.R-d*d))).toFixed(1)+'px')});const i=Math.max(0,Math.min(A.length-1,Math.round(y/h)));if(i!==cur){if(cur>=0)buzz();cur=i;A.forEach((a,j)=>a.classList.toggle('on',j===i));go.textContent='Open '+subs[i].name;try{sessionStorage.setItem('hscqb.homeat',subs[i].id)}catch(_){}}};
   const size=()=>{
     h=l.querySelector('li').offsetHeight||80;const W=hm.clientWidth,H=hm.clientHeight-92,cy=H/2;D={R:Math.max(H*1.02,W*1.1),x:Math.min(74,W*.17)};hm.style.setProperty('--x0',D.x+'px');
@@ -210,6 +229,14 @@ function list(box,subs,o){
     dr.innerHTML=s;look()};l.addEventListener('scroll',()=>{if(!q)q=requestAnimationFrame(look)},{passive:true});
   const open=(id,t)=>{const r=t.getBoundingClientRect();if(t!==go)buzz('go');o.open(id,{clientX:r.left+r.width/2,clientY:r.top+r.height/2})};
   l.addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();e.stopPropagation();open(a.dataset.id,a)});go.onclick=()=>open(subs[cur].id,go);
+  /* the finger turns it, not the browser's own scrolling: a phone lets a page vibrate only after a touch that isn't a scroll, and an iPhone
+     only while a finger drags one of its switches (see slide()). Let go, it runs on and stops on a name */
+  const mine=matchMedia('(pointer:coarse)').matches;if(mine){hm.classList.add('turn');hap=slide(hm);let id=null,y0=0,s0=0,far=0,tr=[],raf=0;const stopRun=()=>{cancelAnimationFrame(raf);raf=0},max=()=>(A.length-1)*h,set=v=>{l.scrollTop=v;look()};
+    const pad=hap?hap.el:l;pad.addEventListener('touchstart',e=>{if(e.touches.length>1)return;stopRun();const t=e.touches[0];id=t.identifier;y0=t.clientY;s0=l.scrollTop;far=0;tr=[[performance.now(),y0]]},{passive:true});
+    pad.addEventListener('touchmove',e=>{const t=[...e.touches].find(x=>x.identifier===id);if(!t)return;if(!hap&&e.cancelable)e.preventDefault();far=Math.max(far,Math.abs(t.clientY-y0));if(far<5)return;let v=s0+y0-t.clientY;if(v<0)v*=.35;else if(v>max())v=max()+(v-max())*.35;set(v);tr.push([performance.now(),t.clientY]);tr=tr.slice(-6)},{passive:false});
+    const end=e=>{if(id==null||[...e.touches].some(x=>x.identifier===id))return;id=null;if(far<8){if(e.type!=='touchend')return;const t=e.changedTouches[0],a=A.find(x=>{const r=x.parentNode.getBoundingClientRect();return t.clientY>=r.top&&t.clientY<r.bottom});if(a){if(e.cancelable)e.preventDefault();open(a.dataset.id,a)}return}
+      const f=tr[0],z=tr[tr.length-1],v=performance.now()-z[0]<70&&z[0]>f[0]?-(z[1]-f[1])/(z[0]-f[0]):0,from=l.scrollTop,to=Math.max(0,Math.min(max(),Math.round((from+v*260)/h)*h)),T=Math.max(180,Math.min(900,Math.abs(to-from)*2.1)),t0=performance.now();const go=n=>{const p=Math.min(1,(n-t0)/T);set(from+(to-from)*(1-Math.pow(1-p,3)));raf=p<1?requestAnimationFrame(go):0};raf=requestAnimationFrame(go)};
+    pad.addEventListener('touchend',end);pad.addEventListener('touchcancel',end)}
   A.forEach((a,i)=>a.addEventListener('focus',()=>{l.scrollTop=i*h}));
   let at=-1;try{at=subs.findIndex(s=>s.id===sessionStorage.getItem('hscqb.homeat'))}catch(_){}if(at<0)at=Math.floor((subs.length-1)/2);const ro=new ResizeObserver(size);size();l.scrollTop=at*h;look();ro.observe(hm);const me={stop(){ro.disconnect();live.delete(me)}};live.add(me);return me;
 }
