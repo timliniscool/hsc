@@ -11,7 +11,9 @@ const syncDark=()=>{body.classList.toggle('dark',isDark());document.querySelecto
    English, Music, Quant. guide: a subject that is only notes so far (its questions come with files: […] and no guide) ---------- */
 const NAV={practice:['Practice','i-list'],theory:['Theory','i-english'],flagged:['Flagged','i-flag'],ticked:['Ticked off','i-check'],h3:['H3','i-star'],ib:['Integration Bee','i-int'],guides:['Guides','i-guide'],aural:['Aural','i-ear']};
 // the module picker the sciences share
-const MODULES={order:['m1','m2','m3','m4','m5','m6','m7','m8','ws','old'],defaultC:['m5','m6','m7','m8','ws'],years:{y11:['m1','m2','m3','m4'],y12:['m5','m6','m7','m8']},
+// a science paper: multiple choice, then questions of 1 to 9 marks. Where the marks aren't given apart, they are added up from the parts
+const band=q=>{if(q.shape==='mc')return 1;let n=+q.marks||0;if(!n)for(const m of q.body.matchAll(/mq-mk">\[(\d+)(?: marks?)?\]/g))n+=+m[1];if(!n){const m=/\((\d+) marks?\)|\[(\d+) marks?\]/i.exec(q.body);if(m)n=+(m[1]||m[2])}return n?n<6?2:3:null};
+const MODULES={levels:['','Multiple choice','Short response, 1–5 marks','Long response, 6 marks and over'],marks:true,band,order:['m1','m2','m3','m4','m5','m6','m7','m8','ws','old'],defaultC:['m5','m6','m7','m8','ws'],years:{y11:['m1','m2','m3','m4'],y12:['m5','m6','m7','m8']},
       short:{m1:'Mod 1',m2:'Mod 2',m3:'Mod 3',m4:'Mod 4',m5:'Mod 5',m6:'Mod 6',m7:'Mod 7',m8:'Mod 8',ws:'WS',old:'Former syllabus'},
       groups:[['Year 11',['m1','m2','m3','m4']],['Year 12',['m5','m6','m7','m8']],['Also',['ws','old']]],
       chips:[{k:'y11',l:'Y11',c:['m1','m2','m3','m4']},{k:'y12',l:'Y12',c:['m5','m6','m7','m8']},{k:'ws',l:'WS',c:['ws']},{k:'old',l:'Former syllabus',c:['old']}],
@@ -47,16 +49,16 @@ const SUBJECTS=[
       order:['quant'],course:{quant:'Quant interview problems'},short:{quant:'Quant'}}},
   // beta: put up while they are still being checked; the word stands beside each wherever subjects are named. To take one down, take it out here
   {id:'legal',name:'Legal Studies',icon:'i-legal',live:true,beta:true,nav:['practice','theory','flagged','ticked'],
-    cfg:{hash:'legal',key:'.legal',name:'Legal Studies',dir:'legal/',files:['bank-legal'],sols:'bank-legal-sol',theory:true,lp:'le',all:'All topics',hello:'topics and dot points',courseTitle:'Topics',defaultC:['crime','hr','opt'],levels:['','Multiple choice','1–5 marks','6–14 marks','15 marks and over'],marks:true,
-      order:['crime','hr','opt','y11','old'],course:{crime:'Crime',hr:'Human Rights',opt:'Options',y11:'Year 11 course',old:'Former syllabus'},short:{crime:'Crime',hr:'Human Rights',opt:'Options',y11:'Y11',old:'Former syllabus'}}},
+    cfg:{hash:'legal',key:'.legal2',name:'Legal Studies',dir:'legal/',files:['bank-legal'],sols:'bank-legal-sol',theory:true,lp:'le',all:'All topics',hello:'your two options as well as Crime and Human Rights',courseTitle:'Topics',defaultC:['crime','hr'],levels:['','Multiple choice','Short response, 1–5 marks','Short response, 6–14 marks','Long response, 15 marks and over'],marks:true,nat:true,shelf:true,
+      order:['crime','hr','cons','env','fam','ind','shel','work','wo','y11','old'],course:{crime:'Crime',hr:'Human Rights',cons:'Option: Consumers',env:'Option: Global environmental protection',fam:'Option: Family',ind:'Option: Indigenous peoples',shel:'Option: Shelter',work:'Option: Workplace',wo:'Option: World order',y11:'Year 11 course',old:'Former syllabus'},short:{crime:'Crime',hr:'Human Rights',cons:'Consumers',env:'Environment',fam:'Family',ind:'Indigenous peoples',shel:'Shelter',work:'Workplace',wo:'World order',y11:'Y11',old:'Former syllabus'}}},
   {id:'economics',name:'Economics',icon:'i-econ',live:true,beta:true,nav:['practice','theory','flagged','ticked'],
-    cfg:{hash:'economics',key:'.econ',name:'Economics',dir:'economics/',files:['bank-economics'],sols:'bank-economics-sol',theory:true,lp:'ec',all:'All topics',hello:'topics and dot points',courseTitle:'Topics',defaultC:['t1','t2','t3','t4','y11'],levels:['','Multiple choice','1–5 marks','6–14 marks','15 marks and over'],marks:true,
+    cfg:{hash:'economics',key:'.econ',name:'Economics',dir:'economics/',files:['bank-economics'],sols:'bank-economics-sol',theory:true,lp:'ec',all:'All topics',hello:'topics and dot points',courseTitle:'Topics',defaultC:['t1','t2','t3','t4','y11'],levels:['','Multiple choice','Short response, 1–5 marks','Short response, 6–14 marks','Extended response, 20 marks'],marks:true,nat:true,shelf:true,
       order:['t1','t2','t3','t4','y11'],course:{t1:'Topic 1: The Global Economy',t2:'Topic 2: Australia’s Place in the Global Economy',t3:'Topic 3: Economic Issues',t4:'Topic 4: Economic Policies and Management',y11:'Year 11 content'},short:{t1:'Topic 1',t2:'Topic 2',t3:'Topic 3',t4:'Topic 4',y11:'Y11'}}},
   {id:'business',name:'Business Studies',icon:'i-biz',live:true,beta:true,nav:['practice','theory','flagged','ticked'],
-    cfg:{hash:'business',key:'.biz',name:'Business Studies',dir:'business/',files:['bank-business'],sols:'bank-business-sol',theory:true,lp:'bu',all:'All topics',hello:'topics and dot points',courseTitle:'Topics',defaultC:['ops','mkt','fin','hr','y11'],levels:['','Multiple choice','1–5 marks','6–14 marks','15 marks and over'],marks:true,
+    cfg:{hash:'business',key:'.biz2',name:'Business Studies',dir:'business/',files:['bank-business'],sols:'bank-business-sol',theory:true,lp:'bu',all:'All topics',hello:'topics and dot points',courseTitle:'Topics',defaultC:['ops','mkt','fin','hr','y11'],levels:['','Multiple choice','Short response, 1–5 marks','Short response, 6–14 marks','Business report, 20 marks','Extended response, 20 marks'],marks:true,nat:true,shelf:true,
       order:['ops','mkt','fin','hr','y11','old'],course:{ops:'Operations',mkt:'Marketing',fin:'Finance',hr:'Human Resources',y11:'Year 11 content',old:'Former syllabus'},short:{ops:'Operations',mkt:'Marketing',fin:'Finance',hr:'Human Resources',y11:'Y11',old:'Former syllabus'}}},
   {id:'history',name:'History',icon:'i-history',live:true,beta:true,nav:['practice','theory','flagged','ticked'],
-    cfg:{hash:'history',key:'.hist2',name:'History',dir:'history/',files:['bank-history'],sols:'bank-history-sol',theory:true,lp:'hi',all:'Ancient, Modern and Extension',hello:'Ancient, Modern or Extension, or just the topics you study',courseTitle:'Courses',empty:true,levels:['','Multiple choice','1–5 marks','6–14 marks','15 marks and over'],marks:true,
+    cfg:{hash:'history',key:'.hist2',name:'History',dir:'history/',files:['bank-history'],sols:'bank-history-sol',theory:true,lp:'hi',all:'Ancient, Modern and Extension',hello:'Ancient, Modern or Extension, or just the topics you study',courseTitle:'Courses',empty:true,levels:['','Multiple choice','Short response, 1–5 marks','Short response, 6–14 marks','Long response, 15 marks and over'],marks:true,nat:true,shelf:true,
       order:['anc','mod','ext','old'],course:{anc:'Ancient History',mod:'Modern History',ext:'History Extension',old:'Former syllabus'},short:{anc:'Ancient',mod:'Modern',ext:'Extension',old:'Former syllabus'}}}].filter(s=>!s.beta||BETA.includes(s.id));
 const beta=s=>s.beta?'<span class="tag beta">Beta</span>':'';
 /* on their way: named where subjects are chosen, under a rough date (a passed one just says soon). When one arrives, it moves to SUBJECTS */
@@ -80,7 +82,7 @@ let at=0;self.announce=m=>{const el=$('sr');clearTimeout(at);el.textContent='';a
 /* ---------- routes: ./ (practice), #flagged, #ticked, #h3, #ib, #physics … (old #maths/… links still work) ---------- */
 // #maths, #maths/flagged, #physics/theory, #english …; a bare #flagged, #h3 or #ib (and old #maths links) is Mathematics
 const parse=()=>{const m=/^#([\w-]+)(?:\/([\w-]+))?/.exec(Route.hash())||[];const s=SUBJECTS.find(x=>x.id===m[1]);return s?{s,sub:m[2]||''}:{s:SUBJECTS[0],sub:m[1]||''}};
-const LABEL={flagged:'Flagged',ticked:'Ticked off',h3:'H3',ib:'Integration Bee',theory:'Theory',aural:'Aural'};
+const LABEL={essays:'Essays',library:'Class notes',flagged:'Flagged',ticked:'Ticked off',h3:'H3',ib:'Integration Bee',theory:'Theory',aural:'Aural'};
 let at_='maths';
 const APPS={},ROOTS={};let shown='',engine=null;
 let wasAu=false;const music=()=>lazyScript('js/music/page.js?v='+self.QBV); // Music's own page: Aural, the engraved examples
@@ -107,22 +109,22 @@ function show(){
   }else if(s.id==='music'&&!au&&!APPS.music)mount(s);
   if(au||v==='soon')$('vMaths').classList.remove('wide');$('auralBox').hidden=!au;$('roots').hidden=au;if(au||wasAu)music().then(()=>MusicPage.aural(au));wasAu=au;
   const lb=LABEL[sub]?LABEL[sub]+' · ':'';
-  const th=s.live&&(sub==='theory'||!!s.cfg.guide&&!au);if(th&&!self.__thfx){self.__thfx=1;lazyScript('js/theory-fx.js?v='+self.QBV).catch(()=>{self.__thfx=0})}document.body.classList.toggle('on-theory',th);document.querySelector('#vMaths .phead h1').innerHTML=sub==='h3'||sub==='ib'||au?LABEL[sub]:s.name+beta(s);{const a=APPS[s.id],one=sub==='h3'||sub==='ib',n=one?(a&&a.questions||[]).filter(q=>q.course===sub).length:(self.QBN||{})[s.id]||0;$('lede').textContent=au?'':s.cfg&&s.cfg.guide?'Guides':n?n.toLocaleString('en-AU')+' questions'+(s.beta?'. New here and still being checked, so watch for mistakes.':''):'\u00a0'}
+  const th=s.live&&(/^(theory|essays|library)$/.test(sub)||!!s.cfg.guide&&!au);if(th&&!self.__thfx){self.__thfx=1;lazyScript('js/theory-fx.js?v='+self.QBV).catch(()=>{self.__thfx=0})}document.body.classList.toggle('on-theory',th);document.querySelector('#vMaths .phead h1').innerHTML=sub==='h3'||sub==='ib'||au?LABEL[sub]:s.name+beta(s);{const a=APPS[s.id],one=sub==='h3'||sub==='ib',n=one?(a&&a.questions||[]).filter(q=>q.course===sub).length:(self.QBN||{})[s.id]||0;$('lede').textContent=au?'':s.cfg&&s.cfg.guide?'Guides':n?n.toLocaleString('en-AU')+' questions'+(s.beta?'. New here and still being checked, so watch for mistakes.':''):'\u00a0'}
 
   document.title=s.live?lb+s.name+' · HSC Question Bank':s.name+' (coming soon) · HSC Question Bank';
   if(!s.live){$('soonH').textContent=s.name;$('soonIc').setAttribute('href','#'+s.icon)}
   document.querySelectorAll('#subjects .nav').forEach(a=>a.classList.toggle('on',a.dataset.s===s.id));
   // under the subject that is open: its questions and its theory
   {const old=document.querySelector('#subjects .nsubs'),want=s.live&&s.nav.includes('theory');if(old&&(!want||old.dataset.s!==s.id))old.remove();
-    if(want){let d=document.querySelector('#subjects .nsubs');const at=document.querySelector('#subjects .nav.on');if(!d&&at){d=document.createElement('div');d.className='nsubs';d.dataset.s=s.id;d.setAttribute('role','group');d.setAttribute('aria-label',s.name);d.innerHTML=`<a href="./#${s.id}" data-n="">Questions</a><a href="./#${s.id}/theory" data-n="theory">Theory</a>`;at.after(d)}
-      if(d)d.querySelectorAll('a').forEach(a=>{const on=(sub==='theory'?'theory':'')===a.dataset.n;a.classList.toggle('on',on);on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')})}}
+    if(want){let d=document.querySelector('#subjects .nsubs');const at=document.querySelector('#subjects .nav.on');if(!d&&at){d=document.createElement('div');d.className='nsubs';d.dataset.s=s.id;d.setAttribute('role','group');d.setAttribute('aria-label',s.name);d.innerHTML=`<a href="./#${s.id}" data-n="">Questions</a><a href="./#${s.id}/theory" data-n="theory">Theory</a>${s.cfg.shelf?(s.id==='business'?'':`<a href="./#${s.id}/essays" data-n="essays">Essays</a>`)+`<a href="./#${s.id}/library" data-n="library">Class notes</a>`:''}`;at.after(d)}
+      if(d)d.querySelectorAll('a').forEach(a=>{const on=(/^(theory|essays|library)$/.test(sub)?sub:'')===a.dataset.n;a.classList.toggle('on',on);on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')})}}
   const sn=$('subNav');sn.hidden=!s.live;
   if(s.live&&sn.dataset.s!==s.id){sn.dataset.s=s.id;sn.innerHTML=`<h2 class="sr">${s.name}</h2>`+s.nav.map(r=>`<a class="nav" href="./#${s.id}${r===s.nav[0]?'':'/'+r}" data-r="${r}"><svg aria-hidden="true"><use href="#${NAV[r][1]}"/></svg><span class="nl">${NAV[r][0]}</span></a>`).join('')+(s.id==='physics'?'<a class="nav" href="https://d-arora.github.io/VisualPhysics/" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-physics"/></svg><span class="nl">Visual Physics ↗</span></a>':s.id==='english'?'<a class="nav" href="https://timliniscool.github.io/recallhsc/#guide" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-guide"/></svg><span class="nl">Guide ↗</span></a>':s.id==='history'?'<a class="nav" href="https://htansw.asn.au/Resources/Student-Resources" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-guide"/></svg><span class="nl">HTA NSW resources ↗</span></a>':'')}
   const mr=LABEL[sub]?sub:s.nav[0];
   sn.querySelectorAll('.nav').forEach(a=>{const on=a.dataset.r===mr;a.classList.toggle('on',on);on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
   $('crumb').innerHTML=`<span>${s.name}</span>${beta(s)}<svg aria-hidden="true"><use href="#i-down"/></svg>`;
   glide();
-  at_=s.id+(['theory','h3','ib','aural'].includes(sub)&&!(sub==='theory'&&s.cfg.guide)?'/'+sub:'');if(self.QBStats)QBStats.page(at_+(at_===s.id&&(sub==='flagged'||sub==='ticked')?'/'+sub:''),document.title);
+  at_=s.id+(['theory','h3','ib','aural','essays','library'].includes(sub)&&!(sub==='theory'&&s.cfg.guide)?'/'+sub:'');if(self.QBStats)QBStats.page(at_+(at_===s.id&&(sub==='flagged'||sub==='ticked')?'/'+sub:''),document.title);
 }
 /* sharing: each page has an address of its own (physics/, maths/ib/ …: tools/share-cards.cjs), whose link preview shows that
    page; what follows # in an address never reaches the app drawing the preview */

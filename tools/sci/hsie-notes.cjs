@@ -76,7 +76,7 @@ function lessons(t,part){
   for(const p of t.split(/(?=\\(?:chapter|section)\*?\{)/)){const m=/^\\(chapter|section)(\*?)\{/.exec(p);if(!m)continue;const a=arg(p,m[0].length-1),title=inl(a[0]).replace(/<[^>]+>/g,'');
     if(m[1]==='chapter'){mod=/^Answers to/.test(title)?null:title;pend=mod?blocks(p.slice(a[1])):'';n=0;j++;continue}if(!mod)continue;
     ANS=[];let h=blocks(p.slice(a[1]));if(ANS.length)h+='<details class="mq-key"><summary>Answers to the summary</summary><ol class="mq-parts">'+ANS.map((x,i)=>`<li class="mq-l" data-l="${i+1}.">${x}</li>`).join('')+'</ol></details>';
-    const draft=/Not checked yet/.test(pend+h);l.push({k:part?part+' History':/^Option/.test(mod)?'Option':'Topic',short:part||mod.replace(/^Option: /,''),lesson:++n,module:mod.replace(/^Option: /,'').replace(/^Core: /,''),title,kind:'lesson',html:pend+h,...(draft?{draft:1}:{})})}
+    const draft=/Not checked yet/.test(pend+h);l.push({...(part?{doc:part}:{}),k:part?part+' History':/^Option/.test(mod)?'Option':'Topic',short:part||mod.replace(/^Option: /,''),lesson:++n,module:mod.replace(/^Option: /,'').replace(/^Core: /,''),title,kind:'lesson',html:pend+h,...(draft?{draft:1}:{})})}
   return l}
 /* the essays and the typed-up notes of students: one entry for each, in pieces when it is very long. Word for word, but for links to
    somebody's own files, which are taken out */
@@ -89,15 +89,14 @@ function shelf(t,kind,part){
   t=t.replace(/\\texteuro(\{\})?/g,'€').replace(/\\textcent(\{\})?/g,'¢').replace(/\\(sffamily|normalfont)\b/g,'').replace(/\\textup\{/g,'\\mbox{');t=expand(t);const l=[],num={};let mod=null,book='';
   // links to people's own files, however the book broke them up, and a name the book had missed
   const clean=h=>h.replace(/<a href="[^"]*(?:google\.com|1drv\.ms|onedrive|sharepoint|dropbox|notion\.so|padlet)[^"]*"[^>]*>[^<]*<\/a>/g,()=>(cutLinks++,'(link taken out)')).replace(/(?:https?:\/\/)?(?:[\w-]+\.)*(?:google\.com|1drv\.ms|sharepoint\.com|dropbox\.com|notion\.so|padlet\.com)(?:\/[^\s<>"]*)?/g,()=>(cutLinks++,'(link taken out)')).replace(/\bMark Ju\b/g,'(name taken out)').replace(/(?:[A-Z]:)?[^\s<>]*(?:Users|Documents|Desktop)(?:\\|&#92;|\/)[^<\n]{0,160}?\.(?:docx?|pdf|pptx?)/g,'').replace(/\bJamie Kennedy\b/g,'').replace(/\bKennedy(?= Last Updated)/g,'');
-  const add=(title,html,meta)=>{html=clean(html);title=title.replace(/<[^>]+>/g,'').trim();const MAX=90000,bits=[];if(html.length>MAX*1.3){let cur='';for(const x of html.split(/(?=<h4 class="mq-h">)/)){if(cur&&cur.length+x.length>MAX){bits.push(cur);cur=''}cur+=x}if(cur)bits.push(cur)}else bits.push(html);
-    const m=(part?part+': ':'')+mod+book;bits.forEach((h,i)=>{if(!h.replace(/<[^>]+>/g,'').trim())return;num[m]=(num[m]||0)+1;l.push({part:kind,k:kind==='essays'?'Exemplar essays':'Notes library',short:m,lesson:num[m],module:m,title:title+(bits.length>1?` (part ${i+1} of ${bits.length})`:''),kind:'lesson',html:h})})};
-  const by=(a,b)=>`<p class="mq-by"><b>Source:</b> ${a}<br><b>Evidence of quality:</b> ${b}</p>`;
+  const add=(title,html,src,ev)=>{html=clean(html);const tx=h=>clean(h||'').replace(/<[^>]+>/g,'').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').trim();src=tx(src);ev=tx(ev);title=title.replace(/<[^>]+>/g,'').trim();const MAX=90000,bits=[];if(html.length>MAX*1.3){let cur='';for(const x of html.split(/(?=<h4 class="mq-h">)/)){if(cur&&cur.length+x.length>MAX){bits.push(cur);cur=''}cur+=x}if(cur)bits.push(cur)}else bits.push(html);
+    const m=(part?part+': ':'')+mod+book;bits.forEach((h,i)=>{if(!h.replace(/<[^>]+>/g,'').trim())return;num[m]=(num[m]||0)+1;l.push({part:kind,k:kind==='essays'?'Exemplar essays':'Notes library',short:m,lesson:num[m],module:m,title:title+(bits.length>1?` (part ${i+1} of ${bits.length})`:''),kind:'lesson',...(src?{src}:{}),...(ev?{ev}:{}),html:h})})};
   for(const p of t.split(/(?=\\(?:part|chapter|section)\*?\{|\\essayhead\{|\\begin\{essay\})/)){let m;
     if(m=/^\\part\*?\{/.exec(p)){book=/published/i.test(p.slice(0,80))?' (published collections)':'';continue}
     if(m=/^\\chapter\*?\{/.exec(p)){const a=arg(p,m[0].length-1);mod=inl(a[0]).replace(/<[^>]+>/g,'');if(/^(Preface|How to use)/.test(mod))mod=null;continue}
     if(!mod)continue;
-    if(m=/^\\begin\{essay\}/.exec(p)){const a=arg(p,m[0].length),b=arg(p,a[1]),c=arg(p,b[1]);add(inl(a[0]),by(inl(b[0]),inl(c[0]))+blocks(p.slice(c[1]).replace('\\end{essay}','')));continue}
-    if(m=/^\\essayhead/.exec(p)){const a=arg(p,m[0].length),b=arg(p,a[1]),c=arg(p,b[1]);add(inl(a[0]),by(inl(b[0]),inl(c[0]))+blocks(p.slice(c[1])));continue}
+    if(m=/^\\begin\{essay\}/.exec(p)){const a=arg(p,m[0].length),b=arg(p,a[1]),c=arg(p,b[1]);add(inl(a[0]),blocks(p.slice(c[1]).replace('\\end{essay}','')),inl(b[0]),inl(c[0]));continue}
+    if(m=/^\\essayhead/.exec(p)){const a=arg(p,m[0].length),b=arg(p,a[1]),c=arg(p,b[1]);add(inl(a[0]),blocks(p.slice(c[1])),inl(b[0]),inl(c[0]));continue}
     if(m=/^\\section\*?\{/.exec(p)){const a=arg(p,m[0].length-1);let r=p.slice(a[1]),h='';const s=/^\s*\\setinfo\{/.exec(r);if(s){const x=arg(r,s[0].length-1),y=arg(r,x[1]),z=arg(r,y[1]);h=`<p class="mq-by">${inl(x[0])}. <b>Covers:</b> ${inl(y[0])}. ${inl(z[0])}</p>`;r=r.slice(z[1])}add(inl(a[0]),h+blocks(r))}}
   return l}
 return{lessons,shelf,lost,gone,links:()=>cutLinks}};
