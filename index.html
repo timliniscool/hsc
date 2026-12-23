@@ -40,7 +40,9 @@
 <!-- /share -->
 <script>
 // the version stamp of every script, style and bank (set by tools/stamp.cjs): the service worker keeps a stamped file for good
-self.QBV='a51497325d';self.QBN={maths:6102,physics:8216,chem:11640,bio:5069,english:1332,quant:1760};self.QBT=1798008132;
+self.QBV='42aef32b10';self.QBN={maths:6102,physics:8216,chem:11640,bio:5069,english:1332,quant:1760};self.QBT=1798008448;
+// where the pictures and recordings are: github.com/timliniscool/hsc-media, beside this site on the same address ('' would be this folder)
+self.QBM='../hsc-media/';
 // the first subject's questions start downloading at once, beside the scripts
 (function(){var h=Route.hash(),s=/^#physics/.test(h)?['physics/bank-phys.json']:/^#english/.test(h)?['english/bank-eng.json']:/^#quant/.test(h)?['quant/bank-quant.json']:/^#music/.test(h)?[]:/^#chem/.test(h)?['chem/bank-chem.json']:/^#bio/.test(h)?['bio/bank-bio.json']:['maths/banks.json','maths/bank-adv.json','maths/bank-mx1.json','maths/bank-mx2.json'];
   s.forEach(function(u){var l=document.createElement('link');l.rel='preload';l.as='fetch';l.crossOrigin='anonymous';l.href=u+'?v='+QBV;document.head.appendChild(l)});
@@ -58,7 +60,7 @@ self.QBV='a51497325d';self.QBN={maths:6102,physics:8216,chem:11640,bio:5069,engl
 </script>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Literata:ital,opsz,wght@0,7..72,400..600;1,7..72,400&display=swap" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="css/site.css?v=a51497325d">
+<link rel="stylesheet" href="css/site.css?v=42aef32b10">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -170,12 +172,12 @@ self.QBV='a51497325d';self.QBN={maths:6102,physics:8216,chem:11640,bio:5069,engl
       <div class="spanel" role="tabpanel" id="sp-app" aria-labelledby="st-app"><div class="set"><span class="sl"><span class="st">Install as an app</span><small id="insNote"></small></span><button type="button" class="btn small" id="sInstall" hidden>Install</button></div><div class="set"><span class="sl"><span class="st">Offline</span><small id="offNote"></small></span></div><div class="set"><span class="sl"><span class="st">Updates</span><small id="verLine"></small></span><button type="button" class="btn small" id="sUpd">Check now</button></div><div class="set"><span class="sl"><span class="st">Anonymous visit counts</span><small>With GoatCounter: no cookies, and nothing about your work. RecallHSC uses the same switch</small></span><input type="checkbox" class="sw" id="stats" aria-label="Anonymous visit counts"></div><div class="set"><span class="sl"><span class="st">Privacy</span><small>Without an account, your work never leaves this device</small></span><button type="button" class="btn small" id="sPriv">What sync stores</button></div><div class="set"><span class="sl"><span class="st" id="copyr">Copyright and fair use</span><small>Questions, texts and pictures belong to their owners: NESA, schools, publishers and authors, named with each question where known. They are here for research and study only. The site is free, has no ads, and is not run or endorsed by any of them. If something of yours is here and you want it corrected or removed, <a href="https://github.com/timliniscool/hsc/issues" target="_blank" rel="noopener">ask here</a></small></span></div></div></div></div></div>
 <div id="toast" class="toast glass" role="status"></div><div id="sr" class="sr" aria-live="polite"></div><div id="srAlert" class="sr" aria-live="assertive"></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="lgm" viewBox="0 0 512 512"><rect width="512" height="512" rx="144" fill="url(#lg)"/><rect x="136" y="140" width="240" height="56" rx="28" fill="#fff"/><rect x="136" y="228" width="176" height="56" rx="28" fill="#fff" opacity=".7"/><rect x="136" y="316" width="112" height="56" rx="28" fill="#fff" opacity=".42"/></symbol></svg>
-<script src="js/lazy.js?v=a51497325d"></script>
-<script src="js/analytics.js?v=a51497325d"></script>
-<script src="js/site.js?v=a51497325d"></script>
-<script src="js/sync/core.js?v=a51497325d"></script>
-<script src="js/sync/sync.js?v=a51497325d"></script>
-<script src="js/settings.js?v=a51497325d"></script>
-<script>if(matchMedia('(hover:hover) and (pointer:fine)').matches)lazyScript('js/fx.js?v=a51497325d')</script>
+<script src="js/lazy.js?v=42aef32b10"></script>
+<script src="js/analytics.js?v=42aef32b10"></script>
+<script src="js/site.js?v=42aef32b10"></script>
+<script src="js/sync/core.js?v=42aef32b10"></script>
+<script src="js/sync/sync.js?v=42aef32b10"></script>
+<script src="js/settings.js?v=42aef32b10"></script>
+<script>if(matchMedia('(hover:hover) and (pointer:fine)').matches)lazyScript('js/fx.js?v=42aef32b10')</script>
 </body>
 </html>

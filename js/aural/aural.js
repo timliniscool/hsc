@@ -373,7 +373,7 @@ function tonicOf(e){const t=(e.mode==='minor'?A.MINOR:A.MAJOR)[e.key]||A.MAJOR[0
 function libMel(e){
   const r=A.libFigure(e),t=tonicOf(e),first=r.fig.staves[0].bars.flat().find(x=>!x.rest);
   return{src:'lib',entry:e,fig:r.fig,pickup:r.pickup,key:e.key,minor:e.mode==='minor',tonic:{step:t.step,alter:t.alter,oct:first?first.notes[0].oct:4},
-    name:keyName(e),time:r.fig.time,bars:r.fig.bars,tempo:e.bpm||96,given:e.given|0,audio:'audio/dictation/'+e.id+'.mp3'};
+    name:keyName(e),time:r.fig.time,bars:r.fig.bars,tempo:e.bpm||96,given:e.given|0,audio:(self.QBM||'')+'audio/dictation/'+e.id+'.mp3'};
 }
 function keyName(e){const t=tonicOf(e);const n=t.step+(t.alter===1?'♯':t.alter===-1?'♭':'');return e.mode==='minor'?n+' minor':e.mode==='modal'?`${M.KEY_NAMES[e.key].split(' /')[0].replace(' major','')} (modal)`:n+' major'}
 const srcLine=e=>{const work=e.work||e.title,bits=[e.performer,e.instrument&&e.instrument.toLowerCase()].filter(Boolean);return`${e.composer&&!work.startsWith(e.composer)?e.composer+', ':''}${work}${bits.length?' · '+bits.join(', '):''}`};

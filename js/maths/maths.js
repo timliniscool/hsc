@@ -101,6 +101,8 @@ function levelText(){const a=M.alone(pick);return(a?LEVELS[a]:LEVELS[pick.c[0]]|
 
 /* ---------- the dropdowns ---------- */
 function courseLabel(){if(CFG.label)return CFG.label(pick.c.length?pick.c:allCourses());if(!pick.c.length)return CFG.all||'All HSC courses';if(pick.c.length===1)return COURSE[pick.c[0]]||pick.c[0];return pick.c.map(c=>SHORT[c]||c).join(' + ')}
+// a question's pictures are written as chem/fig/…; they are served from the media folder (self.QBM, index.html)
+const pics=h=>h&&self.QBM?h.replace(/(<img[^>]* src=")(?=[a-z]+\/fig\/)/g,'$1'+self.QBM):h;
 const LVN=CFG.levels||null,LVS=LVN?LVN.map((_,i)=>i).slice(1):[1,2,3,4,5,6],lvName=l=>LVN?LVN[l]:'Level '+l;
 function levelLabel(){if(!pick.l.length)return LVN?'All difficulties':'All levels';if(LVN)return pick.l.slice().sort().map(lvName).join(', ');const l=pick.l.slice().sort();return(l.length===1?'Level ':'Levels ')+l.join(', ')}
 const row=(attr,v,label,n,on,sub)=>`<label class="mx-opt${sub?' mx-sub':''}"><input type="checkbox" ${attr}="${esc(v)}"${on?' checked':''}><span class="mx-opt-l">${label}</span><span class="mx-n">${n}</span></label>`;
@@ -197,7 +199,7 @@ function qHtml(q,i){const id=q.dup||q.id;
     `<button type="button" class="mx-try${hasInk(id)?' inked':''}" aria-label="Try it by hand" title="Try it: work it out by hand">${ICON.pen}Try</button>`+
     `<button type="button" class="mx-ic mx-done" aria-pressed="${done(id)}" aria-label="Tick off" title="Tick off: never shown again">${ICON.tick}</button>`+
     `<button type="button" class="mx-ic mx-flag" aria-pressed="${flagged(id)}" aria-label="Flag" title="Flag: keep under Flagged">${ICON.flag}</button></span></header>`+
-    `<div class="mx-body">${q.body}</div>${q.data?'<details class="mx-sol"><summary>Sample data</summary><div class="mx-body">'+q.data+'</div></details>':''}${q.sol?'<details class="mx-sol"><summary>Solution</summary><div class="mx-body">'+q.sol+'</div></details>':q.s?'<details class="mx-sol" data-sol="'+q.id+'"><summary>Solution</summary><div class="mx-body"></div></details>':''}${sourceLine(q)?`<p class="mx-src">${sourceLine(q)}</p>`:''}<p class="mx-cat"><span>${catLine(q)}</span><button type="button" class="mx-link" aria-label="Copy a link to this question">Copy link</button></p></article>`;
+    `<div class="mx-body">${pics(q.body)}</div>${q.data?'<details class="mx-sol"><summary>Sample data</summary><div class="mx-body">'+pics(q.data)+'</div></details>':''}${q.sol?'<details class="mx-sol"><summary>Solution</summary><div class="mx-body">'+pics(q.sol)+'</div></details>':q.s?'<details class="mx-sol" data-sol="'+q.id+'"><summary>Solution</summary><div class="mx-body"></div></details>':''}${sourceLine(q)?`<p class="mx-src">${sourceLine(q)}</p>`:''}<p class="mx-cat"><span>${catLine(q)}</span><button type="button" class="mx-link" aria-label="Copy a link to this question">Copy link</button></p></article>`;
 }
 /* a long, mixed list can be grouped by topic or by difficulty (kept between visits); numbering follows the order shown */
 const GRP='essayRecall2.mathsGroup'+KEY;
@@ -550,14 +552,14 @@ function plainTex(h){
     .replace(/\\([a-zA-Z]+)/g,(m,w)=>TEXCH[w]||(/^(sin|cos|tan|sec|cosec|cot|ln|log|arg|Arg|lim|cis)$/.test(w)?w:'')).replace(/\\[^a-zA-Z]/g,' ').replace(/[{}$]/g,'').replace(/\s+/g,' ').trim()}
 const noOrig=h=>h.replace(/<details class="mx-sol eq-orig"[\s\S]*?<\/details>/g,'');
 const hasInk=id=>{try{return !!localStorage.getItem('essayRecall2.mathsInk.'+id)}catch(_){return false}};
-function tryIt(id){const q=byId.get(id);if(!q)return;if(CFG.typed&&fine){const b=root&&root.querySelector('.mx-q[data-id="'+id+'"] .mx-body');typeIt(q,noOrig(b?flatHtml(b):q.body));return}padIt(q)}
+function tryIt(id){const q=byId.get(id);if(!q)return;if(CFG.typed&&fine){const b=root&&root.querySelector('.mx-q[data-id="'+id+'"] .mx-body');typeIt(q,noOrig(b?flatHtml(b):pics(q.body)));return}padIt(q)}
 // the pad's question area: a long one takes the width of the window, in the same spreads
 function padWide(qb,pane,w){
   const W=Math.min(w||1e4,pane.clientWidth-2*GAP);if(W<900||phone.matches)return 0;sizeFigures(qb);const H=pane.clientHeight;if(!w&&(qb.offsetHeight<H*1.25||words(qb.querySelector(':scope>.eq')||qb)<WORDS))return 0;
   qb.style.maxWidth=W+'px';spread(qb,W,Math.max(300,H-40));return W}
 function padIt(q){const id=q.id;
   const b=root&&root.querySelector('.mx-q[data-id="'+id+'"] .mx-body');
-  lazyScript('js/maths/pad.js').then(()=>{MathsPad.open(q,noOrig(b?flatHtml(b):q.body),{text:CFG.typed,wide:padWide});const d=CFG.typed&&document.querySelector('.mx-pad-done');if(d)d.before(timerEl())}).catch(e=>{if(self.toast)toast('Couldn’t open the pad (offline?)')})}
+  lazyScript('js/maths/pad.js').then(()=>{MathsPad.open(q,noOrig(b?flatHtml(b):pics(q.body)),{text:CFG.typed,wide:padWide});const d=CFG.typed&&document.querySelector('.mx-pad-done');if(d)d.before(timerEl())}).catch(e=>{if(self.toast)toast('Couldn’t open the pad (offline?)')})}
 const APP={_inked:id=>{const b=root&&root.querySelector('.mx-q[data-id="'+id+'"] .mx-try');if(b)b.classList.toggle('inked',hasInk(id))},
   show(el){
     root=el;drawn=false;el._fit=relayout;
@@ -597,13 +599,13 @@ const APP={_inked:id=>{const b=root&&root.querySelector('.mx-q[data-id="'+id+'"]
    and in a tunnel. Dropped if the choices change or one of its questions is ticked off meanwhile */
 let ahead=null;const aKey=()=>JSON.stringify([pick,srcSel,hideCog]);
 function nextSet(){const a=ahead;ahead=null;return a&&a.k===aKey()&&!a.s.some(q=>done(q.id))&&!a.s.some(q=>set.includes(q)&&pool().length>set.length)?a.s:draw(pick.n)}
-function lookAhead(){if(fine||navigator.connection&&navigator.connection.saveData)return;whenIdle(()=>{ahead={k:aKey(),s:draw(pick.n)};if(pick.n<=5)for(const m of ahead.s.map(q=>q.body.split('<details')[0]).join('').matchAll(/<img src="([^"]+)"/g))new Image().src=m[1]})}
+function lookAhead(){if(fine||navigator.connection&&navigator.connection.saveData)return;whenIdle(()=>{ahead={k:aKey(),s:draw(pick.n)};if(pick.n<=5)for(const m of ahead.s.map(q=>pics(q.body.split('<details')[0])).join('').matchAll(/<img src="([^"]+)"/g))new Image().src=m[1]})}
 function shut(){fo=false;open=null;redraw();const f=$('mxF');if(f)f.focus()}
 /* figures: on computers the new set's pictures load during a short pause (at most 2.5 s, with the button's own
    transition); on touch screens they load one at a time, in order, after the questions show */
 const fine=matchMedia('(hover:hover) and (pointer:fine)').matches;
 function preload(list){
-  const srcs=[...new Set(list.flatMap(q=>[...q.body.replace(/<details[\s\S]*?<\/details>/g,'').matchAll(/<img src="([^"]+)"/g)].map(m=>m[1])))];
+  const srcs=[...new Set(list.flatMap(q=>[...pics(q.body.replace(/<details[\s\S]*?<\/details>/g,'')).matchAll(/<img src="([^"]+)"/g)].map(m=>m[1])))];
   if(!srcs.length)return Promise.resolve();
   if(!fine){setTimeout(()=>{const imgs=[...root.querySelectorAll('.mx-list img')].filter(i=>!i.closest('.eq-orig'));imgs.forEach(i=>{i.loading='eager';i.dataset.s=i.src;i.removeAttribute('src')});
     const next=k=>{const i=imgs[k];if(!i)return;i.onload=i.onerror=()=>next(k+1);i.src=i.dataset.s};next(0)},0);return Promise.resolve()}
@@ -624,7 +626,7 @@ function theoryHtml(){
 }
 // a long solution under a wide question is set the same way
 function solWide(d){const c=d.closest('.mx-wq'),b=d.querySelector(':scope>.mx-body'),W=roomFor()-34;if(!c||W<860||!b||d.classList.contains('eq-orig')||b.offsetHeight<LONG*.8||words(b)<WORDS)return;flat(b);d.classList.add('mx-ws');spread(b,W,Math.max(420,innerHeight-190))}
-function lessonOpen(e){const d=e.target;if(d.classList&&d.classList.contains('mx-sol')&&d.open){if(d.dataset.sol){const b=d.querySelector('.mx-body');if(!b.childNodes.length){b.innerHTML='<p class="mx-wait">Loading the solution…</p>';sols().then(S=>{b.innerHTML=S[d.dataset.sol]||'<p>No solution for this one.</p>';typeset(b);sizeFigures(b);wideMaths(b);solWide(d)}).catch(()=>{b.innerHTML='';d.open=false;if(self.toast)toast('Couldn’t load the solution. Check your connection')})}return}if(d.querySelector(':scope>.mx-spread'))return;sizeFigures(d);wideMaths(d);solWide(d);return}if(!d.classList||!d.classList.contains('mx-les')||!d.open)return;const b=d.querySelector('.mx-body');if(b.childNodes.length)return;b.innerHTML=TH[+d.dataset.l.replace(/\D/g,'')].html;if(CFG.lesson){CFG.lesson(b);return}typeset(b);sizeFigures(b);wideMaths(b)}
+function lessonOpen(e){const d=e.target;if(d.classList&&d.classList.contains('mx-sol')&&d.open){if(d.dataset.sol){const b=d.querySelector('.mx-body');if(!b.childNodes.length){b.innerHTML='<p class="mx-wait">Loading the solution…</p>';sols().then(S=>{b.innerHTML=pics(S[d.dataset.sol])||'<p>No solution for this one.</p>';typeset(b);sizeFigures(b);wideMaths(b);solWide(d)}).catch(()=>{b.innerHTML='';d.open=false;if(self.toast)toast('Couldn’t load the solution. Check your connection')})}return}if(d.querySelector(':scope>.mx-spread'))return;sizeFigures(d);wideMaths(d);solWide(d);return}if(!d.classList||!d.classList.contains('mx-les')||!d.open)return;const b=d.querySelector('.mx-body');if(b.childNodes.length)return;b.innerHTML=pics(TH[+d.dataset.l.replace(/\D/g,'')].html);if(CFG.lesson){CFG.lesson(b);return}typeset(b);sizeFigures(b);wideMaths(b)}
 /* the timer (English): any length, in the pads' top bar; it keeps going when the student switches between typing and
    handwriting, and says when time's up */
 const TM={left:0,end:0,run:false,t:0};

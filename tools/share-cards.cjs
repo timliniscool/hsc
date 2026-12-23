@@ -63,7 +63,7 @@ h1{margin:auto 0 0;font:400 ${p.big.length>14?66:p.big.length>10?72:88}px/1.06 L
 async function draw(){
   const {chromium}=require(path.join(R,'../main-wt/node_modules/playwright')),MT={'.css':'text/css','.js':'text/javascript','.svg':'image/svg+xml','.json':'application/json','.woff2':'font/woff2','.jpg':'image/jpeg','.png':'image/png','.webp':'image/webp'};
   const srv=http.createServer((q,s)=>{const u=decodeURIComponent(q.url.split('?')[0]),m=/^\/card\/(\d+)$/.exec(u);if(m){s.writeHead(200,{'content-type':'text/html'});return s.end(CARD(PAGES[+m[1]]))}
-    fs.readFile(path.join(R,u),(e,b)=>{if(e){s.writeHead(404);return s.end()}s.writeHead(200,{'content-type':MT[path.extname(u)]||'text/plain'});s.end(b)})});
+    const at=path.join(R,u);fs.readFile(fs.existsSync(at)?at:path.join(R,'../hsc-media',u),(e,b)=>{if(e){s.writeHead(404);return s.end()}s.writeHead(200,{'content-type':MT[path.extname(u)]||'text/plain'});s.end(b)})});
   await new Promise(r=>srv.listen(8820,'127.0.0.1',r));fs.mkdirSync(path.join(R,'icons/share'),{recursive:true});
   const b=await chromium.launch({channel:'msedge'}),p=await b.newPage({viewport:{width:1200,height:630}});p.on('pageerror',e=>console.log('ERR',e.message));
   for(let i=0;i<PAGES.length;i++){if(PAGES[i].img)continue;await p.goto('http://127.0.0.1:8820/card/'+i);const S=PAGES[i].sim;if(PAGES[i].img)continue;

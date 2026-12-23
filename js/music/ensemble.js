@@ -13,7 +13,7 @@
    Tests: window.__AURAL_MOCK__ (as Aural): no audio, every note logged in window.__AURAL_LOG__ {kind:'ensemble'}. */
 (function(){
 'use strict';
-const LIB='js/vendor/smplr/smplr-1.2.0.mjs',BASE='audio/ensemble/';
+const LIB='js/vendor/smplr/smplr-1.2.0.mjs',BASE=(self.QBM||'')+'audio/ensemble/';
 const PIANO=[['C2',36],['Ds2',39],['Fs2',42],['A2',45],['C3',48],['Ds3',51],['Fs3',54],['A3',57],['C4',60],['Ds4',63],['Fs4',66],['A4',69],['C5',72],['Ds5',75],['Fs5',78],['A5',81],['C6',84]];
 const RELEASE={cello:.35,viola:.3,violin:.3,recorder:.15,piano:.45};
 let ctx=null,out=null,lib=null,index=null;const inst={},loading={};let gen=0;const live=new Set();
@@ -34,7 +34,7 @@ function unlock(){
 const regionsOf=list=>list.map(([name,pitch],i)=>({sample:name,pitch,
   keyRange:[i?Math.floor((list[i-1][1]+pitch)/2)+1:pitch-14,i<list.length-1?Math.floor((pitch+list[i+1][1])/2):pitch+14]}));
 async function preset(name){
-  if(name==='piano')return{meta:{name:'Salamander Grand Piano (subset)'},samples:{baseUrl:new URL('audio/piano',document.baseURI).href,formats:['mp3']},
+  if(name==='piano')return{meta:{name:'Salamander Grand Piano (subset)'},samples:{baseUrl:new URL((self.QBM||'')+'audio/piano',document.baseURI).href,formats:['mp3']},
     defaults:{ampRelease:RELEASE.piano},groups:[{regions:regionsOf(PIANO)}]};
   if(!index)index=await fetch(BASE+'index.json').then(r=>r.json());
   const notes=index[name]||index[name.replace(/-pizz$/,'')];if(!notes)throw new Error('no instrument '+name);
