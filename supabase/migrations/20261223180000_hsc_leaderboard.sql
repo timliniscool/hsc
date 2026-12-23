@@ -1,4 +1,4 @@
--- HSC Question Bank · leaderboard. NOT run yet: run once in the RecallHSC project (SQL Editor) after 20261223000000_hsc_question_bank.sql.
+-- HSC Question Bank · leaderboard. Run in the RecallHSC project on 2026-12-23 (SQL Editor), after 20261223000000_hsc_question_bank.sql.
 -- One new table and one new function. hsc_bank and everything RecallHSC uses are unchanged. Safe to run twice.
 -- Each account writes only its own counts; nobody can read the table except their own row. hsc_leaderboard() gives signed-in
 -- people a partly hidden email, a rank and a count: never a whole email or a user id.
