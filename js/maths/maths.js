@@ -416,7 +416,7 @@ function wideMaths(el,own){
   el.querySelectorAll('.mx-body .mx-wrap,.mx-body .mx-own').forEach(k=>skip(k)||k.classList.remove('mx-wrap','mx-own'));
   el.querySelectorAll('.mx-body .mx-brk').forEach(b=>{if(b._orig&&!skip(b)){b.replaceWith(b._orig)}});
   // tables can't break: a wide one is scaled to the column (on a phone one that would be too small to read keeps its size: its cells wrap, then it slides sideways; so do those added to the theory for the new syllabus)
-  el.querySelectorAll('.mx-body table').forEach(tb=>{const box=tb.parentElement;if(!box||skip(tb)||own&&tb.closest('.mx-u')._full||tb.closest('.mq-new,#root-chem .mx-les,#root-bio .mx-les'))return;tb.classList.remove('mx-tsc');tb.style.maxWidth='none';const c=cw(box),w=tb.getBoundingClientRect().width;if(w>c+1&&c/w<.8){tb.style.maxWidth='';tb.classList.add('mx-tsc')}else if(w>c+1)scaleTo(tb,c);else tb.style.maxWidth=''});
+  el.querySelectorAll('.mx-body table').forEach(tb=>{const box=tb.parentElement;if(!box||skip(tb)||own&&tb.closest('.mx-u')._full||tb.closest('.mq-new,#root-chem .mx-les,#root-bio .mx-les'))return;tb.classList.remove('mx-tsc');tb.style.maxWidth='none';const c=cw(box),w=tb.getBoundingClientRect().width;if(w>c+1&&c/w<.8){tb.style.maxWidth='';tb.classList.add('mx-tsc');tb.tabIndex=0}else if(w>c+1)scaleTo(tb,c);else tb.style.maxWidth=''});
   el.querySelectorAll('.mx-body .katex').forEach(k=>{
     if(k.closest('.mx-brk,table')||skip(k))return;
     const disp=k.closest('.katex-display'),box=disp||k.closest('li,p,td,.mx-u,.mx-body');if(!box)return;
