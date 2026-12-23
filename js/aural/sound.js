@@ -22,7 +22,7 @@
 const MOCK=self.__AURAL_MOCK__||null;
 const LOG=self.__AURAL_LOG__=self.__AURAL_LOG__||[];
 const SAMPLES=[['C2',36],['Ds2',39],['Fs2',42],['A2',45],['C3',48],['Ds3',51],['Fs3',54],['A3',57],['C4',60],['Ds4',63],['Fs4',66],['A4',69],['C5',72],['Ds5',75],['Fs5',78],['A5',81],['C6',84]];
-const LIB='js/vendor/smplr/smplr-1.2.0.mjs',BASE='audio/piano';
+const LIB='js/vendor/smplr/smplr-1.2.0.mjs',BASE=(self.QBM||'')+'audio/piano';
 let ctx=null,master=null,dry=null,wet=null,piano=null,state='idle',loadP=null;
 const live=new Set(); // oscillators and buffer sources still sounding
 let gen=0;            // bumps on stop(): pending sequences end
