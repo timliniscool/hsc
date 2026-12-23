@@ -7,8 +7,8 @@
 'use strict';
 const URL_='https://fcnqhlcumstgoyfovuzt.supabase.co',PUB='sb_publishable_YLDb1WPZSDEAeE5LlKs86g_yF-Du1py',T='hsc_bank',META='hscqb.cloud',AUTH='essayRecall2.auth',C=self.QBSyncCore;
 const meta=()=>{try{return JSON.parse(localStorage.getItem(META))||{}}catch(_){return{}}},setMeta=m=>{try{raw.call(localStorage,META,JSON.stringify(m))}catch(_){}};
-/* the leaderboard: off until supabase/migrations/20261223180000_hsc_leaderboard.sql has been run in the project, then true */
-const BOARD=self.__BOARD__||false,TB='hsc_board',COUNTS='hscqb.board',bank={},bd=()=>{try{return JSON.parse(localStorage.getItem(COUNTS))||{}}catch(_){return{}}},setBd=b=>{try{raw.call(localStorage,COUNTS,JSON.stringify(b))}catch(_){}};
+/* the leaderboard: its table and function are in supabase/migrations/20261223180000_hsc_leaderboard.sql */
+const BOARD=true,TB='hsc_board',COUNTS='hscqb.board',bank={},bd=()=>{try{return JSON.parse(localStorage.getItem(COUNTS))||{}}catch(_){return{}}},setBd=b=>{try{raw.call(localStorage,COUNTS,JSON.stringify(b))}catch(_){}};
 /* ticks by subject: a subject is counted from its bank once that has been opened here; until then the account's own number stands */
 async function board(){
   if(!BOARD||!user)return;const b=bd(),me=user.id,M=JSON.parse(localStorage.getItem(C.MARKS)||'{}'),on=id=>Array.isArray(M[id])&&M[id][0]&1;
