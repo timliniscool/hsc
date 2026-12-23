@@ -525,7 +525,7 @@ function setTip(v){tip=v;const b=$('mxInfo'),s=$('mxTip');if(b)b.setAttribute('a
 /* keys on the Maths page: G generates; J and K move between questions; T ticks off and F flags the current one
    (none while typing in a field, with a modifier, or with a dropdown open) */
 function onKey(e){
-  if(document.body.classList.contains('nokeys')||['setm','cmdk'].some(x=>$(x)&&!$(x).hidden))return;
+  if(document.body.classList.contains('nokeys')||['setm','cmdk','subp'].some(x=>$(x)&&!$(x).hidden))return;
   if(typeof SET==='undefined'||SET.view!==V||!root||!Q||open||e.ctrlKey||e.metaKey||e.altKey)return;
   const el=e.target;if(el&&(el.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)))return;
   if(document.querySelector('.modal:not([hidden])')||(self.MathsPad&&MathsPad.isOpen()))return; // a dialog is open
@@ -581,7 +581,7 @@ const APP={_inked:id=>{const b=root&&root.querySelector('.mx-q[data-id="'+id+'"]
       document.addEventListener('pointerdown',e=>{if(!open||!root||e.target.closest('.mx-dd'))return;const b=$('mxB'+open);open=null;query='';
         const p=$('mxPop');if(p)p.remove();if(b)b.setAttribute('aria-expanded','false');document.body.classList.remove('mx-sheet')},true)}
     if(Q){fromHash();render();return}
-    bank().then(()=>{fromHash();render()}).catch(e=>{root.innerHTML='<p class="mx-empty">'+esc(e.message||'Couldn’t load the questions.')+'</p>'});
+    bank().then(()=>{if(SET.view!==V)return;fromHash();render()}).catch(e=>{root.innerHTML='<p class="mx-empty">'+esc(e.message||'Couldn’t load the questions.')+'</p>'});
   },
   /* the search in Jump to: every word must appear in the question, its source or its topic; whole phrases first */
   search(s,max){
