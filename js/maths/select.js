@@ -86,11 +86,40 @@ function mix(pool,pick,n,rnd){
   return out;
 }
 
+/* ---------- the sciences: years, modules, and two groups with rules of their own ----------
+   S is {y11:[modules],y12:[modules]}. A pick's courses (c) are whole years there, and a module chosen by itself is its topics (t).
+     Working Scientifically (course 'ws', on when c has it): a question that belongs to a module comes with that module, whole (an
+     investigation also with its topic); a general one with all of Year 12; every one of them when no module is chosen
+     Year 11 content in HSC papers (y12 on the question): with all of Year 12, unless pick.y says otherwise (1 on, 0 off). When Year 11
+     is chosen too they are there already, under their own modules, so nothing comes twice */
+function sci(pick,T,S){
+  const on=c=>!pick.c.length||pick.c.includes(c),has=new Map(),part=new Set(pick.s.map(parentOf));for(const k of T.keys()){const m=k.split('|')[0];has.set(m,(has.get(m)||[]).concat(k))}
+  const full=k=>!pick.t||pick.t.includes(k)&&!part.has(k),whole=m=>on(m)&&(has.get(m)||[]).length>0&&has.get(m).every(full);
+  const some=[...S.y11,...S.y12].some(m=>on(m)&&(has.get(m)||[]).some(k=>!pick.t||pick.t.includes(k))),all12=S.y12.every(whole),W={};for(const m of S.y11.concat(S.y12))W[m]=whole(m);
+  const X={on,has,all12,whole:m=>!!W[m],alone:!some,y12on:S.y12.some(on),y:pick.y!=null?!!pick.y:all12,
+    ws:q=>!some||(q.mod?W[q.mod]||q.topic==='Investigations'&&on(q.mod)&&T.has(q.mod+'|'+q.subtopic)&&full(q.mod+'|'+q.subtopic):all12),
+    // skip 't': the years only, whatever topics are ticked (a topic's own count)
+    fits(q,skip){if(q.course==='ws')return on('ws')&&!skip&&X.ws(q);if(!on(q.course))return !!q.y12&&!skip&&X.y12on&&X.y;
+      if(skip||!pick.t)return true;const k=topicKey(q);return pick.t.includes(k)&&(!part.has(k)||pick.s.includes(subKey(q)))}};
+  return X}
+// a saved pick from before the menu held the modules: part of a year becomes that year with those modules' topics; Working Scientifically comes on
+function sciLoad(pick,Q,S){
+  if(pick.v===2)return pick;const c=pick.c,mods=c.filter(x=>/^m/.test(x));pick.v=2;pick.y=null;pick.s=pick.s.filter(k=>!/\|Investigations$/.test(k));
+  if(!c.length)return pick;const had=pick.t,t=(had||[...tree(Q,{c},1).keys()]).filter(k=>!/^ws\|/.test(k));let grew=false;
+  for(const y of[S.y11,S.y12]){const n=y.filter(m=>c.includes(m)).length;if(n&&n<y.length){grew=true;for(const m of y)if(!c.includes(m))c.push(m)}}
+  if(mods.length&&!c.includes('ws'))c.push('ws');pick.t=had&&(t.length||mods.length)||grew?t:null;return tidy(pick,tree(Q,pick,1))}
+// a whole module ticked or unticked
+function toggleModule(pick,T,m){
+  const ks=[...T.keys()].filter(k=>k.startsWith(m+'|')),all=ks.every(k=>topicState(pick,k,T.get(k))==='all');
+  pick.t=explicit(pick,T).filter(k=>!ks.includes(k));pick.s=pick.s.filter(k=>!ks.includes(parentOf(k)));if(!all)pick.t.push(...ks);return tidy(pick,T)}
+
 /* ---------- the topic tree ---------- */
 // every topic key (in the chosen courses) -> its subtopic keys
-function tree(Q,pick){
-  const m=new Map();
-  for(const q of Q){if(pick.c.length&&!pick.c.includes(q.course))continue;if(!alone(pick)&&ALONE.includes(q.course))continue;const tk=topicKey(q);if(!m.has(tk))m.set(tk,new Set());if(q.subtopic)m.get(tk).add(subKey(q))}
+// sc: the sciences, where Working Scientifically has a line of its own, and what has no dot point is listed as Other
+function tree(Q,pick,sc){
+  const m=new Map(),bare=new Set();
+  for(const q of Q){if(pick.c.length&&!pick.c.includes(q.course))continue;if(!alone(pick)&&ALONE.includes(q.course)||sc&&q.course==='ws')continue;const tk=topicKey(q);if(!m.has(tk))m.set(tk,new Set());if(q.subtopic)m.get(tk).add(subKey(q));else if(sc)bare.add(tk)}
+  for(const k of bare)if(m.get(k).size)m.get(k).add(k+'|');
   return m;
 }
 // 'all' | 'some' | 'none' for a topic; true/false for a subtopic
@@ -148,8 +177,8 @@ function load(p){
   const arr=(v,f)=>Array.isArray(v)?v.filter(f):[];
   const t=ok&&Array.isArray(p.t)&&p.t.length?p.t.filter(x=>typeof x==='string'):null;
   let c=arr(ok&&p.c,x=>typeof x==='string');const a=c.find(x=>ALONE.includes(x));if(a)c=[a];
-  return{c,t,s:t?arr(p.s,x=>typeof x==='string'):[],l:arr(ok&&p.l,x=>Number.isInteger(x)),n:ok&&Number.isInteger(p.n)&&p.n>0&&p.n<=50?p.n:1} // the last count chosen; 1 the first time;
+  return{c,t,s:t?arr(p.s,x=>typeof x==='string'):[],l:arr(ok&&p.l,x=>Number.isInteger(x)),v:ok&&p.v===2?2:0,y:ok&&(p.y===0||p.y===1)?p.y:null,n:ok&&Number.isInteger(p.n)&&p.n>0&&p.n<=50?p.n:1} // the last count chosen; 1 the first time;
 }
-const api={ALONE,alone,topicKey,subKey,parentOf,passes,weight,draw,mix,slots,SHARES,tree,topicState,subOn,toggleTopic,toggleSub,setCourses,topicSummary,load};
+const api={sci,sciLoad,toggleModule,tidy,explicit,ALONE,alone,topicKey,subKey,parentOf,passes,weight,draw,mix,slots,SHARES,tree,topicState,subOn,toggleTopic,toggleSub,setCourses,topicSummary,load};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.MathsSelect=api;
 })(typeof self!=='undefined'?self:this);

@@ -936,3 +936,10 @@ main{padding:0 var(--gut) 72px}.view{max-width:880px}
 .qb-root .mx-list{position:relative}.mx-stretch{position:absolute;inset:0 -18px auto;z-index:-1;border-radius:16px;background:var(--surface);box-shadow:0 0 0 1px var(--line);transform-origin:0 0;pointer-events:none}
 /* the card behind a question is for the one the keyboard is on (J, K), not for the mouse passing over */
 @media (hover:hover){.qb-root .mx-q:hover:not(.mx-cur):not(:focus-visible)::after{opacity:0}}
+
+/* the topics menu in the sciences: module, topic, dot point */
+.mx-pop .mx-tmod .mx-opt{font-weight:550}.mx-pop .mx-tt>.mx-opt{padding-left:22px}.mx-pop .mx-dot{padding-left:44px;font-size:.96em}
+.mx-pop :is(.mx-tmod,.mx-tt,.mx-dot) .mx-opt-l>span,.mx-pop .mx-dot .mx-opt-l>span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;line-height:1.35}
+.mx-pop .mx-hr{height:0;margin:8px 6px;border:0;border-top:1px solid var(--line)}
+.mx-pop .mx-ch{display:flex;justify-content:space-between}
+.qb-root .mx-chip[aria-pressed=mixed]{border:1px dashed var(--line-3,var(--line-2));color:var(--ink);font-weight:550}

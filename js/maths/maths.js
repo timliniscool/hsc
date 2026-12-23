@@ -28,7 +28,8 @@ const ICON={pen:'<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M13.5 3.5l
 
 let Q=null,byId=new Map(),loading=null,root=null,tab='pick',set=[];
 let pick=M.load((()=>{try{return JSON.parse(localStorage.getItem(PICK))}catch(_){return null}})());
-if(CFG.defaultC&&!localStorage.getItem(PICK))pick.c=CFG.defaultC.slice();
+if(CFG.defaultC&&!localStorage.getItem(PICK)){pick.c=CFG.defaultC.slice();pick.v=2}
+const SC=CFG.years||null,tree=()=>M.tree(Q,pick,SC); // the sciences: years and modules (select.js sci)
 const savePick=()=>{try{localStorage.setItem(PICK,JSON.stringify(pick))}catch(_){}};
 let open=null,query='';const expanded=new Set(); // the dropdown open ('c', 't', 'l'), the topic search, topics opened
 
@@ -45,10 +46,11 @@ function bank(){
         later=m.banks.filter(alone).map(b=>b.course);
         return Promise.all(main.map(get)).then(r=>{whenIdle(()=>Promise.all(m.banks.filter(alone).map(get)).then(more).catch(()=>{}));return r})})
   ]).then(([,,banks])=>{Q=[];add(banks);if(pick.t&&!later.length){const T=new Set(Q.map(M.topicKey)),t=pick.t.filter(k=>T.has(k));if(t.length!==pick.t.length){pick.t=t.length?t:null;pick.s=pick.t?pick.s.filter(k=>pick.t.includes(M.parentOf(k))):[];savePick()}} // topics renamed since
+    if(SC&&pick.v!==2){M.sciLoad(pick,Q,SC);savePick()}
     set=savedSet();return Q})
     .catch(e=>{loading=null;throw e}));
 }
-function add(banks){for(const b of banks){if(b.levels&&b.course)LEVELS[b.course]=b.levels;for(const q of b.questions)if(!byId.has(q.id)){byId.set(q.id,q);Q.push(q)}}}
+function add(banks){for(const b of banks){if(b.levels&&b.course)LEVELS[b.course]=b.levels;for(const q of b.questions)if(!byId.has(q.id)){byId.set(q.id,q);if(!q.inv)Q.push(q)}}} // inv: an old second copy of an investigation, kept only for its links
 // the banks that came later: a page showing their questions is drawn again, any other only has its counts updated
 let later=[];
 function more(banks){add(banks);later=[];if(!root||SET.view!==V)return;if(!set.length)set=savedSet();
@@ -77,7 +79,9 @@ const srcOf=q=>q.course==='ib'?String(q.source||'').split(',')[0].trim():(q.sour
 const srcOn=()=>!!CFG.firms||!KEY&&(M.alone(pick)==='ib'||!M.alone(pick)&&pick.c.length>0&&pick.c.every(c=>c==='mx1'||c==='mx2'));
 // Quant: the same dropdown lists the firms a problem was asked at
 const srcPass=q=>!srcSel||!srcOn()||(CFG.firms?(q.firms||[]).includes(srcSel):srcOf(q)===srcSel);
-const passes=(q,skip)=>!(hideCog&&q.cog)&&srcPass(q)&&M.passes(q,pick,skip,done);
+let sx=null,sk='';const sci=()=>{const k=JSON.stringify([pick.c,pick.t,pick.s,pick.y]);if(k!==sk||!sx){sk=k;sx=M.sci(pick,tree(),SC)}return sx};
+const inPick=(q,skip,dn)=>SC?!(dn&&dn(q.id))&&sci().fits(q,skip):M.passes(q,pick,skip,dn);
+const passes=(q,skip)=>!(hideCog&&q.cog)&&srcPass(q)&&inPick(q,skip,done);
 const pool=()=>Q.filter(q=>passes(q));
 /* a balanced mix of shapes (select.js). Never repeats what is on screen now: the questions just shown are left out,
    and only come back to fill the count when too few others are left (or when the selection has one question only). */
@@ -104,23 +108,40 @@ function popover(kind,title,body,foot){
     `<div class="mx-pop-head"><span>${title}</span></div><div class="mx-pop-body">${body}</div>`+
     `<div class="mx-pop-foot">${foot||''}<button type="button" class="btn small primary" id="mxDone">Done</button></div></div>`;
 }
-function coursePop(){
-  const n=counts('ct',q=>q.course);
-  const a=M.alone(pick),own=c=>Q.filter(q=>q.course===c&&!done(q.id)).length;
-  const al=aloneCourses();
-  const rw=c=>row('data-cc',c,esc(COURSE[c]),a?'':n.get(c)||0,!a&&(!pick.c.length||pick.c.includes(c)));
-  if(CFG.groups)return popover('c',CFG.courseTitle||'Course',CFG.groups.map(([h,cs])=>'<div class="mx-ch">'+esc(h)+'</div>'+cs.filter(c=>allCourses().includes(c)).map(rw).join('')).join(''));
-  return popover('c','Course',allCourses().map(rw).join('')+
-    (al.length?'<div class="mx-ch">On their own</div>'+al.map(c=>row('data-cx',c,esc(COURSE[c]),own(c),a===c)).join('')+'<p class="mx-note">Not mixed with the HSC courses.</p>':''));
-}
 function levelPop(){
   const n=counts('l',q=>q.level);
   const L=levelText();
   return popover('l',LVN?'Difficulty':'Level',LVS.map(l=>row('data-ll',l,`${lvName(l)}${L[l]?`<span class="mx-desc">${esc(L[l])}</span>`:''}`,n.get(l)||0,!pick.l.length||pick.l.includes(l))).join(''),
     '<button type="button" class="btn small" id="mxLAll"'+(pick.l.length?'':' disabled')+'>'+(LVN?'All difficulties':'All levels')+'</button>');
 }
+let openMod='';const DOWN='<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg>';
+const exp=(attr,v,on,name)=>`<button type="button" class="mx-exp" ${attr}="${esc(v)}" aria-expanded="${on}" aria-label="What is in ${esc(name)}">${DOWN}</button>`;
+/* the sciences' menu: the modules of the years chosen above it, each opening to its topics, and those to their dot points; then the
+   two groups with rules of their own. Only what is open is built */
+function modTree(T){
+  const X=sci(),n=counts('t',M.topicKey),ql=query.trim().toLowerCase(),hit=s=>s.toLowerCase().includes(ql),free=q=>!done(q.id)&&!(hideCog&&q.cog);let h='';
+  const box=(attr,v,name,c,st,cls)=>`<label class="mx-opt${cls||''}" title="${esc(name)}"><input type="checkbox" ${attr}="${esc(v)}"${st==='all'?' checked':''}${st==='some'?' data-mixed="1"':''}><span class="mx-opt-l"><span>${esc(name)}</span></span><span class="mx-n">${c}</span></label>`;
+  let ns=null;const dots=()=>ns||(ns=counts('t',M.subKey));
+  for(const c of CFG.groups.flatMap(g=>g[1])){const ks=X.has.get(c);if(!ks)continue;
+    const st=ks.map(k=>M.topicState(pick,k,T.get(k))),all=st.every(s=>s==='all')?'all':st.every(s=>s==='none')?'none':'some',nm=k=>k.split('|')[1],sub=s=>s.split('|').slice(2).join('|')||'Other',mh=!ql||hit(COURSE[c]);
+    const show=ks.filter(k=>!ql?openMod===c:mh?false:hit(nm(k))||[...T.get(k)].some(s=>hit(sub(s))));if(ql&&!mh&&!show.length)continue;
+    const plain=ks.length===1&&!T.get(ks[0]).size,open=!plain&&(ql?show.length>0:openMod===c);
+    h+=`<div class="mx-trow mx-tmod">${box('data-mm',c,COURSE[c],ks.reduce((s,k)=>s+(n.get(k)||0),0),all)}${plain?'<span class="mx-exp"></span>':exp('data-xm',c,open,COURSE[c])}</div>`;
+    for(const k of show){const ss=[...T.get(k)].sort((a,b)=>a.endsWith('|')-b.endsWith('|')),th=!ql||hit(nm(k)),sh=ql?(th?[]:ss.filter(s=>hit(sub(s)))):expanded.has(k)?ss:[];
+      h+=`<div class="mx-trow mx-tt">${box('data-tt',k,nm(k),n.get(k)||0,M.topicState(pick,k,T.get(k)))}${ss.length?exp('data-x',k,!!sh.length,nm(k)):'<span class="mx-exp"></span>'}</div>`;
+      for(const s of sh)h+=box('data-ss',s,sub(s),dots().get(s)||0,M.subOn(pick,s)?'all':'none',' mx-sub mx-dot')}}
+  if(!ql){let w=0,y=0,anyW=false;for(const q of Q){if(q.course==='ws'){anyW=true;if(free(q)&&X.ws(q))w++}else if(q.y12&&!X.on(q.course)&&free(q))y++}
+    const xs=(anyW?box('data-wx','ws','Working Scientifically',w,X.on('ws')?'all':'none'):'')+(X.y12on&&y?box('data-wx','y','Year 11 content in HSC papers',y,X.y?'all':'none'):'');if(xs)h+=(h?'<hr class="mx-hr">':'')+xs}
+  return h}
+// what the menu's button says
+function topicLabel(T){
+  if(!SC)return M.topicSummary(pick,T);const X=sci(),only=[X.on('ws')?'Working Scientifically':'',X.on('old')?'Former syllabus':''].filter(Boolean).join(' + ');
+  if(X.alone&&!(pick.t&&pick.t.length))return pick.t&&!X.on('ws')?'No topics':pick.t?'Working Scientifically':only;if(!pick.t)return'All topics';
+  const ms=[...X.has.keys()].filter(m=>/^m/.test(m)&&X.whole(m)),n=ms.reduce((s,m)=>s+X.has.get(m).length,0);
+  return n&&n===pick.t.length?'Module'+(ms.length>1?'s ':' ')+ms.map(m=>m[1]).join(', '):M.topicSummary(pick,T)}
 function topicPop(){
-  const T=M.tree(Q,pick),n=counts('t',M.topicKey),ns=counts('t',M.subKey),names=new Map();
+  if(SC){const h=modTree(tree());return popover('t','Topics',`<div class="mx-search"><input type="search" id="mxSearch" placeholder="Search topics and dot points" aria-label="Search topics" value="${esc(query)}" autocomplete="off"></div><div class="mx-tree" role="group" aria-label="Topics">${h||'<p class="mx-none">No topics match.</p>'}</div>`,'<button type="button" class="btn small" id="mxAll">Select all</button><button type="button" class="btn small" id="mxClr">Clear</button>')}
+  const T=M.tree(Q,pick),n=counts('t',M.topicKey),ns=counts('t',M.subKey),names=new Map(),nc=counts('t',q=>q.course);
   for(const q of Q)if(T.has(M.topicKey(q))){names.set(M.topicKey(q),q.topic);if(q.subtopic)names.set(M.subKey(q),q.subtopic)}
   const byCourse=new Map();for(const tk of T.keys()){const c=tk.split('|')[0];if(!byCourse.has(c))byCourse.set(c,[]);byCourse.get(c).push(tk)}
   const ql=query.trim().toLowerCase(),hit=s=>!ql||s.toLowerCase().includes(ql);
@@ -136,22 +157,22 @@ function topicPop(){
       for(const s of show)part+=row('data-ss',s,esc(names.get(s)),ns.get(s)||0,M.subOn(pick,s),true);
       any=true;
     }
-    if(part)body+=(byCourse.size>1?`<div class="mx-ch">${esc(COURSE[c])}</div>`:'')+part;
+    if(part)body+=(byCourse.size>1?`<div class="mx-ch">${esc(COURSE[c])}<span class="mx-n">${nc.get(c)||0}</span></div>`:'')+part;
   }
   body+=(any?'':'<p class="mx-none">No topics match.</p>')+'</div>';
   return popover('t','Topics',body,'<button type="button" class="btn small" id="mxAll">Select all</button><button type="button" class="btn small" id="mxClr">Clear</button>');
 }
 const phone=matchMedia('(max-width:640px)');let fo=false; // fo: the phone's sheet of choices is open
 function pickHtml(){
-  const T=M.tree(Q,pick),n=pool().length;
+  const T=tree(),n=pool().length;
   const a=M.alone(pick),lv=Q.some(q=>q.level),off={t:!!a,l:a&&!Q.some(q=>q.course===a&&q.level)};
   const dd=(k,label)=>`<div class="mx-dd"><button type="button" class="mx-ddb${(k==='f'?srcSel:!off[k]&&pick[k]&&(k==='t'?pick.t:pick[k].length))?' set':''}" id="mxB${k}" aria-haspopup="dialog" aria-expanded="${open===k}"${off[k]?' disabled':''}><span>${esc(label)}</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg></button>`+
-    (open===k?(k==='c'?coursePop():k==='t'?topicPop():k==='f'?srcPop():levelPop()):'')+'</div>';
+    (open===k?(k==='t'?topicPop():k==='f'?srcPop():levelPop()):'')+'</div>';
   const tc=CFG.topicChips,extOn=!tc||!pick.t||pick.t.some(k=>k.endsWith('|'+tc[tc.length-1].t));
   const step=`<div class="mx-step" role="group" aria-label="How many questions"><button type="button" class="mx-pm" id="mxMinus" aria-label="Fewer"${pick.n<=1?' disabled':''}>−</button><output id="mxN" aria-live="polite">${pick.n}</output><button type="button" class="mx-pm" id="mxPlus" aria-label="More"${pick.n>=50?' disabled':''}>+</button></div>`;
-  const picks='<div class="mx-pick">'+(allCourses().length>1?dd('c',courseLabel()):'')+(!extOn?'':dd('t',off.t?'No topics':tc?(()=>{const k=HSC[0]+'|'+tc[tc.length-1].t,m=pick.s.filter(x=>x.startsWith(k+'|'));return m.length?m.map(x=>x.split('|')[2]).join(', '):'All modules'})():M.topicSummary(pick,T)))+(lv?dd('l',off.l?'No levels':levelLabel()):'')+(srcOn()?dd('f',srcSel||(CFG.firms?'All firms':'All sources')):'')+'</div>';
+  const picks='<div class="mx-pick">'+(!extOn?'':dd('t',off.t?'No topics':tc?(()=>{const k=HSC[0]+'|'+tc[tc.length-1].t,m=pick.s.filter(x=>x.startsWith(k+'|'));return m.length?m.map(x=>x.split('|')[2]).join(', '):'All modules'})():topicLabel(T)))+(lv?dd('l',off.l?'No levels':levelLabel()):'')+(srcOn()?dd('f',srcSel||(CFG.firms?'All firms':'All sources')):'')+'</div>';
   if(phone.matches){ // phones: one bar under the thumb; everything to choose is in a sheet that opens from it
-    const sum=[allCourses().length>1?courseLabel():'',off.t||tc||!pick.t?'':M.topicSummary(pick,T),lv&&!off.l&&pick.l&&pick.l.length?levelLabel():'',srcSel||''].filter(Boolean).join(' · ')||'All questions';
+    const sum=[SC?(X=>X.alone||pick.t?'':CFG.label((pick.c.length?pick.c:allCourses()).filter(c=>c!=='ws')))(sci()):allCourses().length>1?courseLabel():'',off.t||tc||!pick.t&&!(SC&&sci().alone)?'':topicLabel(T),lv&&!off.l&&pick.l&&pick.l.length?levelLabel():'',srcSel||''].filter(Boolean).join(' · ')||'All questions';
     return `<div class="mx-filt" id="mxFilt" role="dialog" aria-label="Choose questions"${fo?'':' hidden'}><div class="mx-filt-h"><b>Choose questions</b><button type="button" class="btn small" id="mxFx">Done</button></div>`+chipsHtml()+picks+`<div class="mx-row"><span>How many at a time</span>${step}</div>`+progressHtml()+'</div>'+
       `<div class="mx-gen"><button type="button" class="mx-fbtn" id="mxF" aria-haspopup="dialog" aria-expanded="${fo}"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-gear"/></svg><span><b>${esc(sum)}</b><small role="status">${n} question${n===1?'':'s'}</small></span></button><button type="button" class="btn primary" id="mxGo"${n?'':' disabled'}>${set.length?'Next':'Start'}</button></div>`}
   return chipsHtml()+picks+progressHtml()+
@@ -166,7 +187,7 @@ function pickHtml(){
 function sourceLine(q){
   if(q.srcx)return q.srcx+(q.firms?'<span class="mx-firms">Asked at '+esc(q.firms.join(', '))+'</span>':''); // our own markup (tools/quant-bank.cjs)
   const s=q.source?(q.source==='HSC'?'HSC '+q.ref:q.source+(q.ref?', '+q.ref:'')):'';
-  return (s?esc(s.replace(/\\(?=[#&%_$])/g,'')):'')+(/^https:\/\//.test(q.url||'')?(s?' · ':'')+`<a class="mx-paper" href="${esc(q.url)}" target="_blank" rel="noopener noreferrer">the paper</a>`:'');
+  return (s?esc(s.replace(/\\(?=[#&%_$])/g,'')):'')+(q.y12?(s?' · ':'')+'<span class="mx-y11">Year 11 content</span>':'')+(/^https:\/\//.test(q.url||'')?(s?' · ':'')+`<a class="mx-paper" href="${esc(q.url)}" target="_blank" rel="noopener noreferrer">the paper</a>`:'');
 }
 // where the question sits, from the bank's own labels (so moving a question updates it)
 const catLine=q=>[...new Set([COURSE[q.course]||q.course.toUpperCase(),q.topic,q.subtopic,q.level?lvName(q.level):''].filter(Boolean))].map(esc).join(' · ');
@@ -242,11 +263,13 @@ function syncHash(){
 let tip=false,fade=false,cur=-1;
 const SRC='essayRecall2.mathsSrc'+KEY;
 let showSrc=(()=>{try{return localStorage.getItem(SRC)!=='0'}catch(_){return true}})();
+// a year: on, off, or part (some of its modules or topics)
+const grpOn=(g,eff)=>!g.c.some(c=>eff.includes(c))?'false':!SC||g.k==='ws'||!pick.t?'true':((X,ks)=>ks.length&&ks.every(k=>M.topicState(pick,k,tree().get(k))==='all')?'true':'mixed')(sci(),g.c.flatMap(c=>sci().has.get(c)||[]));
 function chipsHtml(){
   const a=M.alone(pick),hsc=allCourses(),al=aloneCourses();
   const on=c=>a?a===c:!M.ALONE.includes(c)&&(!pick.c.length||pick.c.includes(c));
   const one=hsc.length+al.length<2,grp=CFG.chips,eff=pick.c.length?pick.c:hsc;
-  return '<div class="mx-chips" role="group" aria-label="Course">'+(CFG.topicChips?CFG.topicChips.map(g=>{const k=HSC[0]+'|'+g.t;return `<button type="button" class="mx-chip" data-tch="${esc(k)}" aria-pressed="${!pick.t||pick.t.includes(k)}">${esc(g.l)}</button>`}).join(''):'')+(grp?grp.map(g=>`<button type="button" class="mx-chip" data-grp="${g.k}" aria-pressed="${g.c.every(c=>eff.includes(c))}">${esc(g.l)}</button>`).join(''):'')+(grp||one?[]:hsc.concat(al)).map(c=>`<button type="button" class="mx-chip${M.ALONE.includes(c)?' alone':''}" data-chip="${c}" aria-pressed="${on(c)}">${esc(SHORT[c]||COURSE[c])}</button>`).join('')+
+  return '<div class="mx-chips" role="group" aria-label="Course">'+(CFG.topicChips?CFG.topicChips.map(g=>{const k=HSC[0]+'|'+g.t;return `<button type="button" class="mx-chip" data-tch="${esc(k)}" aria-pressed="${!pick.t||pick.t.includes(k)}">${esc(g.l)}</button>`}).join(''):'')+(grp?grp.filter(g=>g.c.some(c=>hsc.includes(c))).map(g=>`<button type="button" class="mx-chip" data-grp="${g.k}" aria-pressed="${grpOn(g,eff)}">${esc(g.l)}</button>`).join(''):'')+(grp||one?[]:hsc.concat(al)).map(c=>`<button type="button" class="mx-chip${M.ALONE.includes(c)?' alone':''}" data-chip="${c}" aria-pressed="${on(c)}">${esc(SHORT[c]||COURSE[c])}</button>`).join('')+
     '</div>';
 }
 /* Ticked off opens with how far each topic has come: the topics with a tick, the most complete first */
@@ -268,7 +291,7 @@ function srcPop(){
   return popover('f',CFG.firms?'Firm':'Source',`<div class="mx-find"><input type="search" id="mxFind" placeholder="Search ${w}" aria-label="Search ${w}" autocomplete="off"></div><div role="radiogroup" aria-label="${CFG.firms?'Firm':'Source'}">`+one('','All '+w)+[...n].sort((x,y)=>y[1]-x[1]||x[0].localeCompare(y[0])).map(([k,c])=>one(k,k,c)).join('')+'</div>');
 }
 function progressHtml(){
-  let all=0,ticked=0;for(const q of Q)if(!(hideCog&&q.cog)&&srcPass(q)&&M.passes(q,pick,'',null)){all++;if(done(q.id))ticked++}
+  let all=0,ticked=0;for(const q of Q)if(!(hideCog&&q.cog)&&srcPass(q)&&inPick(q,'',null)){all++;if(done(q.id))ticked++}
   const r=all?ticked/all:0;
   return `<div class="mx-prog"><div class="mx-bar" role="progressbar" aria-label="Ticked off in this selection" aria-valuemin="0" aria-valuemax="${all}" aria-valuenow="${ticked}"><span style="transform:scaleX(${r.toFixed(4)})"></span></div>`+
     `<span class="mx-prog-l">${ticked} of ${all} ticked off</span></div>`;
@@ -296,7 +319,7 @@ function render(){
 // draw again, keeping focus and the list's scroll where they were
 function redraw(){
   savePick();
-  const a=document.activeElement,sel=a&&a.closest&&root.contains(a)?(a.id?'#'+CSS.escape(a.id):['data-cc','data-cx','data-ll','data-tt','data-ss','data-x'].filter(k=>a.hasAttribute(k)).map(k=>`[${k}="${CSS.escape(a.getAttribute(k))}"]`)[0]):null;
+  const a=document.activeElement,sel=a&&a.closest&&root.contains(a)?(a.id?'#'+CSS.escape(a.id):['data-ll','data-mm','data-wx','data-tt','data-ss','data-x','data-xm'].filter(k=>a.hasAttribute(k)).map(k=>`[${k}="${CSS.escape(a.getAttribute(k))}"]`)[0]):null;
   const body=root.querySelector('.mx-pop-body'),st=body?body.scrollTop:0,y=scrollY;
   render();
   const b2=root.querySelector('.mx-pop-body');if(b2)b2.scrollTop=st;scrollTo(0,y);
@@ -425,8 +448,9 @@ function onClick(e){
   if(t.dataset.tab){if(t.dataset.tab!==tab)fade=!still();tab=t.dataset.tab;open=null;tip=false;render();return}
   if(t.dataset.tch){const all=CFG.topicChips.map(g=>HSC[0]+'|'+g.t),k=t.dataset.tch,cur=pick.t?pick.t.slice():all.slice(),on=cur.includes(k);
     const nt=on?cur.filter(x=>x!==k):all.filter(x=>cur.includes(x)||x===k);if(!nt.length)return;pick.t=nt.length===all.length?null:nt;pick.s=pick.s.filter(x=>nt.includes(x.split('|').slice(0,2).join('|')));redraw();return}
-  if(t.dataset.grp){const g=CFG.chips.find(x=>x.k===t.dataset.grp),all=allCourses(),eff=pick.c.length?pick.c.slice():all.slice(),on=g.c.every(c=>eff.includes(c));
-    let nc=on?eff.filter(c=>!g.c.includes(c)):[...new Set(eff.concat(g.c))];if(!nc.length)return;nc=all.filter(c=>nc.includes(c));M.setCourses(pick,nc.length===all.length?[]:nc);redraw();return}
+  if(t.dataset.grp){const g=CFG.chips.find(x=>x.k===t.dataset.grp),all=allCourses(),eff=pick.c.length?pick.c.slice():all.slice(),on=grpOn(g,eff)==='true';
+    let nc=on?eff.filter(c=>!g.c.includes(c)):[...new Set(eff.concat(g.c))];if(!nc.length)return;nc=all.filter(c=>nc.includes(c));const part=SC&&pick.t&&!on&&g.k!=='ws'?M.explicit(pick,tree()).concat([...M.tree(Q,{c:g.c},1).keys()]):null;M.setCourses(pick,nc.length===all.length?[]:nc);
+    if(part){pick.t=[...new Set(part)];pick.s=pick.s.filter(k=>!g.c.includes(k.split('|')[0]));M.tidy(pick,tree())}redraw();return}
   if(t.dataset.chip){const c=t.dataset.chip;
     if(M.ALONE.includes(c))M.setCourses(pick,M.alone(pick)===c?[]:[c]);
     else{const nc=M.alone(pick)?[c]:toggleIn(pick.c,allCourses(),c);M.setCourses(pick,nc)}
@@ -437,12 +461,13 @@ function onClick(e){
   if(t.dataset.group){group=t.dataset.group;try{localStorage.setItem(GRP,group)}catch(_){}redraw();return}
   if(t.id==='mxInfo'){setTip(!tip);return}
   if(t.id==='mxLAll'){pick.l=[];redraw();return}
-  if(/^mxB[ctlf]$/.test(t.id)){const k=t.id.slice(3);if(open===k){close();return}open=k;query='';redraw();
+  if(/^mxB[tlf]$/.test(t.id)){const k=t.id.slice(3);if(open===k){close();return}open=k;query='';redraw();
     const f=root.querySelector('#mxSearch,#mxFind')||root.querySelector('.mx-pop input');if(f)f.focus();return}
   if(t.dataset.src!=null){srcSel=t.dataset.src;try{srcSel?localStorage.setItem(SRCK,srcSel):localStorage.removeItem(SRCK)}catch(_){}close();return}
   if(t.id==='mxDone'){close();return}
-  if(t.id==='mxAll'){pick.t=null;pick.s=[];redraw();return}
-  if(t.id==='mxClr'){pick.t=[];pick.s=[];redraw();return}
+  if(t.id==='mxAll'){pick.t=null;pick.s=[];pick.y=null;if(SC&&pick.c.length&&!pick.c.includes('ws')&&allCourses().includes('ws'))pick.c.push('ws');redraw();return}
+  if(t.id==='mxClr'){pick.t=[];pick.s=[];pick.y=null;if(SC){pick.c=(pick.c.length?pick.c:allCourses()).filter(c=>c!=='ws');if(!pick.c.length)pick.c=SC.y12.slice()}redraw();return}
+  if(t.dataset.xm){openMod=openMod===t.dataset.xm?'':t.dataset.xm;redraw();return}
   if(t.dataset.x){const k=t.dataset.x;if(expanded.has(k))expanded.delete(k);else expanded.add(k);redraw();return}
   if(t.id==='mxMinus'||t.id==='mxPlus'){pick.n=Math.max(1,Math.min(50,pick.n+(t.id==='mxPlus'?1:-1)));savePick();$('mxN').textContent=pick.n;$('mxMinus').disabled=pick.n<=1;$('mxPlus').disabled=pick.n>=50;return}
   if(t.id==='mxF'){fo=!fo;redraw();const x=$('mxFx');if(fo&&x)x.focus();return}
@@ -466,11 +491,12 @@ function toggleIn(list,all,v){const cur=list.length?list.slice():all.slice(),i=c
 function onChange(e){
   const i=e.target;
   if(i.type!=='checkbox')return;
-  if(i.dataset.cc){const c=M.alone(pick)?[i.dataset.cc]:toggleIn(pick.c,allCourses(),i.dataset.cc);M.setCourses(pick,c)}
-  else if(i.dataset.cx){M.setCourses(pick,i.checked?[i.dataset.cx]:[])}
-  else if(i.dataset.ll){pick.l=toggleIn(pick.l,LVS,+i.dataset.ll)}
-  else if(i.dataset.tt)M.toggleTopic(pick,M.tree(Q,pick),i.dataset.tt);
-  else if(i.dataset.ss)M.toggleSub(pick,M.tree(Q,pick),i.dataset.ss);
+  if(i.dataset.ll){pick.l=toggleIn(pick.l,LVS,+i.dataset.ll)}
+  else if(i.dataset.mm)M.toggleModule(pick,tree(),i.dataset.mm);
+  else if(i.dataset.wx==='y')pick.y=sci().y?0:1;
+  else if(i.dataset.wx){const all=allCourses(),e=pick.c.length?pick.c.slice():all.slice(),nc=e.includes('ws')?e.filter(c=>c!=='ws'):e.concat('ws');if(nc.length)pick.c=nc.length===all.length?[]:nc}
+  else if(i.dataset.tt)M.toggleTopic(pick,tree(),i.dataset.tt);
+  else if(i.dataset.ss)M.toggleSub(pick,tree(),i.dataset.ss);
   else return;
   redraw();
 }
