@@ -1,0 +1,33 @@
+{
+ "physics": {
+  "known": {
+   "all": ["m2"],
+   "why": "Forces, energy and momentum are used throughout Modules 5, 7 and 8. Below: free fall; refraction, interference and diffraction (Module 7); fields, magnetism and power (Module 6). Relative velocity, standing waves in pipes and strings, thermodynamics and circuit puzzles stay in Year 11.",
+   "ids": ["01f344","1f8cbc","cd21b0","231f7b","4ad335","073883","230b9c","c60e70","4152e1","5378d2","744eb2","c6d2c5","a8e156","f5c21a","056489","227e9d","6b0f69","45e807","7f9330","7ffb85","24c3e4","6a6ad7","cffc01","898071","ca877a","96164c","54bf0e","938864","e1cdda","771d31"]
+  },
+  "move": {
+   "e5f935": ["m5","Projectile Motion"], "6faa6f": ["m5","Projectile Motion"], "eef7ad": ["m5","Projectile Motion"], "7392c2": ["m5","Projectile Motion"],
+   "2ba6b2": ["m6","The Motor Effect"], "87db4c": ["m6","Charged Particles, Conductors and Electric and Magnetic Fields"]
+  },
+  "ws": {
+   "Booklet 2": "m5", "Booklet 3": "m5",
+   "Investigations|Projectile Motion": "m5", "Investigations|Circular Motion": "m5", "Investigations|Motion in Gravitational Fields": "m5",
+   "Investigations|Charged Particles": "m6", "Investigations|The Motor Effect": "m6", "Investigations|Light: Wave Model": "m7"
+  }
+ },
+ "chem": {
+  "known": {
+   "all": ["m2","m4"],
+   "why": "Moles, gas volumes, concentrations and enthalpy are used throughout Modules 5 to 8. Below: rates and catalysts (Module 5), incomplete combustion (Module 7), bonding and solubility (Module 7). Galvanic cells, nuclear stability and periodic trends stay in Year 11.",
+   "ids": ["bd9a97","0fb33b","0b446a","4d75aa","087c61","ce8cdc","1cb300","d9044c"]
+  }
+ },
+ "bio": {
+  "known": {
+   "ids": [],
+   "why": "Enzymes, membranes and cell structures (Modules 5, 7 and 8) and natural selection (Module 6) are taken as known. Blood vessels, gas exchange and plant transport stay in Year 11.",
+   "words": [["m1","enzyme|amylase|catalase|pepsin|substrate|osmosis|diffusion|membrane|active transport|permeab|concentration gradient|organelle|mitochond|prokaryot|ribosome"],["m3","natural selection|evolution|darwin|speciation|resistan|common ancestor|selective pressure"]]
+  },
+  "ws": {"d329d5":"m6","bfddb5":"m7","47b10f":"m7","e47484":"m7","c0f097":"m7","a470f7":"m7","5a5137":"m7","8b9ea4":"m8","a6c01d":"m2","727b98":"m2","b4bfbb":"m2"}
+ }
+}

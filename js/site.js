@@ -11,7 +11,7 @@ const syncDark=()=>{body.classList.toggle('dark',isDark());document.querySelecto
    English, Music, Quant. guide: a subject that is only notes so far (its questions come with files: […] and no guide) ---------- */
 const NAV={practice:['Practice','i-list'],theory:['Theory','i-english'],flagged:['Flagged','i-flag'],ticked:['Ticked off','i-check'],h3:['H3','i-star'],ib:['Integration Bee','i-int'],guides:['Guides','i-guide'],aural:['Aural','i-ear']};
 // the module picker the sciences share
-const MODULES={order:['m1','m2','m3','m4','m5','m6','m7','m8','ws','old'],defaultC:['m5','m6','m7','m8'],
+const MODULES={order:['m1','m2','m3','m4','m5','m6','m7','m8','ws','old'],defaultC:['m5','m6','m7','m8','ws'],years:{y11:['m1','m2','m3','m4'],y12:['m5','m6','m7','m8']},
       short:{m1:'Mod 1',m2:'Mod 2',m3:'Mod 3',m4:'Mod 4',m5:'Mod 5',m6:'Mod 6',m7:'Mod 7',m8:'Mod 8',ws:'WS',old:'Former syllabus'},
       groups:[['Year 11',['m1','m2','m3','m4']],['Year 12',['m5','m6','m7','m8']],['Also',['ws','old']]],
       chips:[{k:'y11',l:'Y11',c:['m1','m2','m3','m4']},{k:'y12',l:'Y12',c:['m5','m6','m7','m8']},{k:'ws',l:'WS',c:['ws']},{k:'old',l:'Former syllabus',c:['old']}],
