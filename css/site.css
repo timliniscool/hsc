@@ -911,7 +911,7 @@ main{padding:0 var(--gut) 72px}.view{max-width:880px}
   .qb-root .mx-src{margin-top:14px}.qb-root .mx-src,.qb-root .mx-cat{font-size:12.5px}
   .qb-root .mx-list,.qb-root .mx-pane{overflow-x:clip}
   .qb-root .mx-hello{padding:18vh 0 0;text-align:center}.mx-hello-d{display:none}.mx-hello-m{display:block}.qb-root .mx-hello p{font-size:16px}
-  .toast{bottom:calc(84px + env(safe-area-inset-bottom))}
+  .toast{top:auto;bottom:calc(84px + env(safe-area-inset-bottom))} /* top:auto, or it stretches from one to the other */
   body .updbar{left:12px;right:12px;bottom:calc(80px + env(safe-area-inset-bottom));flex-wrap:nowrap;transform:none;opacity:0;pointer-events:none;box-shadow:0 0 0 1px var(--line)}body .updbar.on{transform:none;opacity:1;pointer-events:auto}.updbar span{flex:1;flex-basis:0!important}
   .qb-root .mx-les{content-visibility:auto;contain-intrinsic-size:auto 56px}.qb-root .mx-les[open]{content-visibility:visible}
   .qb-root .mx-th-mod{box-shadow:none!important}
