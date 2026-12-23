@@ -13,7 +13,7 @@ const el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=nu
 function orbits(box,subs,o){
   const edit=!!o.edit,still=!!o.still,hm=el('div','ob'+(edit?' ob-edit':'')),cv=el('canvas'),g=cv.getContext('2d');cv.setAttribute('aria-hidden','true');hm.append(cv);
   const L=el('ul','ob-l');hm.append(L);box.replaceChildren(hm);let saved={};try{saved=JSON.parse(localStorage.getItem(RINGS))||{}}catch(_){}
-  const N=subs.length+1,S={W:0,H:0,cx:0,cy:0,R0:0,R1:0,t:4,ts:1,last:0,raf:0,grab:null,px:-1e4,py:-1e4,col:{},pulse:[],near:0};
+  const N=subs.length+1,S={W:0,H:0,cx:0,cy:0,R0:0,R1:0,t:4,ts:1,last:0,raf:0,grab:null,px:-1e4,py:-1e4,col:{},pulse:[],near:0,spin:0,turn:0,hand:false};
   const B=subs.map((s,i)=>{const li=el('li'),a=el(edit?'button':'a','ob-s',`<i></i><span>${s.name}</span>`);if(edit){a.type='button'}else a.href='./#'+s.id;a.draggable=false;a.dataset.id=s.id;li.append(a);L.append(li);
     return{id:s.id,a,in:!edit||o.set.has(s.id),ring:-1,r:0,vr:0,th:-1.15+i*2.4,w:0,x:0,y:0,vx:0,vy:0,k:10,z:.32,wd:0,flip:false,slot:i}});
   {const free=new Set([...Array(N).keys()]);for(const b of B)if(b.in&&free.has(saved[b.id])){b.ring=saved[b.id];free.delete(b.ring)}for(const b of B)if(b.in&&b.ring<0){b.ring=[...free][0];free.delete(b.ring)}}
@@ -40,10 +40,13 @@ function orbits(box,subs,o){
     for(let i=0;i<3;i++){const k=(t*.055+i/3)%1;ring(S.R0*(.42+k*1.9),c.acc,.42*Math.sin(Math.PI*Math.min(1,k*1.1))*(1-k),false)}
     S.pulse=S.pulse.filter(p=>(p.a-=.016*(S.dt||16)/16)>0);for(const p of S.pulse)ring(p.r+(1-p.a)*46,c.acc,p.a*.6,false);
     // the point: one line, an ellipse that never quite closes
-    const ro=Math.min(60,S.R0*.36)*(1+S.near*.18),e=.74,n=1200,head=t*.9;let lx,ly;for(let q=0;q<10;q++){g.beginPath();for(let i=0;i<=n/10;i++){const a=head-(q*n/10+i)/n*TAU*13,rr=ro*(1-e*e)/(1+e*Math.cos(a))/(1+e),b=a*14/13,x=S.cx+Math.cos(b)*rr*1.72,y=S.cy+Math.sin(b)*rr*1.72;if(!q&&!i){lx=x;ly=y}i?g.lineTo(x,y):g.moveTo(x,y)}g.strokeStyle=c.acc;g.globalAlpha=.9*(1-q/12);g.stroke()}
+    const ro=Math.min(60,S.R0*.36)*(1+S.near*.18),e=.74,n=1200,head=t*.9;let lx,ly;for(let q=0;q<10;q++){g.beginPath();for(let i=0;i<=n/10;i++){const a=head-(q*n/10+i)/n*TAU*13,rr=ro*(1-e*e)/(1+e*Math.cos(a))/(1+e),b=a*14/13+S.turn*.6,x=S.cx+Math.cos(b)*rr*1.72,y=S.cy+Math.sin(b)*rr*1.72;if(!q&&!i){lx=x;ly=y}i?g.lineTo(x,y):g.moveTo(x,y)}g.strokeStyle=c.acc;g.globalAlpha=.9*(1-q/12);g.stroke()}
     g.globalAlpha=1;g.fillStyle=c.acc;g.beginPath();g.arc(lx,ly,3.2,0,TAU);g.fill();
   }
+  // the whole system turned by hand: every body goes round by the same angle, and it coasts on after
+  const spin=d=>{S.turn+=d;for(const b of B)if(b.in&&b!==S.grab)b.th+=d};
   function step(dt){
+    if(!S.hand&&S.spin){spin(S.spin*dt);S.spin*=Math.exp(-dt/1.5);if(Math.abs(S.spin)<.01)S.spin=0}
     let d=1e9;if(S.px>-1e3)for(const b of B)if(b.in){const l=b.flip?b.x-b.wd:b.x,dx=Math.max(l-S.px,0,S.px-l-b.wd),dy=Math.max(0,Math.abs(S.py-b.y)-16);d=Math.min(d,Math.hypot(dx,dy))}
     const want=S.grab?.25:d<26?0:Math.min(1,(d-26)/230),f=hm.querySelector('.ob-s:focus-visible')?0:want;S.ts+=(f-S.ts)*Math.min(1,dt*5);S.near+=((S.grab&&S.drop?1:0)-S.near)*Math.min(1,dt*9);S.t+=dt*(.35+.65*S.ts);
     for(const b of B){if(b===S.grab)continue;
@@ -77,7 +80,12 @@ function orbits(box,subs,o){
         const had=b.in,[r,th]=back(b.x,b.y),[r2,th2]=back(b.x+vx*.05,b.y+vy*.05);b.r=r;b.th=th;b.vr=Math.max(-700,Math.min(700,(r2-r)/.05*.7));let dth=th2-th;dth-=Math.round(dth/TAU)*TAU;b.w=Math.max(-2.4,Math.min(2.4,dth/.05*.5))||slow(r);settle(b,nearest(r+b.vr*.12),edit&&!had);if(!had)changed(b)};
       b.a.addEventListener('pointermove',mv);b.a.addEventListener('pointerup',up);b.a.addEventListener('pointercancel',up)})});
   const mv=e=>{const h=hm.getBoundingClientRect();S.px=e.clientX-h.left;S.py=e.clientY-h.top},lv=()=>{S.px=S.py=-1e4},vis=()=>{cancelAnimationFrame(S.raf);S.last=0;if(!still&&!document.hidden)S.raf=requestAnimationFrame(frame)};
-  if(!still){hm.addEventListener('pointermove',mv,{passive:true});hm.addEventListener('pointerleave',lv);document.addEventListener('visibilitychange',vis)}
+  if(!still){
+    hm.addEventListener('pointerdown',e=>{if(e.button||e.pointerType==='touch'||e.target.closest('.ob-s'))return;e.preventDefault();const h=hm.getBoundingClientRect(),at=ev=>back(ev.clientX-h.left,ev.clientY-h.top),wrap=d=>d-Math.round(d/TAU)*TAU;let[r,th]=at(e),tr=[],sum=0;if(r<8)return;
+      S.hand=true;S.spin=0;hm.setPointerCapture(e.pointerId);hm.classList.add('dragging');for(const b of B)b.to=null;
+      const m=ev=>{const[r2,t2]=at(ev);if(r2<14)return;const d=wrap(t2-th);th=t2;spin(d);sum+=d;tr.push([performance.now(),sum]);tr=tr.slice(-7)},u=()=>{hm.removeEventListener('pointermove',m);hm.removeEventListener('pointerup',u);hm.removeEventListener('pointercancel',u);S.hand=false;hm.classList.remove('dragging');const f=tr[0],z=tr[tr.length-1];if(f&&z!==f&&performance.now()-z[0]<90)S.spin=Math.max(-9,Math.min(9,(z[1]-f[1])/Math.max(.016,(z[0]-f[0])/1000)))};
+      hm.addEventListener('pointermove',m);hm.addEventListener('pointerup',u);hm.addEventListener('pointercancel',u)});
+    hm.addEventListener('pointermove',mv,{passive:true});hm.addEventListener('pointerleave',lv);document.addEventListener('visibilitychange',vis)}
   const ro=new ResizeObserver(size),mo=new MutationObserver(()=>{colors();draw()});colors();size();ro.observe(hm);mo.observe(document.documentElement,{attributes:true,attributeFilter:['class']});if(document.fonts)document.fonts.ready.then(()=>{B.forEach(b=>b.wd=b.a.offsetWidth)});vis();
   const me={all(){let i=0;for(const b of B)if(!b.in)still?toggle(b):setTimeout(()=>{if(!b.in&&live.has(me))toggle(b)},90*i++)},focus:()=>B[0]&&B[0].a.focus({preventScroll:true}),stop(){cancelAnimationFrame(S.raf);ro.disconnect();mo.disconnect();document.removeEventListener('visibilitychange',vis);live.delete(me)}};live.add(me);return me;
 }
