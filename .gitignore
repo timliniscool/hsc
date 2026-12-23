@@ -5,3 +5,11 @@
 /bio/*.json
 /english/*.json
 /quant/*.json
+# pictures and recordings: github.com/timliniscool/hsc-media
+/audio
+/maths/fig
+/quant/fig
+/bio/fig
+/physics/fig
+/english/fig
+/chem/fig
