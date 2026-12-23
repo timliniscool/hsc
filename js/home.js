@@ -20,7 +20,7 @@ function orbits(box,subs,o){
   const keep=()=>{try{const m={...saved};for(const b of B)if(b.in)m[b.id]=b.ring;localStorage.setItem(RINGS,JSON.stringify(m))}catch(_){}};
   const R=i=>S.R0+(S.R1-S.R0)*i/Math.max(1,N-1),out=(r,th)=>{const u=Math.cos(th)*r,v=Math.sin(th)*r*K;return[S.cx+u*CT-v*ST,S.cy+u*ST+v*CT]},back=(x,y)=>{const dx=x-S.cx,dy=y-S.cy,u=dx*CT+dy*ST,v=(dy*CT-dx*ST)/K;return[Math.hypot(u,v),Math.atan2(v,u)]};
   const slow=r=>TAU/(78*Math.max(.4,r/S.R0)); // nearer the centre, faster
-  const tray=b=>{const l=B.filter(x=>!x.in&&x!==S.grab||x===b),i=l.indexOf(b),n=l.length,gap=Math.min(62,(S.H-60)/Math.max(n,1));return[46,S.H/2+(i-(n-1)/2)*gap]};
+  const tray=b=>{const l=B.filter(x=>!x.in&&x!==S.grab||x===b),i=l.indexOf(b),n=l.length,top=178,gap=Math.min(62,(S.H-top-26)/Math.max(n-1,1));return[46,Math.max(top+(n-1)/2*gap,S.H/2)+(i-(n-1)/2)*gap]};
   const colors=()=>{const c=getComputedStyle(document.documentElement),v=k=>c.getPropertyValue(k).trim();S.col={line:v('--line-2'),ink:v('--ink'),acc:v('--accent-ink'),bg:v('--bg')}};
   // a word never lies across the point in the middle: it goes to the other side of its dot
   const mid=(b,m)=>b.x<S.cx&&b.x+b.wd+m>S.cx-70&&Math.abs(b.y-S.cy)<62+m;
@@ -94,7 +94,7 @@ function list(box,subs,o){
   const open=(id,t)=>{const r=t.getBoundingClientRect();if(t!==go)buzz('go');o.open(id,{clientX:r.left+r.width/2,clientY:r.top+r.height/2})};
   l.addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();e.stopPropagation();open(a.dataset.id,a)});go.onclick=()=>open(subs[cur].id,go);
   A.forEach((a,i)=>a.addEventListener('focus',()=>{l.scrollTop=i*h}));
-  const ro=new ResizeObserver(size);size();let at=0;try{at=Math.max(0,subs.findIndex(s=>s.id===sessionStorage.getItem('hscqb.homeat')))}catch(_){}l.scrollTop=at*h;look();ro.observe(hm);const me={stop(){ro.disconnect();live.delete(me)}};live.add(me);return me;
+  const ro=new ResizeObserver(size);size();let at=-1;try{at=subs.findIndex(s=>s.id===sessionStorage.getItem('hscqb.homeat'))}catch(_){}if(at<0)at=Math.floor((subs.length-1)/2); // the middle at first, so names stand above and belowl.scrollTop=at*h;look();ro.observe(hm);const me={stop(){ro.disconnect();live.delete(me)}};live.add(me);return me;
 }
 const small=()=>!matchMedia('(hover:hover) and (pointer:fine)').matches||innerWidth<761;
 let shown=null;
