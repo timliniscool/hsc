@@ -2,7 +2,7 @@
    dark in the colour, the outline in the alpha), inked in the theme's own colours. The rider is a jointed figure: the drawing is cut into
    small triangles that follow its bones, so it gallops, its cable whips, its feathers shake and the hands of its clocks turn. It goes
    round the orbit, nearer and larger in front, until its after-images close into a ring; the sun goes over until it is a strip of light.
-   Heaven.load() · Heaven.draw(g, state, side) */
+   Heaven.load() · plan() before each run · draw(g, state, side) on the sheet · over(g, state) above it, sharp: the priest */
 (function(){
 'use strict';
 const TAU=Math.PI*2,W=725,H=1163,NX=16,NY=25,FH=700;let src=null,ink=['',''],fig=null,man=null,tri=null,vert=null,F=null,Fx=null,loading=null;
@@ -41,33 +41,64 @@ function frame(f,clock){
     const x0=a.p[0],y0=a.p[1],x1=b.p[0]-x0,y1=b.p[1]-y0,x2=c.p[0]-x0,y2=c.p[1]-y0,d=x1*y2-x2*y1,u1=b.q[0]-a.q[0],v1=b.q[1]-a.q[1],u2=c.q[0]-a.q[0],v2=c.q[1]-a.q[1],m11=(u1*y2-u2*y1)/d,m21=(u2*x1-u1*x2)/d,m12=(v1*y2-v2*y1)/d,m22=(v2*x1-v1*x2)/d;Fx.setTransform(m11,m12,m21,m22,a.q[0]-m11*x0-m21*y0,a.q[1]-m12*x0-m22*y0);Fx.drawImage(fig,0,0);Fx.restore()}
   Fx.setTransform(1,0,0,1,0,0);Fx.lineCap='round';DIAL.forEach(([x,y,r],i)=>{const q=at([x,y],weigh([x,y])),X=ox+q[0]*k,Y=oy+q[1]*k,R=r*k;Fx.fillStyle=ink[0];Fx.strokeStyle=ink[1];Fx.lineWidth=1.3;Fx.beginPath();Fx.arc(X,Y,R,0,TAU);Fx.fill();Fx.stroke();for(let n=0;n<12;n++){const a=n/12*TAU;Fx.beginPath();Fx.moveTo(X+Math.cos(a)*R*.78,Y+Math.sin(a)*R*.78);Fx.lineTo(X+Math.cos(a)*R*.95,Y+Math.sin(a)*R*.95);Fx.stroke()}for(const[l,s,w]of[[.72,1,1.8],[.46,1/6,2.6]]){const a=clock*s*(i%2?1:1.13)+i;Fx.lineWidth=w;Fx.beginPath();Fx.moveTo(X-Math.cos(a)*R*.15,Y-Math.sin(a)*R*.15);Fx.lineTo(X+Math.cos(a)*R*l,Y+Math.sin(a)*R*l);Fx.stroke()}});
 }
-const PR=(()=>{const l=[];for(let n=2;l.length<900;n++)if(l.every(p=>p*p>n||n%p))l.push(n);return l})();
-/* s: {t, dt, W, H, cx, cy, R1, bg, fg, acc, put(u,v)->[x,y] on the sheet, d: which way it turns} */
-const st={th:0,ph:0,ck:0,sun:0,last:-1};
+const PR=(()=>{const n=62000,x=new Uint8Array(n),l=[];for(let i=2;i<n;i++)if(!x[i]){l.push(i);for(let j=i*i;j<n;j+=i)x[j]=1}return l})();
+const cl=x=>Math.max(0,Math.min(1,x)),ease=x=>x*x*(3-2*x),rnd=(a,b)=>a+Math.random()*(b-a),mix=l=>{for(let i=l.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[l[i],l[j]]=[l[j],l[i]]}return l};
+/* s: {t, T, dt, W, H, cx, cy, sy, R1, star, bg, fg, acc, fall 0-1 (into the hole), born, put(u,v)->[x,y] on the sheet} */
+const st={th:0,ph:0,ck:0,sun:0,co:0,last:-1,go:[]};let P=null;
+/* no two runs are the same: where the priest stands and for how long, in what order; where the rider comes in, when, and which way it and
+   the sun go */
+function plan(){
+  const l=mix(['corner','above','far','orbit','close','many']),n=5;let q=l.slice(0,n);const ok=x=>x!=='far'&&x!=='orbit';if(!ok(q[n-1])){const k=q.findIndex(ok);[q[k],q[n-1]]=[q[n-1],q[k]]}
+  let t=0;const shots=q.map(k=>{const d=rnd(5,7.6),o={k,a:t,b:t+=d,side:Math.random()<.5?-1:1,at:rnd(0,1),from:rnd(-1,1),seed:rnd(0,9)};return o});shots[n-1].b=1e9;
+  P={T:t,shots,A:rnd(0,TAU),dir:Math.random()<.5?1:-1,sun:Math.random()<.5?1:-1,ride:rnd(2.2,6)};Object.assign(st,{th:0,ph:0,ck:0,sun:rnd(0,2),co:0,last:-1,go:[],gt:0});return P}
 function draw(g,s,side){
-  if(!api.ok)return;tint(s.bg,s.acc);const t=s.t,cl=x=>Math.max(0,Math.min(1,x)),ease=x=>x*x*(3-2*x),run=t-1.2;
+  if(!api.ok||!P)return;tint(s.bg,s.acc);const t=s.t,run=t-P.ride,k=1-(s.fall||0);
+  if(s.born){if(side==='back'){st.sw=s.om*.5;st.sun+=st.sw*s.dt;sun(g,s,cl(s.t/.5)*(1-cl((s.t-3.2)/1)))}g.globalAlpha=1;return}
   if(side==='back'){ // moves everything on, once a frame
-    if(t<st.last){st.th=st.ph=st.ck=st.sun=0}st.last=t;st.w=run<0?0:Math.min(27,(.62*Math.exp(run*.5))*(run<.01?0:1));st.th+=st.w*s.dt;st.ph+=s.dt*Math.min(18,6.4+run*1.35);st.ck+=s.dt*Math.min(34,2+t*t*.55);st.sw=Math.min(24,.5*Math.exp(t*.52));st.sun+=st.sw*s.dt;if(run>0)frame(st.ph,st.ck);sun(g,s,cl(t/1.2))}
-  if(side==='back')priest(g,s,ease(cl((t-.25)/1.1))*(1-cl((t-8.1)/.6)));
-  if(run>0){
-    const R=s.R1*(.86-.06*cl((t-5)/3)),A=-.12,n=Math.min(9,Math.floor(st.w/1.7)),gap=.085+st.w*.013,D=1,inn=1-ease(cl(run/1.5));
-    for(let i=n;i>=0;i--){const th=A+D*(st.th-i*gap),u=Math.cos(th)*R*(1+inn*.75),v=Math.sin(th)*R,[x,y]=s.put(u,v),near=Math.sin(th),front=near>-.12;if(front!==(side==='front'))continue;
-      const face=Math.sin(th)*D,sx=(face>=0?1:-1)*(.55+.45*Math.pow(Math.abs(face),.4)),h=s.H*(.44+.24*near),k=h/FH;g.save();g.globalAlpha=(i?Math.pow(.74,i)*.6:1)*(1-cl((t-8.3)/.6));g.translate(x,y);g.rotate(near*.03);g.scale(k*sx*(D>0?1:1),k);g.drawImage(F,-F.width/2,-(150+FH*.97));g.restore()}
-    // hooves throw up dots; at full speed the ring closes
-    const b=cl((st.w-9)/12)*(1-cl((t-8.4)/.5));if(b>0){g.strokeStyle=s.acc;g.lineWidth=1;for(let i=0;i<16;i++){g.globalAlpha=b*(.6-.03*i);g.beginPath();const a0=side==='back'?Math.PI:0;for(let j=0;j<=40;j++){const a=a0+j/40*Math.PI,[x,y]=s.put(Math.cos(a)*R,Math.sin(a)*R);g.lineTo(x,y-s.H*.012*i*(1+.3*Math.sin(a)))}g.stroke()}}
+    st.w=run<0?0:Math.min(27,.5*Math.exp(run*4/(P.T*.72)));st.th+=st.w*s.dt;st.ph+=s.dt*Math.min(18,6.4+Math.max(0,run)*.6);st.ck+=s.dt*Math.min(34,2+t*t*.12);st.sw=Math.min(24,.45*Math.exp(t*4/(P.T*.74)));st.sun+=st.sw*s.dt;st.co+=s.dt*Math.min(13,5+t*.4);if(run>0&&k>.02)frame(st.ph,st.ck);sun(g,s,cl(t/1.2)*k)}
+  if(run>0&&k>.02){
+    const R=s.R1*(.86-.06*cl(t/P.T)),fast=cl(st.w/27),n=Math.min(20,Math.floor(st.w/1.35)),gap=.085+st.w*.008,D=P.dir,inn=1-ease(cl(run/1.6));
+    for(let i=n;i>=0;i--){const th=P.A+D*(st.th-i*gap),u=Math.cos(th)*R*(1+inn*1.1),v=Math.sin(th)*R*(1+inn*.5),[x,y]=s.put(u,v),near=Math.sin(th),front=near>-.12;if(front!==(side==='front'))continue;
+      const face=Math.sin(th)*D,sx=(face>=0?1:-1)*(.55+.45*Math.pow(Math.abs(face),.4)),h=s.H*(.44+.24*near)*k,z=h/FH;g.save();g.globalAlpha=(i?Math.pow(.74+.19*fast,i)*.6:1)*(1-inn);g.translate(x,y);g.rotate(near*.03);g.scale(z*sx,z);g.drawImage(F,-F.width/2,-(150+FH*.97));g.restore()}
+    const b=cl((st.w-9)/12);if(b>0){g.strokeStyle=s.acc;g.lineWidth=1;for(let i=0;i<16;i++){g.globalAlpha=b*(.5-.026*i);g.beginPath();const a0=side==='back'?Math.PI:0;for(let j=0;j<=40;j++){const a=a0+j/40*Math.PI,[x,y]=s.put(Math.cos(a)*R,Math.sin(a)*R);g.lineTo(x,y-s.H*.012*i*(1+.3*Math.sin(a))*k)}g.stroke()}}
   }
   g.globalAlpha=1;
 }
 // the sun: over the sheet and round again, until it doesn't come and go any more
 function sun(g,s,al){
-  const X=s.W*.5,Y=s.H*.98,a=s.W*.47,b=s.H*.9,n=Math.min(26,1+Math.floor(st.sw*1.15)),gap=.05+st.sw*.006,r=s.H*.03;g.strokeStyle=g.fillStyle=s.acc;g.lineWidth=1;
-  for(let i=n;i>=0;i--){const q=((st.sun-i*gap)%TAU+TAU)%TAU;if(q>Math.PI)continue;const x=X-Math.cos(q)*a,y=Y-Math.sin(q)*b,e=al*Math.pow(.9,i)*(i?.55:1);g.globalAlpha=e;g.beginPath();g.arc(x,y,r,0,TAU);g.stroke();if(i<2)for(let k=0;k<20;k++){const c=k/20*TAU+st.sun;g.beginPath();g.moveTo(x+Math.cos(c)*(r+4),y+Math.sin(c)*(r+4));g.lineTo(x+Math.cos(c)*(r+9),y+Math.sin(c)*(r+9));g.stroke()}}
-  const k=Math.max(0,Math.min(1,(st.sw-7)/12));if(k>0)for(let i=-7;i<=7;i++){g.globalAlpha=k*al*(.85-.09*Math.abs(i));g.beginPath();g.ellipse(X,Y,a+i*r/7,b+i*r/7,0,Math.PI,TAU);g.stroke()}
+  if(al<=0)return;const X=s.W*.5,Y=s.H*.98,a=s.W*.47,b=s.H*.9,n=Math.min(26,1+Math.floor(st.sw*1.15)),gap=.05+st.sw*.006,r=s.H*.03;g.strokeStyle=g.fillStyle=s.acc;g.lineWidth=1;
+  for(let i=n;i>=0;i--){const q=((st.sun-i*gap)%TAU+TAU)%TAU;if(q>Math.PI)continue;const x=X-P.sun*Math.cos(q)*a,y=Y-Math.sin(q)*b,e=al*Math.pow(.9,i)*(i?.55:1);g.globalAlpha=e;g.beginPath();g.arc(x,y,r,0,TAU);g.stroke();if(i<2)for(let k=0;k<20;k++){const c=k/20*TAU+st.sun;g.beginPath();g.moveTo(x+Math.cos(c)*(r+4),y+Math.sin(c)*(r+4));g.lineTo(x+Math.cos(c)*(r+9),y+Math.sin(c)*(r+9));g.stroke()}}
+  const k=cl((st.sw-7)/12);if(k>0)for(let i=-7;i<=7;i++){g.globalAlpha=k*al*(.85-.09*Math.abs(i));g.beginPath();g.ellipse(X,Y,a+i*r/7,b+i*r/7,0,Math.PI,TAU);g.stroke()}
 }
-// the priest: his coat blows harder and harder, and he counts primes to stay calm
-function priest(g,s,k){
-  if(k<=0)return;const w=man.width,h=man.height,z=s.H*.46/h,n=52,x0=-w*z*.07-(1-k)*90,y0=s.H-h*z+4,t=s.t,q=5+t*1.3;g.save();g.globalAlpha=k;for(let i=0;i<n;i++){const y=h*i/n,f=i/n,b=Math.pow(f,1.7)*(9+t*2.6)*Math.sin(t*q-f*6)+f*f*t*3;g.drawImage(man,0,y,w,h/n+1,x0+b*z,y0+y*z+Math.sin(t*1.7)*3,w*z,h/n*z+1)}
-  const c=Math.min(PR.length-1,Math.floor(Math.pow(t*1.15,2.55)));g.fillStyle=s.fg;g.font='400 '+Math.round(s.H*.05)+'px Literata, Georgia, serif';g.textAlign='left';g.globalAlpha=k;g.fillText(PR[c].toLocaleString('en-AU'),x0+w*z*.52,y0+h*z*.1);g.font='400 '+Math.round(s.H*.024)+'px Literata, Georgia, serif';for(let i=1;i<5&&c-i>=0;i++){g.globalAlpha=k*(.62-.13*i);g.fillText(PR[c-i].toLocaleString('en-AU'),x0+w*z*.52,y0+h*z*.1-s.H*.03-i*s.H*.032)}g.restore();
+/* the priest, on a sheet of his own over the blur, so he is always sharp. x, y: the middle of his lower edge; fx -1 mirrored; ro turned;
+   cut: how far he is torn sideways, coming or going; gulp: how far into the hole, the nearest strip of him first */
+function man1(g,s,q){
+  const w=man.width,h=man.height,z=q.h/h,n=q.gulp?74:52,t=s.t,am=Math.min(t,9),co=st.co-(q.lag||0),cs=Math.cos(q.ro||0),sn=Math.sin(q.ro||0),dx=s.cx-q.x,dy=s.sy-q.y,hx=(dx*cs+dy*sn)*q.fx,hy=dy*cs-dx*sn;g.save();g.translate(q.x,q.y);g.rotate(q.ro||0);g.scale(q.fx,1);
+  for(let i=0;i<n;i++){const f=i/n,sy=h*f,b=Math.pow(f,1.7)*(9+am*2)*Math.sin(co-f*6)+f*f*am*2,to=(i%2?1:-1)*q.cut*q.h*(.25+.5*Math.abs(Math.sin(i*12.9)));let X=b*z+to,Y=(f-1)*q.h+Math.sin(t*1.7)*3,k=1;
+    if(q.gulp){const mine=cl((q.gulp*1.7-(.7*Math.abs((f-1)*q.h-hy)/(Math.abs(hy)+q.h)))/1),e=mine*mine*mine;X+=(hx-X)*e;Y+=(hy-Y)*e;k=1-e;if(k<.01)continue}
+    g.globalAlpha=q.al;g.drawImage(man,0,sy,w,h/n+1,X-w*z*k/2,Y,w*z*k,q.h/n*Math.max(k,.15)+1)}
+  g.restore();
 }
-const api=self.Heaven={ok:false,load,draw};
+function place(o,s){ // where he is for a shot
+  const H=s.H,W=s.W,r=man.width/man.height,e=1-ease(cl((s.t-o.a)/.9)),L=o.side,fx=L<0?1:-1;
+  if(o.k==='corner'){const h=H*.5;return[{h,x:L<0?h*r*.43:W-h*r*.43,y:H+4+e*60,fx,ro:0}]}
+  if(o.k==='close'){const h=H*1.02;return[{h,x:(L<0?.26:.74)*W+L*e*140-L*(s.t-o.a)*5,y:H*1.2,fx,ro:0}]}
+  if(o.k==='above'){const h=H*.46;return[{h,x:W*(.2+.6*o.at),y:-4-e*h*.5,fx,ro:Math.PI+.06*Math.sin(s.t*.9)}]}
+  if(o.k==='far'){const h=s.star*4.6;return[{h,x:s.cx,y:s.sy+s.star*.75+e*h,fx,ro:0,star:true}]}
+  if(o.k==='orbit'){const a=o.seed+(s.t-o.a)*.75*P.dir,R=s.R1*.9;return[3,2,1,0].map(i=>{const b=a-i*.13*P.dir,[x,y]=s.put(Math.cos(b)*R,Math.sin(b)*R);return{h:H*(.33+.1*Math.sin(b)),x,y:y+H*.07,fx:Math.sin(b)*P.dir>0?-1:1,ro:0,al:i?.34-.09*i:1,lag:i*.5,quiet:i>0}})}
+  const m=5,h=H*.44;return[...Array(m)].map((_,k)=>{const i=m-1-k;return{h,x:(L<0?.14+i*.17:.86-i*.17)*W,y:H+4+e*(60+i*50),fx,ro:0,al:Math.pow(.56,i),lag:i*.7,quiet:i>0}});
+}
+// the sound of him being there: the signs hang in the air round him and shake
+function sign(g,s,q){const k=cl(q.t/.25)*(1-cl((q.t-q.d+.5)/.5));if(k<=0)return;const j=Math.floor(s.t*24)+q.n,z=q.z;g.save();g.translate(q.x+Math.sin(j*7.3)*1.6,q.y-q.t*9+Math.sin(j*4.1)*1.6);g.rotate(q.r);g.transform(1,0,-.18,1,0,0);g.lineJoin='miter';g.lineCap='butt';
+  for(const[w,c,a]of[[z*.24,s.acc,1],[z*.13,s.bg,1]]){g.globalAlpha=a*k;g.strokeStyle=c;g.lineWidth=w;const x=c===s.bg?z*.035:0;g.beginPath();g.moveTo(-z*.42+x,-z*.3);g.lineTo(z*.3,-z*.3);g.lineTo(z*.24,z*.36);g.moveTo(-z*.46+x,z*.36);g.lineTo(z*.36-x,z*.36);g.moveTo(z*.4,-z*.62+x);g.lineTo(z*.48,-z*.36-x);g.moveTo(z*.6,-z*.7+x);g.lineTo(z*.68,-z*.44-x);g.stroke()}g.restore()}
+/* o: the sheet over everything. gulp 0-1: he goes into the hole; dark 0-1: only the last number he got to is left */
+function over(g,s){
+  g.clearRect(0,0,s.W,s.H);if(!api.ok||!P||s.born)return;tint(s.bg,s.acc);const t=s.t,c=Math.min(PR.length-1,Math.floor(Math.pow(Math.min(t,P.T+2.4)*1.02,2.36))),num=(n,x,y,px,al)=>{g.globalAlpha=al;g.fillStyle=s.fg;g.font='400 '+Math.round(px)+'px Literata, Georgia, serif';g.fillText(PR[n].toLocaleString('en-AU'),x,y)};
+  if(s.dark){const k=ease(cl(s.dark*3)),z=s.H*(.05+.05*k);g.textAlign='center';num(c,s.cx,s.sy+z*.33,z,k);g.globalAlpha=1;return}
+  if(s.gulp<1)for(const o of P.shots){const a=t-o.a,b=t-o.b;if(a<0||b>.32)continue;const al=cl(a/.22)*(1-cl(b/.32)),cut=o.from*(Math.pow(1-cl(a/.4),2)+Math.pow(cl(b/.32),2)),l=place(o,s);for(const q of l){q.cut=cut;q.al=al*(q.al==null?1:q.al);q.gulp=s.gulp;g.save();man1(g,s,q);if(q.star){g.globalAlpha=1;g.globalCompositeOperation='destination-out';g.beginPath();g.arc(s.cx,s.sy,s.star+2.5,0,TAU);g.fill();g.fillRect(s.cx-q.h,s.sy+s.star*.4,q.h*2,s.H)}g.restore()}
+    const q=l[l.length-1],cs=Math.cos(q.ro),sn=Math.sin(q.ro),r=man.width/man.height*q.h,lx=.05*r*q.fx,ly=-.9*q.h,x=q.x+lx*cs-ly*sn,y=q.y+lx*sn+ly*cs,up=cs>0,right=q.fx*cs>0,px=s.H*.052,al2=q.al*(1-cl(s.gulp*4)),X=Math.max(90,Math.min(s.W-90,x)),Y=Math.max(px*5.2,Math.min(s.H-px,y));g.textAlign=right?'left':'right';num(c,X,Y,px,al2);for(let i=1;i<5&&c-i>=0;i++)num(c-i,X,Y-px*.6-i*px*.64,px*.48,al2*(.62-.13*i));
+    if(b<0&&!s.gulp){st.gt-=s.dt;if(st.gt<0){st.gt=rnd(.3,.7);const e=rnd(0,TAU);st.go.push({x:Math.max(50,Math.min(s.W-50,q.x+Math.cos(e)*r*rnd(.45,.75))),y:Math.max(90,Math.min(s.H-50,q.y-q.h*.55*(up?1:-1)+Math.sin(e)*q.h*.5)),z:s.H*rnd(.04,.1),r:rnd(-.25,.25),t:0,d:rnd(1.6,2.8),n:Math.floor(rnd(0,99))})}}}
+  st.go=st.go.filter(q=>(q.t+=s.dt)<q.d&&!s.gulp);for(const q of st.go)sign(g,s,q);g.globalAlpha=1;
+}
+const api=self.Heaven={ok:false,load,plan,draw,over};
 })();
