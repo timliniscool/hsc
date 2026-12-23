@@ -22,15 +22,21 @@ function orbits(box,subs,o){
   const R=i=>S.R0+(S.R1-S.R0)*i/Math.max(1,N-1),dep=r=>S.A*(1/(r/S.R0+.2)-1/(S.R1/S.R0+.2)),flat=(u,v)=>[S.cx+u*CT-v*K*ST,S.cy+u*ST+v*K*CT],out=(r,th)=>{const[x,y]=flat(Math.cos(th)*r,Math.sin(th)*r);return[x,y+dep(r)+DENT]},
     back=(x,y)=>{let r=0,th=0,y2=y;for(let n=0;n<4;n++){const dx=x-S.cx,dy=y2-S.cy,u=dx*CT+dy*ST,v=(dy*CT-dx*ST)/K;r=Math.hypot(u,v);th=Math.atan2(v,u);y2=y-dep(Math.max(r,S.R0*.3))-DENT}return[r,th]};
   const slow=r=>TAU/(44*Math.max(.4,r/S.R0)); // nearer the centre, faster
-  const tray=b=>{const l=B.filter(x=>!x.in&&x!==S.grab||x===b),i=l.indexOf(b),n=l.length,top=178,gap=Math.min(62,(S.H-top-26)/Math.max(n-1,1));return[46,Math.max(top+(n-1)/2*gap,S.H/2)+(i-(n-1)/2)*gap]};
+  const tray=b=>{const l=B.filter(x=>!x.in&&x!==S.grab||x===b),i=l.indexOf(b),n=l.length,top=178,gap=Math.min(62,(S.L-top-26)/Math.max(n-1,1));return[46,Math.max(top+(n-1)/2*gap,S.L/2)+(i-(n-1)/2)*gap]};
   const colors=()=>{const c=getComputedStyle(document.documentElement),v=k=>c.getPropertyValue(k).trim();S.col={line:v('--line-2'),ink:v('--ink'),acc:v('--accent-ink'),bg:v('--bg')}};
   // a word never lies across the point in the middle: it goes to the other side of its dot
   const mid=(b,m)=>b.x<S.cx&&b.x+b.wd+m>S.cx-S.star-16&&Math.abs(b.y-S.sy)<S.star+22+m;
   const put=b=>{const w=b.wd,fl=b.two?b.x<(b.two.a===b?b.two.b:b.two.a).x+(b.flip?6:-6):b.in&&b!==S.grab?(b.flip?b.x-w<30?false:b.x+w>S.W-60||mid(b,24):b.x+w>S.W-22||mid(b,0)):b.flip;if(fl!==b.flip){b.flip=fl;b.a.classList.toggle('flip',fl)}b.a.style.transform=`translate(${b.x.toFixed(2)}px,${b.y.toFixed(2)}px)`};
+  // where the view is and how close: everything on the sheet scales with it
+  const lens=(cx,cy,R1)=>{const k=S.R1?R1/S.R1:1;for(const b of B)if(b.in&&k!==1){b.r*=k;b.vr*=k}for(const p of new Set(B.map(b=>b.two).filter(Boolean)))p.r*=k;S.cx=cx;S.cy=cy;S.R1=R1;S.R0=R1*.36;const z=S.T?R1/S.T.R1:1;S.A=S.L*.062*z;S.star=Math.max(28,Math.min(60,(S.T?S.T.R1:R1)*.36*.31))*z;S.sy=cy+dep(S.R0*.5)*.62};
   function size(){
-    const fresh=!S.W;S.W=hm.clientWidth;S.H=hm.clientHeight;if(!S.W||!S.H)return;const k=Math.min(devicePixelRatio||1,2);cv.width=Math.round(S.W*k);cv.height=Math.round(S.H*k);g.setTransform(k,0,0,k,0,0);
-    S.cx=S.W*(edit?.6:.47);S.cy=S.H*.5;const was=S.R1;S.R1=Math.min(S.W*(edit?.33:.4),S.H*(edit?.4:.41)/K);S.R0=S.R1*.36;S.A=S.H*.062;S.star=Math.max(28,Math.min(60,S.R0*.31));S.sy=S.cy+dep(S.R0*.5)*.62;
-    for(const b of B){b.wd=b.a.offsetWidth;if(fresh){b.r=R(b.ring);b.w=slow(b.r);if(!b.in)[b.x,b.y]=tray(b)}else if(was&&b.in){b.r*=S.R1/was;if(b.two&&b.two.a===b)b.two.r*=S.R1/was}if(still&&b.in)b.r=R(b.ring);if(b.in)[b.x,b.y]=out(b.r,b.th);else if(still)[b.x,b.y]=tray(b);b.a.classList.toggle('out',!b.in)}
+    const fresh=!S.W;if(!fresh&&S.W===hm.clientWidth&&S.H===hm.clientHeight)return;S.W=hm.clientWidth;S.H=hm.clientHeight;S.L=S.H-(edit?76:0);if(!S.W||!S.H)return;const k=Math.min(devicePixelRatio||1,2);cv.width=Math.round(S.W*k);cv.height=Math.round(S.H*k);g.setTransform(k,0,0,k,0,0);
+    const T={cx:S.W*(edit?.6:.47),cy:S.L*.5,R1:Math.min(S.W*(edit?.33:.4),S.L*(edit?.4:.41)/K)};S.T=T;
+    if(fresh&&o.from&&!still){ // the camera starts where the last view left it (the home page's, or the picker's), or from close in
+      const h=hm.getBoundingClientRect(),f=o.from;S.cam=f.R1?{p:0,cx:f.cx-h.left,cy:f.cy-h.top,R1:f.R1,z:.95}:{p:0,cx:T.cx,cy:T.cy,R1:T.R1*3.1,z:0};lens(S.cam.cx,S.cam.cy,S.cam.R1);
+      for(const b of B){const q=f.B&&f.B[b.id];if(b.in&&q){b.th=q.th;b.ring=q.ring}}{const u=new Set();for(const b of B)if(b.in){while(u.has(b.ring)||b.ring>=N)b.ring=(b.ring+1)%N;u.add(b.ring)}}
+    }else if(S.cam)S.cam.p=1,lens(T.cx,T.cy,T.R1);else lens(T.cx,T.cy,T.R1);
+    for(const b of B){b.wd=b.a.offsetWidth;if(fresh){b.r=R(b.ring);b.w=slow(b.r);const q=S.cam&&o.from.B&&o.from.B[b.id];if(b.in&&q)b.r=q.q*S.R1;if(!b.in){[b.x,b.y]=tray(b);if(S.cam)b.x=-240}}if(still&&b.in)b.r=R(b.ring);if(b.in)[b.x,b.y]=out(b.r,b.th);else if(still)[b.x,b.y]=tray(b);b.a.classList.toggle('out',!b.in)}
     if(still||fresh)apart(60);B.forEach(put);draw();
   }
   // two words that would sit on each other move apart along their orbits
@@ -66,6 +72,7 @@ function orbits(box,subs,o){
   function pair(b,q){b.in=true;const p={a:q,b,ring:q.ring,r:q.r,vr:0,th:q.th,ph:0,sep:20,w:slow(q.r)};b.ring=q.ring;b.two=q.two=p;b.to=q.to=null;p.ph=0;b.a.classList.remove('out');S.pulse.push({r:p.r,a:1});if(self.buzz)self.buzz('done');keep();say(b.a.textContent+' and '+q.a.textContent+' are a pair')}
   function part(b){const p=b.two;if(!p)return;const q=p.a===b?p.b:p.a;b.two=q.two=null;q.ring=p.ring;q.vr=(q.r-p.r)*5+60;q.w=slow(q.r)*4;q.k=3.6;q.z=.26}
   const say=t=>{if(self.announce)announce(t)};
+  function camera(dt){const c=S.cam,T=S.T;c.p=Math.min(1,c.p+dt/(c.z?1.15:.95));const p=c.p,e=p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;lens(c.cx+(T.cx-c.cx)*e,c.cy+(T.cy-c.cy)*e,(c.R1+(T.R1-c.R1)*e)*(1+c.z*Math.pow(Math.sin(Math.PI*p),1.6)));if(p>=1){S.cam=null;lens(T.cx,T.cy,T.R1)}for(const b of B)if(b.in&&b!==S.grab)[b.x,b.y]=out(b.r,b.th)}
   function step(dt){
     if(!S.hand&&S.spin){spin(S.spin*dt);S.spin*=Math.exp(-dt/1.5);if(Math.abs(S.spin)<.01)S.spin=0}
     let d=1e9;if(S.px>-1e3)for(const b of B)if(b.in){const l=b.flip?b.x-b.wd:b.x,dx=Math.max(l-S.px,0,S.px-l-b.wd),dy=Math.max(0,Math.abs(S.py-b.y)-16);d=Math.min(d,Math.hypot(dx,dy))}
@@ -79,7 +86,7 @@ function orbits(box,subs,o){
       const kick=Math.abs(b.w)>slow(b.r)*3;b.th+=b.w*dt*(kick?1:S.ts);[b.x,b.y]=out(b.r,b.th)}
     apart(1);
   }
-  function frame(now){S.raf=requestAnimationFrame(frame);let dt=Math.min(.05,(now-(S.last||now))/1000);S.last=now;S.dt=dt*1000;for(let n=Math.ceil(dt/.012);n>0&&dt;n--)step(dt/Math.ceil(dt/.012));B.forEach(put);draw()}
+  function frame(now){S.raf=requestAnimationFrame(frame);let dt=Math.min(.05,(now-(S.last||now))/1000);S.last=now;S.dt=dt*1000;if(!edit&&document.body.classList.contains('locked')&&!document.getElementById('subp').hidden)return;if(S.cam)camera(dt);for(let n=Math.ceil(dt/.012);n>0&&dt;n--)step(dt/Math.ceil(dt/.012));B.forEach(put);draw()}
   /* putting a subject on a ring: the nearest one; whoever is there moves to the place it came from, or the nearest that's free */
   const nearest=r=>{let m=0;for(let i=1;i<N;i++)if(Math.abs(R(i)-r)<Math.abs(R(m)-r))m=i;return m};
   function settle(b,ring,bounce){part(b);const was=b.in?b.ring:-1;{const p=[...pairs()].find(x=>x.ring===ring);if(p){const used=new Set(B.filter(x=>x.in&&x!==b).map(x=>x.ring));ring=[...Array(N).keys()].filter(i=>!used.has(i)).sort((x,y)=>Math.abs(x-ring)-Math.abs(y-ring))[0]}}const q=B.find(x=>x!==b&&x.in&&x.ring===ring);b.in=true;b.ring=ring;if(q){const used=new Set(B.filter(x=>x.in&&x!==q).map(x=>x.ring));q.ring=was>=0&&!used.has(was)?was:[...Array(N).keys()].filter(i=>!used.has(i)).sort((x,y)=>Math.abs(x-ring)-Math.abs(y-ring))[0];q.k=3.4;q.z=.5}
@@ -97,7 +104,7 @@ function orbits(box,subs,o){
     if(still)return;
     b.a.addEventListener('pointerdown',e=>{if(e.button||e.pointerType==='touch')return;moved=0;b.to=null;b.a.setPointerCapture(e.pointerId);const h=hm.getBoundingClientRect(),ox=e.clientX-h.left-b.x,oy=e.clientY-h.top-b.y,sx=e.clientX,sy=e.clientY;let tr=[];
       const mv=ev=>{moved=Math.max(moved,Math.hypot(ev.clientX-sx,ev.clientY-sy));if(moved<=6)return;if(S.grab!==b){part(b);S.grab=b;hm.classList.add('dragging');b.a.classList.add('held')}
-        b.x=Math.max(8,Math.min(S.W-30,ev.clientX-h.left-ox));b.y=Math.max(20,Math.min(S.H-20,ev.clientY-h.top-oy));tr.push([performance.now(),b.x,b.y]);tr=tr.slice(-6);const[r]=back(b.x,b.y);S.drop=!edit&&Math.hypot(b.x-S.cx,b.y-S.sy)<S.star+18;S.gone=edit&&r>S.R1*1.22;S.mate=S.drop||S.gone?null:B.filter(x=>x!==b&&x.in&&!x.two&&Math.hypot(x.x-b.x,x.y-b.y)<46).sort((x,y)=>Math.hypot(x.x-b.x,x.y-b.y)-Math.hypot(y.x-b.x,y.y-b.y))[0]||null;S.aim=S.drop||S.gone?-1:S.mate?S.mate.ring:nearest(r)};
+        b.x=Math.max(8,Math.min(S.W-30,ev.clientX-h.left-ox));b.y=Math.max(20,Math.min(S.L-20,ev.clientY-h.top-oy));tr.push([performance.now(),b.x,b.y]);tr=tr.slice(-6);const[r]=back(b.x,b.y);S.drop=!edit&&Math.hypot(b.x-S.cx,b.y-S.sy)<S.star+18;S.gone=edit&&r>S.R1*1.22;S.mate=S.drop||S.gone?null:B.filter(x=>x!==b&&x.in&&!x.two&&Math.hypot(x.x-b.x,x.y-b.y)<46).sort((x,y)=>Math.hypot(x.x-b.x,x.y-b.y)-Math.hypot(y.x-b.x,y.y-b.y))[0]||null;S.aim=S.drop||S.gone?-1:S.mate?S.mate.ring:nearest(r)};
       const up=()=>{b.a.removeEventListener('pointermove',mv);b.a.removeEventListener('pointerup',up);b.a.removeEventListener('pointercancel',up);if(S.grab!==b)return;S.grab=null;hm.classList.remove('dragging');b.a.classList.remove('held');if(S.drop){S.drop=false;go(b);return}
         if(S.mate){const q=S.mate,had=b.in;S.mate=null;pair(b,q);if(!had)changed(b);return}
         const f=tr[0],z=tr[tr.length-1],dt=f&&z&&performance.now()-z[0]<80?Math.max(.016,(z[0]-f[0])/1000):0,vx=dt?(z[1]-f[1])/dt:0,vy=dt?(z[2]-f[2])/dt:0;
@@ -112,7 +119,7 @@ function orbits(box,subs,o){
       hm.addEventListener('pointermove',m);hm.addEventListener('pointerup',u);hm.addEventListener('pointercancel',u)});
     hm.addEventListener('pointermove',mv,{passive:true});hm.addEventListener('pointerleave',lv);document.addEventListener('visibilitychange',vis)}
   const ro=new ResizeObserver(size),mo=new MutationObserver(()=>{colors();draw()});colors();size();ro.observe(hm);mo.observe(document.documentElement,{attributes:true,attributeFilter:['class']});if(document.fonts)document.fonts.ready.then(()=>{B.forEach(b=>b.wd=b.a.offsetWidth)});vis();
-  const me={all(){let i=0;for(const b of B)if(!b.in)still?toggle(b):setTimeout(()=>{if(!b.in&&live.has(me))toggle(b)},90*i++)},focus:()=>B[0]&&B[0].a.focus({preventScroll:true}),stop(){cancelAnimationFrame(S.raf);ro.disconnect();mo.disconnect();document.removeEventListener('visibilitychange',vis);live.delete(me)}};live.add(me);return me;
+  const me={state(){const h=hm.getBoundingClientRect(),m={};for(const b of B)if(b.in)m[b.id]={th:b.th,q:b.r/S.R1,ring:b.ring};return{cx:S.cx+h.left,cy:S.cy+h.top,R1:S.R1,B:m}},all(){let i=0;for(const b of B)if(!b.in)still?toggle(b):setTimeout(()=>{if(!b.in&&live.has(me))toggle(b)},90*i++)},focus:()=>B[0]&&B[0].a.focus({preventScroll:true}),stop(){cancelAnimationFrame(S.raf);ro.disconnect();mo.disconnect();document.removeEventListener('visibilitychange',vis);live.delete(me)}};live.add(me);return me;
 }
 /* phones and tablets: big names scrolling under a lens. The lens holds its own copy of the list, a little larger, moved with the scroll */
 function list(box,subs,o){
@@ -133,9 +140,9 @@ function list(box,subs,o){
 const small=()=>!matchMedia('(hover:hover) and (pointer:fine)').matches||innerWidth<761;
 let shown=null;
 function show(box,subs,o){
-  stop();const put=()=>{const s=small();box.classList.toggle('is-list',s);return s?list(box,subs,o):orbits(box,subs,o)};let was=small(),now=put();
-  const rs=()=>{if(small()!==was){was=small();now.stop();now=put()}};addEventListener('resize',rs);shown={stop(){removeEventListener('resize',rs);now.stop()}};
+  stop();const put=()=>{const s=small();box.classList.toggle('is-list',s);const from=Home.next;Home.next=null;return s?list(box,subs,o):orbits(box,subs,{...o,from})};let was=small(),now=put();
+  const rs=()=>{if(small()!==was){was=small();now.stop();now=put()}};addEventListener('resize',rs);shown={stop(){removeEventListener('resize',rs);now.stop()},state:()=>now.state?now.state():null};
 }
 function stop(){if(shown){shown.stop();shown=null}}
-self.Home={show,stop,small,pick:(box,subs,set,o)=>orbits(box,subs,{...o,edit:true,set})};
+self.Home={show,stop,small,next:null,state:()=>shown?shown.state():null,pick:(box,subs,set,o)=>orbits(box,subs,{...o,edit:true,set})};
 })();
