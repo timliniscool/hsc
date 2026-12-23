@@ -43,9 +43,11 @@ const SUBJECTS=[
   {id:'quant',name:'Quant',icon:'i-quant',live:true,nav:['practice','flagged','ticked'],
     cfg:{hash:'quant',key:'.quant',name:'Quant',dir:'quant/',files:['bank-quant.json'],sols:'bank-quant-sol.json',hello:'topics and a difficulty',firms:true,levels:['','Basic','Easy','Medium','Hard'],
       order:['quant'],course:{quant:'Quant interview problems'},short:{quant:'Quant'}}}];
-$('subjects').innerHTML=SUBJECTS.map(s=>s.live
+const shownIds=()=>self.QBSUB||SUBJECTS.map(s=>s.id),home=()=>{const a=shownIds();return a.includes('maths')?'maths':a[0]};
+function drawSubjects(){$('subjects').innerHTML=SUBJECTS.filter(s=>shownIds().includes(s.id)).map(s=>s.live
   ?`<a class="nav" href="./#${s.id}" data-s="${s.id}"><svg aria-hidden="true"><use href="#${s.icon}"/></svg><span class="nl">${s.name}</span>${(self.QBN||{})[s.id]?`<span class="nn">${self.QBN[s.id].toLocaleString('en-AU')}<span class="sr"> questions</span></span>`:''}</a>`
-  :`<a class="nav soon-nav" href="./#${s.id}" data-s="${s.id}"><svg aria-hidden="true"><use href="#${s.icon}"/></svg><span class="nl">${s.name}</span><span class="tag">Soon</span></a>`).join('');
+  :`<a class="nav soon-nav" href="./#${s.id}" data-s="${s.id}"><svg aria-hidden="true"><use href="#${s.icon}"/></svg><span class="nl">${s.name}</span><span class="tag">Soon</span></a>`).join('')}
+drawSubjects();
 
 /* ---------- the engine's globals ---------- */
 const K='hscqb.marks';let mq={};try{mq=JSON.parse(localStorage.getItem(K))||{}}catch(_){}
@@ -63,6 +65,7 @@ const LABEL={flagged:'Flagged',ticked:'Ticked off',h3:'H3',ib:'Integration Bee',
 const APPS={},ROOTS={};let shown='',engine=null;
 let wasAu=false;const music=()=>lazyScript('js/music/page.js?v='+self.QBV); // Music's own page: Aural, the engraved examples
 function show(){
+  if(self.QBFIRST)return; // choosing subjects first
   const {s,sub}=parse(),v=s.live?s.id:'soon';
   const au=s.id==='music'&&sub==='aural';SET.view=au?'aural':s.id;document.body.classList.toggle('view-aural',au);if(self.MusicPage)MusicPage.css(s.id==='music');
   if(v!==shown){
@@ -92,7 +95,7 @@ let at_='maths';
 self.shareUrl=q=>new URL(at_.split('/')[0]===at_||!q?at_+'/':at_.split('/')[0]+'/',document.baseURI).href+(q?'?q='+q:'');
 // links inside the site change the page without loading it again
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href^="./"]');if(!a||e.defaultPrevented||e.button||e.ctrlKey||e.metaKey||e.shiftKey||a.target)return;e.preventDefault();goTo(a.getAttribute('href'))});
-const goTo=h=>Route.go(h.replace(/^\.\//,'')||'#maths');
+const goTo=h=>Route.go(h.replace(/^\.\//,'')||'#'+home());
 self.shareLink=q=>{const u=shareUrl(q),copy=()=>(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>toast('Link copied')).catch(()=>prompt('Copy this link',u));
   if(!fine&&navigator.share)navigator.share({title:document.title,url:u}).catch(e=>{if(e.name!=='AbortError')copy()});else copy()};
 $('share').onclick=()=>shareLink();
@@ -118,6 +121,31 @@ $('closeSide').onclick=closeSide;scrim.onclick=closeSide;
 side.addEventListener('click',e=>{if(e.target.closest('a.nav')&&mq1.matches)closeSide()});
 mq1.addEventListener('change',()=>{if(!mq1.matches)closeSide()});
 
+/* ---------- the subjects in the menu: chosen on a first launch, changed with "Add subjects". One left out is only hidden: its ticks,
+   flags and answers stay, Jump to still finds it, and a link to it still opens ---------- */
+function pickSubjects(first){
+  const m=$('subp'),was=document.activeElement,on=new Set(first?[]:shownIds());closeSide();
+  m.innerHTML=`<form class="subp-in" novalidate><h2 id="subH">${first?'Choose your subjects':'Your subjects'}</h2><p id="subD">${first?'These go in the menu. You can change them at any time.':'Tick the ones to show in the menu. Hiding one keeps your ticks, flags and answers.'}</p><div class="subp-l">`+
+    SUBJECTS.filter(s=>s.live).map(s=>`<label><svg aria-hidden="true"><use href="#${s.icon}"/></svg><span class="nl">${s.name}</span><span class="nn">${(self.QBN||{})[s.id]?self.QBN[s.id].toLocaleString('en-AU')+'<span class="sr"> questions</span>':s.id==='music'?'Guides and aural':''}</span><input type="checkbox" value="${s.id}"${on.has(s.id)?' checked':''}></label>`).join('')+
+    `</div><div class="subp-f"><button type="button" class="btn" data-all>${first?'Show all':'Tick all'}</button><span role="status"></span>${first?'':'<button type="button" class="btn" data-no>Cancel</button>'}<button type="submit" class="btn primary">${first?'Start':'Done'}</button></div></form>`;
+  const f=m.querySelector('form'),boxes=[...m.querySelectorAll('input')],say=m.querySelector('[role=status]'),out=[document.querySelector('.col'),side].filter(Boolean);
+  const shut=()=>{m.hidden=true;m.innerHTML='';out.forEach(e=>e.inert=false);body.classList.remove('locked')};
+  const save=ids=>{const all=ids.length===SUBJECTS.filter(s=>s.live).length;self.QBSUB=ids;try{localStorage.setItem('hscqb.subjects',JSON.stringify(ids))}catch(_){}
+    shut();drawSubjects();if(first){self.QBFIRST=false;if(home()!=='maths')Route.set('#'+home());show();const h=document.querySelector('#vMaths .phead h1');h.tabIndex=-1;h.focus({preventScroll:true})}
+    else{show();toast(all?'All subjects shown':ids.length+' subject'+(ids.length===1?'':'s')+' in the menu');const b=mq1.matches?$('openSide'):$('addSub');b.focus()}};
+  const ids=()=>boxes.filter(b=>b.checked).map(b=>b.value);
+  f.onsubmit=e=>{e.preventDefault();const l=ids();if(!l.length){say.textContent='Choose at least one';boxes[0].focus();return}save(l)};
+  f.onchange=()=>{say.textContent=''};
+  m.querySelector('[data-all]').onclick=()=>{boxes.forEach(b=>b.checked=true);if(first)save(ids())};
+  const no=()=>{shut();if(was&&was.isConnected&&was.offsetParent)was.focus();else $('openSide').focus()};if(!first)m.querySelector('[data-no]').onclick=no;
+  m.onkeydown=e=>{if(e.key==='Escape'){e.stopPropagation();if(!first)no();return}
+    if(e.key==='Tab'){const q=[...m.querySelectorAll('input,button')],a=q[0],z=q[q.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}};
+  m.onpointerdown=e=>{if(e.target===m&&!first)no()};
+  m.classList.toggle('first',!!first);out.forEach(e=>e.inert=true);m.hidden=false;body.classList.add('locked');boxes[0].focus({preventScroll:true})}
+$('addSub').onclick=()=>pickSubjects();
+// another tab changed them
+addEventListener('storage',e=>{if(e.key==='hscqb.subjects'&&e.newValue&&e.newValue!=='later'){try{self.QBSUB=JSON.parse(e.newValue)}catch(_){return}drawSubjects();if(!self.QBFIRST)show()}});
+
 /* ---------- theme ---------- */
 $('theme').onclick=ev=>{
   const go=()=>{doc.classList.toggle('dark');syncDark();try{localStorage.setItem('hscqb.theme',isDark()?'dark':'light')}catch(_){}};
@@ -137,6 +165,7 @@ const CMDS=[
   {l:'Share this page',d:'Copies its link',f:()=>shareLink(),i:'i-share'},
   {l:'English guide',d:'Opens in RecallHSC',h:'https://timliniscool.github.io/recallhsc/#guide',i:'i-guide'},
   {l:'Train the music reader on my writing',d:'Aural',f:()=>music().then(()=>MusicPage.train()),i:'i-music'},
+  {l:'Add subjects',d:'Choose what the menu shows',f:()=>pickSubjects(),i:'i-plus'},
   {l:'Settings',d:'Theme, text size, contrast, shortcuts',f:()=>Settings.open('look'),i:'i-gear'},
   {l:'Account and sync',d:'Settings',f:()=>Settings.open('sync'),i:'i-gear'},
   {l:'Back up my progress',d:'Saves a file',f:()=>$('bkSave').click(),i:'i-check'},
@@ -168,7 +197,7 @@ $('cmdQ').addEventListener('keydown',e=>{
   else if(e.key==='Tab')e.preventDefault();
 });
 document.addEventListener('keydown',e=>{
-  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();$('cmdk').hidden?openCmd():closeCmd();return}
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'&&$('subp').hidden){e.preventDefault();$('cmdk').hidden?openCmd():closeCmd();return}
   if(e.key==='Escape'&&$('setm').hidden&&side.classList.contains('open')){closeSide();$('openSide').focus()}
 },true);
 if(/Mac|iPhone|iPad/.test(navigator.platform))document.querySelectorAll('.k-ctrl').forEach(k=>k.textContent='⌘ K');
@@ -214,7 +243,7 @@ let wasDark=false;addEventListener('beforeprint',()=>{wasDark=isDark();doc.class
 
 /* ---------- start ---------- */
 engine=Promise.all([lazyStyle('css/maths.css?v='+self.QBV),lazyScript(['js/maths/select.js?v='+self.QBV,'js/maths/maths.js?v='+self.QBV])]);
-show();
+if(self.QBFIRST)pickSubjects(true);else show();
 
 /* the skip link: focus the main column without changing the address (the hash is the route). main is focusable only
    for that moment, so a click on a part of a lesson that can't take focus (an experiment's canvas, its readouts) never
