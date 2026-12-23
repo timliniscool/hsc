@@ -1048,3 +1048,5 @@ body.view-home #main{padding:0;overflow:hidden}#vHome{position:relative;width:10
 
 /* into the picker and out of it: the view itself moves (js/home.js camera); its words come in once it has nearly arrived */
 @media (prefers-reduced-motion:no-preference){:root:not(.reduce) .subp.orb :is(h2,p,.subp-f,.cs){animation:subp-w .5s .5s ease-out backwards}:root:not(.reduce) .subp.orb.leave{opacity:0;transition:opacity .22s ease-in}:root:not(.reduce) body.view-home .hm-f{animation:subp-w .5s .55s ease-out backwards}}@keyframes subp-w{from{opacity:0}}
+.ob-s.sky{transform-origin:5px 22px;pointer-events:none}
+@media (min-width:1024px) and (hover:hover) and (pointer:fine){html:has(body.view-home){overflow:hidden}body.view-home #main,#vHome .ob{overflow:visible}} /* one falling from the sky comes past the header */
