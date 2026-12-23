@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="395.1" height="64.3" viewBox="0 0 292.67 47.6">
+<defs>
+<path id="f6f30bfont_1_16" d="M.61299136 0V.69433596H.5239868V.3910675H.18299866V.69433596H.09399414V0H.18299866V.33007813H.5239868V0H.61299136Z"/>
+<path id="f6f30bfont_1_19" d="M.67900088 .34466554C.67900088 .5547638 .5339966 .7158203 .36799623 .7158203 .19799805 .7158203 .055999757 .5527649 .055999757 .34466554 .055999757 .13256836 .20399475-.022460938 .36698915-.022460938 .5339966-.022460938 .67900088 .13456726 .67900088 .34466554M.58999636 .35968019C.58999636 .1645813 .48199464 .042526246 .36799623 .042526246 .25 .042526246 .14498902 .16758728 .14498902 .35968019 .14498902 .5427704 .25498963 .6518097 .36698915 .6518097 .48298646 .6518097 .58999636 .5387573 .58999636 .35968019Z"/>
+<path id="f6f30bfont_1_18" d="M.61099246 0V.69433596H.5329895V.07102966H.5319977L.46499635 .20809937 .21998596 .69433596H.09599304V0H.17399597V.623291H.1749878L.24198914 .4862213 .4869995 0H.61099246Z"/>
+</defs>
+<use xlink:href="#f6f30bfont_1_16" transform="matrix(9.96,0,0,-9.96,2.98,17.40)" fill="#737373"/>
+<use xlink:href="#f6f30bfont_1_19" transform="matrix(9.96,0,0,-9.96,15.09,9.91)" fill="#e60000"/>
+<path transform="matrix(1,0,0,-1,-71.04,-433.74)" stroke-width=".69739" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#000000" d="M82.28-444.80 84.94-443.17"/>
+<path transform="matrix(1,0,0,-1,-71.04,-433.74)" stroke-width=".3985" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#000000" d="M94.67-443.05 109.54-451.77 129.20-440.20 148.86-451.77 168.53-440.20 188.19-451.77 207.85-440.20 227.51-451.77 247.18-440.20 266.84-451.77 286.50-440.20 306.17-451.77 325.83-440.20"/>
+<use xlink:href="#f6f30bfont_1_19" transform="matrix(9.96,0,0,-9.96,34.82,44.61)" fill="#e60000"/>
+<path transform="matrix(1,0,0,-1,-71.04,-433.74)" stroke-width=".3985" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#000000" d="M107.84-451.77V-468.78"/>
+<path transform="matrix(1,0,0,-1,-71.04,-433.74)" stroke-width=".3985" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#000000" d="M111.24-451.77V-468.78"/>
+<use xlink:href="#f6f30bfont_1_18" transform="matrix(9.96,0,0,-9.96,270.37,21.48)" fill="#0000cc"/>
+<path transform="matrix(1,0,0,-1,-71.04,-433.74)" stroke-width=".3985" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#000000" d="M325.83-440.20 340.22-448.91"/>
+<use xlink:href="#f6f30bfont_1_16" transform="matrix(9.96,0,0,-9.96,282.62,14.68)" fill="#737373"/>
+<path transform="matrix(1,0,0,-1,-71.04,-433.74)" stroke-width=".69739" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#000000" d="M349.67-449.14 352.47-447.59"/>
+<use xlink:href="#f6f30bfont_1_16" transform="matrix(9.96,0,0,-9.96,270.37,36.45)" fill="#737373"/>
+<path transform="matrix(1,0,0,-1,-71.04,-433.74)" stroke-width=".69739" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#000000" d="M344.95-456.42V-462.08"/>
+</svg>

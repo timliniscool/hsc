@@ -12,13 +12,21 @@ const stamped=r=>caches.open(V).then(c=>c.match(r).then(hit=>hit||fetch(r).then(
   if(res.ok){const cp=res.clone(),p=new URL(r.url).pathname;c.keys().then(ks=>Promise.all(ks.filter(k=>new URL(k.url).pathname===p&&k.url!==r.url).map(k=>c.delete(k)))).then(()=>c.put(r,cp))}
   return res}).catch(()=>c.match(r,{ignoreSearch:true}).then(h=>h||Response.error()))));
 self.addEventListener('fetch',e=>{
-  const r=e.request,u=new URL(r.url);if(r.method!=='GET'||u.origin!==location.origin||/\/(physics|chem|bio|english|quant)\/fig\/|\/audio\/dictation\//.test(u.pathname))return; // the big picture sets aren't kept offline
+  const r=e.request,u=new URL(r.url);
+  // Inter and Literata: once fetched, kept, so the pages look the same without a connection
+  if(r.method==='GET'&&/^fonts\.(googleapis|gstatic)\.com$/.test(u.hostname)){e.respondWith(caches.open(V).then(c=>c.match(r).then(h=>h||fetch(r).then(x=>{if(x.ok||x.type==='opaque')c.put(r,x.clone());return x}))));return}
+  if(r.method!=='GET'||u.origin!==location.origin||/\/(physics|chem|bio|english|quant)\/fig\/|\/audio\/dictation\//.test(u.pathname))return; // the big picture sets aren't kept offline
+  if(u.searchParams.has('u'))return; // the check for a new version: always the server's answer
   if(!local&&u.searchParams.has('v')){e.respondWith(stamped(r));return}
   if(swr.test(u.pathname)&&!(own.test(u.pathname)&&!/\/vendor\//.test(u.pathname))){
     e.respondWith(caches.open(V).then(c=>c.match(r).then(hit=>{
       const net=fetch(r).then(res=>{if(res.ok)c.put(r,res.clone());return res}).catch(()=>hit);
       if(hit){e.waitUntil(net.catch(()=>{}));return hit}return net})));
     return}
+  // a page is checked with the server each time, not taken from the browser's ten-minute copy; on a bad connection the saved one opens after 3 s
+  if(r.mode==='navigate'){const net=fetch(r,{cache:'no-cache'}).then(res=>{if(res.ok){const cp=res.clone();e.waitUntil(caches.open(V).then(c=>c.put(r,cp)))}return res});
+    const kept=()=>caches.match(r,{ignoreSearch:true}).then(h=>h||caches.match('index.html'));
+    e.respondWith(Promise.race([net.catch(()=>kept().then(h=>h||Response.error())),new Promise(ok=>setTimeout(()=>kept().then(h=>{if(h)ok(h)}),3000))]));net.catch(()=>{});return}
   e.respondWith(fetch(r).then(res=>{if(res.ok){const cp=res.clone();caches.open(V).then(c=>c.put(r,cp))}return res})
     .catch(()=>caches.match(r,{ignoreSearch:true}).then(h=>h||(r.mode==='navigate'?caches.match('index.html'):Response.error()))));
 });

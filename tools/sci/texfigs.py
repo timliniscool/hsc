@@ -10,12 +10,13 @@ SHIP = r'''
 \long\def\shipfig#1{\setbox\figbox\hbox{\kern2pt#1\kern2pt}\ifdim\wd\figbox<8pt\setbox\figbox\hbox to 20pt{}\fi\pdfpagewidth=\wd\figbox\pdfpageheight=\dimexpr\ht\figbox+\dp\figbox+4pt\relax
   \shipout\vbox{\kern2pt\box\figbox}}
 '''
+FONTS = r'\DeclareFontFamily{T1}{lmss}{}\DeclareFontShape{T1}{lmss}{m}{n}{<->ec-lmss10}{}\DeclareFontFamily{T1}{lmtt}{}\DeclareFontShape{T1}{lmtt}{m}{n}{<->ec-lmtt10}{}' + '\n'  # the sizes that aren't installed
 def run(pre, figs, work, tag, cwd=None, scale=1.35):
     """figs: [(name, latex)] -> {name: svg text}; a figure that fails alone is reported and left out"""
     os.makedirs(work, exist_ok=True); out = {}; bad = []
     def go(part, t):
         f = os.path.join(work, t + '.tex')
-        open(f, 'w', encoding='utf-8').write(pre + SHIP + '\\begin{document}\n' + '\n'.join('\\typeout{FIG ' + n + '}\\shipfig{' + (put(work, n, x) if '\\matrix' in x or 'matrix of' in x else x) + '}' for n, x in part) + '\n\\end{document}\n')
+        open(f, 'w', encoding='utf-8').write(pre + SHIP + '\\begin{document}\n' + FONTS + '\n'.join('\\typeout{FIG ' + n + '}\\shipfig{' + (put(work, n, x) if '\\matrix' in x or '\\schemestart' in x or '\\polymerdelim' in x or '\\text{ }' in x or 'matrix of' in x else x) + '}' for n, x in part) + '\n\\end{document}\n')
         r = subprocess.run([TEC, '-X', 'compile', '--only-cached', '--keep-logs', '-o', work, f], cwd=cwd, capture_output=True, text=True, errors='replace', creationflags=0x4000)
         p = os.path.join(work, t + '.pdf'); ok = r.returncode == 0 and os.path.exists(p)
         if ok:
@@ -27,7 +28,7 @@ def run(pre, figs, work, tag, cwd=None, scale=1.35):
         h = len(part) // 2; go(part[:h], t + 'a'); go(part[h:], t + 'b')
     go(figs, tag); return out, bad
 def put(work, n, x):  # a matrix's & only works read from a file
-    open(os.path.join(work, 'in-' + n + '.tex'), 'w', encoding='utf-8').write(x); return '\\input{in-' + n + '}'
+    open(os.path.join(work, 'in-' + n + '.tex'), 'w', encoding='utf-8').write(x.replace('\r\n', '\n')); return '\\input{in-' + n + '}'
 def clean(s, n, scale):
     s = re.sub(r'<\?xml.*?\?>|<!DOCTYPE[^>]*>|<!--.*?-->', '', s, flags=re.S).strip()
     u = 'f' + hashlib.sha1(n.encode()).hexdigest()[:5]  # ids of its own: several pictures can be put in one page

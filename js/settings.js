@@ -11,7 +11,7 @@ tabs.forEach(b=>b.onclick=()=>tab(b.dataset.t));
 m.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();e.preventDefault();close();return}
   if(e.target.classList.contains('stab')&&/^Arrow/.test(e.key)){e.preventDefault();const k=tabs.indexOf(e.target)+(/Down|Right/.test(e.key)?1:-1);tab(tabs[(k+tabs.length)%tabs.length].dataset.t,true);return}
   if(e.key==='Tab'){const f=[...m.querySelectorAll('button,input,a,summary')].filter(x=>x.offsetParent&&!x.disabled&&x.tabIndex>=0),a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}});
-m.addEventListener('pointerdown',e=>{if(e.target===m)close()});$('setX').onclick=close;$('openSet').onclick=()=>{if($('side').classList.contains('open'))$('closeSide').click();open('look')};$('footSet').onclick=()=>open('sync');
+m.addEventListener('pointerdown',e=>{if(e.target===m)close()});$('setX').onclick=close;$('openSet').onclick=()=>{if($('side').classList.contains('open'))$('closeSide').click();open('look')};$('footSet').onclick=()=>{const s=$('side');if(s.classList.contains('open'))$('closeSide').click();Settings.open('app')};
 
 /* ---------- the choices ---------- */
 const seg=(id,read,write)=>{const s=$(id),b=[...s.children],show=()=>b.forEach(x=>{const on=x.dataset.v===read();x.setAttribute('aria-checked',on);x.tabIndex=on?0:-1;if(on&&$('d-'+id))$('d-'+id).textContent=x.dataset.d});s._show=show;
@@ -32,7 +32,7 @@ $('sKeys').onchange=e=>{put('hscqb.nokeys',e.target.checked?null:'1');paint()};
 let ask=null;const mine=matchMedia('(display-mode:standalone)').matches||navigator.standalone,ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1;
 function inst(){$('sInstall').hidden=!ask;$('insNote').textContent=mine?'You’re using the app.':ask?'Opens in its own window, from your home screen or taskbar':ios?'In Safari, tap Share, then Add to Home Screen':'Use “Install” or “Add to Home screen” in your browser’s menu'}
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;inst()});addEventListener('appinstalled',()=>{ask=null;inst();toast('Installed')});$('sInstall').onclick=()=>{if(ask){ask.prompt();ask.userChoice.finally(()=>{ask=null;inst()})}};inst();
-$('sUpd').onclick=async e=>{const b=e.currentTarget;b.disabled=true;try{const t=await(await fetch('index.html',{cache:'no-store'})).text(),v=(/QBV='([^']+)'/.exec(t)||[])[1];if(!v)throw 0;if(v===self.QBV)$('verLine').textContent='You have the newest version ('+v.slice(0,6)+')';else{close();self.offerUpdate()}}catch(_){$('verLine').textContent='Couldn’t check. Try again when you’re connected'}b.disabled=false};
+$('sUpd').onclick=async e=>{const b=e.currentTarget;b.disabled=true;try{if(!await newVersion())$('verLine').textContent='You have the newest version ('+self.QBV.slice(0,6)+')';else{close();self.offerUpdate()}}catch(_){$('verLine').textContent='Couldn’t check. Try again when you’re connected'}b.disabled=false};
 $('sPriv').onclick=()=>{tab('sync',true);const d=box.querySelector('details');if(d)d.open=true};
 $('sCog').onchange=e=>{put('hscqb.nocog.phys2',e.target.checked?'1':'0');dispatchEvent(new Event('prefs'))};
 const sure=(b,ask,fn)=>{b.onclick=()=>{if(!b._sure){b._sure=b.textContent;b.textContent=ask;setTimeout(()=>{if(b._sure){b.textContent=b._sure;b._sure=null}},4000);return}b.textContent=b._sure;b._sure=null;fn()}};
@@ -45,7 +45,7 @@ const pend=()=>{try{const p=JSON.parse(sessionStorage.getItem(PEND));return p&&D
 const WHAT='<details><summary>What is stored, and how to remove it</summary><ul><li>Sync is optional. Without it, everything stays in this browser.</li><li>With it on, your ticks and flags, typed answers, filled blanks, highlights, finished lessons and aural scores are stored in the RecallHSC database (Supabase), in rows only your account can read.</li><li>Handwriting, recordings of your singing and display settings are never uploaded.</li><li>“Delete from the account” removes this site’s copy at any time. Your essays in RecallHSC are kept separately and are not touched. To delete the whole account, use Settings in RecallHSC.</li></ul></details>';
 const act=async(f,ok)=>{if(busy)return;busy='1';msg='';account();try{await f();if(ok)toast(ok)}catch(e){msg=navigator.onLine?(e&&e.message||'Something went wrong. Try again.'):'You’re offline. Try again when you’re connected.'}busy='';account()};
 function account(){
-  const f=$('footNote'),s=Y.view;f.textContent=s.on?'Your work syncs with your account.':'Your work is kept on this device.';
+  const s=Y.view;
   if(m.hidden||cur!=='sync')return;const had=document.activeElement&&box.contains(document.activeElement)?document.activeElement.id:'',val=($('syIn')||{}).value,note=msg?`<p class="bad" role="alert">${esc(msg)}</p>`:'',dis=busy?' disabled':'',B=(id,l,c)=>`<button type="button" class="btn small${c||''}" id="${id}"${dis}>${l}</button>`;
   if(!s.user&&Y.known()&&!asked){asked=true;box.innerHTML='<p>Checking your account…</p>';Y.open().catch(()=>{}).then(account);return}
   if(!s.user){const p=pend();

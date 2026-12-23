@@ -26,8 +26,10 @@ const SUBJECTS=[
     lede:n=>n+' questions from HSC papers, trials and Cognito, with marks and worked solutions, and Cognito’s theory lesson by lesson. Choose modules and topics, then generate a set.',
     cfg:{hash:'physics',key:'.phys2',name:'Physics',dir:'physics/',files:['bank-phys.json'],sols:'bank-phys-sol.json',theory:'theory.json?v='+self.QBV,cog:true,hello:'modules and dot points',courseTitle:'Modules',
       course:{m1:'Module 1: Kinematics',m2:'Module 2: Dynamics',m3:'Module 3: Waves and Thermodynamics',m4:'Module 4: Electricity and Magnetism',m5:'Module 5: Advanced Mechanics',m6:'Module 6: Electromagnetism',m7:'Module 7: The Nature of Light',m8:'Module 8: From the Universe to the Atom',ws:'Working Scientifically',old:'Former syllabus'},...MODULES}},
-  {id:'chem',name:'Chemistry',icon:'i-chem',live:true,nav:['theory'],h1:'Theory',
-    cfg:{hash:'chem',key:'.chem',name:'Chemistry notes',dir:'chem/',files:[],theory:'theory.json?v='+self.QBV,guide:'ch',lp:'ch'}},
+  {id:'chem',name:'Chemistry',icon:'i-chem',live:true,nav:['practice','theory','flagged','ticked'],
+    lede:n=>n+' questions from HSC papers and trials, with marks and worked solutions, and notes dot point by dot point. Choose modules and topics, then generate a set.',
+    cfg:{hash:'chem',key:'.chem',name:'Chemistry',dir:'chem/',files:['bank-chem.json'],sols:'bank-chem-sol.json',theory:'theory.json?v='+self.QBV,lp:'ch',hello:'modules and dot points',courseTitle:'Modules',...MODULES,
+      course:{m1:'Module 1: Properties and Structure of Matter',m2:'Module 2: Introduction to Quantitative Chemistry',m3:'Module 3: Reactive Chemistry',m4:'Module 4: Drivers of Reactions',m5:'Module 5: Equilibrium and Acid Reactions',m6:'Module 6: Acid/Base Reactions',m7:'Module 7: Organic Chemistry',m8:'Module 8: Applying Chemical Ideas',ws:'Working Scientifically',old:'Former syllabus'}}},
   {id:'bio',name:'Biology',icon:'i-bio',live:true,nav:['practice','theory','flagged','ticked'],
     lede:n=>n+' questions from HSC papers and trials, with marks and worked solutions, and notes dot point by dot point. Choose modules and topics, then generate a set.',
     cfg:{hash:'bio',key:'.bio',name:'Biology',dir:'bio/',files:['bank-bio.json'],sols:'bank-bio-sol.json',theory:'theory.json?v='+self.QBV,lp:'bi',hello:'modules and dot points',courseTitle:'Modules',...MODULES,
@@ -42,8 +44,8 @@ const SUBJECTS=[
     cfg:{hash:'quant',key:'.quant',name:'Quant',dir:'quant/',files:['bank-quant.json'],sols:'bank-quant-sol.json',hello:'topics and a difficulty',firms:true,levels:['','Basic','Easy','Medium','Hard'],
       order:['quant'],course:{quant:'Quant interview problems'},short:{quant:'Quant'}}}];
 $('subjects').innerHTML=SUBJECTS.map(s=>s.live
-  ?`<a class="nav" href="./#${s.id}" data-s="${s.id}"><svg><use href="#${s.icon}"/></svg><span class="nl">${s.name}</span></a>`
-  :`<a class="nav soon-nav" href="./#${s.id}" data-s="${s.id}"><svg><use href="#${s.icon}"/></svg><span class="nl">${s.name}</span><span class="tag">Soon</span></a>`).join('');
+  ?`<a class="nav" href="./#${s.id}" data-s="${s.id}"><svg aria-hidden="true"><use href="#${s.icon}"/></svg><span class="nl">${s.name}</span></a>`
+  :`<a class="nav soon-nav" href="./#${s.id}" data-s="${s.id}"><svg aria-hidden="true"><use href="#${s.icon}"/></svg><span class="nl">${s.name}</span><span class="tag">Soon</span></a>`).join('');
 
 /* ---------- the engine's globals ---------- */
 const K='hscqb.marks';let mq={};try{mq=JSON.parse(localStorage.getItem(K))||{}}catch(_){}
@@ -71,16 +73,16 @@ function show(){
   }else if(s.id==='music'&&!au&&!APPS.music)mount(s);
   $('auralBox').hidden=!au;$('roots').hidden=au;if(au||wasAu)music().then(()=>MusicPage.aural(au));wasAu=au;
   const lb=LABEL[sub]?LABEL[sub]+' · ':'';
-  const th=s.live&&(sub==='theory'||!!s.cfg.guide&&!au);if(th&&!self.__thfx){self.__thfx=1;lazyScript('js/theory-fx.js?v='+self.QBV).catch(()=>{self.__thfx=0})}document.body.classList.toggle('on-theory',th);document.querySelector('#vMaths .phead h1').textContent=au?'Aural':s.h1||(th?'Theory':'Question bank');
+  const th=s.live&&(sub==='theory'||!!s.cfg.guide&&!au);if(th&&!self.__thfx){self.__thfx=1;lazyScript('js/theory-fx.js?v='+self.QBV).catch(()=>{self.__thfx=0})}document.body.classList.toggle('on-theory',th);document.querySelector('#vMaths .phead h1').textContent=sub==='h3'||sub==='ib'||au?LABEL[sub]:s.name;{const a=APPS[s.id],n=a&&a.questions?a.questions.length:0;$('lede').textContent=au?'':th?(s.cfg.guide?'Guides':'Theory'):sub==='h3'||sub==='ib'?'Mathematics':n?n.toLocaleString('en-AU')+' questions':'\u00a0'}
 
   document.title=s.live?lb+s.name+' · HSC Question Bank':s.name+' (coming soon) · HSC Question Bank';
   if(!s.live){$('soonH').textContent=s.name;$('soonIc').setAttribute('href','#'+s.icon)}
   document.querySelectorAll('#subjects .nav').forEach(a=>a.classList.toggle('on',a.dataset.s===s.id));
   const sn=$('subNav');sn.hidden=!s.live;
-  if(s.live&&sn.dataset.s!==s.id){sn.dataset.s=s.id;sn.innerHTML=`<h2 class="side-h">${s.name}</h2>`+s.nav.map(r=>`<a class="nav" href="./#${s.id}${r===s.nav[0]?'':'/'+r}" data-r="${r}"><svg><use href="#${NAV[r][1]}"/></svg><span class="nl">${NAV[r][0]}</span></a>`).join('')+(s.id==='physics'?'<a class="nav" href="https://d-arora.github.io/VisualPhysics/" target="_blank" rel="noopener"><svg><use href="#i-physics"/></svg><span class="nl">Visual Physics</span><svg class="ext"><use href="#i-out"/></svg></a>':s.id==='english'?'<a class="nav" href="https://timliniscool.github.io/recallhsc/#guide" target="_blank" rel="noopener"><svg><use href="#i-guide"/></svg><span class="nl">Guide</span><svg class="ext"><use href="#i-out"/></svg></a>':'')}
+  if(s.live&&sn.dataset.s!==s.id){sn.dataset.s=s.id;sn.innerHTML=`<h2 class="sr">${s.name}</h2>`+s.nav.map(r=>`<a class="nav" href="./#${s.id}${r===s.nav[0]?'':'/'+r}" data-r="${r}"><svg aria-hidden="true"><use href="#${NAV[r][1]}"/></svg><span class="nl">${NAV[r][0]}</span></a>`).join('')+(s.id==='physics'?'<a class="nav" href="https://d-arora.github.io/VisualPhysics/" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-physics"/></svg><span class="nl">Visual Physics ↗</span></a>':s.id==='english'?'<a class="nav" href="https://timliniscool.github.io/recallhsc/#guide" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-guide"/></svg><span class="nl">Guide ↗</span></a>':'')}
   const mr=LABEL[sub]?sub:s.nav[0];
   sn.querySelectorAll('.nav').forEach(a=>{const on=a.dataset.r===mr;a.classList.toggle('on',on);on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
-  $('crumb').innerHTML=`<span>${s.name}</span>${s.live&&LABEL[sub]&&!s.cfg.guide||s.live&&sub==='aural'?'<svg><use href="#i-right"/></svg><b>'+LABEL[sub]+'</b>':''}`;
+  $('crumb').innerHTML=`<span>${s.name}</span><svg aria-hidden="true"><use href="#i-down"/></svg>`;
   glide();
   at_=s.id+(['theory','h3','ib','aural'].includes(sub)&&!(sub==='theory'&&s.cfg.guide)?'/'+sub:'');if(self.QBStats)QBStats.page(at_+(at_===s.id&&(sub==='flagged'||sub==='ticked')?'/'+sub:''),document.title);
 }
@@ -111,7 +113,8 @@ document.addEventListener('keyup',()=>setTimeout(show,0));
 const side=$('side'),scrim=$('scrim'),mq1=matchMedia('(max-width:1023px)');
 function openSide(){side.classList.add('open');scrim.hidden=false;requestAnimationFrame(()=>scrim.classList.add('on'));$('openSide').setAttribute('aria-expanded','true');body.classList.add('locked');setTimeout(()=>$('closeSide').focus(),50)}
 function closeSide(){if(!side.classList.contains('open'))return;side.classList.remove('open');scrim.classList.remove('on');$('openSide').setAttribute('aria-expanded','false');body.classList.remove('locked');setTimeout(()=>{if(!side.classList.contains('open'))scrim.hidden=true},reduce?0:240)}
-$('openSide').onclick=openSide;$('closeSide').onclick=closeSide;scrim.onclick=closeSide;
+$('openSide').onclick=openSide;$('crumb').onclick=openSide; // the subject's name opens the menu too
+$('closeSide').onclick=closeSide;scrim.onclick=closeSide;
 side.addEventListener('click',e=>{if(e.target.closest('a.nav')&&mq1.matches)closeSide()});
 mq1.addEventListener('change',()=>{if(!mq1.matches)closeSide()});
 
@@ -220,18 +223,20 @@ show();
 /* ---------- offline ---------- */
 if('serviceWorker' in navigator&&isSecureContext)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 /* ---------- updates: when a new version is published, a bar offers "Update now" (it never reloads by itself) ----------
-   The page asks the server for the version stamp of index.html and sw.js (no download) as it opens, when the tab comes
-   back, and every half hour. If either changed since this page loaded, a new version is live. */
-(()=>{const FILES=['index.html','sw.js'];let base=null,shownBar=false;
-  const stamp=()=>Promise.all(FILES.map(u=>fetch(u,{method:'HEAD',cache:'no-store'}).then(r=>r.ok?(r.headers.get('etag')||r.headers.get('last-modified')||''):'').catch(()=>''))).then(a=>a.join('|'));
-  const check=()=>stamp().then(v=>{if(!v.replace(/\|/g,''))return;if(base==null){base=v;return}if(v!==base)offer()});
-  function offer(){if(shownBar)return;shownBar=true;const bar=document.createElement('div');bar.className='updbar glass';bar.setAttribute('role','status');
+   The page reads the version in the server's index.html as it opens, when the tab comes back, and every half hour. */
+(()=>{let shownBar=false,later='';
+  /* The page's own version (QBV) and when it was made (QBT) against the ones the server has now. Only a different version made
+     LATER counts: no answer, a cached copy or an older one from another server is not an update */
+  const read=t=>({v:(/QBV='([^']+)'/.exec(t)||[])[1],t:+(/QBT=(\d+)/.exec(t)||[])[1]||0});
+  self.newVersion=()=>fetch('index.html?u='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():Promise.reject()).then(read).then(n=>n.v&&n.v!==self.QBV&&n.t>(self.QBT||0)?n.v:'');
+  let last=0;const check=()=>{if(navigator.onLine===false||Date.now()-last<5*60*1000)return;last=Date.now();newVersion().then(v=>{if(v&&v!==later)offer(v)}).catch(()=>{last=0})};
+  function offer(v){if(shownBar)return;shownBar=true;const bar=document.createElement('div');bar.className='updbar glass';bar.setAttribute('role','status');
     bar.innerHTML='<span>A new version of the HSC Question Bank is ready.</span><button type="button" class="ub-go">Update now</button><button type="button" class="ub-no">Later</button>';
     document.body.appendChild(bar);requestAnimationFrame(()=>bar.classList.add('on'));if(self.announce)announce('A new version is ready. Use Update now when you’re ready.');
-    bar.querySelector('.ub-no').onclick=()=>{bar.classList.remove('on');setTimeout(()=>bar.remove(),300)};
+    bar.querySelector('.ub-no').onclick=()=>{later=v;shownBar=false;bar.classList.remove('on');setTimeout(()=>bar.remove(),300)};
     bar.querySelector('.ub-go').onclick=async()=>{bar.querySelector('.ub-go').textContent='Updating…';
       try{if(self.caches)for(const k of await caches.keys())if(k.startsWith('hscqb-'))await caches.delete(k);
-        const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();if(reg)await reg.update().catch(()=>{})}catch(_){}
+        const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();if(reg)await reg.update().catch(()=>{});await fetch(location.pathname,{cache:'reload'}).catch(()=>{})}catch(_){}
       location.reload()}}
   self.offerUpdate=()=>{if(!document.querySelector('.updbar.on')){shownBar=false;offer()}};
   if(location.protocol.startsWith('http')){addEventListener('load',()=>setTimeout(check,1500));setInterval(check,30*60*1000);

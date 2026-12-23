@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="167.7" height="108.4" viewBox="0 0 124.22 80.3">
+<defs>
+<clipPath id="f36694clip_1">
+<path transform="matrix(1,0,0,-1,1.99,78.30)" d="M0 0V76.32H120.24V0ZM120.24 76.32"/>
+</clipPath>
+</defs>
+<g clip-path="url(#f36694clip_1)">
+<path transform="matrix(1,0,0,-1,1.99,78.30)" d="M38.88 13.44V13.44C40.08 13.44 41.04 12.96 41.64 12.24 42.12 11.52 42.36 10.68 42.36 9.72 42.36 8.63 42.12 7.8 41.52 7.08 40.92 6.23 39.96 5.87 38.88 5.87 37.68 5.87 36.84 6.12 36.24 6.96 35.64 7.56 35.40 8.52 35.40 9.6 35.40 10.56 35.64 11.4 36.12 12.12 36.72 12.96 37.68 13.44 38.88 13.44M38.88 6.72V6.72C39.72 6.72 40.44 6.96 40.80 7.56 41.16 8.16 41.40 9 41.40 9.72 41.40 10.56 41.16 11.28 40.68 11.76 40.32 12.36 39.72 12.60 38.88 12.60 38.16 12.60 37.56 12.36 37.08 11.76 36.60 11.28 36.48 10.44 36.48 9.48 36.48 8.76 36.60 8.03 37.08 7.56 37.44 6.96 38.04 6.72 38.88 6.72M38.88 13.44V13.44" fill-rule="evenodd"/>
+<path transform="matrix(1,0,0,-1,1.99,78.30)" stroke-width=".37999" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#000000" d="M12.84 55.08V55.08 25.20"/>
+<path transform="matrix(1,0,0,-1,1.99,78.30)" d="M13.44 25.32V25.32L12.24 24.72V55.56L13.44 54.96V25.32" fill-rule="evenodd"/>
+<path transform="matrix(1,0,0,-1,1.99,78.30)" stroke-width=".37999" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#000000" d="M13.08 24.84V24.84L33.72 12.84"/>
+<path transform="matrix(1,0,0,-1,1.99,78.30)" d="M34.20 12.96V12.96L33.72 12.24 12.24 24.72 13.44 25.32 34.20 12.96" fill-rule="evenodd"/>
+<path transform="matrix(1,0,0,-1,1.99,78.30)" stroke-width=".37999" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#000000" d="M43.68 12.84V12.84L64.56 24.84"/>
+<path transform="matrix(1,0,0,-1,1.99,78.30)" d="M64.32 25.32V25.32L65.40 24.72 43.80 12.24 43.32 12.96 64.32 25.32" fill-rule="evenodd"/>
+<path transform="matrix(1,0,0,-1,1.99,78.30)" stroke-width=".37999" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#000000" d="M64.80 25.20V25.20 55.08"/>
+<path transform="matrix(1,0,0,-1,1.99,78.30)" d="M64.32 54.96V54.96L64.80 55.20 65.40 54.96V24.72L64.32 25.32V54.96" fill-rule="evenodd"/>
+<path transform="matrix(1,0,0,-1,1.99,78.30)" stroke-width=".37999" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#000000" d="M64.56 55.44V55.44L39.12 70.20"/>
+<path transform="matrix(1,0,0,-1,1.99,78.30)" d="M38.88 69.72V69.72 70.92L64.80 55.80V55.20L64.32 54.96 38.88 69.72" fill-rule="evenodd"/>
+<path transform="matrix(1,0,0,-1,1.99,78.30)" stroke-width=".37999" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#000000" d="M38.64 70.20V70.20L13.08 55.44"/>
+<path transform="matrix(1,0,0,-1,1.99,78.30)" d="M13.44 54.96V54.96L12.24 55.56 38.88 70.92V69.72L13.44 54.96" fill-rule="evenodd"/>
+<path transform="matrix(1,0,0,-1,1.99,78.30)" d="M87.96 74.04V74.04H89.16L92.64 68.16V74.04H93.72V66.84H92.52L88.92 72.60V66.84H87.96V74.04M90.72 74.04V74.04" fill-rule="evenodd"/>
+<path transform="matrix(1,0,0,-1,1.99,78.30)" d="M95.28 74.04V74.04H96.24V71.04H99.96V74.04H100.92V66.84H99.96V70.20H96.24V66.84H95.28V74.04" fill-rule="evenodd"/>
+<path transform="matrix(1,0,0,-1,1.99,78.30)" d="M101.88 64.44V64.44C101.88 64.92 101.88 65.40 102.12 65.64 102.36 66.00 102.60 66.36 103.08 66.60L103.80 67.08C104.16 67.20 104.40 67.32 104.40 67.44 104.64 67.68 104.76 67.92 104.76 68.16 104.76 68.52 104.64 68.76 104.52 68.88 104.28 69.12 104.04 69.12 103.80 69.12 103.32 69.12 102.96 69.00 102.72 68.76 102.72 68.52 102.72 68.28 102.60 67.92H102.00C102.00 68.40 102.12 68.76 102.24 69.00 102.48 69.60 102.96 69.84 103.80 69.84 104.40 69.84 104.76 69.60 105.00 69.36 105.36 69.00 105.48 68.64 105.48 68.28 105.48 67.80 105.36 67.44 105.00 67.08 104.88 66.96 104.52 66.72 104.16 66.48L103.56 66.24C103.32 66.00 103.20 66.00 103.08 65.76 102.72 65.64 102.60 65.40 102.60 65.16H105.48V64.44H101.88" fill-rule="evenodd"/>
+<path transform="matrix(1,0,0,-1,1.99,78.30)" stroke-width=".37999" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#000000" d="M64.92 55.44V55.44L85.32 67.08"/>
+<path transform="matrix(1,0,0,-1,1.99,78.30)" d="M85.32 67.68V67.68L85.80 66.84 65.40 54.96 64.80 55.20V55.80L85.32 67.68" fill-rule="evenodd"/>
+</g>
+</svg>

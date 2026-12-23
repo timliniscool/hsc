@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="84.3" height="55.1" viewBox="0 0 62.44 40.84">
+<defs>
+<path id="f0efe4font_1_6" d="M.72099307 .3387909C.72099307 .5429535 .56999209 .7050781 .3880005 .7050781 .20899964 .7050781 .055999757 .5449524 .055999757 .3387909 .055999757 .13363648 .20999146-.022460938 .3880005-.022460938 .56999209-.022460938 .72099307 .13664246 .72099307 .3387909M.6179962 .35281373C.6179962 .08760071 .48098756 .0035247803 .3889923 .0035247803 .29299928 .0035247803 .15899658 .09159851 .15899658 .35281373 .15899658 .6120148 .30499269 .68006899 .3880005 .68006899 .47499085 .68006899 .6179962 .6090088 .6179962 .35281373Z"/>
+<path id="f0efe4font_2_1" d="M.7839966 .25038148C.7839966 .27539063 .7609863 .27539063 .746994 .27539063H.14498902C.1309967 .27539063 .10798645 .27539063 .10798645 .25038148 .10798645 .2263794 .13198853 .2263794 .14498902 .2263794H.746994C.7599945 .2263794 .7839966 .2263794 .7839966 .25038148Z"/>
+</defs>
+<path transform="matrix(1,0,0,-1,2.19,25.06)" stroke-width=".3985" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#000000" d="M0 0 17.00-9.81"/>
+<path transform="matrix(1,0,0,-1,2.19,25.06)" stroke-width=".3985" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#000000" d="M17.00-9.81 34.01 0"/>
+<use xlink:href="#f0efe4font_1_6" transform="matrix(9.96,0,0,-9.96,32.32,8.85)"/>
+<path transform="matrix(1,0,0,-1,2.19,25.06)" stroke-width=".3985" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#000000" d="M33.01 0V14.71"/>
+<path transform="matrix(1,0,0,-1,2.19,25.06)" stroke-width=".3985" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#000000" d="M35.00 0V14.71"/>
+<use xlink:href="#f0efe4font_1_6" transform="matrix(9.96,0,0,-9.96,45.97,38.84)"/>
+<use xlink:href="#f0efe4font_2_1" transform="matrix(6.97,0,0,-6.97,53.72,35.23)"/>
+<path transform="matrix(1,0,0,-1,2.19,25.06)" stroke-width=".3985" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#000000" d="M34.01 0 42.85-5.10"/>
+</svg>

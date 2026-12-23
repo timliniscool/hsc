@@ -17,12 +17,19 @@ def clean(t):
   return re.sub(r'[ \t]+',' ',t)
 FIX={}
 if os.path.exists('fix.json'):FIX=json.load(open('fix.json',encoding='utf-8'))
+def remap(t,key):
+  # one paper's font swaps its quotes and dashes for digits
+  if key in('3-0391','3-0392','3-0393','3-0394'):t=t.replace('<','“').replace('=','”');t={'8':'‘','9':'’','4':'—'}.get(t,t);t=re.sub(r'(?<!\d)8(?=[A-Za-z])','‘',t);t=re.sub(r'(?<=[A-Za-z.,!?])9','’',t);t=re.sub(r'(?<=[A-Za-z,’])4(?=\s|$|[A-Za-z])','—',t)
+  return t
 def lines_of(d,key):
   L=[]
   for l in d['lines']:
     if 's' in l:
       h='';p=''
+      zm=max((s[3] for s in l['s'] if s[0].strip()),default=10)
       for t,b,i,z,sup in l['s']:
+        sup=sup or z<.8*zm
+        t=remap(t,key)
         t=clean(t);p+=t;e=esc(t)
         if e.strip():
           lead=e[:len(e)-len(e.lstrip())];tail=e[len(e.rstrip()):];c=e.strip()
@@ -41,8 +48,8 @@ def lines_of(d,key):
     h2=re.sub(r'(\s*[._…]){6,}\s*$','',h);p2=re.sub(r'(\s*[._…]){6,}\s*$','',p)
     if h2!=h and not re.search(r'<[bi]>[^<]*$',h2):h,p=h2,p2
     if not p or RULE.match(p) or DROP.match(p):continue
-    if len(re.findall(r'[A-Za-z]',p))<2 and not re.match(r'^[(\d•*]',p):continue
-    L.append({'p':p,'h':h,'b':l['b'],'z':z,'bold':bold,'sc':'s' in l})
+    if len(re.findall(r'[A-Za-z]',p))<2 and not re.match(r'^[(\d•*]',p) and not(re.match(r'^[A-Za-z][?.,!’”]*$',p) and ('s' in l or l['c']>85)):continue
+    L.append({'p':p,'h':h,'b':l['b'],'z':z,'bold':bold,'sc':'s' in l,**({'wi':l['wi']} if 'wi' in l else {})})
   return L
 def rows(L):
   # pieces on one baseline become one line
@@ -50,11 +57,12 @@ def rows(L):
   for l in L:
     m=(l['b'][1]+l['b'][3])/2;q=None
     for o in reversed(out[-4:]):
+      if re.match(r'^[A-Z][A-Z’.\- ]{5,40}$',l['p']) and l['b'][0]-o['b'][2]>30 or re.match(r'^[A-Z][A-Z’.\- ]{5,40}$',o['p']) and o['b'][0]-l['b'][2]>30:continue
       if o['b'][1]<m<o['b'][3] and min(o['b'][3],l['b'][3])-max(o['b'][1],l['b'][1])>.55*min(o['b'][3]-o['b'][1],l['b'][3]-l['b'][1]) and (l['b'][0]>=o['b'][2]-3 or l['b'][2]<=o['b'][0]+3):q=o;break
     if q:
       a,b=(q,l) if q['b'][0]<=l['b'][0] else (l,q);sp='' if b['b'][0]-a['b'][2]<.8 else ' '
       if re.fullmatch(r'\d{1,2}',b['p']) and b['b'][0]-a['b'][2]>30:b=dict(b,p='',h='') # the marks in the margin
-      q.update(p=(a['p']+sp+b['p']).strip(),h=(a['h']+sp+b['h']).strip(),b=[min(q['b'][0],l['b'][0]),min(q['b'][1],l['b'][1]),max(q['b'][2],l['b'][2]),max(q['b'][3],l['b'][3])],z=max(q['z'],l['z']),bold=a['bold'] and b['bold'])
+      q.update(p=(a['p']+sp+b['p']).strip(),h=(a['h']+sp+b['h']).strip(),b=[min(q['b'][0],l['b'][0]),min(q['b'][1],l['b'][1]),max(q['b'][2],l['b'][2]),max(q['b'][3],l['b'][3])],z=max(q['z'],l['z']),bold=a['bold'] and b['bold'],wi=a.get('wi',[])+b.get('wi',[]))
     else:out.append(dict(l,b=list(l['b'])))
   return out
 def columns(L,W):
@@ -162,9 +170,9 @@ def page_html(name,first,ref):
   while fi<len(figs):out.append(fig())
   stat[d['kind']]+=1;return ''.join(out)
 def body(q):
-  names=re.findall(r'english/fig/(b\d+-p\d+)\.jpg" width="(\d+)" height="(\d+)"',q['body']);first=[True];out=[]
+  names=re.findall(r'english/fig/(b\d+-p\d+)\.webp" width="(\d+)" height="(\d+)"',q['body']);first=[True];out=[]
   for i,(n,w,h) in enumerate(names):
-    t=page_html(n,first,q['ref']);img=f'<img src="english/fig/{n}.jpg" width="{w}" height="{h}" alt="Page {i+1} of the original question" loading="lazy">'
+    t=page_html(n,first,q['ref']);img=f'<img src="english/fig/{n}.webp" width="{w}" height="{h}" alt="Page {i+1} of the original question" loading="lazy">'
     out.append(t if t is not None else f'<p class="mq-img mq-page">{img}</p>')
   # a paragraph that runs over the page end is joined
   s='';
@@ -172,7 +180,7 @@ def body(q):
     if s and re.search(r'[a-z,;–—-]</p>$',s) and re.match(r'<p>[a-z]',t):s=s[:-4]+' '+t[3:]
     else:s+=t
   s=re.sub(r'([a-z0-9,;])</p><p>(?=[a-z])',r'\1 ',s)
-  orig=''.join(f'<p class="mq-img mq-page"><img src="english/fig/{n}.jpg" width="{w}" height="{h}" alt="Page {i+1} of the original question" loading="lazy"></p>' for i,(n,w,h) in enumerate(names))
+  orig=''.join(f'<p class="mq-img mq-page"><img src="english/fig/{n}.webp" width="{w}" height="{h}" alt="Page {i+1} of the original question" loading="lazy"></p>' for i,(n,w,h) in enumerate(names))
   return f'<div class="eq">{s}</div><details class="mx-sol eq-orig"><summary>Original page{"s" if len(names)>1 else ""}</summary><div class="mx-body">{orig}</div></details>'
 def one(q):
   stat.clear();b=body(q);return b,dict(stat)
