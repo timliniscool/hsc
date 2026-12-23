@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="64.7" height="51.1" viewBox="0 0 47.9 37.82">
+<defs>
+<clipPath id="fd1701clip_1">
+<path transform="matrix(1,0,0,-1,1.99,35.82)" d="M0 0V33.84H43.92V0ZM43.92 33.84"/>
+</clipPath>
+<clipPath id="fd1701clip_2">
+<path transform="matrix(1,0,0,-1,1.99,35.82)" d="M6.69 31.30V3.80H36.99V31.30ZM36.99 3.80"/>
+</clipPath>
+</defs>
+<g clip-path="url(#fd1701clip_1)">
+<path transform="matrix(1,0,0,-1,1.99,35.82)" stroke-width=".77" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#000000" d="M15.48 3.94V13.61M28.20 3.94V13.55M19.72 3.94V31.30M23.96 3.94V31.30"/>
+<g clip-path="url(#fd1701clip_2)">
+<path transform="matrix(1,0,0,-1,1.99,35.82)" stroke-width=".51999" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#000000" d="M6.69 4.07H36.99"/>
+</g>
+</g>
+</svg>

@@ -44,7 +44,7 @@ const un=s=>s.replace(/\\hspace\{[^{}]*\}/g,'').replace(/\\textquotesingle(\{\}|
 const PRIMES=(/\\begin\{lstlisting\}\n(def primes[\s\S]*?)\\end\{lstlisting\}/.exec(tex)||[])[1];
 function conv(t){
   const F=h=>'\u0000F'+h+'\u0000',kept=[],hold=h=>'\uE000'+(kept.push(h)-1)+'\uE001', // code is put back at the very end: its spaces, line breaks and symbols are its own
-    code=c=>F('<div class="mq-cw">'+hold('<pre class="mq-code"><code>'+esc(c.replace(/^\n+|\s+$/g,''))+'</code></pre>')+'</div>'),tt=c=>F(hold('<code>'+esc(c)+'</code>'));
+    code=c=>F('<div class="mq-cw">'+hold('<pre class="mq-code" tabindex="0"><code>'+esc(c.replace(/^\n+|\s+$/g,''))+'</code></pre>')+'</div>'),tt=c=>F(hold('<code>'+esc(c)+'</code>'));
   t=t.replace(TIKZ,p=>fs.existsSync(path.join(FIG,figOf(p)))?F('<p class="mq-img"><img src="quant/fig/'+figOf(p)+'" alt="Diagram" loading="lazy"></p>'):'\\begin{tikzpicture}\\end{tikzpicture}')
     .replace(/\\begin\{lstlisting\}(?:\[[^\]]*\])?([\s\S]*?)\\end\{lstlisting\}/g,(_,c)=>code((/\bprimes\(/.test(c)&&!/def primes/.test(c)?PRIMES+'\n':'')+c.replace(/^\n+/,'')))
     .replace(/\\lstinline([|!+])([\s\S]*?)\1/g,(_,d,c)=>tt(c))

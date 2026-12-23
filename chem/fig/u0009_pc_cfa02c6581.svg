@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="199.8" height="93.8" viewBox="0 0 147.98 69.5">
+<defs>
+<clipPath id="feda0bclip_1">
+<path transform="matrix(1,0,0,-1,1.99,67.50)" d="M0 0V65.52H144.00V0ZM144.00 65.52"/>
+</clipPath>
+</defs>
+<g clip-path="url(#feda0bclip_1)">
+<path transform="matrix(1,0,0,-1,1.99,67.50)" stroke-width=".37999" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#000000" d="M9.96 11.76V11.76L36.00 26.64"/>
+<path transform="matrix(1,0,0,-1,1.99,67.50)" d="M36.12 27.48V27.48 26.40L10.19 11.16 9.6 12.00 36.12 27.48" fill-rule="evenodd"/>
+<path transform="matrix(1,0,0,-1,1.99,67.50)" stroke-width=".37999" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#000000" d="M36.36 26.64V26.64L62.04 11.76"/>
+<path transform="matrix(1,0,0,-1,1.99,67.50)" d="M62.40 12.12V12.12 11.04L36.12 26.40V27.48L62.40 12.12" fill-rule="evenodd"/>
+<path transform="matrix(1,0,0,-1,1.99,67.50)" d="M36.12 61.20V61.20C37.32 61.20 38.28 60.84 38.88 60.00 39.36 59.40 39.60 58.56 39.60 57.48 39.60 56.40 39.36 55.56 38.76 54.84 38.16 54.00 37.20 53.52 36.00 53.52 35.04 53.52 34.08 53.88 33.48 54.72 32.88 55.32 32.64 56.28 32.64 57.36 32.64 58.32 32.88 59.16 33.36 59.88 33.96 60.72 34.92 61.20 36.12 61.20M36.24 54.48V54.48C37.08 54.48 37.68 54.72 38.04 55.32 38.40 55.92 38.64 56.64 38.64 57.48 38.64 58.32 38.40 59.04 37.92 59.52 37.44 60.00 36.84 60.36 36.12 60.36 35.40 60.36 34.80 60.12 34.32 59.52 33.84 59.04 33.60 58.32 33.60 57.24 33.60 56.52 33.84 55.80 34.20 55.32 34.56 54.72 35.28 54.48 36.24 54.48M36.12 61.20V61.20" fill-rule="evenodd"/>
+<path transform="matrix(1,0,0,-1,1.99,67.50)" stroke-width=".37999" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#000000" d="M34.32 26.04V26.04 51.48"/>
+<path transform="matrix(1,0,0,-1,1.99,67.50)" d="M33.72 51.72V51.72H34.80V25.80H33.72V51.72" fill-rule="evenodd"/>
+<path transform="matrix(1,0,0,-1,1.99,67.50)" stroke-width=".37999" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#000000" d="M37.92 26.04V26.04 51.48"/>
+<path transform="matrix(1,0,0,-1,1.99,67.50)" d="M37.44 51.72V51.72H38.40V25.80H37.44V51.72" fill-rule="evenodd"/>
+<path transform="matrix(1,0,0,-1,1.99,67.50)" stroke-width=".37999" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#000000" d="M62.52 11.76V11.76L88.56 26.64"/>
+<path transform="matrix(1,0,0,-1,1.99,67.50)" d="M88.56 27.48V27.48 26.40L62.40 11.04V12.12L88.56 27.48" fill-rule="evenodd"/>
+<path transform="matrix(1,0,0,-1,1.99,67.50)" d="M111.84 15.12V15.12H113.04L116.64 9.24V15.12H117.48V7.92H116.52L112.80 13.80V7.92H111.84V15.12M114.60 15.12V15.12" fill-rule="evenodd"/>
+<path transform="matrix(1,0,0,-1,1.99,67.50)" d="M119.16 15.12V15.12H120.12V12.12H123.84V15.12H124.92V7.92H123.84V11.28H120.12V7.92H119.16V15.12" fill-rule="evenodd"/>
+<path transform="matrix(1,0,0,-1,1.99,67.50)" d="M125.88 5.63V5.63C125.88 6 126.00 6.47 126.12 6.72 126.36 7.08 126.72 7.43 127.20 7.68L127.92 8.16C128.16 8.28 128.40 8.39 128.52 8.52 128.76 8.76 128.76 9 128.76 9.24 128.76 9.6 128.76 9.84 128.52 10.08 128.40 10.19 128.16 10.32 127.80 10.32 127.32 10.32 127.08 10.08 126.84 9.84 126.72 9.6 126.72 9.36 126.72 9H126.00C126.12 9.48 126.12 9.84 126.36 10.19 126.60 10.68 127.08 10.92 127.80 10.92 128.40 10.92 128.88 10.8 129.24 10.44 129.36 10.08 129.60 9.72 129.60 9.36 129.60 8.88 129.36 8.52 129.12 8.16 129.00 8.03 128.64 7.8 128.16 7.56L127.68 7.32C127.44 7.19 127.32 7.08 127.20 6.83 126.84 6.72 126.72 6.47 126.72 6.23H129.60V5.63H125.88" fill-rule="evenodd"/>
+<path transform="matrix(1,0,0,-1,1.99,67.50)" stroke-width=".37999" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#000000" d="M88.80 26.64V26.64L109.08 15.00"/>
+<path transform="matrix(1,0,0,-1,1.99,67.50)" d="M109.68 15.24V15.24L109.08 14.4 88.56 26.40V27.48L109.68 15.24" fill-rule="evenodd"/>
+</g>
+</svg>
