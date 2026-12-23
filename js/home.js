@@ -16,7 +16,7 @@ function orbits(box,subs,o){
   const edit=!!o.edit,still=!!o.still,hm=el('div','ob'+(edit?' ob-edit':'')),cv=el('canvas'),g=cv.getContext('2d');cv.setAttribute('aria-hidden','true');hm.append(cv);
   const L=el('ul','ob-l');hm.append(L);box.replaceChildren(hm);let saved={};try{saved=JSON.parse(localStorage.getItem(RINGS))||{}}catch(_){}
   const N=subs.length+1,S={W:0,H:0,cx:0,cy:0,R0:0,R1:0,t:4,ts:1,last:0,raf:0,grab:null,px:-1e4,py:-1e4,col:{},pulse:[],near:0,spin:0,turn:0,hand:false,boom:[]};
-  const B=subs.map((s,i)=>{const li=el('li'),a=el(edit?'button':'a','ob-s',`<i></i><span>${s.name}</span>`);if(edit){a.type='button'}else a.href='./#'+s.id;a.draggable=false;a.dataset.id=s.id;li.append(a);L.append(li);
+  const B=subs.map((s,i)=>{const li=el('li'),a=el(edit?'button':'a','ob-s',`<i></i><span>${s.name}</span>${s.beta?'<span class="tag beta">Beta</span>':''}`);if(edit){a.type='button'}else a.href='./#'+s.id;a.draggable=false;a.dataset.id=s.id;li.append(a);L.append(li);
     return{id:s.id,name:s.name,cool:{},a,in:!edit||o.set.has(s.id),ring:-1,r:0,vr:0,th:-1.15+i*2.4,w:0,x:0,y:0,vx:0,vy:0,k:10,z:.32,wd:0,flip:false,slot:i,stuck:0,ease:1}});
   {const free=new Set([...Array(N).keys()]);for(const b of B)if(b.in&&free.has(saved[b.id])){b.ring=saved[b.id];free.delete(b.ring)}for(const b of B)if(b.in&&b.ring<0){b.ring=[...free][0];free.delete(b.ring)}}
   const keep=()=>{try{const m={...saved};for(const b of B)if(b.in)m[b.id]=b.ring;localStorage.setItem(RINGS,JSON.stringify(m))}catch(_){}};
@@ -261,7 +261,7 @@ function slide(hm){
 }
 /* phones and tablets: big names scrolling under a lens. The lens holds its own copy of the list, a little larger, moved with the scroll */
 function list(box,subs,o){
-  const row=s=>`<span>${s.name}</span>`,hm=el('div','wh',`<svg class="wh-d" aria-hidden="true"></svg><ul class="wh-l">${subs.map(s=>`<li><a href="./#${s.id}" data-id="${s.id}">${s.name}</a></li>`).join('')}</ul><div class="wh-g" aria-hidden="true"><div>${subs.map(row).join('')}</div></div><button type="button" class="btn primary wh-go"></button>`);box.replaceChildren(hm);
+  const row=s=>`<span>${s.name}${s.beta?'<span class="tag beta">Beta</span>':''}</span>`,hm=el('div','wh',`<svg class="wh-d" aria-hidden="true"></svg><ul class="wh-l">${subs.map(s=>`<li><a href="./#${s.id}" data-id="${s.id}">${s.name}${s.beta?'<span class="tag beta">Beta</span>':''}</a></li>`).join('')}</ul><div class="wh-g" aria-hidden="true"><div>${subs.map(row).join('')}</div></div><button type="button" class="btn primary wh-go"></button>`);box.replaceChildren(hm);
   const l=hm.querySelector('.wh-l'),dr=hm.firstChild,inn=hm.querySelector('.wh-g>div'),go=hm.querySelector('.wh-go'),A=[...l.querySelectorAll('a')];let cur=-1,h=80,q=0,D={R:900,x:60};
   const buzz=k=>{if(k||!hap||!hap.tick())self.buzz&&self.buzz(k||'tick')};let hap=null;
   const look=()=>{q=0;const y=l.scrollTop;inn.style.transform=`translate3d(0,${(-y).toFixed(1)}px,0)`;A.forEach((a,j)=>{const d=j*h-y;if(Math.abs(d)<innerHeight*.7)a.style.setProperty('--x',(D.x-D.R+Math.sqrt(Math.max(0,D.R*D.R-d*d))).toFixed(1)+'px')});const i=Math.max(0,Math.min(A.length-1,Math.round(y/h)));if(i!==cur){if(cur>=0)buzz();cur=i;A.forEach((a,j)=>a.classList.toggle('on',j===i));go.textContent='Open '+subs[i].name;try{sessionStorage.setItem('hscqb.homeat',subs[i].id)}catch(_){}}};

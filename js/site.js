@@ -19,6 +19,8 @@ const MODULES={order:['m1','m2','m3','m4','m5','m6','m7','m8','ws','old'],defaul
         if(has(Y1)&&has(Y2)&&c.includes('ws')&&c.includes('old'))return'All';
         const m=has(Y1)&&has(Y2)?['All modules']:has(Y1)&&mods.length===4?['Y11']:has(Y2)&&mods.length===4?['Y12']:mods.length?['Mod '+mods.map(x=>x[1]).join(', ')]:[];
         return m.concat(c.includes('ws')?['WS']:[],c.includes('old')?['Former syllabus']:[]).join(' + ')||'No modules'}};
+// the beta subjects that are up (tools/beta.json; tools/beta-recall.cjs takes them all down)
+const BETA=['legal','economics','business','history'];
 const SUBJECTS=[
   {id:'maths',name:'Mathematics',icon:'i-maths',live:true,nav:['practice','flagged','ticked','h3','ib'],
     lede:n=>n+' questions from HSC papers, school trials and textbooks: Advanced, Extension 1 and Extension 2, with H3 and the Integration Bee. Choose topics and a difficulty, then generate a set.',cfg:{hash:'maths'}},
@@ -42,13 +44,27 @@ const SUBJECTS=[
     cfg:{hash:'music',key:'.music',name:'Music guides',dir:'music/',files:[],theory:true,guide:'mu',lesson:b=>self.MusicPage&&MusicPage.lesson(b)}},
   {id:'quant',name:'Quant',icon:'i-quant',live:true,nav:['practice','flagged','ticked'],
     cfg:{hash:'quant',key:'.quant',name:'Quant',dir:'quant/',files:['bank-quant'],sols:'bank-quant-sol',hello:'topics and a difficulty',firms:true,levels:['','Basic','Easy','Medium','Hard'],
-      order:['quant'],course:{quant:'Quant interview problems'},short:{quant:'Quant'}}}];
+      order:['quant'],course:{quant:'Quant interview problems'},short:{quant:'Quant'}}},
+  // beta: put up while they are still being checked; the word stands beside each wherever subjects are named. To take one down, take it out here
+  {id:'legal',name:'Legal Studies',icon:'i-legal',live:true,beta:true,nav:['practice','theory','flagged','ticked'],
+    cfg:{hash:'legal',key:'.legal',name:'Legal Studies',dir:'legal/',files:['bank-legal'],sols:'bank-legal-sol',theory:true,lp:'le',all:'All topics',hello:'topics and dot points',courseTitle:'Topics',defaultC:['crime','hr','opt'],
+      order:['crime','hr','opt','y11','old'],course:{crime:'Crime',hr:'Human Rights',opt:'Options',y11:'Preliminary course',old:'Former syllabus'},short:{crime:'Crime',hr:'Human Rights',opt:'Options',y11:'Prelim',old:'Former syllabus'}}},
+  {id:'economics',name:'Economics',icon:'i-econ',live:true,beta:true,nav:['practice','theory','flagged','ticked'],
+    cfg:{hash:'economics',key:'.econ',name:'Economics',dir:'economics/',files:['bank-economics'],sols:'bank-economics-sol',theory:true,lp:'ec',all:'All topics',hello:'topics and dot points',courseTitle:'Topics',defaultC:['t1','t2','t3','t4'],
+      order:['t1','t2','t3','t4','y11'],course:{t1:'Topic 1: The Global Economy',t2:'Topic 2: Australia’s Place in the Global Economy',t3:'Topic 3: Economic Issues',t4:'Topic 4: Economic Policies and Management',y11:'Year 11 content'},short:{t1:'Topic 1',t2:'Topic 2',t3:'Topic 3',t4:'Topic 4',y11:'Y11'}}},
+  {id:'business',name:'Business Studies',icon:'i-biz',live:true,beta:true,nav:['practice','theory','flagged','ticked'],
+    cfg:{hash:'business',key:'.biz',name:'Business Studies',dir:'business/',files:['bank-business'],sols:'bank-business-sol',theory:true,lp:'bu',all:'All topics',hello:'topics and dot points',courseTitle:'Topics',defaultC:['ops','mkt','fin','hr'],
+      order:['ops','mkt','fin','hr','y11','old'],course:{ops:'Operations',mkt:'Marketing',fin:'Finance',hr:'Human Resources',y11:'Year 11 content',old:'Former syllabus'},short:{ops:'Operations',mkt:'Marketing',fin:'Finance',hr:'Human Resources',y11:'Y11',old:'Former syllabus'}}},
+  {id:'history',name:'History',icon:'i-history',live:true,beta:true,nav:['practice','theory','flagged','ticked'],
+    cfg:{hash:'history',key:'.hist',name:'History',dir:'history/',files:['bank-history'],sols:'bank-history-sol',theory:true,lp:'hi',all:'Ancient, Modern and Extension',hello:'Ancient, Modern or Extension, and the topic',courseTitle:'Courses',
+      order:['anc','mod','ext'],course:{anc:'Ancient History',mod:'Modern History',ext:'History Extension'},short:{anc:'Ancient',mod:'Modern',ext:'Extension'}}}].filter(s=>!s.beta||BETA.includes(s.id));
+const beta=s=>s.beta?'<span class="tag beta">Beta</span>':'';
 /* on their way: named where subjects are chosen, under a rough date (a passed one just says soon). When one arrives, it moves to SUBJECTS */
-const SOON=[['2026-12-25',['Legal Studies','Economics','Business Studies']],['2026-12-26',['History']]].map(([d,names])=>({names,when:new Date(d+'T23:59')>new Date()?'Coming around '+new Date(d+'T12:00').toLocaleDateString('en-AU',{day:'numeric',month:'long'}):'Coming soon'}));
+const SOON=[].map(([d,names])=>({names,when:new Date(d+'T23:59')>new Date()?'Coming around '+new Date(d+'T12:00').toLocaleDateString('en-AU',{day:'numeric',month:'long'}):'Coming soon'}));
 const soonHtml=()=>SOON.length?'<div class="cs">'+SOON.map(g=>`<div><h3>${g.when}</h3><ul>${g.names.map(n=>`<li>${n}</li>`).join('')}</ul></div>`).join('')+'</div>':'';
 const shownIds=()=>self.QBSUB||SUBJECTS.map(s=>s.id),home=()=>{const a=shownIds();return a.includes('maths')?'maths':a[0]};
 function drawSubjects(){$('subjects').innerHTML=SUBJECTS.filter(s=>shownIds().includes(s.id)).map(s=>s.live
-  ?`<a class="nav" href="./#${s.id}" data-s="${s.id}"><svg aria-hidden="true"><use href="#${s.icon}"/></svg><span class="nl">${s.name}</span></a>`
+  ?`<a class="nav" href="./#${s.id}" data-s="${s.id}"><svg aria-hidden="true"><use href="#${s.icon}"/></svg><span class="nl">${s.name}</span>${beta(s)}</a>`
   :`<a class="nav soon-nav" href="./#${s.id}" data-s="${s.id}"><svg aria-hidden="true"><use href="#${s.icon}"/></svg><span class="nl">${s.name}</span><span class="tag">Soon</span></a>`).join('')}
 drawSubjects();
 
@@ -91,16 +107,16 @@ function show(){
   }else if(s.id==='music'&&!au&&!APPS.music)mount(s);
   if(au||v==='soon')$('vMaths').classList.remove('wide');$('auralBox').hidden=!au;$('roots').hidden=au;if(au||wasAu)music().then(()=>MusicPage.aural(au));wasAu=au;
   const lb=LABEL[sub]?LABEL[sub]+' · ':'';
-  const th=s.live&&(sub==='theory'||!!s.cfg.guide&&!au);if(th&&!self.__thfx){self.__thfx=1;lazyScript('js/theory-fx.js?v='+self.QBV).catch(()=>{self.__thfx=0})}document.body.classList.toggle('on-theory',th);document.querySelector('#vMaths .phead h1').textContent=sub==='h3'||sub==='ib'||au?LABEL[sub]:s.name;{const a=APPS[s.id],one=sub==='h3'||sub==='ib',n=one?(a&&a.questions||[]).filter(q=>q.course===sub).length:(self.QBN||{})[s.id]||0;$('lede').textContent=au?'':s.cfg&&s.cfg.guide?'Guides':n?n.toLocaleString('en-AU')+' questions':'\u00a0'}
+  const th=s.live&&(sub==='theory'||!!s.cfg.guide&&!au);if(th&&!self.__thfx){self.__thfx=1;lazyScript('js/theory-fx.js?v='+self.QBV).catch(()=>{self.__thfx=0})}document.body.classList.toggle('on-theory',th);document.querySelector('#vMaths .phead h1').innerHTML=sub==='h3'||sub==='ib'||au?LABEL[sub]:s.name+beta(s);{const a=APPS[s.id],one=sub==='h3'||sub==='ib',n=one?(a&&a.questions||[]).filter(q=>q.course===sub).length:(self.QBN||{})[s.id]||0;$('lede').textContent=au?'':s.cfg&&s.cfg.guide?'Guides':n?n.toLocaleString('en-AU')+' questions'+(s.beta?'. New here and still being checked, so watch for mistakes.':''):'\u00a0'}
 
   document.title=s.live?lb+s.name+' · HSC Question Bank':s.name+' (coming soon) · HSC Question Bank';
   if(!s.live){$('soonH').textContent=s.name;$('soonIc').setAttribute('href','#'+s.icon)}
   document.querySelectorAll('#subjects .nav').forEach(a=>a.classList.toggle('on',a.dataset.s===s.id));
   const sn=$('subNav');sn.hidden=!s.live;
-  if(s.live&&sn.dataset.s!==s.id){sn.dataset.s=s.id;sn.innerHTML=`<h2 class="sr">${s.name}</h2>`+s.nav.map(r=>`<a class="nav" href="./#${s.id}${r===s.nav[0]?'':'/'+r}" data-r="${r}"><svg aria-hidden="true"><use href="#${NAV[r][1]}"/></svg><span class="nl">${NAV[r][0]}</span></a>`).join('')+(s.id==='physics'?'<a class="nav" href="https://d-arora.github.io/VisualPhysics/" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-physics"/></svg><span class="nl">Visual Physics ↗</span></a>':s.id==='english'?'<a class="nav" href="https://timliniscool.github.io/recallhsc/#guide" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-guide"/></svg><span class="nl">Guide ↗</span></a>':'')}
+  if(s.live&&sn.dataset.s!==s.id){sn.dataset.s=s.id;sn.innerHTML=`<h2 class="sr">${s.name}</h2>`+s.nav.map(r=>`<a class="nav" href="./#${s.id}${r===s.nav[0]?'':'/'+r}" data-r="${r}"><svg aria-hidden="true"><use href="#${NAV[r][1]}"/></svg><span class="nl">${NAV[r][0]}</span></a>`).join('')+(s.id==='physics'?'<a class="nav" href="https://d-arora.github.io/VisualPhysics/" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-physics"/></svg><span class="nl">Visual Physics ↗</span></a>':s.id==='english'?'<a class="nav" href="https://timliniscool.github.io/recallhsc/#guide" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-guide"/></svg><span class="nl">Guide ↗</span></a>':s.id==='history'?'<a class="nav" href="https://htansw.asn.au/Resources/Student-Resources" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-guide"/></svg><span class="nl">HTA NSW resources ↗</span></a>':'')}
   const mr=LABEL[sub]?sub:s.nav[0];
   sn.querySelectorAll('.nav').forEach(a=>{const on=a.dataset.r===mr;a.classList.toggle('on',on);on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
-  $('crumb').innerHTML=`<span>${s.name}</span><svg aria-hidden="true"><use href="#i-down"/></svg>`;
+  $('crumb').innerHTML=`<span>${s.name}</span>${beta(s)}<svg aria-hidden="true"><use href="#i-down"/></svg>`;
   glide();
   at_=s.id+(['theory','h3','ib','aural'].includes(sub)&&!(sub==='theory'&&s.cfg.guide)?'/'+sub:'');if(self.QBStats)QBStats.page(at_+(at_===s.id&&(sub==='flagged'||sub==='ticked')?'/'+sub:''),document.title);
 }
@@ -135,7 +151,7 @@ $('closeSide').onclick=closeSide;scrim.onclick=closeSide;
 side.addEventListener('click',e=>{if(e.target.closest('a.nav')&&mq1.matches)closeSide()});
 mq1.addEventListener('change',()=>{if(!mq1.matches)closeSide()});
 
-/* ---------- the subjects in the menu: chosen on a first launch, changed with "Add subjects". One left out is only hidden: its ticks,
+/* ---------- the subjects in the menu: chosen on a first launch, changed with "Choose subjects". One left out is only hidden: its ticks,
    flags and answers stay, Jump to still finds it, and a link to it still opens ---------- */
 const pickSubjects=first=>lazyScript('js/home.js?v='+self.QBV).catch(()=>{}).then(()=>pickNow(first));
 function pickNow(first){
@@ -143,7 +159,7 @@ function pickNow(first){
   const m=$('subp'),was=document.activeElement,on=new Set(first?[self.QBWANT].filter(Boolean):shownIds()); // someone new who came to one subject's page finds it chosen already
  closeSide();
   m.innerHTML=`<form class="subp-in" novalidate><h2 id="subH">${first?'Choose your subjects':'Your subjects'}</h2><p id="subD">${first?(orb?'Drag the ones you study into orbit, or click them.':'Tick the ones you study.')+' You can change them at any time.':(orb?'Drag a subject into orbit to add it, or out to the side to remove it. A click works too.':'Tick the ones you want in your menu.')+' Your ticks, flags and answers are always kept.'}</p>`+
-    (orb?'<div class="subp-o"></div>':'<div class="subp-c">'+SUBJECTS.filter(s=>s.live).map(s=>`<label><span class="nl">${s.name}</span><input type="checkbox" value="${s.id}"${on.has(s.id)?' checked':''}><i aria-hidden="true"></i></label>`).join('')+'</div>')+soonHtml()+
+    (orb?'<div class="subp-o"></div>':'<div class="subp-c">'+SUBJECTS.filter(s=>s.live).map(s=>`<label><span class="nl">${s.name}${beta(s)}</span><input type="checkbox" value="${s.id}"${on.has(s.id)?' checked':''}><i aria-hidden="true"></i></label>`).join('')+'</div>')+soonHtml()+
     `<div class="subp-f"><button type="button" class="btn" data-all>Add all</button><span role="status"></span>${first?'':'<button type="button" class="btn" data-no>Cancel</button>'}<button type="submit" class="btn primary">${first?'Start':'Done'}</button></div></form>`;
   const f=m.querySelector('form'),boxes=[...m.querySelectorAll('input')],say=m.querySelector('[role=status]'),out=[document.querySelector('.col'),side].filter(Boolean);
   // the page opens and closes as a circle from the button that was pressed, like the theme (computers; fx.js)
@@ -189,7 +205,7 @@ const CMDS=[
   {l:'Share this page',d:'Copies its link',f:()=>shareLink(),i:'i-share'},
   {l:'English guide',d:'Opens in RecallHSC',h:'https://timliniscool.github.io/recallhsc/#guide',i:'i-guide'},
   {l:'Train the music reader on my writing',d:'Aural',f:()=>music().then(()=>MusicPage.train()),i:'i-music'},
-  {l:'Add subjects',d:'Choose what the menu shows',f:()=>pickSubjects(),i:'i-plus'},
+  {l:'Choose subjects',d:'Choose what the menu shows',f:()=>pickSubjects(),i:'i-plus'},
   {l:'Settings',d:'Theme, text size, contrast, shortcuts',f:()=>Settings.open('look'),i:'i-gear'},
   {l:'Account and sync',d:'Settings',f:()=>Settings.open('sync'),i:'i-gear'},
   {l:'Back up my progress',d:'Saves a file',f:()=>$('bkSave').click(),i:'i-check'},

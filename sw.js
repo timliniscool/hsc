@@ -25,7 +25,7 @@ self.addEventListener('fetch',e=>{
   // Inter and Literata: once fetched, kept, so the pages look the same without a connection
   if(r.method==='GET'&&/^fonts\.(googleapis|gstatic)\.com$/.test(u.hostname)){e.respondWith(caches.open(V).then(c=>c.match(r).then(h=>h||fetch(r).then(x=>{if(x.ok||x.type==='opaque')c.put(r,x.clone());return x}))));return}
   if(r.method==='GET'&&u.origin===location.origin&&u.pathname.startsWith('/hsc-media/')){if(/\/audio\/dictation\//.test(u.pathname)||r.headers.has('range'))return;e.respondWith(media(r,e));return}
-  if(r.method!=='GET'||u.origin!==location.origin||/\/(physics|chem|bio|english|quant)\/fig\/|\/audio\/dictation\//.test(u.pathname))return; // the big picture sets aren't kept offline
+  if(r.method!=='GET'||u.origin!==location.origin||/\/(physics|chem|bio|english|quant|legal|economics|business|history)\/fig\/|\/audio\/dictation\//.test(u.pathname))return; // the big picture sets aren't kept offline
   if(/\/d\/[\w-]+\.bin$/.test(u.pathname)){e.respondWith(caches.open(V).then(c=>c.match(r.url).then(h=>h||fetch(r).then(x=>{if(x.ok)e.waitUntil(c.put(r.url,x.clone()).catch(()=>{}));return x}))));return} // the question files: a name never changes what it holds
   if(u.searchParams.has('u'))return; // the check for a new version: always the server's answer
   if(!local&&u.searchParams.has('v')){e.respondWith(stamped(r));return}

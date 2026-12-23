@@ -6,7 +6,7 @@
    From then on, new or changed pictures are committed and pushed in ../hsc-media. */
 'use strict';
 const fs=require('fs'),path=require('path'),{execFileSync}=require('child_process'),R=path.join(__dirname,'..'),M=path.join(R,'../hsc-media');
-const DIRS=['audio','maths/fig','quant/fig','bio/fig','physics/fig','english/fig','chem/fig'],git=(d,...a)=>execFileSync('git',['-C',d,...a],{encoding:'utf8',maxBuffer:1e9});
+const DIRS=['audio','maths/fig','quant/fig','bio/fig','physics/fig','english/fig','chem/fig','legal/fig','economics/fig','business/fig','history/fig'],git=(d,...a)=>execFileSync('git',['-C',d,...a],{encoding:'utf8',maxBuffer:1e9});
 const tree=d=>new Map(git(d,'ls-tree','-r','HEAD',...DIRS).trim().split('\n').filter(Boolean).map(l=>{const[a,p]=l.split('\t');return[p,a.split(' ')[2]]}));
 const here=tree(R),there=tree(M),miss=[...here].filter(([p,h])=>there.get(p)!==h).map(x=>x[0]);
 git(M,'fetch','-q');const pushed=git(M,'rev-parse','HEAD')===git(M,'rev-parse','origin/main');
