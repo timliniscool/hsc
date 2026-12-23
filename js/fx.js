@@ -23,7 +23,13 @@ document.addEventListener('pointerdown',e=>{if(e.button>0)return;const b=e.targe
 try{if(gfx==='high'&&/Chrome\//.test(navigator.userAgent)&&CSS.supports('backdrop-filter','url(#lg-refract) blur(2px)')){
   const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('aria-hidden','true');s.style.cssText='position:absolute;width:0;height:0';
   s.innerHTML='<filter id="lg-refract" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.006 0.011" numOctaves="2" seed="11" result="n"/><feGaussianBlur in="n" stdDeviation="3" result="nb"/><feDisplacementMap in="SourceGraphic" in2="nb" scale="34" xChannelSelector="R" yChannelSelector="G" result="d"/><feGaussianBlur in="d" stdDeviation="0.6"/></filter>';
-  body.appendChild(s);body.classList.add('lg-refract')}}catch(_){}
+  body.appendChild(s);body.classList.add('lg-refract');
+  // the Generate bar bends what passes under its rim, as thick glass does: a map of the bar's own size, neutral in the middle
+  const NS='http://www.w3.org/2000/svg',f=document.createElementNS(NS,'filter');f.id='lg-rim';f.setAttribute('color-interpolation-filters','sRGB');s.appendChild(f);let was='';
+  const lens=()=>{const g=[...document.querySelectorAll('.mx-gen')].find(x=>x.offsetParent);if(!g||innerWidth<641)return;const w=Math.round(g.offsetWidth),h=Math.round(g.offsetHeight),k=w+'x'+h;if(!w||k===was)return;was=k;
+    const m=`<svg xmlns="${NS}" width="${w}" height="${h}"><defs><linearGradient id="a" x1="1" x2="0"><stop stop-color="#f00"/><stop offset="1" stop-color="#000"/></linearGradient><linearGradient id="b" x2="0" y2="1"><stop stop-color="#00f"/><stop offset="1" stop-color="#000"/></linearGradient></defs><rect width="100%" height="100%"/><rect width="100%" height="100%" rx="18" fill="url(#a)"/><rect width="100%" height="100%" rx="18" fill="url(#b)" style="mix-blend-mode:difference"/><rect x="9" y="9" width="${w-18}" height="${h-18}" rx="12" fill="hsl(0 0% 50% / .94)" style="filter:blur(7px)"/></svg>`;
+    f.innerHTML=`<feImage href="data:image/svg+xml,${encodeURIComponent(m)}" x="0" y="0" width="${w}" height="${h}" result="m"/><feDisplacementMap in="SourceGraphic" in2="m" scale="-56" xChannelSelector="R" yChannelSelector="B"/>`;body.classList.add('lg-rim')};
+  let t=0;const later=()=>{clearTimeout(t);t=setTimeout(lens,160)};new MutationObserver(later).observe(document.getElementById('roots'),{childList:true,subtree:true});addEventListener('resize',later);later()}}catch(_){}
 function place(p,box,el,was,o){
   const bx=box.getBoundingClientRect(),r=el.getBoundingClientRect(),own=el.offsetParent===box,x=own?el.offsetLeft:r.left-bx.left+box.scrollLeft,y=own?el.offsetTop:r.top-bx.top+box.scrollTop; // (its own layout, not its place mid-animation)
   Object.assign(p.style,{left:x+'px',top:y+'px',width:(own?el.offsetWidth:r.width)+'px',height:(own?el.offsetHeight:r.height)+'px',opacity:'1'});

@@ -45,7 +45,7 @@ function bank(){
         if(M.alone(pick)||/\b(h3|ib|flagged|ticked|q-\w+)$/.test(Route.hash())||!main.length)return Promise.all(m.banks.map(get));
         later=m.banks.filter(alone).map(b=>b.course);
         return Promise.all(main.map(get)).then(r=>{whenIdle(()=>Promise.all(m.banks.filter(alone).map(get)).then(more).catch(()=>{}));return r})})
-  ]).then(([,,banks])=>{Q=[];add(banks);if(pick.t&&!later.length){const T=new Set(Q.map(M.topicKey)),t=pick.t.filter(k=>T.has(k));if(t.length!==pick.t.length){pick.t=t.length?t:null;pick.s=pick.t?pick.s.filter(k=>pick.t.includes(M.parentOf(k))):[];savePick()}} // topics renamed since
+  ]).then(([,,banks])=>{Q=[];add(banks);if(pick.t&&!later.length){const T=new Set(Q.map(M.topicKey)),t=pick.t.filter(k=>T.has(k));if(t.length!==pick.t.length){pick.t=t.length||!pick.t.length?t:null;pick.s=pick.t?pick.s.filter(k=>pick.t.includes(M.parentOf(k))):[];savePick()}} // topics renamed since
     if(SC&&pick.v!==2){M.sciLoad(pick,Q,SC);savePick()}
     set=savedSet();if(self.QBSync&&QBSync.tally)QBSync.tally(V,()=>Q);return Q})
     .catch(e=>{loading=null;throw e}));
@@ -82,7 +82,9 @@ const srcOn=()=>!!CFG.firms||!KEY&&(M.alone(pick)==='ib'||!M.alone(pick)&&pick.c
 const srcPass=q=>!srcSel||!srcOn()||(CFG.firms?(q.firms||[]).includes(srcSel):srcOf(q)===srcSel);
 let sx=null,sk='';const sci=()=>{const k=JSON.stringify([pick.c,pick.t,pick.s,pick.y]);if(k!==sk||!sx){sk=k;sx=M.sci(pick,tree(),SC)}return sx};
 const inPick=(q,skip,dn)=>SC?!(dn&&dn(q.id))&&sci().fits(q,skip):M.passes(q,pick,skip,dn);
-const passes=(q,skip)=>!(hideCog&&q.cog)&&srcPass(q)&&inPick(q,skip,done);
+// no course chosen at all: nothing is ticked in the topics either; choosing one again starts it with all of its topics
+const noneOf=()=>{pick.none=1;pick.t=[];pick.s=[]},anyOf=()=>{if(pick.none){delete pick.none;pick.t=null;pick.s=[]}};
+const passes=(q,skip)=>!pick.none&&!(hideCog&&q.cog)&&srcPass(q)&&inPick(q,skip,done);
 const pool=()=>Q.filter(q=>passes(q));
 /* what has been shown, on this device only: four letters a question (a short hash of its id, or of its copies' shared one), the oldest
    first, so at most four times the size of the bank. Nothing comes back until the rest of the selection has been shown */
@@ -271,8 +273,8 @@ let showSrc=(()=>{try{return localStorage.getItem(SRC)!=='0'}catch(_){return tru
 const grpOn=(g,eff)=>!g.c.some(c=>eff.includes(c))?'false':!SC||g.k==='ws'||!pick.t?'true':((X,ks)=>ks.length&&ks.every(k=>M.topicState(pick,k,tree().get(k))==='all')?'true':'mixed')(sci(),g.c.flatMap(c=>sci().has.get(c)||[]));
 function chipsHtml(){
   const a=M.alone(pick),hsc=allCourses(),al=aloneCourses();
-  const on=c=>a?a===c:!M.ALONE.includes(c)&&(!pick.c.length||pick.c.includes(c));
-  const one=hsc.length+al.length<2,grp=CFG.chips,eff=pick.c.length?pick.c:hsc;
+  const on=c=>pick.none?false:a?a===c:!M.ALONE.includes(c)&&(!pick.c.length||pick.c.includes(c));
+  const one=hsc.length+al.length<2,grp=CFG.chips,eff=pick.none?[]:pick.c.length?pick.c:hsc;
   return '<div class="mx-chips" role="group" aria-label="Course">'+(CFG.topicChips?CFG.topicChips.map(g=>{const k=HSC[0]+'|'+g.t;return `<button type="button" class="mx-chip" data-tch="${esc(k)}" aria-pressed="${!pick.t||pick.t.includes(k)}">${esc(g.l)}</button>`}).join(''):'')+(grp?grp.filter(g=>g.c.some(c=>hsc.includes(c))).map(g=>`<button type="button" class="mx-chip" data-grp="${g.k}" aria-pressed="${grpOn(g,eff)}">${esc(g.l)}</button>`).join(''):'')+(grp||one?[]:hsc.concat(al)).map(c=>`<button type="button" class="mx-chip${M.ALONE.includes(c)?' alone':''}" data-chip="${c}" aria-pressed="${on(c)}">${esc(SHORT[c]||COURSE[c])}</button>`).join('')+
     '</div>';
 }
@@ -376,8 +378,32 @@ function layout(){
   for(const c of long){c.classList.add('mx-wq');spread(c.querySelector(':scope>.mx-body'),W,Math.max(420,innerHeight-190))}
   return was!==!!long.length;
 }
+/* an open lesson (Physics, Chemistry, Biology) uses the width too. Its words run in columns between its headings by CSS alone, so
+   nothing in it moves in the page's order: highlights, blanks and experiments work as they did. Wide things cross the columns, and
+   a stretch taller than the screen is cut into spreads, each read down one column and then the next */
+function lessonCols(d){
+  const b=d.querySelector(':scope>.mx-body');b.querySelectorAll(':scope>.mx-brk').forEach(x=>x.remove());b.querySelectorAll(':scope>.mx-span').forEach(x=>x.classList.remove('mx-span'));
+  const W=d.open&&!CFG.lesson?roomFor():0,toc=d.querySelector('.th-toc'),on=!!W&&b.childNodes.length>0;d.classList.toggle('mx-lw',on);d.classList.toggle('mx-lt',on&&!!toc);
+  // the list of what's in the lesson stands beside the columns (outside them, so that it can follow the reader down)
+  if(toc&&on&&toc.parentElement===b){if(!toc.querySelector('.th-toc-in')){const w=document.createElement('div');w.className='th-toc-in';w.append(...toc.childNodes);toc.append(w)}d.append(toc);toc.style.top=b.offsetTop+'px'}else if(toc&&!on&&toc.parentElement===d)b.prepend(toc);
+  if(!on){b.style.columnCount='';return}
+  const room=cw(b),n=Math.min(3,Math.floor((room+GAP)/(Math.max(380,Math.min(432,room*.44))+GAP))),col=(room-GAP*(n-1))/n,H=Math.max(420,innerHeight-190);
+  if(n<2){if(toc&&toc.parentElement===d)b.prepend(toc);d.classList.remove('mx-lw','mx-lt');b.style.columnCount='';return} // no room for two: as it was
+  b.style.columnCount=n;
+  const wide=x=>x.matches('table')?x.scrollWidth>col+2:x.matches('.mq-img,figure')?[...x.querySelectorAll('img')].some(i=>(parseFloat(i.style.width)||i.naturalWidth)>col*1.15):false;
+  const kids=[...b.children];kids.filter(wide).forEach(x=>x.classList.add('mx-span'));
+  const span=kids.map(x=>getComputedStyle(x).columnSpan==='all'),h=kids.map(x=>{let t=0;for(const r of x.getClientRects())t+=r.height;return t+12});let sum=0;
+  kids.forEach((x,i)=>{if(span[i]){sum=0;return}if(sum&&sum+h[i]>n*H){const k=document.createElement('i');k.className='mx-brk';k.setAttribute('aria-hidden','true');x.before(k);sum=0}sum+=h[i]});
+}
+function lessonWide(d){
+  if(CFG.lesson||!TH)return;const v=view();if(!v)return;const a=v.getBoundingClientRect(),y=d.getBoundingClientRect().top,on=!!roomFor()&&!!root.querySelector('.mx-les[open]'),was=v.classList.contains('wide');
+  v.classList.toggle('wide',on);lessonCols(d);const dy=d.getBoundingClientRect().top-y;if(d.open&&Math.abs(dy)>1)scrollBy(0,dy);
+  if(on===was||still()||!fine||!root.animate)return;const z=v.getBoundingClientRect(),dx=a.left-z.left,dr=z.right-a.right,o={duration:340,easing:'cubic-bezier(.2,.7,.2,1)'},t=root.querySelector('.mx-theory');if(!t||Math.abs(dx)<2&&Math.abs(dr)<2)return;
+  const cut=Math.max(0,dx),cr=Math.max(0,dr);t.animate([{clipPath:`inset(-20px ${cr}px -20px ${cut}px round 14px)`},{clipPath:'inset(-20px -20px -20px -20px round 14px)'}],o);
+  [v.querySelector('.phead'),...root.querySelectorAll('.mx-head .mx-tab')].forEach(e=>e&&e.animate([{transform:`translateX(${dx}px)`},{transform:'none'}],o));if(d.open)d.querySelector('.mx-body').animate([{opacity:0},{opacity:0,offset:.35},{opacity:1}],{...o,duration:380});
+}
 // the window changed, or a font came late: set the long ones again
-function relayout(){if(!root||!Q)return;root.querySelectorAll('.mx-wq').forEach(c=>{c.classList.remove('mx-wq');flat(c.querySelector(':scope>.mx-body'))});layout();wideMaths(root)}
+function relayout(){if(!root||!Q)return;if(tab==='theory'&&!CFG.lesson){const d=root.querySelector('.mx-les[open]');if(d){const v=view();v.classList.toggle('wide',!!roomFor());lessonCols(d);wideMaths(d)}return}root.querySelectorAll('.mx-wq').forEach(c=>{c.classList.remove('mx-wq');flat(c.querySelector(':scope>.mx-body'))});layout();wideMaths(root)}
 /* from the normal width to the wide one and back (computers only): a panel stretches from the old width to the new one while the
    words, already set in their new lines, fade in on it; the title, tabs and choices slide to their new place. Transforms, opacity
    and one small clip only, so nothing is laid out again on the way */
@@ -451,11 +477,13 @@ function onClick(e){
   const t=e.target.closest('button');if(!t||!root.contains(t))return;
   if(t.dataset.tab){if(t.dataset.tab!==tab)fade=!still();tab=t.dataset.tab;open=null;tip=false;render();return}
   if(t.dataset.tch){const all=CFG.topicChips.map(g=>HSC[0]+'|'+g.t),k=t.dataset.tch,cur=pick.t?pick.t.slice():all.slice(),on=cur.includes(k);
-    const nt=on?cur.filter(x=>x!==k):all.filter(x=>cur.includes(x)||x===k);if(!nt.length)return;pick.t=nt.length===all.length?null:nt;pick.s=pick.s.filter(x=>nt.includes(x.split('|').slice(0,2).join('|')));redraw();return}
-  if(t.dataset.grp){const g=CFG.chips.find(x=>x.k===t.dataset.grp),all=allCourses(),eff=pick.c.length?pick.c.slice():all.slice(),on=grpOn(g,eff)==='true';
-    let nc=on?eff.filter(c=>!g.c.includes(c)):[...new Set(eff.concat(g.c))];if(!nc.length)return;nc=all.filter(c=>nc.includes(c));const part=SC&&pick.t&&!on&&g.k!=='ws'?M.explicit(pick,tree()).concat([...M.tree(Q,{c:g.c},1).keys()]):null;M.setCourses(pick,nc.length===all.length?[]:nc);
+    const nt=on?cur.filter(x=>x!==k):all.filter(x=>cur.includes(x)||x===k);pick.t=nt.length===all.length?null:nt;pick.s=pick.s.filter(x=>nt.includes(x.split('|').slice(0,2).join('|')));redraw();return}
+  if(t.dataset.grp){const g=CFG.chips.find(x=>x.k===t.dataset.grp),all=allCourses(),eff=pick.none?[]:pick.c.length?pick.c.slice():all.slice(),on=!pick.none&&grpOn(g,eff)==='true';
+    let nc=on?eff.filter(c=>!g.c.includes(c)):[...new Set(eff.concat(g.c))];if(!nc.length||!on&&!nc.length){noneOf();redraw();return}nc=all.filter(c=>nc.includes(c));const part=!pick.none&&SC&&pick.t&&!on&&g.k!=='ws'?M.explicit(pick,tree()).concat([...M.tree(Q,{c:g.c},1).keys()]):null;anyOf();M.setCourses(pick,nc.length===all.length?[]:nc);
     if(part){pick.t=[...new Set(part)];pick.s=pick.s.filter(k=>!g.c.includes(k.split('|')[0]));M.tidy(pick,tree())}redraw();return}
-  if(t.dataset.chip){const c=t.dataset.chip;
+  if(t.dataset.chip){const c=t.dataset.chip,A=allCourses(),had=pick.none?[]:M.alone(pick)?[]:pick.c.length?pick.c:A;
+    if(!M.ALONE.includes(c)&&had.length===1&&had[0]===c){noneOf();redraw();return}
+    if(pick.none){anyOf();M.setCourses(pick,A.length===1?[]:[c]);redraw();return}
     if(M.ALONE.includes(c))M.setCourses(pick,M.alone(pick)===c?[]:[c]);
     else{const nc=M.alone(pick)?[c]:toggleIn(pick.c,allCourses(),c);M.setCourses(pick,nc)}
     redraw();return}
@@ -469,7 +497,7 @@ function onClick(e){
     const f=root.querySelector('#mxSearch,#mxFind')||root.querySelector('.mx-pop input');if(f)f.focus();return}
   if(t.dataset.src!=null){srcSel=t.dataset.src;try{srcSel?localStorage.setItem(SRCK,srcSel):localStorage.removeItem(SRCK)}catch(_){}close();return}
   if(t.id==='mxDone'){close();return}
-  if(t.id==='mxAll'){pick.t=null;pick.s=[];pick.y=null;if(SC&&pick.c.length&&!pick.c.includes('ws')&&allCourses().includes('ws'))pick.c.push('ws');redraw();return}
+  if(t.id==='mxAll'){delete pick.none;pick.t=null;pick.s=[];pick.y=null;if(SC&&pick.c.length&&!pick.c.includes('ws')&&allCourses().includes('ws'))pick.c.push('ws');redraw();return}
   if(t.id==='mxClr'){pick.t=[];pick.s=[];pick.y=null;if(SC){pick.c=(pick.c.length?pick.c:allCourses()).filter(c=>c!=='ws');if(!pick.c.length)pick.c=SC.y12.slice()}redraw();return}
   if(t.dataset.xm){openMod=openMod===t.dataset.xm?'':t.dataset.xm;redraw();return}
   if(t.dataset.x){const k=t.dataset.x;if(expanded.has(k))expanded.delete(k);else expanded.add(k);redraw();return}
@@ -494,7 +522,7 @@ function onClick(e){
 function toggleIn(list,all,v){const cur=list.length?list.slice():all.slice(),i=cur.indexOf(v);if(i>=0)cur.splice(i,1);else cur.push(v);return !cur.length?list:cur.length===all.length?[]:cur}
 function onChange(e){
   const i=e.target;
-  if(i.type!=='checkbox')return;
+  if(i.type!=='checkbox')return;if(pick.none&&!i.dataset.ll)delete pick.none;
   if(i.dataset.ll){pick.l=toggleIn(pick.l,LVS,+i.dataset.ll)}
   else if(i.dataset.mm)M.toggleModule(pick,tree(),i.dataset.mm);
   else if(i.dataset.wx==='y')pick.y=sci().y?0:1;
@@ -627,7 +655,7 @@ function theoryHtml(){
 }
 // a long solution under a wide question is set the same way
 function solWide(d){const c=d.closest('.mx-wq'),b=d.querySelector(':scope>.mx-body'),W=roomFor()-34;if(!c||W<860||!b||d.classList.contains('eq-orig')||b.offsetHeight<LONG*.8||words(b)<WORDS)return;flat(b);d.classList.add('mx-ws');spread(b,W,Math.max(420,innerHeight-190))}
-function lessonOpen(e){const d=e.target;if(d.classList&&d.classList.contains('mx-sol')&&d.open){if(d.dataset.sol){const b=d.querySelector('.mx-body');if(!b.childNodes.length){b.innerHTML='<p class="mx-wait">Loading the solution…</p>';sols([d.dataset.sol]).then(S=>{b.innerHTML=pics(S[d.dataset.sol])||'<p>No solution for this one.</p>';typeset(b);sizeFigures(b);wideMaths(b);solWide(d)}).catch(()=>{b.innerHTML='';d.open=false;if(self.toast)toast('Couldn’t load the solution. Check your connection')})}return}if(d.querySelector(':scope>.mx-spread'))return;sizeFigures(d);wideMaths(d);solWide(d);return}if(!d.classList||!d.classList.contains('mx-les')||!d.open)return;const b=d.querySelector('.mx-body');if(b.childNodes.length)return;b.innerHTML=pics(TH[+d.dataset.l.replace(/\D/g,'')].html);if(CFG.lesson){CFG.lesson(b);return}typeset(b);sizeFigures(b);wideMaths(b)}
+function lessonOpen(e){const d=e.target;if(d.classList&&d.classList.contains('mx-sol')&&d.open){if(d.dataset.sol){const b=d.querySelector('.mx-body');if(!b.childNodes.length){b.innerHTML='<p class="mx-wait">Loading the solution…</p>';sols([d.dataset.sol]).then(S=>{b.innerHTML=pics(S[d.dataset.sol])||'<p>No solution for this one.</p>';typeset(b);sizeFigures(b);wideMaths(b);solWide(d)}).catch(()=>{b.innerHTML='';d.open=false;if(self.toast)toast('Couldn’t load the solution. Check your connection')})}return}if(d.querySelector(':scope>.mx-spread'))return;sizeFigures(d);wideMaths(d);solWide(d);return}if(!d.classList||!d.classList.contains('mx-les'))return;const b=d.querySelector('.mx-body');if(!d.open||b.childNodes.length){lessonWide(d);return}b.innerHTML=pics(TH[+d.dataset.l.replace(/\D/g,'')].html);if(CFG.lesson){CFG.lesson(b);return}typeset(b);sizeFigures(b);lessonWide(d);wideMaths(b);setTimeout(()=>{if(d.open&&d.isConnected)lessonCols(d)},900)}
 /* the typed answer (English, on computers): the question on the left, the writing on the right; kept per question */
 function typeIt(q,html){
   const k='hscqb.typed.'+q.id,el=document.createElement('div');let v='';try{v=localStorage.getItem(k)||''}catch(_){}

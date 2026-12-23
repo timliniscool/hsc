@@ -8,10 +8,12 @@ const body=h=>{dlg.querySelector('.lb-b').innerHTML=h};
 function draw(){
   dlg.querySelectorAll('[role=tab]').forEach(b=>{const on=b.dataset.t===tab;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1;b.classList.toggle('on',on)});
   const r=(data[tab]||[]);if(!r.length)return body('<p class="lb-m">Nobody has ticked off a question here yet.</p>');
-  let last=0;body('<ol class="lb-l">'+r.map(x=>{const gap=x.rank>last+1&&x.me&&last?'<li class="lb-gap" aria-hidden="true">⋯</li>':'';last=x.rank;return gap+`<li${x.me?' class="me" aria-current="true"':''}><span class="lb-r">${x.rank}</span><span class="lb-w">${esc(x.who)}${x.me?' <i>you</i>':''}</span><b>${n(x.n)}</b></li>`}).join('')+'</ol>');
+  let last=0;body('<ol class="lb-l">'+r.map(x=>{const gap=x.rank>last+1&&x.me&&last?'<li class="lb-gap" aria-hidden="true">⋯</li>':'';last=x.rank;const c=[x.me?'me':'',x.rank<4?'p'+x.rank:''].filter(Boolean).join(' ');return gap+`<li${c?` class="${c}"`:''}${x.me?' aria-current="true"':''}><span class="lb-r">${x.rank}</span><span class="lb-w">${esc(x.who)}${x.me?' <i>you</i>':''}</span><b>${n(x.n)}</b></li>`}).join('')+'</ol>');
 }
 async function load(){
-  if(!QBSync.known()||!QBSync.view.on)return body('<p class="lb-m">The leaderboard is for students who sync their ticks.</p><p><button type="button" class="btn primary" data-a="in">Sign in and sync</button></p>');
+  const inn=QBSync.known()&&QBSync.view.on;dlg.classList.toggle('lb-out',!inn);
+  // signed out: shapes only (nothing real is sent to people who aren't signed in), behind frosted glass
+  if(!inn)return body('<div class="lb-veil"><ol class="lb-l" aria-hidden="true">'+[62,54,58,48,66,52,57,45].map((w,i)=>`<li><span class="lb-r">${i+1}</span><span class="lb-w"><i class="lb-x" style="width:${w}%"></i></span><i class="lb-x" style="width:${46-i*3}px"></i></li>`).join('')+'</ol><div class="lb-gate"><b>See who’s on top</b><p>Sign in and sync to see the rankings and your own place.</p><button type="button" class="btn primary" data-a="in">Sign in</button></div></div>');
   if(data&&Date.now()-at<3e5)return draw();
   if(!navigator.onLine)return body('<p class="lb-m">You’re offline. The leaderboard needs a connection.</p>');
   body('<p class="lb-m">Loading…</p>');try{data=await QBSync.board();at=Date.now();draw()}catch(_){body('<p class="lb-m">Couldn’t load the leaderboard. Try again soon.</p>')}
