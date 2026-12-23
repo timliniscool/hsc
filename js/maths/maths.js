@@ -29,6 +29,7 @@ const ICON={pen:'<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M13.5 3.5l
 let Q=null,byId=new Map(),loading=null,root=null,tab='pick',set=[];
 let pick=M.load((()=>{try{return JSON.parse(localStorage.getItem(PICK))}catch(_){return null}})());
 if(CFG.defaultC&&(!localStorage.getItem(PICK)||CFG.course.old&&!pick.c.length&&!pick.t&&pick.v!==2)){pick.c=CFG.defaultC.slice();pick.v=2}
+if(CFG.empty&&!localStorage.getItem(PICK)){pick.none=1;pick.t=[];pick.s=[]} // History: a student takes a few of its many topics, so none is chosen for them
 const SC=CFG.years||null,tree=()=>M.tree(Q,pick,SC); // the sciences: years and modules (select.js sci)
 const savePick=()=>{try{localStorage.setItem(PICK,JSON.stringify(pick))}catch(_){}};
 let open=null,query='';const expanded=new Set(); // the dropdown open ('c', 't', 'l'), the topic search, topics opened
@@ -97,8 +98,9 @@ function saw(list){const m=seenMap();for(const q of list){const t=tag(q);m.delet
 // another tab showed some: take them in
 addEventListener('storage',e=>{if(e.key===SEENK)seen=null});
 /* a balanced mix of shapes, new questions first (select.js) */
-const draw=n=>{const m=seenMap();return M.fresh(pool(),pick,n,q=>m.get(tag(q)))};
-function counts(skip,keyOf){const m=new Map();for(const q of Q){if(!passes(q,skip))continue;const k=keyOf(q);if(k!=null)m.set(k,(m.get(k)||0)+1)}return m}
+const draw=n=>{const m=seenMap();return M.fresh(pool(),CFG.marks?{...pick,nat:1}:pick,n,q=>m.get(tag(q)))};
+// (with nothing chosen yet, the topics still say how many they hold)
+function counts(skip,keyOf){const m=new Map(),was=pick.none,bare=was&&skip.includes('t');if(bare){delete pick.none;pick._c=pick.c;pick.c=[]}try{for(const q of Q){if(!passes(q,skip))continue;const k=keyOf(q);if(k!=null)m.set(k,(m.get(k)||0)+1)}}finally{if(bare){pick.none=was;pick.c=pick._c;delete pick._c}}return m}
 const allCourses=()=>HSC.filter(c=>Q.some(q=>q.course===c));
 const aloneCourses=()=>M.ALONE.filter(c=>later.includes(c)||Q.some(q=>q.course===c));
 // the level text for what's chosen: that course's, else the first HSC course's
@@ -109,7 +111,7 @@ function courseLabel(){if(CFG.label)return CFG.label(pick.c.length?pick.c:allCou
 // a question's pictures are written as chem/fig/…; they are served from the media folder (self.QBM, index.html)
 const pics=h=>h&&self.QBM?h.replace(/(<img[^>]* src=")(?=[a-z]+\/fig\/)/g,'$1'+self.QBM):h;
 const LVN=CFG.levels||null,LVS=LVN?LVN.map((_,i)=>i).slice(1):[1,2,3,4,5,6],lvName=l=>LVN?LVN[l]:'Level '+l;
-function levelLabel(){if(!pick.l.length)return LVN?'All difficulties':'All levels';if(LVN)return pick.l.slice().sort().map(lvName).join(', ');const l=pick.l.slice().sort();return(l.length===1?'Level ':'Levels ')+l.join(', ')}
+function levelLabel(){if(!pick.l.length)return CFG.marks?'All marks':LVN?'All difficulties':'All levels';if(LVN)return pick.l.slice().sort().map(lvName).join(', ');const l=pick.l.slice().sort();return(l.length===1?'Level ':'Levels ')+l.join(', ')}
 const row=(attr,v,label,n,on,sub)=>`<label class="mx-opt${sub?' mx-sub':''}"><input type="checkbox" ${attr}="${esc(v)}"${on?' checked':''}><span class="mx-opt-l">${label}</span><span class="mx-n">${n}</span></label>`;
 function popover(kind,title,body,foot){
   return `<div class="mx-pop${kind==='t'?' mx-pop-t':''}" id="mxPop" role="dialog" aria-label="${title}">`+
@@ -119,8 +121,8 @@ function popover(kind,title,body,foot){
 function levelPop(){
   const n=counts('l',q=>q.level);
   const L=levelText();
-  return popover('l',LVN?'Difficulty':'Level',LVS.map(l=>row('data-ll',l,`${lvName(l)}${L[l]?`<span class="mx-desc">${esc(L[l])}</span>`:''}`,n.get(l)||0,!pick.l.length||pick.l.includes(l))).join(''),
-    '<button type="button" class="btn small" id="mxLAll"'+(pick.l.length?'':' disabled')+'>'+(LVN?'All difficulties':'All levels')+'</button>');
+  return popover('l',CFG.marks?'Marks':LVN?'Difficulty':'Level',LVS.map(l=>row('data-ll',l,`${lvName(l)}${L[l]?`<span class="mx-desc">${esc(L[l])}</span>`:''}`,n.get(l)||0,!pick.l.length||pick.l.includes(l))).join(''),
+    '<button type="button" class="btn small" id="mxLAll"'+(pick.l.length?'':' disabled')+'>'+(CFG.marks?'All marks':LVN?'All difficulties':'All levels')+'</button>');
 }
 let openMod='';const DOWN='<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg>';
 const exp=(attr,v,on,name)=>`<button type="button" class="mx-exp" ${attr}="${esc(v)}" aria-expanded="${on}" aria-label="What is in ${esc(name)}">${DOWN}</button>`;
@@ -143,6 +145,7 @@ function modTree(T){
   return h}
 // what the menu's button says
 function topicLabel(T){
+  if(CFG.empty&&pick.none)return'Choose topics';
   if(!SC)return M.topicSummary(pick,T);const X=sci(),only=[X.on('ws')?'Working Scientifically':'',X.on('old')?'Former syllabus':''].filter(Boolean).join(' + ');
   if(X.alone&&!(pick.t&&pick.t.length))return pick.t&&!X.on('ws')?'No topics':pick.t?'Working Scientifically':only;if(!pick.t)return'All topics';
   const ms=[...X.has.keys()].filter(m=>/^m/.test(m)&&X.whole(m)),n=ms.reduce((s,m)=>s+X.has.get(m).length,0);
@@ -180,9 +183,9 @@ function pickHtml(){
   const step=`<div class="mx-step" role="group" aria-label="How many questions"><button type="button" class="mx-pm" id="mxMinus" aria-label="Fewer"${pick.n<=1?' disabled':''}>−</button><input id="mxN" type="text" inputmode="numeric" maxlength="2" autocomplete="off" aria-label="Number of questions, 1 to 50" value="${pick.n}"><button type="button" class="mx-pm" id="mxPlus" aria-label="More"${pick.n>=50?' disabled':''}>+</button></div>`;
   const picks='<div class="mx-pick">'+(!extOn?'':dd('t',off.t?'No topics':tc?(()=>{const k=HSC[0]+'|'+tc[tc.length-1].t,m=pick.s.filter(x=>x.startsWith(k+'|'));return m.length?m.map(x=>x.split('|')[2]).join(', '):'All modules'})():topicLabel(T)))+(lv?dd('l',off.l?'No levels':levelLabel()):'')+(srcOn()?dd('f',srcSel||(CFG.firms?'All firms':'All sources')):'')+'</div>';
   if(phone.matches){ // phones: one bar under the thumb; everything to choose is in a sheet that opens from it
-    const sum=[SC?(X=>X.alone||pick.t?'':CFG.label((pick.c.length?pick.c:allCourses()).filter(c=>c!=='ws')))(sci()):allCourses().length>1?courseLabel():'',off.t||tc||!pick.t&&!(SC&&sci().alone)?'':topicLabel(T),lv&&!off.l&&pick.l&&pick.l.length?levelLabel():'',srcSel||''].filter(Boolean).join(' · ')||'All questions';
+    const sum=CFG.empty&&pick.none?'Choose topics':[SC?(X=>X.alone||pick.t?'':CFG.label((pick.c.length?pick.c:allCourses()).filter(c=>c!=='ws')))(sci()):allCourses().length>1?courseLabel():'',off.t||tc||!pick.t&&!(SC&&sci().alone)?'':topicLabel(T),lv&&!off.l&&pick.l&&pick.l.length?levelLabel():'',srcSel||''].filter(Boolean).join(' · ')||'All questions';
     return `<div class="mx-filt" id="mxFilt" role="dialog" aria-label="Choose questions"${fo?'':' hidden'}><div class="mx-filt-h"><b>Choose questions</b><button type="button" class="btn small" id="mxFx">Done</button></div>`+chipsHtml()+picks+`<div class="mx-row"><span>How many at a time</span>${step}</div>`+progressHtml()+'</div>'+
-      `<div class="mx-gen"><button type="button" class="mx-fbtn" id="mxF" aria-haspopup="dialog" aria-expanded="${fo}"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-gear"/></svg><span><b>${esc(sum)}</b><small role="status">${n} question${n===1?'':'s'}</small></span></button><button type="button" class="btn primary" id="mxGo"${n?'':' disabled'}>${set.length?'Next':'Start'}</button></div>`}
+      `<div class="mx-gen"><button type="button" class="mx-fbtn" id="mxF" aria-haspopup="dialog" aria-expanded="${fo}"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-gear"/></svg><span><b>${esc(sum)}</b><small role="status">${CFG.empty&&pick.none?'None chosen yet':n+' question'+(n===1?'':'s')}</small></span></button><button type="button" class="btn primary" id="${CFG.empty&&pick.none?'mxPickT':'mxGo'}"${n||CFG.empty&&pick.none?'':' disabled'}>${CFG.empty&&pick.none?'Choose topics':set.length?'Next':'Start'}</button></div>`}
   return chipsHtml()+picks+progressHtml()+
     `<div class="mx-gen"><button type="button" class="mx-printb" id="mxPrint" aria-label="Print this set" title="${set.length?'Print this set':'Generate a set to print it'}"${set.length?'':' disabled'}><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-print"/></svg></button>${step}`+
     `<button type="button" class="btn primary" id="mxGo"${n?'':' disabled'}>Generate</button><span class="mx-left" role="status">${n} available`+
@@ -208,18 +211,18 @@ function qHtml(q,i){const id=q.dup||q.id;
 }
 /* a long, mixed list can be grouped by topic or by difficulty (kept between visits); numbering follows the order shown */
 const GRP='essayRecall2.mathsGroup'+KEY;
-let group=(()=>{try{return localStorage.getItem(GRP)||'none'}catch(_){return'none'}})();
+let group=(()=>{try{return localStorage.getItem(GRP)||(CFG.marks?'level':'none')}catch(_){return'none'}})();
 const topicKey=(q,many)=>(many?(COURSE[q.course]||q.course)+' · ':'')+(q.topic||'Other');
 function groupBar(list){
   const many=new Set(list.map(q=>q.course)).size>1,nt=new Set(list.map(q=>topicKey(q,many))).size,nl=new Set(list.map(q=>q.level)).size;
   if(list.length<3||(nt<2&&nl<2))return'';
   const b=(k,l,off)=>off?'':`<button type="button" class="mx-tab${group===k?' on':''}" data-group="${k}" aria-pressed="${group===k}">${l}</button>`;
-  return `<div class="mx-groupbar" role="group" aria-label="Group questions"><span class="mx-groupl">Group</span><div class="mx-tabs">${b('none','As drawn')}${b('topic','By topic',nt<2)}${b('level','By difficulty',nl<2)}</div></div>`;
+  return `<div class="mx-groupbar" role="group" aria-label="Group questions"><span class="mx-groupl">Group</span><div class="mx-tabs">${b('none','As drawn')}${b('topic','By topic',nt<2)}${b('level',CFG.marks?'By marks':'By difficulty',nl<2)}</div></div>`;
 }
 function listHtml(list,empty){
   if(!list.length)return `<p class="mx-empty">${empty}</p>`;
   const many=new Set(list.map(q=>q.course)).size>1;
-  const key=group==='topic'?q=>topicKey(q,many):group==='level'?q=>q.level==null?'Unrated':lvName(q.level):null;
+  const key=group==='topic'?q=>topicKey(q,many):group==='level'?q=>q.level==null?CFG.marks?'Marks not given':'Unrated':lvName(q.level):null;
   if(!key||!groupBar(list).includes('data-group="'+group+'"'))return groupBar(list)+'<div class="mx-list">'+list.map(qHtml).join('')+'</div>';
   const order=[],by=new Map();for(const q of list){const k=key(q);if(!by.has(k)){by.set(k,[]);order.push(k)}by.get(k).push(q)}
   if(group==='level')order.sort((a,b)=>(LVS.find(l=>lvName(l)===a)||9)-(LVS.find(l=>lvName(l)===b)||9));else order.sort((a,b)=>a.localeCompare(b));
@@ -275,7 +278,7 @@ let showSrc=(()=>{try{return localStorage.getItem(SRC)!=='0'}catch(_){return tru
 const grpOn=(g,eff)=>!g.c.some(c=>eff.includes(c))?'false':!SC||g.k==='ws'||!pick.t?'true':((X,ks)=>ks.length&&ks.every(k=>M.topicState(pick,k,tree().get(k))==='all')?'true':'mixed')(sci(),g.c.flatMap(c=>sci().has.get(c)||[]));
 function chipsHtml(){
   const a=M.alone(pick),hsc=allCourses(),al=aloneCourses();
-  const on=c=>pick.none?false:a?a===c:!M.ALONE.includes(c)&&(!pick.c.length||pick.c.includes(c));
+  const on=c=>pick.none?false:CFG.empty&&pick.t?pick.t.some(k=>k.startsWith(c+'|')):a?a===c:!M.ALONE.includes(c)&&(!pick.c.length||pick.c.includes(c));
   const one=hsc.length+al.length<2,grp=CFG.chips,eff=pick.none?[]:pick.c.length?pick.c:hsc;
   return '<div class="mx-chips" role="group" aria-label="Course">'+(CFG.topicChips?CFG.topicChips.map(g=>{const k=HSC[0]+'|'+g.t;return `<button type="button" class="mx-chip" data-tch="${esc(k)}" aria-pressed="${!pick.t||pick.t.includes(k)}">${esc(g.l)}</button>`}).join(''):'')+(grp?grp.filter(g=>g.c.some(c=>hsc.includes(c))).map(g=>`<button type="button" class="mx-chip" data-grp="${g.k}" aria-pressed="${grpOn(g,eff)}">${esc(g.l)}</button>`).join(''):'')+(grp||one?[]:hsc.concat(al)).map(c=>`<button type="button" class="mx-chip${M.ALONE.includes(c)?' alone':''}" data-chip="${c}" aria-pressed="${on(c)}">${esc(SHORT[c]||COURSE[c])}</button>`).join('')+
     '</div>';
@@ -305,7 +308,7 @@ function progressHtml(){
     `<span class="mx-prog-l">${ticked} of ${all} ticked off</span></div>`;
 }
 const EMPTY='<div class="mx-empty mx-hello">'+
-  '<p class="mx-hello-h">Ready when you are</p><p class="mx-hello-m">Tap <b>Start</b> for a question.</p><p class="mx-hello-d">Choose '+(CFG.hello||'a course, topics and levels')+', then <b>Generate</b>.<span class="mx-keys-i"> Or press <kbd>G</kbd>.</span></p></div>';
+  '<p class="mx-hello-h">Ready when you are</p><p class="mx-hello-m">'+(CFG.empty?'Choose the topics you study, then tap <b>Start</b>.':'Tap <b>Start</b> for a question.')+'</p><p class="mx-hello-d">Choose '+(CFG.hello||'a course, topics and levels')+', then <b>Generate</b>.<span class="mx-keys-i"> Or press <kbd>G</kbd>.</span></p></div>';
 const tl=(l,n)=>phone.matches?n?l+' '+n:l:l+' ('+n+')';
 let drawn=false; // this subject is on screen already (its first drawing isn't animated)
 function render(){
@@ -471,6 +474,7 @@ function onClick(e){
   if(t.dataset.xm){openMod=openMod===t.dataset.xm?'':t.dataset.xm;redraw();return}
   if(t.dataset.x){const k=t.dataset.x;if(expanded.has(k))expanded.delete(k);else expanded.add(k);redraw();return}
   if(t.id==='mxMinus'||t.id==='mxPlus'){howMany(pick.n+(t.id==='mxPlus'?1:-1));return}
+  if(t.id==='mxPickT'){fo=true;open='t';redraw();return}
   if(t.id==='mxF'){fo=!fo;redraw();const x=$('mxFx');if(fo&&x)x.focus();return}
   if(t.id==='mxFx'){shut();return}
   if(t.id==='mxGo'){press(t,()=>{open=null;fo=false;set=nextSet();saw(set);keepSet();if(self.QBStats)QBStats.event('generate-'+V);enter=true;preload(set).then(()=>{render();

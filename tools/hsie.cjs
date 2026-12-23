@@ -21,23 +21,27 @@ for(const SUB of Object.keys(SUBS)){if(ONLY.length&&!ONLY.includes(SUB))continue
   const shared=new Map();for(const m of book.matchAll(/\\hypertarget\{cr:(\w+)\}\{\}\\subsection\*\{[^}]*\}\s*([\s\S]*?\\end\{criteria\})/g))shared.set(m[1],m[2]);
   const b0=book.indexOf('\\begin{document}'),sAt=book.indexOf('\\chapter{Solutions}'),body=book.slice(b0,sAt).replace(/(?<!\\)%.*$/gm,'');let rest=book.slice(sAt);{const e=rest.search(/\\chapter\{(?:Shared marking|What is missing)/);if(e>0)rest=rest.slice(0,e)}
   const sols=new Map();for(const b of rest.split(/\\hypertarget\{s:/).slice(1)){const id=b.slice(0,b.indexOf('}')),x=b.slice(b.indexOf('\\par',b.indexOf('\\backbtn'))+4).replace(/\\par\\medskip[\s\S]*$/,'').replace(/\\end\{document\}[\s\S]*/,'');sols.set(id,x)}
-  const qs=[],re=/\\(part|chapter|section)\{|\\dphead\{|\\begin\{(problem|writtenproblem)\}/g;let m,part=null,course=null,topic=null,sub=null;
+  const RANGE=t=>/^Multiple/.test(t)?1:/^Short response \(1/.test(t)?2:/^Short response \(6/.test(t)?3:/^Long/.test(t)?4:/^Short/.test(t)?2:0; // the books' own sections: multiple choice, 1-5 marks, 6-14, 15 and over
+  const qs=[],re=/\\(part|chapter|section)\{|\\dphead\{|\\partheading\{\\subsection\}\{([^}]*)\}|\\begin\{(problem|writtenproblem)\}/g;let m,part=null,course=null,topic=null,sub=null,sec=0;
   while((m=re.exec(body))){
-    if(!m[2]){const a=arg(body,re.lastIndex-1),x=plain(a[0]);re.lastIndex=a[1];
+    if(m[2]!=null){sec=RANGE(m[2]);continue}
+    if(!m[3]){const a=arg(body,re.lastIndex-1),x=plain(a[0]);re.lastIndex=a[1];
+      if(m[1]==='chapter')sec=0;if(m[1]==='section'&&RANGE(x))sec=RANGE(x);
       if(m[1]==='part'){part=C.parts?C.parts[a[0].trim()]||null:null;course=part}
       else if(m[1]==='chapter'){sub=null;if(C.where){[course,topic]=C.where('chapter',x)}else if(C.parts){course=part;topic=x}else{course=C.ch[a[0].trim()]||null;topic=course==='old'?'Former syllabus':null}}
       else if(m[1]==='section'){if(C.ch&&course&&course!=='old'){topic=x;sub=null}else if(!C.ch)sub=null}
       else sub=x;continue}
-    const ai=m[2]==='writtenproblem',[a,i]=args(body,re.lastIndex,ai?3:5),end=body.indexOf('\\end{'+m[2]+'}',i),raw=body.slice(i,end).trim();re.lastIndex=end;if(!course)continue;
+    const ai=m[3]==='writtenproblem',[a,i]=args(body,re.lastIndex,ai?3:5),end=body.indexOf('\\end{'+m[3]+'}',i),raw=body.slice(i,end).trim();re.lastIndex=end;if(!course)continue;
     // History's old topics are a course of their own, like every other subject's: off until somebody asks for them
     let kc=course,kt=topic;if(C.parts&&topic==='Former syllabus'){kc='old';kt={anc:'Ancient History',mod:'Modern History',ext:'History Extension'}[course]}
     const src=ai?'AI-generated':plain(a[1]),ref=ai?'':plain(a[2]),mk=/(\d+)\s*marks?/.exec(ai?a[1]:a[3]),old=course==='old'||kc==='old'||topic==='Former syllabus'||/oos/.test(ai?a[1]:a[3]),h=conv(prep(own(raw)));
     const q={id:sha(SUB+src+ref+raw,12),course:kc,topic:kt||'General',subtopic:sub,level:null,marks:mk?+mk[1]:null,source:src||null,ref:ref||null,oos:old,body:h};
     q.shape=/mq-choices/.test(h)||q.marks===1&&/<td>\s*A\s*<\/td>/.test(h)?'mc':/mq-parts/.test(h)?'multi':'short';if(q.shape!=='mc'&&q.marks>=(SUB==='history'||SUB==='legal'?6:4))q.shape='long';
+    q.level=q.shape==='mc'?1:q.marks?q.marks<=5?2:q.marks<15?3:4:sec||null;
     const s=sols.get(a[0]);if(s&&s.trim()){const z=conv(prep(own(s)));if(z.trim())q.sol=z}if(ai)q.ai=1;qs.push(q)}
   const seen=new Map();for(const q of qs){const n=seen.get(q.id)||0;seen.set(q.id,n+1);if(n)q.id=sha(q.id+n,12)}
   const S={};fs.writeFileSync(path.join(OUT,`bank-${SUB}.json`),JSON.stringify({v:1,subject:SUB,questions:qs.map(q=>{if(!q.sol)return q;const{sol,...r}=q;S[q.id]=sol;return{...r,s:1}})}));fs.writeFileSync(path.join(OUT,`bank-${SUB}-sol.json`),JSON.stringify(S));
-  const left={},c={},sh={};for(const q of qs){c[q.course]=(c[q.course]||0)+1;sh[q.shape]=(sh[q.shape]||0)+1}for(const x of qs.map(q=>q.body+(q.sol||'')).join('\n').replace(/<span class="mq-usd">\$<\/span>/g,'').replace(/\$[^$]*\$|\\\[[\s\S]*?\\\]|\\\([\s\S]*?\\\)/g,'').match(/\\[a-zA-Z]+/g)||[])left[x]=(left[x]||0)+1;
+  const left={},c={},sh={};for(const q of qs){c[q.course]=(c[q.course]||0)+1;sh['L'+q.level]=(sh['L'+q.level]||0)+1}for(const x of qs.map(q=>q.body+(q.sol||'')).join('\n').replace(/<span class="mq-usd">\$<\/span>/g,'').replace(/\$[^$]*\$|\\\[[\s\S]*?\\\]|\\\([\s\S]*?\\\)/g,'').match(/\\[a-zA-Z]+/g)||[])left[x]=(left[x]||0)+1;
   console.log(SUB,qs.length,'questions of',(body.match(/\\begin\{(?:written)?problem\}/g)||[]).length,JSON.stringify(c),JSON.stringify(sh),'AI',qs.filter(q=>q.ai).length,'| solutions',Object.keys(S).length,'of',sols.size,'| topics',new Set(qs.map(q=>q.course+q.topic)).size,'| pictures missing',lost.size,[...lost].slice(0,5),'| LaTeX left',JSON.stringify(left));
   // ---- the notes
   const N=require('./sci/hsie-notes.cjs')(SUB,figs),lessons=[];for(const[k]of C.notes){const f=all.find(f=>/Full Syllabus/.test(f)&&f.includes(k));lessons.push(...N.lessons(read(path.join(D,f)),k))}
