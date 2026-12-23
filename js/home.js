@@ -20,6 +20,9 @@ function orbits(box,subs,o){
     return{id:s.id,name:s.name,cool:{},a,in:!edit||o.set.has(s.id),ring:-1,r:0,vr:0,th:-1.15+i*2.4,w:0,x:0,y:0,vx:0,vy:0,k:10,z:.32,wd:0,flip:false,slot:i,stuck:0,ease:1}});
   {const free=new Set([...Array(N).keys()]);for(const b of B)if(b.in&&free.has(saved[b.id])){b.ring=saved[b.id];free.delete(b.ring)}for(const b of B)if(b.in&&b.ring<0){b.ring=[...free][0];free.delete(b.ring)}}
   const keep=()=>{try{const m={...saved};for(const b of B)if(b.in)m[b.id]=b.ring;localStorage.setItem(RINGS,JSON.stringify(m))}catch(_){}};
+  // room for everybody: past eight, the more there are the closer in the first orbit starts, the further out the last one lies, and the
+  // smaller the letters; and what counts as near goes by how far apart the orbits are
+  const MANY=Math.max(0,Math.min(1,(N-8)/4)),IN=.36-.07*MANY,close=()=>Math.max(.55,Math.min(1,(R(1)-R(0))/50));if(MANY)hm.style.setProperty('--ob-k',(1-.16*MANY).toFixed(3));
   const R=i=>S.R0+(S.R1-S.R0)*i/Math.max(1,N-1),dep=r=>S.A*(1/(r/S.R0+.2)-1/(S.R1/S.R0+.2)),flat=(u,v)=>[S.cx+u*CT-v*K*ST,S.cy+u*ST+v*K*CT],out=(r,th)=>{const[x,y]=flat(Math.cos(th)*r,Math.sin(th)*r);return[x,y+dep(r)+DENT]},
     back=(x,y)=>{let r=0,th=0,y2=y;for(let n=0;n<4;n++){const dx=x-S.cx,dy=y2-S.cy,u=dx*CT+dy*ST,v=(dy*CT-dx*ST)/K;r=Math.hypot(u,v);th=Math.atan2(v,u);y2=y-dep(Math.max(r,S.R0*.3))-DENT}return[r,th]};
   const slow=r=>TAU/(44*Math.max(.4,r/S.R0)); // nearer the centre, faster
@@ -29,10 +32,10 @@ function orbits(box,subs,o){
   const mid=(b,m)=>b.x<S.cx&&b.x+b.wd+m>S.cx-S.star-16&&Math.abs(b.y-S.sy)<S.star+22+m;
   const put=b=>{const w=b.wd,fl=!b.in&&b!==S.grab||b.sky?false:b.two&&b!==S.grab?b.x<(b.two.x||b.x)+(b.flip?6:-6):b.in&&b!==S.grab?(b.flip?b.x-w<30?false:b.x+w>S.W-60||mid(b,24):b.x+w>S.W-22||mid(b,0)):b.flip;if(fl!==b.flip){b.flip=fl;b.a.classList.toggle('flip',fl)}b.a.style.transform=`translate(${b.x.toFixed(2)}px,${b.y.toFixed(2)}px)`+(b.sky?` scale(${b.sky.sc.toFixed(3)})`:'')};
   // where the view is and how close: everything on the sheet scales with it
-  const lens=(cx,cy,R1)=>{const k=S.R1?R1/S.R1:1;for(const b of B)if(b.in&&k!==1){b.r*=k;b.vr*=k}for(const p of new Set(B.map(b=>b.two).filter(Boolean)))p.r*=k;S.cx=cx;S.cy=cy;S.R1=R1;S.R0=R1*.36;const z=S.T?R1/S.T.R1:1;S.A=S.L*.062*z;S.star=Math.max(28,Math.min(60,(S.T?S.T.R1:R1)*.36*.31))*z;S.sy=cy+dep(S.R0*.5)*.62};
+  const lens=(cx,cy,R1)=>{const k=S.R1?R1/S.R1:1;for(const b of B)if(b.in&&k!==1){b.r*=k;b.vr*=k}for(const p of new Set(B.map(b=>b.two).filter(Boolean)))p.r*=k;S.cx=cx;S.cy=cy;S.R1=R1;S.R0=R1*IN;const z=S.T?R1/S.T.R1:1;S.A=S.L*.062*z;S.star=Math.max(28,Math.min(60,(S.T?S.T.R1:R1)*.36*.31))*z;S.sy=cy+dep(S.R0*.5)*.62};
   function size(){
     const fresh=!S.W;if(!fresh&&S.W===hm.clientWidth&&S.H===hm.clientHeight)return;S.W=hm.clientWidth;S.H=hm.clientHeight;S.L=S.H-(edit?76:0);if(!S.W||!S.H)return;const k=Math.min(devicePixelRatio||1,2);cv.width=Math.round(S.W*k);cv.height=Math.round(S.H*k);g.setTransform(k,0,0,k,0,0);
-    const T={cx:S.W*(edit?.6:.47),cy:S.L*.5,R1:Math.min(S.W*(edit?.33:.4),S.L*(edit?.4:.41)/K)};S.T=T;
+    const T={cx:S.W*(edit?.6:.47),cy:S.L*.5,R1:Math.min(S.W*(edit?.33:.4+.03*MANY),S.L*(edit?.4:.41+.015*MANY)/K)};S.T=T;
     if(fresh&&o.from&&!still){ // the camera starts where the last view left it (the home page's, or the picker's), or from close in
       const h=hm.getBoundingClientRect(),f=o.from;S.cam=f.R1?{p:0,cx:f.cx-h.left,cy:f.cy-h.top,R1:f.R1,z:.95}:{p:0,cx:T.cx,cy:T.cy,R1:T.R1*3.1,z:0};lens(S.cam.cx,S.cam.cy,S.cam.R1);
       for(const b of B){const q=f.B&&f.B[b.id];if(b.in&&q){b.th=q.th;b.ring=q.ring}}{const u=new Set();for(const b of B)if(b.in){while(u.has(b.ring)||b.ring>=N)b.ring=(b.ring+1)%N;u.add(b.ring)}}
@@ -41,7 +44,7 @@ function orbits(box,subs,o){
     if(still||fresh)apart(60);B.forEach(put);draw();
   }
   // two words that would sit on each other move apart along their orbits
-  function apart(n){while(n-->0){let hit=false;for(let i=0;i<B.length;i++)for(let j=i+1;j<B.length;j++){const a=B[i],b=B[j];if(!a.in||!b.in||a===S.grab||b===S.grab||a.two||b.two||a.sky||b.sky||a.lure||b.lure||a.sink||b.sink||(a.pass||0)>S.t&&(b.pass||0)>S.t)continue;const al=a.flip?a.x-a.wd:a.x,bl=b.flip?b.x-b.wd:b.x,dy=a.y-b.y;if(Math.abs(dy)>38||al>bl+b.wd+14||bl>al+a.wd+14)continue;hit=true;if(!S.end&&!still&&!S.cam&&!S.mih){a.hit=b;b.hit=a}const s=dy>=0?1:-1,q=(38-Math.abs(dy))/38*.012+.0008;for(const[m,d]of[[a,s],[b,-s]]){const up=Math.cos(m.th)*K*CT-Math.sin(m.th)*ST;m.th+=d*(up>=0?1:-1)*q;[m.x,m.y]=out(m.r,m.th)}}if(!hit)return}}
+  function apart(n){while(n-->0){let hit=false;for(let i=0;i<B.length;i++)for(let j=i+1;j<B.length;j++){const a=B[i],b=B[j];if(!a.in||!b.in||a===S.grab||b===S.grab||a.two||b.two||a.sky||b.sky||a.lure||b.lure||a.sink||b.sink||(a.pass||0)>S.t&&(b.pass||0)>S.t)continue;const al=a.flip?a.x-a.wd:a.x,bl=b.flip?b.x-b.wd:b.x,dy=a.y-b.y;if(Math.abs(dy)>38||al>bl+b.wd+14+18*MANY||bl>al+a.wd+14+18*MANY)continue;hit=true;if(!S.end&&!still&&!S.cam&&!S.mih){a.hit=b;b.hit=a}const s=dy>=0?1:-1,q=((38-Math.abs(dy))/38*.012+.0008)*(1+MANY);for(const[m,d]of[[a,s],[b,-s]]){const up=Math.cos(m.th)*K*CT-Math.sin(m.th)*ST;m.th+=d*(up>=0?1:-1)*q;[m.x,m.y]=out(m.r,m.th)}}if(!hit)return}}
   // how finely the sheet is drawn: less so while time runs away, and coarsely once it is a blur anyway
   function fine(){const h=S.hv,b=S.soft||0,d=devicePixelRatio||1,k=!h?Math.min(d,2):(h.low=h.low?b>2:b>=4)?Math.min(d,.6):Math.min(d,1.25),w=Math.round(S.W*k),y=Math.round(S.H*k);if(!w||!y||cv.width===w&&cv.height===y)return;let o=null;if(h&&cv.width){o=el('canvas');o.width=cv.width;o.height=cv.height;o.getContext('2d').drawImage(cv,0,0)}cv.width=w;cv.height=y;g.setTransform(k,0,0,k,0,0);if(o)g.drawImage(o,0,0,S.W,S.H)}
   function draw(){
@@ -53,7 +56,7 @@ function orbits(box,subs,o){
     const ring=(r,style,al,cu,cv)=>{g.beginPath();const nr=fast?66:132;for(let i=0;i<=nr;i++){const a=i/nr*TAU,[x,y]=pt((cu||0)+Math.cos(a)*r,(cv||0)+Math.sin(a)*r);i?g.lineTo(x,y):g.moveTo(x,y)}g.strokeStyle=style;g.globalAlpha=al;g.stroke()};
     // the sheet: lines falling in towards the star, then the orbits
     g.strokeStyle=c.line;g.globalAlpha=(D?.55:.5)*(1-.92*Math.max(0,Math.min(1,(om-7)/22)));g.beginPath();if(!hv||om<26||Z)for(let k=0;k<72;k+=fast?2:1){const a=k/72*TAU+S.turn*.35;for(let i=k%2?7:0;i<=24;i++){const q=S.R0*.17+(S.R1*1.02-S.R0*.17)*Math.pow(i/24,1.5),[x,y]=pt(Math.cos(a)*q,Math.sin(a)*q);i?g.lineTo(x,y):g.moveTo(x,y)}}g.stroke();
-    for(const q of[.24,.33,.45,.6,.8])ring(S.R0*q,c.line,.6);for(let i=0;i<N-1;i++)for(const q of(N<7?[.33,.67]:[.5]))ring(R(i+q),c.line,.42);const aim=S.grab&&S.aim;for(let i=0;i<N;i++)ring(R(i),aim===i?c.acc:c.line,1);
+    for(const q of[.24,.33,.45,.6,.8])ring(S.R0*q,c.line,.6);for(let i=0;i<N-1;i++)for(const q of(N<7?[.33,.67]:N<10?[.5]:[]))ring(R(i+q),c.line,.42);const aim=S.grab&&S.aim;for(let i=0;i<N;i++)ring(R(i),aim===i?c.acc:c.line,1);
     S.pulse=S.pulse.filter(p=>(p.a-=.016*(S.dt||16)/16)>0);for(const p of S.pulse)ring(p.r+(1-p.a)*46,c.acc,p.a*.6);
     // the pull between two that are near each other
     g.strokeStyle=c.acc;if(!S.end)for(let i=0;i<B.length;i++)for(let j=i+1;j<B.length;j++){const a=B[i],b=B[j];if(a.sky||b.sky||!(a.in||a===S.grab)||!(b.in||b===S.grab)||a.two&&a.two===b.two)continue;const L=a.lure&&a.lure.b===b||b.lure&&b.lure.b===a;if(!L&&a!==S.grab&&b!==S.grab)continue;const d=Math.hypot(a.x-b.x,(a.y-b.y)/K),far=L?210:130;if(d<far){g.globalAlpha=(1-d/far)*.85;g.beginPath();g.moveTo(a.x,a.y);g.lineTo(b.x,b.y);g.stroke()}}
@@ -157,7 +160,7 @@ function orbits(box,subs,o){
       const p=(150+260*Math.min(1,q.t/.9))*dt,e=(r-b.r)*(G?1:.5),k=Math.min(1,p/D);b.th+=d*k*(G?1:.6);b.r+=e*k;b.vr+=((R(b.ring)-b.r)*-b.k*b.k)*dt-b.vr*Math.min(1,dt*6);if(!G){x.th-=d*k*.4;x.r-=e*k;x.vr+=((R(x.ring)-x.r)*-x.k*x.k)*dt-x.vr*Math.min(1,dt*6)}}
     if(S.mih||Math.abs(S.spin)>4||S.hand)return;
     const l=B.filter(b=>b.in&&b!==S.grab&&!b.two&&!b.sky&&!b.sink&&!b.lure&&b.ease>.7&&!B.some(x=>x.lure&&x.lure.b===b));
-    for(let i=0;i<l.length;i++){const a=l[i];for(const G of pairs()){const u=Math.cos(a.th)*a.r-Math.cos(G.th)*G.r,v=Math.sin(a.th)*a.r-Math.sin(G.th)*G.r;if(Math.hypot(u,v)<G.rad+58&&!a.lure&&G.m.every(m=>m!==S.grab))meet(a,G.m[0])}for(let j=i+1;j<l.length;j++){const b=l[j];if(a.lure||b.lure)continue;const D=gap(a,b);if(D<88||a.hit===b&&D<185)meet(a,b);else if(a.hit===b||b.hit===a)fling(a,b);if(a.hit===b)a.hit=null;if(b.hit===a)b.hit=null}}
+    for(let i=0;i<l.length;i++){const a=l[i];for(const G of pairs()){const u=Math.cos(a.th)*a.r-Math.cos(G.th)*G.r,v=Math.sin(a.th)*a.r-Math.sin(G.th)*G.r;if(Math.hypot(u,v)<G.rad+58&&!a.lure&&G.m.every(m=>m!==S.grab))meet(a,G.m[0])}for(let j=i+1;j<l.length;j++){const b=l[j];if(a.lure||b.lure)continue;const D=gap(a,b);if(D<88*close()||a.hit===b&&D<185*close())meet(a,b);else if(a.hit===b||b.hit===a)fling(a,b);if(a.hit===b)a.hit=null;if(b.hit===a)b.hit=null}}
     for(const b of l){const q=b.rush;if(!q)continue;q.t+=dt;const d=turnTo(q.b.th,b.th);if(q.t>15||!q.b.in||q.b.sky||Math.abs(d)>1.7){b.rush=null;continue}b.th+=Math.sign(d)*Math.min(.1,q.t*.05)*dt*(.3+.7*S.ts)}
     S.idle=(S.idle==null?3+Math.random()*4:S.idle)-dt*(.3+.7*S.ts);if(S.idle>0||S.grab||S.cam||S.boom.length||B.some(b=>b.lure||b.sky||b.sink||b.rush))return;S.idle=5+Math.random()*7;
     // the closest orbit is the one that decays: whoever is on it may wind down into the star
@@ -165,7 +168,7 @@ function orbits(box,subs,o){
     let best=null;for(const a of l)for(const b of B){if(a===b||!b.in||b.sky||b.sink||Math.abs(a.ring-b.ring)>1||G&&!b.two||(a.cool[b.id]||0)>S.t)continue;const d=turnTo(b.th,a.th);if(d<.15||d>1.5)continue;if(!best||d<best.d)best={a,b,d}}if(best)best.a.rush={b:best.b,t:0};
   }
   function crowd(dt){if(S.mih||Math.abs(S.spin)>4)return;
-    const l=B.filter(b=>b.in&&b!==S.grab&&!b.two&&!b.sky&&!b.sink&&!b.lure),P=l.map(disc),near=l.map(()=>[]);for(let i=0;i<l.length;i++)for(let j=i+1;j<l.length;j++)if(Math.hypot(P[i][0]-P[j][0],P[i][1]-P[j][1])<92){near[i].push(j);near[j].push(i)}
+    const l=B.filter(b=>b.in&&b!==S.grab&&!b.two&&!b.sky&&!b.sink&&!b.lure),P=l.map(disc),near=l.map(()=>[]);for(let i=0;i<l.length;i++)for(let j=i+1;j<l.length;j++)if(Math.hypot(P[i][0]-P[j][0],P[i][1]-P[j][1])<92*close()){near[i].push(j);near[j].push(i)}
     l.forEach((b,i)=>{b.stuck=near[i].length?b.stuck+dt*(near[i].length>1?1.35:1):Math.max(0,b.stuck-dt*2);b.ease=Math.min(1,b.ease+dt/5)});
     const i=l.findIndex(b=>b.stuck>3);if(i>=0){const seen=new Set([i]),q=[i];while(q.length)for(const j of near[q.pop()])if(!seen.has(j)){seen.add(j);q.push(j)}boom([...seen].map(j=>l[j]))}
   }

@@ -1009,7 +1009,7 @@ main{padding:0 var(--gut) 72px}.view{max-width:880px}
 body.view-home::before,body.view-home::after,body:has(>.subp:not([hidden]))::before,body:has(>.subp:not([hidden]))::after{display:none!important}
 body.view-home #main{padding:0;overflow:hidden}#vHome{position:relative;width:100%;max-width:none;margin:0;height:calc(100dvh - var(--top-h) - 1px)}#vHome[hidden]{display:none}#homeBox{position:absolute;inset:0}
 .ob{position:absolute;inset:0;overflow:hidden;user-select:none;-webkit-user-select:none}.ob canvas{position:absolute;inset:0;width:100%;height:100%}.ob-l{list-style:none;margin:0;padding:0}
-.ob-s{position:absolute;left:0;top:0;display:flex;align-items:center;gap:13px;height:44px;margin:-22px 0 0 -5px;padding:0 10px 0 0;border:0;background:none;color:var(--ink);font:400 clamp(24px,2.35vw,34px)/1 var(--serif);letter-spacing:-.025em;white-space:nowrap;text-decoration:none;cursor:pointer;will-change:transform;touch-action:none}
+.ob-s{position:absolute;left:0;top:0;display:flex;align-items:center;gap:13px;height:44px;margin:-22px 0 0 -5px;padding:0 10px 0 0;border:0;background:none;color:var(--ink);font:400 calc(clamp(24px,2.35vw,34px)*var(--ob-k,1))/1 var(--serif);letter-spacing:-.025em;white-space:nowrap;text-decoration:none;cursor:pointer;will-change:transform;touch-action:none}
 .ob-s i{flex:none;width:9px;height:9px;border-radius:50%;background:currentColor}.ob-s span{padding:4px 0 6px;text-shadow:0 0 5px var(--bg),0 0 5px var(--bg),0 0 9px var(--bg),0 0 9px var(--bg)}
 .ob-s.flip{flex-direction:row-reverse;margin-left:0;translate:calc(-100% + 5px) 0;padding:0 0 0 10px}.ob-s:is(:hover,.held,:focus-visible){color:var(--accent-ink)}.ob-s:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:6px}.ob-s.out{color:var(--faint)}.ob-s.out:hover{color:var(--accent-ink)}.ob-s.held{z-index:3}
 .ob,.ob .ob-s{cursor:grab}.reduce .ob{cursor:default}.ob.dragging,.ob.dragging .ob-s{cursor:grabbing}.reduce .ob .ob-s{cursor:pointer}
@@ -1065,3 +1065,9 @@ body.view-home #main{padding:0;overflow:hidden}#vHome{position:relative;width:10
 :is(#root-legal,#root-economics,#root-business,#root-history) .mx-les>.mx-body .mq-call{padding-right:18px}
 /* the lessons of a topic, one under the other */
 @media (min-width:1280px){.qb-root .mx-th-mod{grid-template-columns:minmax(0,1fr)}.qb-root .mx-th-mod .mx-les{border-right:0}}
+/* notes, essays, class notes: which kind is on the page */
+.mx-th-kind{display:inline-flex;gap:2px;margin:0 0 14px;padding:3px;border-radius:var(--r2);background:var(--surface-2)}.mx-th-kind button{min-height:38px;padding:0 16px;border:0;border-radius:calc(var(--r2) - 2px);background:none;color:var(--muted);font:500 var(--t3)/1 var(--sans);cursor:pointer}.mx-th-kind button[aria-pressed=true]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(15,40,80,.14)}
+.mx-th-about{max-width:72ch;margin:0 0 18px;color:var(--muted);font:400 var(--t3)/1.55 var(--sans)}
+body.th-fx .qb-root .mx-lib>.mx-body>*{opacity:1!important;transform:none!important}.mx-lib.mx-get>summary{opacity:.55;cursor:progress}
+/* questions and theory, under the open subject in the menu */
+.nsubs{display:grid;margin:2px 0 8px 27px;padding-left:10px;border-left:1px solid var(--line-2)}.nsubs a{display:flex;align-items:center;min-height:34px;padding:0 10px;border-radius:var(--r2);color:var(--muted);font:500 var(--t3)/1 var(--sans);text-decoration:none}.nsubs a:hover{background:var(--hover);color:var(--ink)}.nsubs a.on{color:var(--accent-ink);font-weight:600}@media (pointer:coarse){.nsubs a{min-height:44px}}

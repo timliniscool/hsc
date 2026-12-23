@@ -28,7 +28,7 @@ const ICON={pen:'<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M13.5 3.5l
 
 let Q=null,byId=new Map(),loading=null,root=null,tab='pick',set=[];
 let pick=M.load((()=>{try{return JSON.parse(localStorage.getItem(PICK))}catch(_){return null}})());
-if(CFG.defaultC&&!localStorage.getItem(PICK)){pick.c=CFG.defaultC.slice();pick.v=2}
+if(CFG.defaultC&&(!localStorage.getItem(PICK)||CFG.course.old&&!pick.c.length&&!pick.t&&pick.v!==2)){pick.c=CFG.defaultC.slice();pick.v=2}
 const SC=CFG.years||null,tree=()=>M.tree(Q,pick,SC); // the sciences: years and modules (select.js sci)
 const savePick=()=>{try{localStorage.setItem(PICK,JSON.stringify(pick))}catch(_){}};
 let open=null,query='';const expanded=new Set(); // the dropdown open ('c', 't', 'l'), the topic search, topics opened
@@ -84,7 +84,9 @@ let sx=null,sk='';const sci=()=>{const k=JSON.stringify([pick.c,pick.t,pick.s,pi
 const inPick=(q,skip,dn)=>SC?!(dn&&dn(q.id))&&sci().fits(q,skip):M.passes(q,pick,skip,dn);
 // no course chosen at all: nothing is ticked in the topics either; choosing one again starts it with all of its topics
 const noneOf=()=>{pick.none=1;pick.t=[];pick.s=[]},anyOf=()=>{if(pick.none){delete pick.none;pick.t=null;pick.s=[]}};
-const passes=(q,skip)=>!pick.none&&!(hideCog&&q.cog)&&srcPass(q)&&inPick(q,skip,done);
+// nothing outside the syllabus unless its topic, or the former syllabus, was chosen
+const inSyl=q=>!q.oos||!!pick.t||q.course==='old'||!!M.alone(pick);
+const passes=(q,skip)=>!pick.none&&inSyl(q)&&!(hideCog&&q.cog)&&srcPass(q)&&inPick(q,skip,done);
 const pool=()=>Q.filter(q=>passes(q));
 /* what has been shown, on this device only: four letters a question (a short hash of its id, or of its copies' shared one), the oldest
    first, so at most four times the size of the bank. Nothing comes back until the rest of the selection has been shown */
@@ -185,7 +187,7 @@ function pickHtml(){
     `<div class="mx-gen"><button type="button" class="mx-printb" id="mxPrint" aria-label="Print this set" title="${set.length?'Print this set':'Generate a set to print it'}"${set.length?'':' disabled'}><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-print"/></svg></button>${step}`+
     `<button type="button" class="btn primary" id="mxGo"${n?'':' disabled'}>Generate</button><span class="mx-left" role="status">${n} available`+
     (pick.t||a||!Q.some(q=>q.oos)?'':' <span class="mx-infow"><button type="button" class="mx-info" id="mxInfo" aria-expanded="'+tip+'" aria-controls="mxTip" aria-label="About out-of-syllabus questions">i</button>'+
-      '<span class="mx-tip" id="mxTip" role="note"'+(tip?'':' hidden')+'>With all topics, out-of-syllabus questions can come up too, at half the usual chance. Choose their topic to get them every time.</span></span>')+'</span>'+
+      '<span class="mx-tip" id="mxTip" role="note"'+(tip?'':' hidden')+'>Questions outside the syllabus are left out. Choose their topic to include them; they are marked.</span></span>')+'</span>'+
     '<span class="mx-keys" aria-hidden="true"><kbd>G</kbd> generate · <kbd>J</kbd><kbd>K</kbd> move · <kbd>T</kbd> tick · <kbd>F</kbd> flag</span></div>';
 }
 
@@ -442,6 +444,7 @@ function close(back){if(!open)return;const k=open;open=null;query='';redraw();if
 function onClick(e){
   const t=e.target.closest('button');if(!t||!root.contains(t))return;
   if(t.dataset.tab){if(t.dataset.tab!==tab)fade=!still();tab=t.dataset.tab;open=null;tip=false;render();return}
+  if(t.dataset.tk!=null){thPart=t.dataset.tk;render();return}
   if(t.dataset.tch){const all=CFG.topicChips.map(g=>HSC[0]+'|'+g.t),k=t.dataset.tch,cur=pick.t?pick.t.slice():all.slice(),on=cur.includes(k);
     const nt=on?cur.filter(x=>x!==k):all.filter(x=>cur.includes(x)||x===k);pick.t=nt.length===all.length?null:nt;pick.s=pick.s.filter(x=>nt.includes(x.split('|').slice(0,2).join('|')));redraw();return}
   if(t.dataset.grp){const g=CFG.chips.find(x=>x.k===t.dataset.grp),all=allCourses(),eff=pick.none?[]:pick.c.length?pick.c.slice():all.slice(),on=!pick.none&&grpOn(g,eff)==='true';
@@ -614,18 +617,26 @@ function preload(list){
   return Promise.race([Promise.all(srcs.map(u=>new Promise(r=>{const i=new Image();i.onload=i.onerror=r;i.src=u}))),new Promise(r=>setTimeout(r,2500))]).then(()=>root.classList.remove('mx-busy'));
 }
 /* theory, lesson by lesson: a lesson's text is drawn when it's opened */
+let thPart='';
+const ABOUT={essays:'Real student essays with the names removed, shown word for word, mistakes included. Read them to see how an answer is built. Handing any of it in as your own is plagiarism. The comment boxes were written by AI.',
+  library:'Typed-up notes from students and classes, names removed, word for word. Facts and figures are as old as the notes, so check them before you use them.'};
+// an essay or a set of class notes is fetched the first time it is opened, then opens
+function fetchLesson(d){const l=TH[+d.dataset.l.replace(/\D/g,'')];if(!l.ref||l.html)return false;if(d.classList.contains('mx-get'))return true;d.classList.add('mx-get');
+  loadSols(CFG.dir+'library-sol',[l.ref]).then(S=>{l.html=S[l.ref]||'<p>This one is missing.</p>';d.classList.remove('mx-get');if(d.isConnected)d.open=true}).catch(()=>{d.classList.remove('mx-get');if(self.toast)toast('Couldn’t load it. Check your connection')});return true}
 function theoryHtml(){
   if(!TH){theory().then(()=>{if(tab==='theory')render()}).catch(()=>{});return '<p class="mx-empty">Loading theory…</p>'}
-  const mods=[];for(let i=0;i<TH.length;i++){const l=TH[i];let m=mods[mods.length-1];if(!m||m.name!==l.module)mods.push(m={name:l.module,ls:[]});m.ls.push(i)}
+  // a subject with students' essays and notes too: one kind at a time
+  const kinds=[['','Notes'],['essays','Essays'],['library','Class notes']].filter(([k])=>TH.some(l=>(l.part||'')===k));if(!kinds.some(([k])=>k===thPart))thPart='';
+  const mods=[];for(let i=0;i<TH.length;i++){const l=TH[i];if((l.part||'')!==thPart)continue;let m=mods[mods.length-1];if(!m||m.name!==l.module)mods.push(m={name:l.module,ls:[]});m.ls.push(i)}
   const KIND={homework:'Homework',exam:'Exam prep',booklet:'Booklet'};
-  const head=n=>{const g=TH.find(l=>l.module===n&&l.k);if(g)return{k:g.k,t:n,s:g.short,d:g.line,c:g.scene};const x=/^Module (\d+):\s*(.*)$/.exec(n);return x?{k:'Module '+x[1],t:x[2],s:'M'+x[1]}:{k:'Investigations',t:n.replace(/\s*\/.*$/,''),s:'WS'}};
+  const head=n=>{const g=TH.find(l=>l.module===n&&l.k&&(l.part||'')===thPart);if(g)return{k:g.k,t:n,s:g.short,d:g.line,c:g.scene};const x=/^Module (\d+):\s*(.*)$/.exec(n);return x?{k:'Module '+x[1],t:x[2],s:'M'+x[1]}:{k:'Investigations',t:n.replace(/\s*\/.*$/,''),s:'WS'}};
   const clean=t=>t.replace(/^M\d+\s*[^:]*:\s*Lesson\s*\d+\s*:?\s*/,'').replace(/^Booklet\s*\d+:\s*/,'');
-  return '<div class="mx-theory"><nav class="mx-th-jump" aria-label="Modules">'+mods.map((m,j)=>`<button type="button" data-th="${j}">${esc(head(m.name).s)}${CFG.guide?'':'<span>'+esc(head(m.name).t)+'</span>'}</button>`).join('')+'</nav>'+
+  return '<div class="mx-theory">'+(kinds.length>1?'<div class="mx-th-kind" role="group" aria-label="What to read">'+kinds.map(([k,l])=>`<button type="button" data-tk="${k}" aria-pressed="${k===thPart}">${l}</button>`).join('')+'</div>':'')+(ABOUT[thPart]?'<p class="mx-th-about">'+ABOUT[thPart]+'</p>':'')+'<nav class="mx-th-jump" aria-label="Modules">'+mods.map((m,j)=>`<button type="button" data-th="${j}">${esc(head(m.name).s)}${CFG.guide||head(m.name).s===head(m.name).t||head(m.name).t.startsWith(head(m.name).s)?'':'<span>'+esc(head(m.name).t)+'</span>'}</button>`).join('')+'</nav>'+
     mods.map((m,j)=>{const hd=head(m.name);return `<section class="mx-th-mod" id="mxTh${j}"${hd.c?' data-scene="'+hd.c+'"':''}><header><p>${esc(hd.k)}</p><h3>${esc(hd.t)}</h3>${hd.d?'<em>'+esc(hd.d)+'</em>':''}<span>${m.ls.length} ${m.ls.length===1?'part':'parts'}</span></header>`+
       m.ls.map(i=>{const l=TH[i],n=l.kind==='exam'?'★':l.kind==='booklet'?(/Booklet\s*(\d+)/.exec(l.title)||[])[1]||'·':l.lesson!=null?l.lesson:'·';
-        return `<details class="mx-les" data-l="${CFG.lp||CFG.guide||''}${i}"><summary><span class="mx-les-n">${n}</span><span class="mx-les-t">${esc(clean(l.title))}</span>${KIND[l.kind]?`<span class="mx-les-k">${KIND[l.kind]}</span>`:''}<svg class="mx-les-c" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg></summary><div class="mx-body"></div></details>`}).join('')+'</section>'}).join('')+'</div>';
+        return `<details class="mx-les${l.ref?' mx-lib':''}" data-l="${CFG.lp||CFG.guide||''}${i}"><summary><span class="mx-les-n">${n}</span><span class="mx-les-t">${esc(clean(l.title))}</span>${KIND[l.kind]?`<span class="mx-les-k">${KIND[l.kind]}</span>`:''}<svg class="mx-les-c" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg></summary><div class="mx-body"></div></details>`}).join('')+'</section>'}).join('')+'</div>';
 }
-function lessonOpen(e){const d=e.target;if(d.classList&&d.classList.contains('mx-sol')&&d.open){if(d.dataset.sol){const b=d.querySelector('.mx-body');if(!b.childNodes.length){b.innerHTML='<p class="mx-wait">Loading the solution…</p>';sols([d.dataset.sol]).then(S=>{b.innerHTML=pics(S[d.dataset.sol])||'<p>No solution for this one.</p>';typeset(b);sizeFigures(b);wideMaths(b)}).catch(()=>{b.innerHTML='';d.open=false;if(self.toast)toast('Couldn’t load the solution. Check your connection')})}return}sizeFigures(d);wideMaths(d);return}if(!d.classList||!d.classList.contains('mx-les'))return;const b=d.querySelector('.mx-body');if(!d.open||b.childNodes.length){lessonWide(d);return}b.innerHTML=pics(TH[+d.dataset.l.replace(/\D/g,'')].html);if(CFG.lesson){CFG.lesson(b);return}typeset(b);sizeFigures(b);lessonWide(d);wideMaths(b);setTimeout(()=>{if(d.open&&d.isConnected)lessonCols(d)},900)}
+function lessonOpen(e){const d=e.target;if(d.classList&&d.classList.contains('mx-sol')&&d.open){if(d.dataset.sol){const b=d.querySelector('.mx-body');if(!b.childNodes.length){b.innerHTML='<p class="mx-wait">Loading the solution…</p>';sols([d.dataset.sol]).then(S=>{b.innerHTML=pics(S[d.dataset.sol])||'<p>No solution for this one.</p>';typeset(b);sizeFigures(b);wideMaths(b)}).catch(()=>{b.innerHTML='';d.open=false;if(self.toast)toast('Couldn’t load the solution. Check your connection')})}return}sizeFigures(d);wideMaths(d);return}if(!d.classList||!d.classList.contains('mx-les'))return;if(d.open&&fetchLesson(d)){d.open=false;return}const b=d.querySelector('.mx-body');if(!d.open||b.childNodes.length){lessonWide(d);return}b.innerHTML=pics(TH[+d.dataset.l.replace(/\D/g,'')].html);if(CFG.lesson){CFG.lesson(b);return}typeset(b);sizeFigures(b);lessonWide(d);wideMaths(b);setTimeout(()=>{if(d.open&&d.isConnected)lessonCols(d)},900)}
 /* the typed answer (English, on computers): the question on the left, the writing on the right; kept per question */
 function typeIt(q,html){
   const k='hscqb.typed.'+q.id,el=document.createElement('div');let v='';try{v=localStorage.getItem(k)||''}catch(_){}

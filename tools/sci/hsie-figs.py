@@ -38,6 +38,12 @@ for sub, folder in SUB.items():
             k = 'n-' + hashlib.sha1(x.strip().encode()).hexdigest()[:10]
             if not os.path.exists(os.path.join(o, k + '.svg')): figs.append((k, '\\hsize=16cm\\linewidth=16cm\\textwidth=16cm ' + x.strip()))
         jobs.append((t[:t.index('\\begin{document}')], figs, 'n%d' % i))
+    for f in glob.glob(os.path.join(UP, folder, '*Essays.tex')) + glob.glob(os.path.join(UP, folder, '*Library.tex')):
+        t = open(f, encoding='utf-8').read(); figs = []
+        for x in re.findall(r'\\begin\{tikzpicture\}.*?\\end\{tikzpicture\}', t, flags=re.S):
+            k = 'n-' + hashlib.sha1(x.strip().encode()).hexdigest()[:10]
+            if not os.path.exists(os.path.join(o, k + '.svg')): figs.append((k, x.strip()))
+        jobs.append((t[:t.index('\\begin{document}')], figs, 'e'))
     for pre, figs, tag in jobs:
         if not figs: continue
         pre = pre.replace('\\usepackage{framed}', '\\def\\MakeFramed#1{}\\def\\endMakeFramed{}\\def\\FrameRestore{}\\def\\FrameCommand{}')  # only the page needs it, not a drawing
