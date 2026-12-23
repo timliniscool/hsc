@@ -94,7 +94,7 @@ function list(box,subs,o){
   const open=(id,t)=>{const r=t.getBoundingClientRect();if(t!==go)buzz('go');o.open(id,{clientX:r.left+r.width/2,clientY:r.top+r.height/2})};
   l.addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();e.stopPropagation();open(a.dataset.id,a)});go.onclick=()=>open(subs[cur].id,go);
   A.forEach((a,i)=>a.addEventListener('focus',()=>{l.scrollTop=i*h}));
-  const ro=new ResizeObserver(size);size();let at=-1;try{at=subs.findIndex(s=>s.id===sessionStorage.getItem('hscqb.homeat'))}catch(_){}if(at<0)at=Math.floor((subs.length-1)/2); // the middle at first, so names stand above and belowl.scrollTop=at*h;look();ro.observe(hm);const me={stop(){ro.disconnect();live.delete(me)}};live.add(me);return me;
+  let at=-1;try{at=subs.findIndex(s=>s.id===sessionStorage.getItem('hscqb.homeat'))}catch(_){}if(at<0)at=Math.floor((subs.length-1)/2);const ro=new ResizeObserver(size);size();l.scrollTop=at*h;look();ro.observe(hm);const me={stop(){ro.disconnect();live.delete(me)}};live.add(me);return me;
 }
 const small=()=>!matchMedia('(hover:hover) and (pointer:fine)').matches||innerWidth<761;
 let shown=null;
