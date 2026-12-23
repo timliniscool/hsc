@@ -188,9 +188,9 @@ function topicSummary(pick,T){
 function load(p){
   const ok=p&&typeof p==='object';
   const arr=(v,f)=>Array.isArray(v)?v.filter(f):[];
-  const t=ok&&Array.isArray(p.t)&&p.t.length?p.t.filter(x=>typeof x==='string'):null;
+  const t=ok&&Array.isArray(p.t)?p.t.filter(x=>typeof x==='string'):null;
   let c=arr(ok&&p.c,x=>typeof x==='string');const a=c.find(x=>ALONE.includes(x));if(a)c=[a];
-  return{c,t,s:t?arr(p.s,x=>typeof x==='string'):[],l:arr(ok&&p.l,x=>Number.isInteger(x)),v:ok&&p.v===2?2:0,y:ok&&(p.y===0||p.y===1)?p.y:null,n:ok&&Number.isInteger(p.n)&&p.n>0&&p.n<=50?p.n:1} // the last count chosen; 1 the first time;
+  return{c,t,s:t?arr(p.s,x=>typeof x==='string'):[],l:arr(ok&&p.l,x=>Number.isInteger(x)),v:ok&&p.v===2?2:0,y:ok&&(p.y===0||p.y===1)?p.y:null,n:ok&&Number.isInteger(p.n)&&p.n>0&&p.n<=50?p.n:1,...(ok&&p.none?{none:1}:{})} // the last count chosen; 1 the first time;
 }
 const api={fresh,keyOf,sci,sciLoad,toggleModule,tidy,explicit,ALONE,alone,topicKey,subKey,parentOf,passes,weight,draw,mix,slots,SHARES,tree,topicState,subOn,toggleTopic,toggleSub,setCourses,topicSummary,load};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.MathsSelect=api;

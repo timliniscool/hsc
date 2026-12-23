@@ -45,7 +45,7 @@ const SUBJECTS=[
       order:['quant'],course:{quant:'Quant interview problems'},short:{quant:'Quant'}}}];
 const shownIds=()=>self.QBSUB||SUBJECTS.map(s=>s.id),home=()=>{const a=shownIds();return a.includes('maths')?'maths':a[0]};
 function drawSubjects(){$('subjects').innerHTML=SUBJECTS.filter(s=>shownIds().includes(s.id)).map(s=>s.live
-  ?`<a class="nav" href="./#${s.id}" data-s="${s.id}"><svg aria-hidden="true"><use href="#${s.icon}"/></svg><span class="nl">${s.name}</span>${(self.QBN||{})[s.id]?`<span class="nn">${self.QBN[s.id].toLocaleString('en-AU')}<span class="sr"> questions</span></span>`:''}</a>`
+  ?`<a class="nav" href="./#${s.id}" data-s="${s.id}"><svg aria-hidden="true"><use href="#${s.icon}"/></svg><span class="nl">${s.name}</span></a>`
   :`<a class="nav soon-nav" href="./#${s.id}" data-s="${s.id}"><svg aria-hidden="true"><use href="#${s.icon}"/></svg><span class="nl">${s.name}</span><span class="tag">Soon</span></a>`).join('')}
 drawSubjects();
 
@@ -62,10 +62,22 @@ let at=0;self.announce=m=>{const el=$('sr');clearTimeout(at);el.textContent='';a
 // #maths, #maths/flagged, #physics/theory, #english …; a bare #flagged, #h3 or #ib (and old #maths links) is Mathematics
 const parse=()=>{const m=/^#([\w-]+)(?:\/([\w-]+))?/.exec(Route.hash())||[];const s=SUBJECTS.find(x=>x.id===m[1]);return s?{s,sub:m[2]||''}:{s:SUBJECTS[0],sub:m[1]||''}};
 const LABEL={flagged:'Flagged',ticked:'Ticked off',h3:'H3',ib:'Integration Bee',theory:'Theory',aural:'Aural'};
+const HUE={maths:212,physics:190,chem:262,bio:145,english:26,music:322,quant:172};
+let at_='maths';
 const APPS={},ROOTS={};let shown='',engine=null;
 let wasAu=false;const music=()=>lazyScript('js/music/page.js?v='+self.QBV); // Music's own page: Aural, the engraved examples
+/* the bare address and the logo: the home page, the student's subjects around an orb (js/home.js) */
+function homePage(on){
+  const b=document.body,was=b.classList.contains('view-home');b.classList.toggle('view-home',on);$('vHome').hidden=!on;if(!on){if(was&&self.Home)Home.stop();return false}
+  if(was&&$('homeBox').firstChild)return true;
+  for(const k in ROOTS){ROOTS[k].innerHTML='';ROOTS[k].hidden=true}$('vMaths').hidden=$('vSoon').hidden=true;$('vMaths').classList.remove('wide');b.classList.remove('on-theory','view-aural','bar-over');if(wasAu)music().then(()=>MusicPage.aural(false));wasAu=false;shown='home';SET.view='home';at_='';
+  document.title='HSC Question Bank';$('crumb').innerHTML='<span>Subjects</span><svg aria-hidden="true"><use href="#i-down"/></svg>';document.querySelectorAll('.side .nav.on').forEach(a=>a.classList.remove('on'));$('subNav').hidden=true;scrollTo(0,0);if(self.QBStats)QBStats.page('home',document.title);
+  lazyScript('js/home.js?v='+self.QBV).then(()=>{if(!b.classList.contains('view-home'))return;Home.show($('homeBox'),SUBJECTS.filter(s=>s.live&&shownIds().includes(s.id)),{hue:HUE,still:!fine||reduce||document.documentElement.dataset.gfx==='low',
+    open:(id,at)=>{const go=()=>{Route.go('#'+id);const h=document.querySelector('#vMaths .phead h1');h.tabIndex=-1;h.focus({preventScroll:true})};self.themeFrom&&!reduce?themeFrom(at,go):go()}})}).catch(()=>Route.go('#'+home()));
+  return true}
 function show(){
   if(self.QBFIRST)return; // choosing subjects first
+  if(homePage(!Route.hash()))return;
   const {s,sub}=parse(),v=s.live?s.id:'soon';
   const au=s.id==='music'&&sub==='aural';SET.view=au?'aural':s.id;document.body.classList.toggle('view-aural',au);if(self.MusicPage)MusicPage.css(s.id==='music');
   if(v!==shown){
@@ -91,11 +103,10 @@ function show(){
 }
 /* sharing: each page has an address of its own (physics/, maths/ib/ …: tools/share-cards.cjs), whose link preview shows that
    page; what follows # in an address never reaches the app drawing the preview */
-let at_='maths';
-self.shareUrl=q=>new URL(at_.split('/')[0]===at_||!q?at_+'/':at_.split('/')[0]+'/',document.baseURI).href+(q?'?q='+q:'');
+self.shareUrl=q=>!at_?document.baseURI:new URL(at_.split('/')[0]===at_||!q?at_+'/':at_.split('/')[0]+'/',document.baseURI).href+(q?'?q='+q:'');
 // links inside the site change the page without loading it again
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href^="./"]');if(!a||e.defaultPrevented||e.button||e.ctrlKey||e.metaKey||e.shiftKey||a.target)return;e.preventDefault();goTo(a.getAttribute('href'))});
-const goTo=h=>Route.go(h.replace(/^\.\//,'')||'#'+home());
+const goTo=h=>Route.go(h.replace(/^\.\//,'')); // ./ is the home page
 self.shareLink=q=>{const u=shareUrl(q),copy=()=>(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>toast('Link copied')).catch(()=>prompt('Copy this link',u));
   if(!fine&&navigator.share)navigator.share({title:document.title,url:u}).catch(e=>{if(e.name!=='AbortError')copy()});else copy()};
 $('share').onclick=()=>shareLink();
@@ -125,24 +136,31 @@ mq1.addEventListener('change',()=>{if(!mq1.matches)closeSide()});
    flags and answers stay, Jump to still finds it, and a link to it still opens ---------- */
 function pickSubjects(first){
   const m=$('subp'),was=document.activeElement,on=new Set(first?[]:shownIds());closeSide();
-  m.innerHTML=`<form class="subp-in" novalidate><h2 id="subH">${first?'Choose your subjects':'Your subjects'}</h2><p id="subD">${first?'These go in the menu. You can change them at any time.':'Tick the ones to show in the menu. Hiding one keeps your ticks, flags and answers.'}</p><div class="subp-l">`+
-    SUBJECTS.filter(s=>s.live).map(s=>`<label><svg aria-hidden="true"><use href="#${s.icon}"/></svg><span class="nl">${s.name}</span><span class="nn">${(self.QBN||{})[s.id]?self.QBN[s.id].toLocaleString('en-AU')+'<span class="sr"> questions</span>':s.id==='music'?'Guides and aural':''}</span><input type="checkbox" value="${s.id}"${on.has(s.id)?' checked':''}></label>`).join('')+
+  m.innerHTML=`<form class="subp-in" novalidate><h2 id="subH">${first?'Choose your subjects':'Your subjects'}</h2><p id="subD">${first?'These go in the menu. You can change them at any time.':'Choose what the menu shows. Hiding one keeps your ticks, flags and answers.'}</p><div class="subp-l">`+
+    SUBJECTS.filter(s=>s.live).map((s,i)=>`<label style="--h:${HUE[s.id]||205};--i:${i}"><svg class="subp-bg" aria-hidden="true"><use href="#${s.icon}"/></svg><svg class="subp-ic" aria-hidden="true"><use href="#${s.icon}"/></svg><span class="nl">${s.name}</span><span class="nn">${(self.QBN||{})[s.id]?self.QBN[s.id].toLocaleString('en-AU')+' questions':s.id==='music'?'Guides and aural':''}</span><input type="checkbox" value="${s.id}"${on.has(s.id)?' checked':''}><i class="subp-ck" aria-hidden="true"></i></label>`).join('')+
     `</div><div class="subp-f"><button type="button" class="btn" data-all>${first?'Show all':'Tick all'}</button><span role="status"></span>${first?'':'<button type="button" class="btn" data-no>Cancel</button>'}<button type="submit" class="btn primary">${first?'Start':'Done'}</button></div></form>`;
   const f=m.querySelector('form'),boxes=[...m.querySelectorAll('input')],say=m.querySelector('[role=status]'),out=[document.querySelector('.col'),side].filter(Boolean);
+  // the page opens and closes as a circle from the button that was pressed, like the theme (computers; fx.js)
+  const from=b=>{const r=b&&b.getBoundingClientRect();return r&&r.width?{clientX:r.left+r.width/2,clientY:r.top+r.height/2}:null},zoom=(b,go)=>self.themeFrom&&!body.classList.contains('reduce')?themeFrom(from(b),go):go();
+  const count=()=>{const n=boxes.filter(b=>b.checked).length;say.classList.remove('bad');say.textContent=n?n+' chosen':''};
   const shut=()=>{m.hidden=true;m.innerHTML='';out.forEach(e=>e.inert=false);body.classList.remove('locked')};
   const save=ids=>{const all=ids.length===SUBJECTS.filter(s=>s.live).length;self.QBSUB=ids;try{localStorage.setItem('hscqb.subjects',JSON.stringify(ids))}catch(_){}
-    shut();drawSubjects();if(first){self.QBFIRST=false;if(home()!=='maths')Route.set('#'+home());show();const h=document.querySelector('#vMaths .phead h1');h.tabIndex=-1;h.focus({preventScroll:true})}
-    else{show();toast(all?'All subjects shown':ids.length+' subject'+(ids.length===1?'':'s')+' in the menu');const b=mq1.matches?$('openSide'):$('addSub');b.focus()}};
+    shut();drawSubjects();if(first){self.QBFIRST=false;show()}
+    else{if(!Route.hash()){$('homeBox').innerHTML=''}show();toast(all?'All subjects shown':ids.length+' subject'+(ids.length===1?'':'s')+' in the menu');const b=!Route.hash()?$('hmAdd'):mq1.matches?$('openSide'):$('addSub');b.focus()}};
   const ids=()=>boxes.filter(b=>b.checked).map(b=>b.value);
-  f.onsubmit=e=>{e.preventDefault();const l=ids();if(!l.length){say.textContent='Choose at least one';boxes[0].focus();return}save(l)};
-  f.onchange=()=>{say.textContent=''};
-  m.querySelector('[data-all]').onclick=()=>{boxes.forEach(b=>b.checked=true);if(first)save(ids())};
-  const no=()=>{shut();if(was&&was.isConnected&&was.offsetParent)was.focus();else $('openSide').focus()};if(!first)m.querySelector('[data-no]').onclick=no;
+  f.onsubmit=e=>{e.preventDefault();const l=ids();if(!l.length){say.classList.add('bad');say.textContent='Choose at least one';boxes[0].focus();return}zoom(f.querySelector('[type=submit]'),()=>save(l))};
+  f.onchange=count;count();
+  m.querySelector('[data-all]').onclick=()=>{boxes.forEach(b=>b.checked=true);count();if(first)zoom(m.querySelector('[data-all]'),()=>save(ids()))};
+  const no=()=>{shut();if(was&&was.isConnected&&was.offsetParent)was.focus();else $('openSide').focus()};if(!first)m.querySelector('[data-no]').onclick=()=>zoom(Route.hash()?$('addSub'):$('hmAdd'),no);
   m.onkeydown=e=>{if(e.key==='Escape'){e.stopPropagation();if(!first)no();return}
     if(e.key==='Tab'){const q=[...m.querySelectorAll('input,button')],a=q[0],z=q[q.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}};
-  m.onpointerdown=e=>{if(e.target===m&&!first)no()};
-  m.classList.toggle('first',!!first);out.forEach(e=>e.inert=true);m.hidden=false;body.classList.add('locked');boxes[0].focus({preventScroll:true})}
-$('addSub').onclick=()=>pickSubjects();
+  const open=()=>{m.classList.toggle('first',!!first);out.forEach(e=>e.inert=true);m.hidden=false;m.scrollTop=0;body.classList.add('locked');boxes[0].focus({preventScroll:true})};
+  if(first)open();else zoom(was===$('addSub')||was===$('hmAdd')?was:null,open)}
+$('addSub').onclick=$('hmAdd').onclick=()=>pickSubjects();$('hmSet').onclick=()=>Settings.open('look');
+/* the Generate bar is glass: while questions pass under it, they fade out behind it and the glass turns denser (site.css) */
+{const edge=document.createElement('div');edge.className='bar-edge';edge.setAttribute('aria-hidden','true');document.querySelector('.col').append(edge);let q=0;
+  const look=()=>{q=0;const g=!mq1.matches&&[...document.querySelectorAll('.mx-gen')].find(x=>x.offsetParent),t=g&&g.getBoundingClientRect().top,over=!!g&&scrollY>4&&t<=parseFloat(getComputedStyle(g).top)+1;body.classList.toggle('bar-over',over)};
+  addEventListener('scroll',()=>{if(!q)q=requestAnimationFrame(look)},{passive:true});addEventListener('hashchange',()=>setTimeout(look,60))}
 // another tab changed them
 addEventListener('storage',e=>{if(e.key==='hscqb.subjects'&&e.newValue&&e.newValue!=='later'){try{self.QBSUB=JSON.parse(e.newValue)}catch(_){return}drawSubjects();if(!self.QBFIRST)show()}});
 
