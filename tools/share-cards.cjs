@@ -7,7 +7,7 @@
 'use strict';
 const fs=require('fs'),path=require('path'),http=require('http'),crypto=require('crypto');
 const R=path.join(__dirname,'..'),SITE='https://timliniscool.github.io/hsc/',J=f=>JSON.parse(fs.readFileSync(path.join(R,f),'utf8')).questions;
-const maths=[...J('maths/bank-adv.json'),...J('maths/bank-mx1.json'),...J('maths/bank-mx2.json')],ib=J('maths/bank-ib.json'),h3=J('maths/bank-h3.json'),phys=J('physics/bank-phys.json'),eng=J('english/bank-eng.json'),quant=J('quant/bank-quant.json'),bio=J('bio/bank-bio.json'),chem=J('chem/bank-chem.json');
+const maths=[...J('maths/bank-adv.json'),...J('maths/bank-mx1.json'),...J('maths/bank-mx2.json')],ib=J('maths/bank-ib.json'),h3=J('maths/bank-h3.json'),phys=J('physics/bank-phys.json').filter(q=>!q.inv),eng=J('english/bank-eng.json'),quant=J('quant/bank-quant.json'),bio=J('bio/bank-bio.json'),chem=J('chem/bank-chem.json');
 const n=x=>x.toLocaleString('en-AU'),by=(Q,id)=>{const q=Q.find(q=>q.id===id);if(!q)throw new Error('no question '+id);return q.body};
 const code=`def winner(n):
     alive = list(range(1, n + 1))

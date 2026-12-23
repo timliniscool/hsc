@@ -943,3 +943,6 @@ main{padding:0 var(--gut) 72px}.view{max-width:880px}
 .mx-pop .mx-hr{height:0;margin:8px 6px;border:0;border-top:1px solid var(--line)}
 .mx-pop .mx-ch{display:flex;justify-content:space-between}
 .qb-root .mx-chip[aria-pressed=mixed]{border:1px dashed var(--line-3,var(--line-2));color:var(--ink);font-weight:550}
+
+/* how many questions, beside each subject */
+.nav .nn{margin-left:auto;padding-left:8px;font:400 var(--t2)/1 var(--sans);font-variant-numeric:tabular-nums;color:var(--muted)}

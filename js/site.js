@@ -44,7 +44,7 @@ const SUBJECTS=[
     cfg:{hash:'quant',key:'.quant',name:'Quant',dir:'quant/',files:['bank-quant.json'],sols:'bank-quant-sol.json',hello:'topics and a difficulty',firms:true,levels:['','Basic','Easy','Medium','Hard'],
       order:['quant'],course:{quant:'Quant interview problems'},short:{quant:'Quant'}}}];
 $('subjects').innerHTML=SUBJECTS.map(s=>s.live
-  ?`<a class="nav" href="./#${s.id}" data-s="${s.id}"><svg aria-hidden="true"><use href="#${s.icon}"/></svg><span class="nl">${s.name}</span></a>`
+  ?`<a class="nav" href="./#${s.id}" data-s="${s.id}"><svg aria-hidden="true"><use href="#${s.icon}"/></svg><span class="nl">${s.name}</span>${(self.QBN||{})[s.id]?`<span class="nn">${self.QBN[s.id].toLocaleString('en-AU')}<span class="sr"> questions</span></span>`:''}</a>`
   :`<a class="nav soon-nav" href="./#${s.id}" data-s="${s.id}"><svg aria-hidden="true"><use href="#${s.icon}"/></svg><span class="nl">${s.name}</span><span class="tag">Soon</span></a>`).join('');
 
 /* ---------- the engine's globals ---------- */
@@ -73,7 +73,7 @@ function show(){
   }else if(s.id==='music'&&!au&&!APPS.music)mount(s);
   if(au||v==='soon')$('vMaths').classList.remove('wide');$('auralBox').hidden=!au;$('roots').hidden=au;if(au||wasAu)music().then(()=>MusicPage.aural(au));wasAu=au;
   const lb=LABEL[sub]?LABEL[sub]+' · ':'';
-  const th=s.live&&(sub==='theory'||!!s.cfg.guide&&!au);if(th&&!self.__thfx){self.__thfx=1;lazyScript('js/theory-fx.js?v='+self.QBV).catch(()=>{self.__thfx=0})}document.body.classList.toggle('on-theory',th);document.querySelector('#vMaths .phead h1').textContent=sub==='h3'||sub==='ib'||au?LABEL[sub]:s.name;{const a=APPS[s.id],n=a&&a.questions?a.questions.length:0;$('lede').textContent=au?'':th?(s.cfg.guide?'Guides':'Theory'):sub==='h3'||sub==='ib'?'Mathematics':n?n.toLocaleString('en-AU')+' questions':'\u00a0'}
+  const th=s.live&&(sub==='theory'||!!s.cfg.guide&&!au);if(th&&!self.__thfx){self.__thfx=1;lazyScript('js/theory-fx.js?v='+self.QBV).catch(()=>{self.__thfx=0})}document.body.classList.toggle('on-theory',th);document.querySelector('#vMaths .phead h1').textContent=sub==='h3'||sub==='ib'||au?LABEL[sub]:s.name;{const a=APPS[s.id],one=sub==='h3'||sub==='ib',n=one?(a&&a.questions||[]).filter(q=>q.course===sub).length:(self.QBN||{})[s.id]||0;$('lede').textContent=au?'':s.cfg&&s.cfg.guide?'Guides':n?n.toLocaleString('en-AU')+' questions':'\u00a0'}
 
   document.title=s.live?lb+s.name+' · HSC Question Bank':s.name+' (coming soon) · HSC Question Bank';
   if(!s.live){$('soonH').textContent=s.name;$('soonIc').setAttribute('href','#'+s.icon)}

@@ -8,7 +8,10 @@ const h=crypto.createHash('sha1');
 for(const d of['css','js','maths','physics','chem','bio','english','quant','music'])walk(d);
 function walk(d){for(const f of fs.readdirSync(path.join(R,d)).sort()){if(/^(fig|vendor|fonts|model)$/.test(f))continue;const p=path.join(d,f);
   if(fs.statSync(path.join(R,p)).isDirectory())walk(p);else if(/\.(js|css|json)$/.test(f))h.update(p.replace(/\\/g,'/')).update(fs.readFileSync(path.join(R,p),'utf8').replace(/\r\n/g,'\n'))}}
-const v=h.digest('hex').slice(0,10),t=fs.readFileSync(I,'utf8'),old=(/QBV='([^']+)'/.exec(t)||[])[1];
-if(process.argv.includes('--check')){console.log(old===v?'stamp is right: '+v:'stamp is '+old+', should be '+v);process.exit(old===v?0:1)}
+// how many questions each subject has, for the menu (the banks load only when a subject is opened)
+const count=(d,l)=>l.reduce((s,f)=>s+JSON.parse(fs.readFileSync(path.join(R,d,'bank-'+f+'.json'),'utf8')).questions.filter(q=>!q.inv).length,0);
+const N=JSON.stringify({maths:count('maths',['adv','mx1','mx2']),physics:count('physics',['phys']),chem:count('chem',['chem']),bio:count('bio',['bio']),english:count('english',['eng']),quant:count('quant',['quant'])}).replace(/"/g,'');h.update(N);
+const v=h.digest('hex').slice(0,10),was=fs.readFileSync(I,'utf8'),t=was.replace(/self\.QBN=\{[^}]*\}/,'self.QBN='+N),old=(/QBV='([^']+)'/.exec(t)||[])[1];
+if(process.argv.includes('--check')){if(t!==was){console.log('the counts in index.html are old');process.exit(1)}console.log(old===v?'stamp is right: '+v:'stamp is '+old+', should be '+v);process.exit(old===v?0:1)}
 fs.writeFileSync(I,old===v?t:t.split(old).join(v).replace(/QBT=\d+/,'QBT='+Math.floor(Date.now()/1000))); // QBT: when this version was made, so a page never takes an older copy for an update
 console.log(old+' -> '+v);
