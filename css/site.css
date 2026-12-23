@@ -1050,3 +1050,7 @@ body.view-home #main{padding:0;overflow:hidden}#vHome{position:relative;width:10
 @media (prefers-reduced-motion:no-preference){:root:not(.reduce) .subp.orb :is(h2,p,.subp-f,.cs){animation:subp-w .5s .5s ease-out backwards}:root:not(.reduce) .subp.orb.leave{opacity:0;transition:opacity .22s ease-in}:root:not(.reduce) body.view-home .hm-f{animation:subp-w .5s .55s ease-out backwards}}@keyframes subp-w{from{opacity:0}}
 .ob-s.sky{transform-origin:5px 22px;pointer-events:none}
 @media (min-width:1024px) and (hover:hover) and (pointer:fine){html:has(body.view-home){overflow:hidden}body.view-home #main,#vHome .ob{overflow:visible}} /* one falling from the sky comes past the header */
+
+/* flying into a subject (js/home.js dive): the other names go first, then its own; its page comes in where the planet was */
+.ob.diving .ob-s{pointer-events:none;opacity:0;transition:opacity .22s}.ob.diving .ob-s.to{transition:opacity .3s .18s}body:has(.ob.diving) .hm-f{opacity:0;transition:opacity .2s}
+:root:not(.reduce) body.arrive :is(#main,.side,.modebtn){animation:arrive .5s cubic-bezier(.2,.7,.2,1) backwards}@keyframes arrive{from{opacity:0}}

@@ -72,10 +72,11 @@ let wasAu=false;const music=()=>lazyScript('js/music/page.js?v='+self.QBV); // M
 function homePage(on){
   const b=document.body,was=b.classList.contains('view-home');b.classList.toggle('view-home',on);$('vHome').hidden=!on;if(!on){if(was&&self.Home)Home.stop();return false}
   if(was&&$('homeBox').firstChild)return true;
-  for(const k in ROOTS){ROOTS[k].innerHTML='';ROOTS[k].hidden=true}$('vMaths').hidden=$('vSoon').hidden=true;$('vMaths').classList.remove('wide');b.classList.remove('on-theory','view-aural','bar-over');if(wasAu)music().then(()=>MusicPage.aural(false));wasAu=false;shown='home';SET.view='home';at_='';
+  for(const k in ROOTS){ROOTS[k].innerHTML='';ROOTS[k].hidden=true}$('vMaths').hidden=$('vSoon').hidden=true;$('vMaths').classList.remove('wide');b.classList.remove('on-theory','view-aural','bar-over');if(wasAu)music().then(()=>MusicPage.aural(false));wasAu=false;const was0=shown;shown='home';SET.view='home';at_='';
   document.title='HSC Question Bank';$('crumb').innerHTML='<span>Subjects</span><svg aria-hidden="true"><use href="#i-down"/></svg>';document.querySelectorAll('.side .nav.on').forEach(a=>a.classList.remove('on'));$('subNav').hidden=true;scrollTo(0,0);if(self.QBStats)QBStats.page('home',document.title);
-  lazyScript('js/home.js?v='+self.QBV).then(()=>{if(!b.classList.contains('view-home'))return;Home.show($('homeBox'),SUBJECTS.filter(s=>s.live&&shownIds().includes(s.id)),{still:reduce,
-    open:(id,at)=>{const go=()=>{Route.go('#'+id);const h=document.querySelector('#vMaths .phead h1');h.tabIndex=-1;h.focus({preventScroll:true})};self.themeFrom&&!reduce?themeFrom(at,go):go()}})}).catch(()=>Route.go('#'+home()));
+  const back=was0&&was0!=='home';lazyScript('js/home.js?v='+self.QBV).then(()=>{if(!b.classList.contains('view-home'))return;if(back&&!Home.next)Home.next={}; // coming back from a subject: the view draws out from the star
+    Home.show($('homeBox'),SUBJECTS.filter(s=>s.live&&shownIds().includes(s.id)),{still:reduce,
+    open:(id,at)=>{const go=()=>{Route.go('#'+id);const h=document.querySelector('#vMaths .phead h1');h.tabIndex=-1;h.focus({preventScroll:true})};if(!at&&!reduce){go();b.classList.add('arrive');setTimeout(()=>b.classList.remove('arrive'),520)}else self.themeFrom&&!reduce?themeFrom(at,go):go()}})}).catch(()=>Route.go('#'+home()));
   return true}
 function show(){
   if(self.QBFIRST)return; // choosing subjects first
