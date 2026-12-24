@@ -146,8 +146,11 @@ document.addEventListener('keyup',()=>setTimeout(show,0));
 const side=$('side'),scrim=$('scrim'),mq1=matchMedia('(max-width:1023px)');
 function openSide(){side.classList.add('open');scrim.hidden=false;requestAnimationFrame(()=>scrim.classList.add('on'));$('openSide').setAttribute('aria-expanded','true');body.classList.add('locked');setTimeout(()=>$('closeSide').focus(),50)}
 function closeSide(){if(!side.classList.contains('open'))return;side.classList.remove('open');scrim.classList.remove('on');$('openSide').setAttribute('aria-expanded','false');body.classList.remove('locked');setTimeout(()=>{if(!side.classList.contains('open'))scrim.hidden=true},reduce?0:240)}
-$('openSide').onclick=openSide;$('crumb').onclick=openSide; // the subject's name opens the menu too
-$('closeSide').onclick=closeSide;scrim.onclick=closeSide;
+// on a wide screen (computers, an iPad on its side) the menu sits beside the page: it can be put away, and stays away on the next visit
+function dock(on){doc.classList.toggle('side-off',!on);try{on?localStorage.removeItem('hscqb.side'):localStorage.setItem('hscqb.side','off')}catch(_){}$('openSide').setAttribute('aria-expanded',on);$(on?'closeSide':'openSide').focus({preventScroll:true})}
+const openMenu=()=>mq1.matches?openSide():dock(true);
+$('openSide').onclick=openMenu;$('crumb').onclick=openMenu; // the subject's name opens the menu too
+$('closeSide').onclick=()=>mq1.matches?closeSide():dock(false);scrim.onclick=closeSide;
 side.addEventListener('click',e=>{if(e.target.closest('a.nav')&&mq1.matches)closeSide()});
 mq1.addEventListener('change',()=>{if(!mq1.matches)closeSide()});
 
