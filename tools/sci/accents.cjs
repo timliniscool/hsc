@@ -1,0 +1,6 @@
+/* LaTeX's letters and signs as the letters themselves: ß, ı, £, ¥ and every accent (é ö ñ ō ğ š ç), for the HSIE books' questions and notes */
+const M={'^':'\u0302',"'":'\u0301','`':'\u0300','"':'\u0308','~':'\u0303','=':'\u0304','.':'\u0307',u:'\u0306',v:'\u030c',c:'\u0327',H:'\u030b',d:'\u0323',b:'\u0331',r:'\u030a',k:'\u0328'};
+const S={ss:'ß',i:'ı',j:'ȷ',l:'ł',L:'Ł',o:'ø',O:'Ø',ae:'æ',AE:'Æ',oe:'œ',OE:'Œ',aa:'å',AA:'Å',pounds:'£',textsterling:'£',textyen:'¥',texteuro:'€',textcent:'¢',textcopyright:'©',texttrademark:'™',textregistered:'®',textsection:'§',S:'§',textdagger:'†',dag:'†'};
+const put=(a,x)=>((x==='ı'||x==='\\i'?'i':x==='\\j'?'j':x)+M[a]).normalize('NFC');
+module.exports=t=>t.replace(/(\$(?:\\[^]|[^$\\])*\$|\\\((?:(?!\\\))[^])*\\\)|\\\[(?:(?!\\\])[^])*\\\])|\\([\^'`"~=.])\s*(?:\{(\\[ij]|[a-zA-Zı])\}|(\\[ij](?![a-zA-Z])|[a-zA-Zı]))|\\([uvcHdbrk])(?:\{(\\[ij]|[a-zA-Zı])\}|\s+([a-zA-Zı])(?![a-zA-Z]*\}))|\\(ss|ae|AE|oe|OE|aa|AA|pounds|textsterling|textyen|texteuro|textcent|textcopyright|texttrademark|textregistered|textsection|textdagger|dag|i|j|l|L|o|O|S)(?![a-zA-Z])(?:\{\}|\s(?=[a-zA-Z]))?/g,
+  (m,maths,a,x,y,b,z,w,s)=>maths?maths:a?put(a,x||y):b?put(b,z||w):S[s]).replace(/\\-/g,'');
