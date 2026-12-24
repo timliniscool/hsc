@@ -8,7 +8,7 @@ const body=h=>{dlg.querySelector('.lb-b').innerHTML=h};
 function draw(){
   dlg.querySelectorAll('[role=tab]').forEach(b=>{const on=b.dataset.t===tab;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1;b.classList.toggle('on',on)});
   const r=(data[tab]||[]);if(!r.length)return body('<p class="lb-m">Nobody has ticked off a question here yet.</p>');
-  let last=0;body('<ol class="lb-l">'+r.map(x=>{const gap=x.rank>last+1&&x.me&&last?'<li class="lb-gap" aria-hidden="true">⋯</li>':'';last=x.rank;const c=[x.me?'me':'',x.rank<4?'p'+x.rank:''].filter(Boolean).join(' ');return gap+`<li${c?` class="${c}"`:''}${x.me?' aria-current="true"':''}><span class="lb-r">${x.rank}</span><span class="lb-w">${esc(x.who)}${x.me?' <i>you</i>':''}</span><b>${n(x.n)}</b></li>`}).join('')+'</ol>');
+  let last=0;body('<ol class="lb-l">'+r.map(x=>{const gap=x.rank>last+1&&x.me&&last?'<li class="lb-gap" aria-hidden="true">⋯</li>':'';last=+x.rank||0;const c=[x.me?'me':'',x.rank<4?'p'+x.rank:''].filter(Boolean).join(' ');return gap+`<li${c?` class="${c}"`:''}${x.me?' aria-current="true"':''}><span class="lb-r">${+x.rank||0}</span><span class="lb-w">${esc(x.who)}${x.me?' <i>you</i>':''}</span><b>${n(x.n)}</b></li>`}).join('')+'</ol>');
 }
 async function load(){
   const inn=QBSync.known()&&QBSync.view.on;dlg.classList.toggle('lb-out',!inn);
