@@ -635,8 +635,8 @@ function shelf(){
     show:(b,h)=>{b.innerHTML=pics(h);typeset(b);sizeFigures(b);wideMaths(b.parentElement)}})}).catch(()=>{box.innerHTML='<p class="mx-empty">Couldn’t load it. Check your connection.</p>'})}
 function theoryHtml(){
   if(!TH){theory().then(()=>{if(tab==='theory')render()}).catch(()=>{});return '<p class="mx-empty">Loading theory…</p>'}
-  // History: Ancient, Modern and Extension each have a document of their own
-  const docs=TH.some(l=>l.doc)?['Ancient','Modern','Extension']:[];if(docs.length&&!docs.includes(thDoc))thDoc=docs[0];
+  // History: Ancient, Modern and Extension each have a document of their own (Music's lessons have a doc too, of another kind)
+  const D3=['Ancient','Modern','Extension'],docs=TH.some(l=>D3.includes(l.doc))?D3:[];if(docs.length&&!docs.includes(thDoc))thDoc=docs[0];
   const mods=[];for(let i=0;i<TH.length;i++){const l=TH[i];if(l.part||docs.length&&l.doc!==thDoc)continue;let m=mods[mods.length-1];if(!m||m.name!==l.module)mods.push(m={name:l.module,ls:[]});m.ls.push(i)}
   const KIND={homework:'Homework',exam:'Exam prep',booklet:'Booklet'};
   const head=n=>{const g=TH.find(l=>l.module===n&&l.k&&!l.part);if(g)return{k:g.k,t:n,s:g.short,d:g.line,c:g.scene};const x=/^Module (\d+):\s*(.*)$/.exec(n);return x?{k:'Module '+x[1],t:x[2],s:'M'+x[1]}:{k:'Investigations',t:n.replace(/\s*\/.*$/,''),s:'WS'}};
