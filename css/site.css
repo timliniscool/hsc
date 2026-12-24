@@ -819,7 +819,7 @@ body.fx-pc .pcno,body:not(.fx-pc) .pcon{display:none}
    The frame, as RecallHSC draws it: a menu of words, a serif title with one quiet line under it, tabs on a hairline, flat controls,
    and what you do next in a bar along the bottom. Hairlines instead of boxes; shadows only on what floats
    ========================================================================================================== */
-:root{--side-w:248px;--serif:Literata,"STIX Two Text","Iowan Old Style","Palatino Linotype",Georgia,serif;--bar:#f4f9ff}:root.dark{--bar:#131312}
+:root{--side-w:248px;--serif:Literata,"Iowan Old Style","Palatino Linotype",Georgia,serif;--bar:#f4f9ff}:root.dark{--bar:#131312}
 .brand{gap:10px;font:600 var(--t5)/1 var(--sans)}
 .side-sec{margin-top:20px}.side-pages{padding-top:16px;border-top:1px solid var(--line)}.side-pages+.side-pages{padding-top:0;border-top:0;margin-top:0}
 #subNav>.sr{position:absolute!important}
