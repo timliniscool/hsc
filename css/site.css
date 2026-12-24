@@ -66,6 +66,9 @@ kbd{display:inline-block;min-width:18px;padding:1px 6px;border:1px solid var(--l
 .ib:active{background:var(--press);transform:scale(.94)}
 #theme .t-moon{display:none}:root.dark #theme .t-sun{display:none}:root.dark #theme .t-moon{display:block}
 
+/* tapping a control twice quickly must not zoom the page (iPad, phones). Two fingers still zoom. :where, so a rule for one thing still wins */
+:where(html,body,button,a,summary,label,input,select,[role=button],[role=tab],[role=slider],svg){touch-action:manipulation}
+
 /* ---------- sidebar ---------- */
 .side{position:fixed;left:0;top:0;bottom:0;z-index:40;width:var(--side-w);display:flex;flex-direction:column;padding:12px 12px calc(12px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));background:var(--side);border-right:1px solid var(--line)}
 :root:not(.dark) .side{background:rgba(237,244,252,.92)}
