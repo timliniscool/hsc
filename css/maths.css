@@ -204,6 +204,12 @@ body.mx-padding{overflow:hidden}
 .mx-pad-sheet{position:relative;min-height:100%}
 .mx-pad-cv{position:absolute;left:0;top:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
 .mx-pad.pen .mx-pad-cv{touch-action:pan-y} /* a pen draws; a finger scrolls */
+/* while the pad is open nothing on the page can be selected, picked up or magnified: iPadOS would otherwise take the pen's stroke for it */
+body.mx-inking,body.mx-inking *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none;-webkit-tap-highlight-color:transparent}
+.mx-pad-bar button{touch-action:manipulation}.mx-pad-page,.mx-pad-q{overscroll-behavior:contain}
+.mx-pad-g{display:inline-flex;flex:none;gap:2px}.mx-pad-c{display:grid;place-items:center;width:38px;height:38px;padding:0;border:0;border-radius:50%;background:none;cursor:pointer}.mx-pad-c i{width:20px;height:20px;border-radius:50%;background:var(--c);transition:transform .15s}
+.mx-pad-c.on{box-shadow:inset 0 0 0 2px var(--accent)}.mx-pad-c.on i{transform:scale(.9)}
+@media (hover:none){.mx-pad-bar .mx-pad-b{height:44px}.mx-pad-c{width:44px;height:44px}}
 :root.reduce .mx-pad,:root.reduce .mx-pad.out{animation:none}
 
 /* grouping a long, mixed list: by topic or by difficulty */

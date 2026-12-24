@@ -329,6 +329,7 @@ main{flex:1;width:100%;padding:12px var(--gut) 72px;outline:none}
 .mx-pad-bar,.mx-type-bar{overflow-x:auto;scrollbar-width:none}
 .mx-pad-bar .mx-pad-b,.mx-type .mx-pad-b{flex:none;white-space:nowrap}
 .mx-pad-bar .mx-tm-pop,.mx-type-bar .mx-tm-pop{position:fixed;top:64px;right:12px}
+@media (max-width:1023px){.mx-pad-bar{flex-wrap:wrap;gap:6px 4px}.mx-pad-bar .mx-pad-b{padding:0 9px}.mx-pad-bar .mx-pad-g{gap:0}}
 @media (max-width:560px){.mx-pad-bar{flex-wrap:wrap;overflow:visible;row-gap:6px}.mx-pad-bar .mx-pad-sep[style]{display:none}.mx-pad-bar,.mx-type-bar{gap:4px;padding-left:10px;padding-right:10px}.mx-pad-bar .mx-pad-b,.mx-type .mx-pad-b{padding:0 10px;font-size:var(--t2)}.mx-pad-sep{width:2px}.mx-tm-pill{padding:0 10px;font-size:var(--t3)}.mx-type-bar b{display:none}}
 .mx-type-q{position:relative}
 .mx-pop-out{position:sticky;top:0;float:right;z-index:2;display:inline-flex;align-items:center;gap:6px;height:32px;margin:-8px -8px 8px 8px;padding:0 12px;border:1px solid var(--line-2);border-radius:999px;background:color-mix(in srgb,var(--surface) 85%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:var(--ink-2);font:550 var(--t2)/1 var(--sans);cursor:pointer;box-shadow:0 2px 8px -4px rgba(15,40,80,.2)}
@@ -832,7 +833,13 @@ body.fx-pc .pcno,body:not(.fx-pc) .pcon{display:none}
 .modebtn,.tbtn{display:inline-flex;align-items:center;gap:6px;min-width:0;height:40px;padding:0 10px;border:0;border-radius:var(--r2);background:none;color:var(--ink-2);font:500 var(--t4)/1 var(--sans);white-space:nowrap;cursor:pointer}
 .modebtn span{overflow:hidden;text-overflow:ellipsis}.modebtn svg{width:16px;height:16px;color:var(--muted)}.tbtn svg{display:none;width:20px;height:20px}
 :is(.modebtn,.tbtn):hover{background:var(--hover);color:var(--ink)}:is(.modebtn,.tbtn):active{background:var(--press)}
-@media (min-width:1024px){.modebtn{display:none}}
+@media (min-width:1024px){.modebtn{display:none}
+  .close-side{display:inline-grid}.cs-x{display:none}
+  .side{transition:transform .28s var(--ease),visibility 0s}.side-off .side{width:248px;transform:translateX(-102%);visibility:hidden;transition:transform .28s var(--ease),visibility 0s .28s}
+  .side-off{--side-w:0px}.side-off .top .menu{display:inline-grid}.side-off .modebtn{display:inline-flex}
+}
+@media (max-width:1023px){.cs-l{display:none}}
+:root.reduce .side{transition:none!important}
 /* page */
 main{padding:0 var(--gut) 72px}.view{max-width:880px}
 .eyebrow{display:none}
@@ -1026,7 +1033,7 @@ body.view-home #main{padding:0;overflow:hidden}#vHome{position:relative;width:10
 .wh-g>div{padding-top:2px;transform-origin:0 0}.wh-g span{padding-left:calc(var(--x0) - 14px);font-size:calc(var(--fs)*1.06);color:var(--ink)}.wh-g::before{content:"";position:absolute;z-index:1;left:calc(var(--x0) - 34px);top:50%;width:10px;height:10px;margin-top:-5px;border-radius:50%;background:var(--accent-ink)}
 .wh-go.btn{position:absolute;left:14px;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));width:auto;height:54px;border-radius:14px;font-size:17px}
 .is-list~.hm-f{display:none}
-@media (min-width:1024px) and (hover:hover) and (pointer:fine){body.view-home .side{visibility:hidden}body.view-home .col{margin-left:0}body.view-home .brand-top.brand-top{display:inline-flex!important}body.view-home .modebtn{display:none}body.view-home .top{padding:0 20px;background:none;border-color:transparent;box-shadow:none}}
+@media (min-width:1024px) and (hover:hover) and (pointer:fine){body.view-home .side{visibility:hidden}body.view-home .col{margin-left:0}body.view-home .brand-top.brand-top{display:inline-flex!important}body.view-home :is(.modebtn,.top .menu){display:none!important}body.view-home .top{padding:0 20px;background:none;border-color:transparent;box-shadow:none}}
 
 .skip:not(:focus){box-shadow:none}
 
