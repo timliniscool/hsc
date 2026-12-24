@@ -10,7 +10,7 @@
      node tools/pack-banks.cjs --unpack [folder]   writes the readable files from the published ones (a new computer, or a lost disk) */
 'use strict';
 const fs=require('fs'),path=require('path'),zlib=require('zlib'),crypto=require('crypto'),R=path.join(__dirname,'..'),D=path.join(R,'d'),I=path.join(R,'index.html');
-const FILES=['maths/banks','maths/bank-adv','maths/bank-mx1','maths/bank-mx2','maths/bank-h3','maths/bank-ib','physics/bank-phys','physics/bank-phys-sol','physics/theory','physics/maps','chem/bank-chem','chem/bank-chem-sol','chem/theory','bio/bank-bio','bio/bank-bio-sol','bio/theory','english/bank-eng','quant/bank-quant','quant/bank-quant-sol',...JSON.parse(fs.readFileSync(path.join(__dirname,'extra.json'),'utf8')).flatMap(k=>[k+'/bank-'+k,k+'/bank-'+k+'-sol',k+'/theory',k+'/library-sol'])],PARTS=32;
+const FILES=['maths/banks','maths/bank-adv','maths/bank-mx1','maths/bank-mx2','maths/bank-h3','maths/bank-ib','physics/bank-phys','physics/bank-phys-sol','physics/theory','physics/maps','chem/bank-chem','chem/bank-chem-sol','chem/theory','bio/bank-bio','bio/bank-bio-sol','bio/theory','english/bank-eng','quant/bank-quant','quant/bank-quant-sol',...JSON.parse(fs.readFileSync(path.join(__dirname,'extra.json'),'utf8')).flatMap(k=>[k+'/bank-'+k,k+'/bank-'+k+'-sol',k+'/theory',k+'/theory-sol',k+'/library-sol'])],PARTS=32;
 const part=id=>parseInt(id.slice(0,2),16)%PARTS;
 // the scramble: a stream of 32-bit numbers from the file's own name, laid over it; the same again takes it off (js/lazy.js has the same)
 function scramble(buf,name){let s=2166136261;for(const c of name)s=Math.imul(s^c.charCodeAt(0),16777619);s|=1;const b=Buffer.from(buf),n=b.length;let i=0;

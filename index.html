@@ -40,9 +40,9 @@
 <!-- /share -->
 <script>
 // the version stamp of every script, style and bank (set by tools/stamp.cjs): the service worker keeps a stamped file for good
-self.QBV='54d218291d';self.QBD='fc40c45d10';self.QBN={maths:6102,physics:8216,chem:13683,bio:5127,english:1332,quant:1760,legal:3722,economics:6709,business:3656,history:7751};self.QBT=1798115115;
+self.QBV='e94298043f';self.QBD='92bc53a2ee';self.QBN={maths:6102,physics:8216,chem:13683,bio:5127,english:1332,quant:1760,legal:3722,economics:6709,business:3656,history:7751};self.QBT=1798118302;
 // the question files, each under a name made from its contents (tools/pack-banks.cjs); js/lazy.js opens them
-self.QBF={"maths/banks":"9046985233","maths/bank-adv":"85da6209fe","maths/bank-mx1":"a6a4f1f4b2","maths/bank-mx2":"d0add2bfed","maths/bank-h3":"f2d9ed195a","maths/bank-ib":"a54f063d32","physics/bank-phys":"5333c80a1f","physics/bank-phys-sol":"ffd848f1e2","physics/theory":"e4f44e7b32","physics/maps":"8625351c07","chem/bank-chem":"90edeee56e","chem/bank-chem-sol":"907e511437","chem/theory":"378b472f8b","bio/bank-bio":"1ac137c0ae","bio/bank-bio-sol":"81b51fe931","bio/theory":"89a802588f","english/bank-eng":"16071424d5","quant/bank-quant":"db4bd7c71e","quant/bank-quant-sol":"a6baa0dea3","legal/bank-legal":"9496c4b84b","legal/bank-legal-sol":"865d00ab29","legal/theory":"dabbe5804c","legal/library-sol":"9ba34bb075","economics/bank-economics":"6880578fb1","economics/bank-economics-sol":"e17f485533","economics/theory":"dccda10f1c","economics/library-sol":"b213e72062","business/bank-business":"555762a982","business/bank-business-sol":"48f79b75d0","business/theory":"868c6ed767","business/library-sol":"3f1dc0069d","history/bank-history":"6f3307704c","history/bank-history-sol":"03d950d312","history/theory":"5123e069b9","history/library-sol":"31594ec20c"};
+self.QBF={"maths/banks":"9046985233","maths/bank-adv":"85da6209fe","maths/bank-mx1":"a6a4f1f4b2","maths/bank-mx2":"d0add2bfed","maths/bank-h3":"f2d9ed195a","maths/bank-ib":"a54f063d32","physics/bank-phys":"5333c80a1f","physics/bank-phys-sol":"ffd848f1e2","physics/theory":"e4f44e7b32","physics/maps":"8625351c07","chem/bank-chem":"90edeee56e","chem/bank-chem-sol":"907e511437","chem/theory":"378b472f8b","bio/bank-bio":"1ac137c0ae","bio/bank-bio-sol":"81b51fe931","bio/theory":"89a802588f","english/bank-eng":"16071424d5","quant/bank-quant":"db4bd7c71e","quant/bank-quant-sol":"a6baa0dea3","legal/bank-legal":"9496c4b84b","legal/bank-legal-sol":"865d00ab29","legal/theory":"b0bb906f99","legal/theory-sol":"7dffca916b","legal/library-sol":"9ba34bb075","economics/bank-economics":"6880578fb1","economics/bank-economics-sol":"e17f485533","economics/theory":"1d628f910e","economics/theory-sol":"ca3855522e","economics/library-sol":"b213e72062","business/bank-business":"555762a982","business/bank-business-sol":"48f79b75d0","business/theory":"101168ca81","business/theory-sol":"8e00bf537a","business/library-sol":"3f1dc0069d","history/bank-history":"6f3307704c","history/bank-history-sol":"03d950d312","history/theory":"63897b1590","history/theory-sol":"69994083b8","history/library-sol":"31594ec20c"};
 // where the pictures and recordings are: github.com/timliniscool/hsc-media, beside this site on the same address ('' would be this folder)
 self.QBM='../hsc-media/';
 // the first subject's questions start downloading at once, beside the scripts
@@ -70,13 +70,13 @@ if(!QBFIRST)(function(){var h=Route.hash(),s=!h?[]:/^#physics/.test(h)?['physics
 </script>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Literata:ital,opsz,wght@0,7..72,400..600;1,7..72,400&display=swap" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="css/site.css?v=54d218291d">
+<link rel="stylesheet" href="css/site.css?v=e94298043f">
 </head>
 <body>
 <script>
 // the opening (js/intro.js): computers only, once per visit, not on a refresh, a link to a question, or with less motion
 (function(){var s;try{s=sessionStorage.getItem('hscqb.intro');sessionStorage.setItem('hscqb.intro','1')}catch(_){s=1}
-  if(/[?&]intro\b/.test(location.search)||!s&&!navigator.webdriver&&!location.search&&!/\/q-\w+/.test(Route.hash())&&matchMedia('(hover:hover) and (pointer:fine) and (min-width:641px)').matches&&!document.documentElement.classList.contains('reduce'))document.write('<script src="js/intro.js?v=54d218291d"><\/script>')})();
+  if(/[?&]intro\b/.test(location.search)||!s&&!navigator.webdriver&&!location.search&&!/\/q-\w+/.test(Route.hash())&&matchMedia('(hover:hover) and (pointer:fine) and (min-width:641px)').matches&&!document.documentElement.classList.contains('reduce'))document.write('<script src="js/intro.js?v=e94298043f"><\/script>')})();
 </script>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
 <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
@@ -199,14 +199,14 @@ if(!QBFIRST)(function(){var h=Route.hash(),s=!h?[]:/^#physics/.test(h)?['physics
       <div class="spanel" role="tabpanel" id="sp-app" aria-labelledby="st-app"><div class="set"><span class="sl"><span class="st">Install as an app</span><small id="insNote"></small></span><button type="button" class="btn small" id="sInstall" hidden>Install</button></div><div class="set"><span class="sl"><span class="st">Offline</span><small id="offNote"></small></span></div><div class="set"><span class="sl"><span class="st">Updates</span><small id="verLine"></small></span><button type="button" class="btn small" id="sUpd">Check now</button></div><div class="set"><span class="sl"><span class="st">Anonymous visit counts</span><small>With GoatCounter: no cookies, and nothing about your work. RecallHSC uses the same switch</small></span><input type="checkbox" class="sw" id="stats" aria-label="Anonymous visit counts"></div><div class="set" id="lbSet" hidden><span class="sl"><span class="st">Hide me from the leaderboard</span><small>Other signed-in students see your partly hidden email and how many questions you have ticked off</small></span><input type="checkbox" class="sw" id="sHide" aria-label="Hide me from the leaderboard"></div><div class="set"><span class="sl"><span class="st">Privacy</span><small>Without an account, your work never leaves this device</small></span><button type="button" class="btn small" id="sPriv">What sync stores</button></div><div class="set"><span class="sl"><span class="st" id="copyr">Copyright and fair use</span><small>Questions, texts and pictures belong to their owners: NESA, schools, publishers and authors, named with each question where known. They are here for research and study only. The site is free, has no ads, and is not run or endorsed by any of them. If something of yours is here and you want it corrected or removed, <a href="https://github.com/timliniscool/hsc/issues" target="_blank" rel="noopener">ask here</a></small></span></div></div></div></div></div>
 <div id="toast" class="toast glass" role="status"></div><div id="sr" class="sr" aria-live="polite"></div><div id="srAlert" class="sr" aria-live="assertive"></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="lgm" viewBox="0 0 512 512"><rect width="512" height="512" rx="144" fill="url(#lg)"/><rect x="136" y="140" width="240" height="56" rx="28" fill="#fff"/><rect x="136" y="228" width="176" height="56" rx="28" fill="#fff" opacity=".7"/><rect x="136" y="316" width="112" height="56" rx="28" fill="#fff" opacity=".42"/></symbol></svg>
-<script src="js/lazy.js?v=54d218291d"></script>
-<script src="js/analytics.js?v=54d218291d"></script>
-<script src="js/site.js?v=54d218291d"></script>
-<script src="js/sync/core.js?v=54d218291d"></script>
-<script src="js/sync/sync.js?v=54d218291d"></script>
-<script src="js/settings.js?v=54d218291d"></script>
-<script src="js/timer.js?v=54d218291d"></script>
-<script>if(matchMedia('(pointer:coarse)').matches)lazyScript('js/haptic.js?v=54d218291d')</script>
-<script>if(matchMedia('(hover:hover) and (pointer:fine)').matches)lazyScript('js/fx.js?v=54d218291d')</script>
+<script src="js/lazy.js?v=e94298043f"></script>
+<script src="js/analytics.js?v=e94298043f"></script>
+<script src="js/site.js?v=e94298043f"></script>
+<script src="js/sync/core.js?v=e94298043f"></script>
+<script src="js/sync/sync.js?v=e94298043f"></script>
+<script src="js/settings.js?v=e94298043f"></script>
+<script src="js/timer.js?v=e94298043f"></script>
+<script>if(matchMedia('(pointer:coarse)').matches)lazyScript('js/haptic.js?v=e94298043f')</script>
+<script>if(matchMedia('(hover:hover) and (pointer:fine)').matches)lazyScript('js/fx.js?v=e94298043f')</script>
 </body>
 </html>
