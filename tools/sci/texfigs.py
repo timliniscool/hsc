@@ -10,13 +10,13 @@ SHIP = r'''
 \long\def\shipfig#1{\setbox\figbox\hbox{\kern2pt#1\kern2pt}\ifdim\wd\figbox<8pt\setbox\figbox\hbox to 20pt{}\fi\pdfpagewidth=\wd\figbox\pdfpageheight=\dimexpr\ht\figbox+\dp\figbox+4pt\relax
   \shipout\vbox{\kern2pt\box\figbox}}
 '''
-FONTS = r'\DeclareFontFamily{T1}{lmss}{}\DeclareFontShape{T1}{lmss}{m}{n}{<->ec-lmss10}{}\DeclareFontFamily{T1}{lmtt}{}\DeclareFontShape{T1}{lmtt}{m}{n}{<->ec-lmtt10}{}' + '\n'  # the sizes that aren't installed
+FONTS = r'\DeclareFontFamily{T1}{lmss}{}\DeclareFontShape{T1}{lmss}{m}{n}{<->ec-lmss10}{}\DeclareFontFamily{T1}{lmtt}{}\DeclareFontShape{T1}{lmtt}{m}{n}{<->ec-lmtt10}{}\DeclareFontFamily{TS1}{lmr}{}\DeclareFontShape{TS1}{lmr}{m}{n}{<->ts1-lmr10}{}\DeclareFontShape{TS1}{lmr}{m}{it}{<->ssub*lmr/m/n}{}' + '\n'  # the sizes that aren't installed
 def run(pre, figs, work, tag, cwd=None, scale=1.35):
     """figs: [(name, latex)] -> {name: svg text}; a figure that fails alone is reported and left out"""
     os.makedirs(work, exist_ok=True); out = {}; bad = []
     def go(part, t):
         f = os.path.join(work, t + '.tex')
-        open(f, 'w', encoding='utf-8').write(pre + SHIP + '\\begin{document}\n' + FONTS + '\n'.join('\\typeout{FIG ' + n + '}\\shipfig{' + (put(work, n, x) if '\\matrix' in x or '\\schemestart' in x or '\\polymerdelim' in x or '\\text{ }' in x or 'matrix of' in x else x) + '}' for n, x in part) + '\n\\end{document}\n')
+        open(f, 'w', encoding='utf-8').write(pre + SHIP + '\\begin{document}\n' + FONTS + '\n'.join('\\typeout{FIG ' + n + '}\\shipfig{' + (put(work, n, x) if '\\matrix' in x or re.search(r'\btable\b[^{;]*\{', x) or '\\schemestart' in x or '\\polymerdelim' in x or '\\text{ }' in x or 'matrix of' in x else x) + '}' for n, x in part) + '\n\\end{document}\n')
         r = subprocess.run([TEC, '-X', 'compile', '--only-cached', '--keep-logs', '-o', work, f], cwd=cwd, capture_output=True, text=True, errors='replace', creationflags=0x4000)
         p = os.path.join(work, t + '.pdf'); ok = r.returncode == 0 and os.path.exists(p)
         if ok:

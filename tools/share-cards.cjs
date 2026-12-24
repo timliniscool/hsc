@@ -25,12 +25,11 @@ const PAGES=[
   {dir:'music',go:'music',big:'Music',title:'Music guides · HSC Question Bank',text:'HSC Music 2 guides: the aural exam concept by concept, and Sculthorpe, Kats-Chernin and Fauré bar by bar, with engraved examples that play.',hue:322},
   {dir:'music/aural',go:'music/aural',big:'Aural',title:'Aural training · HSC Question Bank',text:`Melodic dictation from ${JSON.parse(fs.readFileSync(path.join(R,'js/aural/library.json'),'utf8')).items.filter(x=>!x.hidden).length} real recordings, practice melodies and sight-singing, with your answers marked. For HSC Music.`,hue:300},
   {dir:'quant',go:'quant',big:'Quant',title:'Quant interview problems · HSC Question Bank',text:`${n(quant.length)} quant interview problems with worked solutions: brainteasers, probability, markets and coding, tagged with the firms that asked them.`,hue:150}];
-// new and still being checked: kept out of search engines (noindex) until they are not
 {const B={legal:['Legal Studies',24,'Crime, Human Rights and the options'],economics:['Economics',158,'all four topics'],business:['Business Studies',44,'Operations, Marketing, Finance and Human Resources'],history:['History',8,'Ancient, Modern and Extension']};
-  const UP=JSON.parse(fs.readFileSync(path.join(__dirname,'beta.json'),'utf8'));for(const k in B){if(!UP.includes(k))continue;const Q=J(`${k}/bank-${k}.json`),[name,hue,what]=B[k],q=Q.find(q=>q.shape==='mc'&&q.source==='HSC'&&!/<img|<table/.test(q.body)&&q.body.length<620)||Q[0];
-    PAGES.push({dir:k,go:k,noindex:1,big:name,title:name+' · HSC Question Bank',text:`${n(Q.length)} HSC ${name} questions from HSC papers and trials, on ${what}, with answers and notes. In beta: still being checked.`,hue},
-      ...['essays','library'].filter(x=>k!=='business'||x!=='essays').map(x=>({dir:k+'/'+x,go:k+'/'+x,noindex:1,img:k,big:name+(x==='essays'?' essays':' class notes'),title:name+(x==='essays'?' essays':' class notes')+' · HSC Question Bank',text:(x==='essays'?'Exemplar essays':'Class notes')+` for HSC ${name}, by topic. In beta: still being checked.`,hue})),
-      {dir:k+'/theory',go:k+'/theory',noindex:1,img:k,big:name+' theory',title:name+' theory · HSC Question Bank',text:`Notes for HSC ${name}, syllabus point by syllabus point. In beta: still being checked.`,hue})}}
+  const UP=JSON.parse(fs.readFileSync(path.join(__dirname,'extra.json'),'utf8'));for(const k in B){if(!UP.includes(k))continue;const Q=J(`${k}/bank-${k}.json`),[name,hue,what]=B[k],q=Q.find(q=>q.shape==='mc'&&q.source==='HSC'&&!/<img|<table/.test(q.body)&&q.body.length<620)||Q[0];
+    PAGES.push({dir:k,go:k,big:name,title:name+' · HSC Question Bank',text:`${n(Q.length)} HSC ${name} questions from HSC papers and trials, on ${what}, with answers and notes.`,hue},
+      ...['essays','library'].map(x=>({dir:k+'/'+x,go:k+'/'+x,img:k,big:name+(x==='essays'?' essays':' class notes'),title:name+(x==='essays'?' essays':' class notes')+' · HSC Question Bank',text:(x==='essays'?'Exemplar essays':'Class notes')+` for HSC ${name}, by topic.`,hue})),
+      {dir:k+'/theory',go:k+'/theory',img:k,big:name+' theory',title:name+' theory · HSC Question Bank',text:`Notes for HSC ${name}, syllabus point by syllabus point.`,hue})}}
 // Flagged and Ticked off have an address too (for a refresh), with their subject's picture
 for(const p of PAGES.filter(p=>/^(maths|physics|chem|bio|english|quant|legal|economics|business|history)$/.test(p.dir)))for(const[k,l]of[['flagged','Flagged'],['ticked','Ticked off']])PAGES.push({...p,dir:p.dir+'/'+k,go:p.dir+'/'+k,big:p.big+': '+l,title:l+' · '+p.title,img:p.dir});
 const esc=s=>s.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;'),pic=p=>'icons/share/'+((p.img||p.dir).replace(/\//g,'-')||'home')+'.png';
@@ -85,7 +84,7 @@ function pages(){
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(p.title)}</title>
 ${meta}
-${p.noindex?'<meta name="robots" content="noindex">\n':''}<meta name="theme-color" content="#0ea5e9">
+<meta name="theme-color" content="#0ea5e9">
 <link rel="icon" href="${up}icons/icon.svg" type="image/svg+xml">
 <script>var q=/[?&]q=(\\w+)/.exec(location.search);location.replace('${up}'+(!q&&location.hash?location.hash:'#${p.go.split('/')[0]}'+(q?'/q-'+q[1]:'${p.go.includes('/')?'/'+p.go.split('/')[1]:''}')))</script>
 </head>

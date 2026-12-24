@@ -40,7 +40,7 @@ function inlineFigs(t){
   let i=0;while((i=t.indexOf('\\schemestart',i))>=0){const e=t.indexOf('\\schemestop',i);if(e<0)break;i=put(i,e+11)}
   for(const c of['chemname','chemfig']){i=0;while((i=t.indexOf('\\'+c,i))>=0){let k=opt(i+c.length+1);if(t[k]==='*')k++;if(t[k]!=='{'){i+=5;continue}k=arg(t,k)[1];if(c==='chemname')k=arg(t,k)[1];const p=/^\s*\\polymerdelim\[[^\]]*(?:\[\][^\]]*)?\]\{\w+\}\{\w+\}/.exec(t.slice(k));if(p)k+=p[0].length;i=put(i,k)}}
   return t}
-function prep(t){t=t.replace(/(\\resizebox\{[^}]*\})\{!\}/g,'$1').replace(/\\([\^'`"~])(?:\{([a-zA-Z])\}|([a-zA-Z]))/g,(m,a,x,y)=>((x||y)+{'^':'\u0302',"'":'\u0301','`':'\u0300','"':'\u0308','~':'\u0303'}[a]).normalize('NFC'));t=unwrap(t,'textsf');t=t.replace(/\\xrightarrow\[\\ce/g,'\\xrightarrow[\\,\\ce');
+function prep(t){t=t.replace(/\\mk\{(\d*)\\\(\\frac\{1\}\{2\}\\\)\}/g,'\\mk{$1½}').replace(/(\\resizebox\{[^}]*\})\{!\}/g,'$1').replace(/\\([\^'`"~])(?:\{([a-zA-Z])\}|([a-zA-Z]))/g,(m,a,x,y)=>((x||y)+{'^':'\u0302',"'":'\u0301','`':'\u0300','"':'\u0308','~':'\u0303'}[a]).normalize('NFC'));t=unwrap(t,'textsf');t=t.replace(/\\xrightarrow\[\\ce/g,'\\xrightarrow[\\,\\ce');
   t=t.replace(/\\definecolor\{[^}]*\}\{[^}]*\}\{[^}]*\}|\\color\{[^}]*\}|\\addtocounter\{[^}]*\}\{[^}]*\}/g,'').replace(/\*\{(\d+)\}\{((?:[^{}]|\{[^{}]*\})*)\}/g,(_,n,x)=>x.repeat(+n)).replace(/\\begin\{description\}([\s\S]*?)\\end\{description\}/g,(_,x)=>x.replace(/\\item\[([^\]]*)\]/g,'\n\n$1. '))
     .replace(/\\tikz\[baseline=\(a\.base\)\]\{\\node\[inner sep=0pt\]\(a\)\{\\\(([\s\S]*?)\\\)\};\\draw[^;]*;\}/g,'\\cancel{$1}').replace(/\\fbox\{\\\(\\ ([A-Z])\\ \\\)\}/g,(m,x,i)=>/\\\[[^\]]*$/.test(t.slice(Math.max(0,i-160),i))||/alcohol/.test(t.slice(Math.max(0,i-60),i))?'\\boxed{'+x+'}':m);
   t=t.replace(/\\\(((?:(?!\\\))[\s\S])*)\\\)|\\\[((?:(?!\\\])[\s\S])*)\\\]/g,m=>m.replace(/\\\$/g,'\\text{\\textdollar}').replace(/\u00a0/g,' '));
@@ -73,6 +73,8 @@ const seen=new Map();for(const q of qs){const n=seen.get(q.id)||0;seen.set(q.id,
 // an edited question keeps the id it had (matched by module, source and number), so ticks and flags stay with it
 {let old=[];const F=path.join(OUT,`bank-${SUB}.json`);try{old=JSON.parse(fs.readFileSync(F,'utf8')).questions}catch(_){}const now=new Set(qs.map(q=>q.id)),was=new Set(old.map(q=>q.id)),key=q=>[q.course,q.source,q.ref].join('|'),gone=new Map();
   for(const q of old)if(!now.has(q.id))gone.set(key(q),(gone.get(key(q))||[]).concat(q.id));for(const q of qs)if(!was.has(q.id)){const g=gone.get(key(q));if(g&&g.length){q.id=g.shift();note++}}
+  // held back until their formulas can be drawn: two questions, and the answer of a third
+  if(SUB==='chem'){for(let i=qs.length-1;i>=0;i--)if(/^(7705c5137c02|24254853c81c)$/.test(qs[i].id))qs.splice(i,1);for(const q of qs){if(q.id==='79d509738c60')delete q.sol;if(q.sol)q.sol=q.sol.replace(/\\text\{conc\.\\\}\\ /g,'\\text{conc.}\\ ')}}
   const S={};fs.writeFileSync(F,JSON.stringify({v:1,subject:SUB,questions:qs.map(q=>{if(!q.sol)return q;const{sol,...r}=q;S[q.id]=sol;return{...r,s:1}})}));fs.writeFileSync(path.join(OUT,`bank-${SUB}-sol.json`),JSON.stringify(S))}
 const c={},l={};for(const q of qs){c[q.course]=(c[q.course]||0)+1}const all=qs.map(q=>q.body+(q.sol||'')).join('\n').replace(/\$[^$]*\$|\\\[[\s\S]*?\\\]|\\\([\s\S]*?\\\)/g,'');for(const x of all.match(/\\[a-zA-Z]+/g)||[])l[x]=(l[x]||0)+1;
 fs.writeFileSync(path.join(require('os').tmpdir(),'inline-'+SUB+'.json'),JSON.stringify([...drawn].filter(([n])=>!figs.has(n))));console.log('inline drawings',drawn.size);
