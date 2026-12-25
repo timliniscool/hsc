@@ -120,7 +120,7 @@ function write(el){
 /* ---------- a lesson, once it's drawn ---------- */
 const toolsP=new Promise(ok=>{const sc=document.createElement('script');sc.src='js/theory-tools.js?v='+self.QBV;sc.onload=ok;document.head.appendChild(sc)});
 function lesson(d){
-  const b=d.querySelector('.mx-body');if(!b||b.dataset.thfx)return;b.dataset.thfx=1;const li=d.dataset.l; // 'mu12' in Music, so what is kept for a lesson never mixes with Physics
+  const b=d.querySelector('.mx-body');if(!b||b.dataset.thfx||b.querySelector(':scope>.mx-wait'))return;b.dataset.thfx=1;const li=d.dataset.l; // 'mu12' in Music, so what is kept for a lesson never mixes with Physics
   toolsP.then(()=>self.TheoryTools.enhance(b,li));
   // blanks to fill in, kept per lesson
   // the new syllabus's additions (.mq-new) count their own, so what was saved for the rest never moves
@@ -179,6 +179,8 @@ mo.observe(document.getElementById('roots')||body,{childList:true,subtree:true})
 document.addEventListener('toggle',e=>{const d=e.target;if(!d.classList||!d.classList.contains('mx-les')||!d.open)return;
   const others=[...document.querySelectorAll('.mx-les[open]')].filter(x=>x!==d);if(others.length){const t0=d.getBoundingClientRect().top;others.forEach(x=>x.open=false);const dy=d.getBoundingClientRect().top-t0;if(Math.abs(dy)>1)scrollBy(0,dy)}
   setTimeout(()=>lesson(d),0)},true);
+// a lesson fetched when it was opened: its tools are added once its text is there
+document.addEventListener('lesson',e=>setTimeout(()=>lesson(e.target),0),true);
 
 /* ---------- derivations: the page holds still and each scroll writes the next line ---------- */
 const DER=[];let dAct=null,dLast=0,dAcc=0,dHint=null;

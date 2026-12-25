@@ -89,7 +89,7 @@ function homePage(on){
   const b=document.body,was=b.classList.contains('view-home');b.classList.toggle('view-home',on);$('vHome').hidden=!on;if(!on){if(was&&self.Home)Home.stop();return false}
   if(was&&$('homeBox').firstChild)return true;
   for(const k in ROOTS){ROOTS[k].innerHTML='';ROOTS[k].hidden=true}$('vMaths').hidden=$('vSoon').hidden=true;$('vMaths').classList.remove('wide');b.classList.remove('on-theory','view-aural','bar-over');if(wasAu)music().then(()=>MusicPage.aural(false));wasAu=false;const was0=shown;shown='home';SET.view='home';at_='';
-  document.title='HSC Question Bank';$('crumb').innerHTML='<span>Subjects</span><svg aria-hidden="true"><use href="#i-down"/></svg>';document.querySelectorAll('.side .nav.on').forEach(a=>a.classList.remove('on'));$('subNav').hidden=true;scrollTo(0,0);if(self.QBStats)QBStats.page('home',document.title);
+  document.title='HSC Question Bank';$('crumb').innerHTML='<span>Subjects</span><svg aria-hidden="true"><use href="#i-down"/></svg>';document.querySelectorAll('.side .nav.on').forEach(a=>a.classList.remove('on'));$('subNav').hidden=true;$('swName').textContent='Subjects';$('swIc').setAttribute('href','#i-list');$('swBtn').setAttribute('aria-label','Subjects');scrollTo(0,0);if(self.QBStats)QBStats.page('home',document.title);
   const back=was0&&was0!=='home';lazyScript('js/home.js?v='+self.QBV).then(()=>{if(!b.classList.contains('view-home'))return;if(back&&!Home.next)Home.next={}; // coming back from a subject: the view draws out from the star
     Home.show($('homeBox'),SUBJECTS.filter(s=>s.live&&shownIds().includes(s.id)),{still:reduce,total:SUBJECTS.filter(s=>s.live).length,
     open:(id,at)=>{const go=()=>{Route.go('#'+id);const h=document.querySelector('#vMaths .phead h1');h.tabIndex=-1;h.focus({preventScroll:true})};if(!at&&!reduce){go();b.classList.add('arrive');setTimeout(()=>b.classList.remove('arrive'),520)}else self.themeFrom&&!reduce?themeFrom(at,go):go()}})}).catch(()=>Route.go('#'+home()));
@@ -112,6 +112,7 @@ function show(){
   document.title=s.live?lb+s.name+' · HSC Question Bank':s.name+' (coming soon) · HSC Question Bank';
   if(!s.live){$('soonH').textContent=s.name;$('soonIc').setAttribute('href','#'+s.icon)}
   document.querySelectorAll('#subjects .nav').forEach(a=>a.classList.toggle('on',a.dataset.s===s.id));
+  $('swName').textContent=s.name;$('swIc').setAttribute('href','#'+s.icon);$('swBtn').setAttribute('aria-label',s.name+': change subject');
   const sn=$('subNav');sn.hidden=!s.live;
   if(s.live&&sn.dataset.s!==s.id){sn.dataset.s=s.id;sn.innerHTML=`<h2 class="sr">${s.name}</h2>`+s.nav.flatMap(r=>r==='theory'&&s.cfg.shelf?[r,'essays','library']:[r]).map(r=>`<a class="nav" href="./#${s.id}${r===s.nav[0]?'':'/'+r}" data-r="${r}"><svg aria-hidden="true"><use href="#${NAV[r][1]}"/></svg><span class="nl">${NAV[r][0]}</span></a>`).join('')+(s.id==='physics'?'<a class="nav" href="https://d-arora.github.io/VisualPhysics/" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-physics"/></svg><span class="nl">Visual Physics ↗</span></a>':s.id==='english'?'<a class="nav" href="https://timliniscool.github.io/recallhsc/#guide" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-guide"/></svg><span class="nl">Guide ↗</span></a>':s.id==='history'?'<a class="nav" href="https://htansw.asn.au/Resources/Student-Resources" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-guide"/></svg><span class="nl">HTA NSW resources ↗</span></a>':'')}
   const mr=LABEL[sub]?sub:s.nav[0];
@@ -137,7 +138,7 @@ function mount(s){
     const t=()=>{if(SET.view!==s.id)return;const Q=a.questions;if(!Q){setTimeout(t,200);return}setTimeout(show,0)};t()})
    .catch(()=>{r.innerHTML='<p class="mx-empty">Couldn’t load the questions. Check your connection and reload.</p>'});
 }
-addEventListener('route',()=>{show();closeSide()});
+addEventListener('route',()=>{show();closeSide();swSet(false)});
 // the engine rewrites the address without a hashchange (Route.set): follow it after each tap
 $('roots').addEventListener('click',()=>setTimeout(show,0));
 document.addEventListener('keyup',()=>setTimeout(show,0));
@@ -145,11 +146,18 @@ document.addEventListener('keyup',()=>setTimeout(show,0));
 /* ---------- the drawer (phones and tablets) ---------- */
 const side=$('side'),scrim=$('scrim'),mq1=matchMedia('(max-width:1023px)');
 function openSide(){side.classList.add('open');scrim.hidden=false;requestAnimationFrame(()=>scrim.classList.add('on'));$('openSide').setAttribute('aria-expanded','true');body.classList.add('locked');setTimeout(()=>$('closeSide').focus(),50)}
-function closeSide(){if(!side.classList.contains('open'))return;side.classList.remove('open');scrim.classList.remove('on');$('openSide').setAttribute('aria-expanded','false');body.classList.remove('locked');setTimeout(()=>{if(!side.classList.contains('open'))scrim.hidden=true},reduce?0:240)}
+function closeSide(){swSet(false);if(!side.classList.contains('open'))return;side.classList.remove('open');scrim.classList.remove('on');$('openSide').setAttribute('aria-expanded','false');body.classList.remove('locked');setTimeout(()=>{if(!side.classList.contains('open'))scrim.hidden=true},reduce?0:240)}
 // on a wide screen (computers, an iPad on its side) the menu sits beside the page: it can be put away, and stays away on the next visit
-function dock(on){doc.classList.toggle('side-off',!on);try{on?localStorage.removeItem('hscqb.side'):localStorage.setItem('hscqb.side','off')}catch(_){}$('openSide').setAttribute('aria-expanded',on);$(on?'closeSide':'openSide').focus({preventScroll:true})}
+function dock(on){swSet(false);doc.classList.toggle('side-off',!on);try{on?localStorage.removeItem('hscqb.side'):localStorage.setItem('hscqb.side','off')}catch(_){}$('openSide').setAttribute('aria-expanded',on);$(on?'closeSide':'openSide').focus({preventScroll:true})}
 const openMenu=()=>mq1.matches?openSide():dock(true);
-$('openSide').onclick=openMenu;$('crumb').onclick=openMenu; // the subject's name opens the menu too
+$('openSide').onclick=openMenu;$('crumb').onclick=()=>{openMenu();swSet(true)}; // the subject's name opens the menu at the subjects
+/* changing subject: the menu holds the open subject's own pages only, so it always fits. Its name opens a panel of the student's subjects,
+   beside the menu on a wide screen and over its links in the drawer: the menu itself never gets longer */
+const swP=$('swPanel'),swB=$('swBtn');
+function swSet(on,back){if(swP.hidden===!on)return;swP.hidden=!on;swB.setAttribute('aria-expanded',on);side.classList.toggle('sw-on',on);if(on){const a=swP.querySelector('.on')||swP.querySelector('.nav');setTimeout(()=>{if(!swP.hidden&&a)a.focus({preventScroll:true})},60)}else if(back)swB.focus({preventScroll:true})}
+swB.onclick=()=>swSet(swP.hidden);swP.addEventListener('click',e=>{if(e.target.closest('.nav'))swSet(false)});
+addEventListener('pointerdown',e=>{if(!swP.hidden&&!swP.contains(e.target)&&!swB.contains(e.target)&&!$('crumb').contains(e.target))swSet(false)},true);
+swP.addEventListener('keydown',e=>{const d={ArrowDown:2,ArrowUp:-2,ArrowRight:1,ArrowLeft:-1}[e.key];if(!d)return;const l=[...swP.querySelectorAll('.nav')],i=l.indexOf(document.activeElement),g=getComputedStyle($('subjects')).gridTemplateColumns.split(' ').length,n=l[Math.max(0,Math.min(l.length-1,i+(Math.abs(d)===2?Math.sign(d)*g:d)))];e.preventDefault();n.focus()});
 $('closeSide').onclick=()=>mq1.matches?closeSide():dock(false);scrim.onclick=closeSide;
 side.addEventListener('click',e=>{if(e.target.closest('a.nav')&&mq1.matches)closeSide()});
 mq1.addEventListener('change',()=>{if(!mq1.matches)closeSide()});
@@ -172,16 +180,16 @@ function pickNow(first){
   const shut=()=>{if(pk){if(!Route.hash())Home.next=pk.state();pk.stop();pk=null}m.classList.remove('leave');m.hidden=true;m.innerHTML='';out.forEach(e=>e.inert=false);body.classList.remove('locked')};
   const save=ids=>{const all=ids.length===SUBJECTS.filter(s=>s.live).length;self.QBSUB=ids;try{localStorage.setItem('hscqb.subjects',JSON.stringify(ids))}catch(_){}
     shut();drawSubjects();if(first){self.QBFIRST=false;show()}
-    else{if(!Route.hash()){$('homeBox').innerHTML=''}show();toast(all?'All subjects shown':ids.length+' subject'+(ids.length===1?'':'s')+' in the menu');const b=!Route.hash()?$('hmAdd'):mq1.matches?$('openSide'):$('addSub');b.focus()}};
+    else{if(!Route.hash()){$('homeBox').innerHTML=''}show();toast(all?'All subjects shown':ids.length+' subject'+(ids.length===1?'':'s')+' in the menu');const b=!Route.hash()?$('hmAdd'):mq1.matches?$('openSide'):$('swBtn');b.focus()}};
   f.onsubmit=e=>{e.preventDefault();const l=ids();if(!l.length){say.classList.add('bad');say.textContent='Choose at least one';start();return}zoom(f.querySelector('[type=submit]'),()=>save(l))};
   f.onchange=count;count();
   m.querySelector('[data-all]').onclick=()=>{if(pk)pk.all();else boxes.forEach(b=>{b.checked=true;on.add(b.value)});count()};
-  const no=()=>{shut();if(orb&&!Route.hash()){$('homeBox').innerHTML='';show();$('hmAdd').focus();return}if(was&&was.isConnected&&was.offsetParent)was.focus();else $('openSide').focus()};if(!first)m.querySelector('[data-no]').onclick=()=>zoom(Route.hash()?$('addSub'):$('hmAdd'),no);
+  const no=()=>{shut();if(orb&&!Route.hash()){$('homeBox').innerHTML='';show();$('hmAdd').focus();return}if(was&&was.isConnected&&was.offsetParent)was.focus();else $('openSide').focus()};if(!first)m.querySelector('[data-no]').onclick=()=>zoom(Route.hash()?$('swBtn'):$('hmAdd'),no);
   m.onkeydown=e=>{if(e.key==='Escape'){e.stopPropagation();if(!first)no();return}
     if(e.key==='Tab'){const q=[...m.querySelectorAll('input,button')],a=q[0],z=q[q.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}};
   const open=()=>{m.classList.toggle('first',!!first);out.forEach(e=>e.inert=true);m.hidden=false;m.scrollTop=0;body.classList.add('locked');m.classList.toggle('orb',orb);if(orb)pk=Home.pick(m.querySelector('.subp-o'),SUBJECTS.filter(s=>s.live),on,{still:reduce,change:count,total:SUBJECTS.filter(s=>s.live).length,from:Route.hash()||first?{}:Home.state()||{}});start()};
-  if(first)open();else zoom(was===$('addSub')||was===$('hmAdd')?was:null,open)}
-$('addSub').onclick=$('hmAdd').onclick=()=>pickSubjects();$('hmSoon').textContent=SOON.map((g,i)=>g.when+': '+g.names.join(', ')).join('  ·  ');$('hmSet').onclick=()=>Settings.open('look');
+  if(first)open();else zoom(was===$('hmAdd')||was===$('swBtn')?was:null,open)}
+$('hmAdd').onclick=()=>pickSubjects();$('addSub').onclick=()=>{swSet(false);$('swBtn').focus();pickSubjects()};$('hmSoon').textContent=SOON.map((g,i)=>g.when+': '+g.names.join(', ')).join('  ·  ');$('hmSet').onclick=()=>Settings.open('look');
 /* the Generate bar is glass: while questions pass under it, they fade out behind it and the glass turns denser (site.css) */
 {const edge=document.createElement('div');edge.className='bar-edge';edge.setAttribute('aria-hidden','true');document.querySelector('.col').append(edge);let q=0;
   const look=()=>{q=0;const g=!mq1.matches&&[...document.querySelectorAll('.mx-gen')].find(x=>x.offsetParent),t=g&&g.getBoundingClientRect().top,over=!!g&&scrollY>4&&t<=parseFloat(getComputedStyle(g).top)+1;body.classList.toggle('bar-over',over)};
@@ -241,6 +249,7 @@ $('cmdQ').addEventListener('keydown',e=>{
 });
 document.addEventListener('keydown',e=>{
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'&&$('subp').hidden){e.preventDefault();$('cmdk').hidden?openCmd():closeCmd();return}
+  if(e.key==='Escape'&&!swP.hidden){e.preventDefault();swSet(false,true);return}
   if(e.key==='Escape'&&$('setm').hidden&&side.classList.contains('open')){closeSide();$('openSide').focus()}
 },true);
 if(/Mac|iPhone|iPad/.test(navigator.platform))document.querySelectorAll('.k-ctrl').forEach(k=>k.textContent='⌘ K');
