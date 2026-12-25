@@ -77,7 +77,7 @@ new MutationObserver(()=>{const now=cm.hidden;if(now===was)return;was=now;
   else{anim(m,[{opacity:0},{opacity:1}],{duration:200});anim(m.firstElementChild,[{opacity:0,transform:'translateY(18px) scale(.94)'},{opacity:1,transform:'none'}],{duration:420})}}).observe(m,{attributes:true,attributeFilter:['hidden']})}
 
 /* ---------- pages slide in: from the right going down the sidebar, from the left going back up ---------- */
-let page=Route.hash(),ord=()=>[...document.querySelectorAll('.side a.nav[href^="./#"]')].map(a=>a.getAttribute('href').replace(/^\.\//,''));
+let page=Route.hash(),ord=()=>[...document.querySelectorAll('#subNav a.nav[href^="./#"]')].map(a=>a.getAttribute('href').replace(/^\.\//,''));
 const seg=h=>{const m=/^#(\w+)(?:\/(h3|ib|theory|flagged|ticked|aural))?/.exec(h);return m?'#'+m[1]+(m[2]?'/'+m[2]:''):'#maths'};
 addEventListener('route',()=>{const a=seg(page),b=seg(Route.hash());page=Route.hash();if(a===b||performance.now()-jumpT<700)return;const L=ord(),d=L.indexOf(b)>=L.indexOf(a)?1:-1;
   requestAnimationFrame(()=>anim($('vMaths').hidden?$('vSoon'):$('vMaths'),[{opacity:0,transform:`translateX(${d*48}px) scale(.985)`},{opacity:1,transform:'none'}],{duration:520}))});
