@@ -1085,21 +1085,21 @@ body.th-fx .qb-root .mx-lib>.mx-body>*{opacity:1!important;transform:none!import
 .sh-p{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:8px;margin-bottom:20px;font:500 var(--t3)/1 var(--sans);color:var(--muted)}.sh-p button{min-height:40px;padding:0 14px;border:1px solid var(--line-2);border-radius:var(--r2);background:var(--surface);color:var(--ink);font:inherit;cursor:pointer}.sh-p button:disabled{opacity:.45;cursor:default}.sh-back{display:none}
 @media (max-width:900px){.shelf{display:block;border:0;background:none}.sh-l{position:static;height:auto;border:0}.sh-f{padding:0 0 8px}.sh-q,.sh-m{height:46px;font-size:16px}.sh-i{padding:0;overflow:visible}.sh-i h3{top:var(--top-h);background:var(--bg);padding-left:0}.sh-i button{min-height:52px;padding:12px 0;border-bottom:1px solid var(--line);border-radius:0;font-size:16px}.sh-i button[aria-current]{background:none}.sh-r{display:none;padding:0 0 40px}.shelf.reading .sh-l{display:none}.shelf.reading .sh-r{display:block}.sh-back{display:inline-flex;align-items:center;min-height:44px;margin:0 0 14px;padding:0 16px;border:1px solid var(--line-2);border-radius:999px;background:var(--surface);color:var(--accent-ink);font:500 var(--t3)/1 var(--sans)}.sh-d div{grid-template-columns:minmax(0,1fr);gap:2px}}
 
-/* ---------- the menu: the open subject's name, its own pages, nothing else. It always fits, so it never scrolls; subjects are changed
-   in a panel beside it (over the links in the drawer) ---------- */
-.sw-btn{display:flex;align-items:center;gap:10px;flex:none;width:100%;min-height:48px;margin:12px 0 0;padding:0 10px;border:1px solid var(--line-2);border-radius:var(--r2);background:var(--surface);color:var(--ink);font:600 var(--t4)/1.2 var(--sans);text-align:left;cursor:pointer;transition:border-color var(--fast),background-color var(--fast)}
-.sw-btn:hover,.sw-on .sw-btn{border-color:var(--accent-line)}.sw-btn svg{flex:none;width:20px;height:20px;color:var(--accent-ink)}.sw-btn .nl{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.sw-btn .sw-c{width:16px;height:16px;color:var(--muted);transform:rotate(-90deg);transition:transform .2s var(--ease)}.sw-on .sw-c{transform:rotate(90deg)}
+/* ---------- the menu: the open subject's name (the way to the others: the home page), its own pages, nothing else. It always fits, so it
+   never scrolls ---------- */
+.sw-btn{display:flex;align-items:center;gap:10px;flex:none;min-height:48px;margin:14px 0 0;padding:0 12px 0 10px;border:1px solid var(--line-2);border-radius:var(--r2);background:var(--surface);color:var(--ink);font:600 var(--t4)/1.2 var(--sans);text-decoration:none;transition:border-color var(--fast)}
+.sw-btn:hover{border-color:var(--accent-line)}.sw-btn svg{flex:none;width:20px;height:20px;color:var(--accent-ink)}.sw-btn .nl{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sw-btn small{flex:none;font:500 var(--t2)/1 var(--sans);color:var(--muted)}.sw-btn:hover small{color:var(--accent-ink)}
 .side-scroll{overflow:visible}#subNav,.side-scroll>.side-pages:first-child{border-top:0;margin-top:0;padding-top:12px}.side-pages+.side-pages{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}#subNav[hidden]+.side-pages{border-top:0;margin-top:0}
-.swc{position:relative;z-index:2;flex:none;margin-top:12px}.swc .sw-btn{margin:0}.swp{position:absolute;z-index:2;left:calc(100% + 22px);top:0;width:456px;padding:10px;border:1px solid var(--line-2);border-radius:var(--r3);background:var(--surface);box-shadow:var(--pop);animation:sw-in .18s var(--ease) both}@keyframes sw-in{from{opacity:0;transform:translateX(-8px)}}
-.swp-g{display:grid;grid-template-columns:1fr 1fr;gap:4px}.swp .nav{min-height:46px}.swp .nav.on{background:var(--accent-soft);color:var(--accent-ink)}.swp .nav.on svg{color:var(--accent-ink)}
-.swp-f{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}.swp-f .nav{color:var(--muted)}
 .side-foot .flinks{display:grid;gap:2px;justify-items:start}.side-foot .flinks>span{display:none}
-@media (max-width:1023px){.swp{left:0;right:0;top:calc(100% + 6px);width:auto;animation-name:sw-dn}@keyframes sw-dn{from{opacity:0;transform:translateY(-8px)}}.sw-c{transform:rotate(0)!important}.sw-on .sw-c{transform:rotate(180deg)!important}.swp .nav{gap:8px;padding:0 8px;font-size:var(--t3)}.swc{margin-top:8px}.swp-g{grid-template-columns:repeat(2,minmax(0,1fr))}.swp .nav .nl{white-space:normal;overflow:visible;line-height:1.15}}
-@media (max-height:640px){.side .nav{min-height:38px}.side-pages+.side-pages{margin-top:6px;padding-top:6px}.side-foot{padding-top:8px;margin-top:8px}}
-@media (max-height:520px){.side{padding-top:6px}.side-foot{display:none}.side-search{margin:0}.sw-btn{min-height:44px}.swc{margin-top:4px}.side-scroll .side-pages{display:grid;grid-template-columns:1fr 1fr}.side-sec .pill{display:none}.side-sec .nav.on{background:var(--surface-3)}.swp{top:0;width:560px}.swp-g{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media (max-height:520px) and (max-width:1023px){.side{width:min(520px,86vw)}.swp{width:auto}}
-:root.reduce .swp,:root.reduce .sw-c{animation:none;transition:none}
+body.view-home .sw-btn,body:not(.view-home) #addSub{display:none}
+/* an iPad on its side has no menu on the home page: the two buttons sit beside Open */
+@media (min-width:1024px){.is-list~.hm-f{display:flex;left:auto;right:12px;bottom:calc(14px + env(safe-area-inset-bottom))}.is-list~.hm-f .hm-t{display:none}.is-list .wh-go{right:300px!important;width:auto!important}}
+/* the home page is the subjects themselves: no menu beside them on an iPad either */
+@media (min-width:1024px){body.view-home .side{visibility:hidden}body.view-home .col{margin-left:0}body.view-home .brand-top.brand-top{display:inline-flex!important}body.view-home :is(.modebtn,.top .menu){display:none!important}}
+@media (max-height:640px){.side .nav{min-height:40px}.side-pages+.side-pages{margin-top:6px;padding-top:6px}.side-foot{padding-top:8px;margin-top:8px}}
+@media (max-height:500px){.side{padding-top:6px}.side-foot{display:none}.sw-btn{min-height:44px;margin-top:4px}.side .nav{min-height:36px}}
+/* a phone on its side: the same one column, closer together */
+@media (max-height:420px){.side{padding-top:4px;padding-bottom:4px}.side-head{height:38px}.sw-btn{min-height:38px;margin-top:0}.side .nav{min-height:34px}#subNav,.side-scroll>.side-pages:first-child{padding-top:6px}.side-pages+.side-pages{margin-top:4px;padding-top:4px}}
+@media (max-height:345px){.side .nav{min-height:29px}}
 /* the page around one question at a time is not an option with a ring */
 .view.mx-one::before{content:none}
-@media (max-width:350px){.swp{padding:8px 6px}.swp-g{grid-template-columns:minmax(0,1.14fr) minmax(0,1fr);gap:2px}.swp .nav{gap:6px;padding:0 6px;font-size:13px}.swp .nav svg{width:18px;height:18px}}
