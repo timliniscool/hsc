@@ -1103,3 +1103,9 @@ body.view-home .sw-btn,body:not(.view-home) #addSub{display:none}
 @media (max-height:345px){.side .nav{min-height:29px}}
 /* the page around one question at a time is not an option with a ring */
 .view.mx-one::before{content:none}
+
+/* text is not selectable, questions included, so a tap, a drag or a Pencil never picks words up by accident. Still selectable: anything
+   typed into, and the lessons in the theory, where selecting is how words are highlighted */
+body{-webkit-user-select:none;user-select:none}
+input,textarea,[contenteditable],[contenteditable] *,.mx-theory .mx-les>.mx-body{-webkit-user-select:text;user-select:text}
+.mx-theory .mx-les>.mx-body :is(button,summary){-webkit-user-select:none;user-select:none}
