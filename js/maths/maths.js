@@ -79,17 +79,17 @@ function setMark(id,bit,v){
 }
 
 /* ---------- the selection ---------- */
-/* the source dropdown: only for the Integration Bee and for Extension 1 and 2 (not Advanced, not the other subjects).
+/* the source dropdown: for Advanced, Extension 1 and 2 and the Integration Bee (not H3, not the other subjects).
    An Integration Bee source is grouped by the part before its first comma (one entry for a contest's rounds). */
 const SRCK='hscqb.srcsel'+KEY;let srcSel=(()=>{try{return localStorage.getItem(SRCK)||''}catch(_){return''}})();
 const srcOf=q=>String(q.source||'').split(',')[0].trim();
-/* Extension 1 and 2: every school's papers are one entry, Trials, and these six can also be picked by themselves. Books keep their names. */
+/* Advanced, Extension 1 and 2: every school's papers are one entry, Trials, and these six can also be picked by themselves. Books keep their names. */
 const TRIALS='Trials',OWN=['North Sydney Boys','James Ruse','Sydney Boys','Sydney Girls','Sydney Grammar','CSSA'],ABBR={NSBHS:OWN[0],JRAHS:OWN[1],SBHS:OWN[2]};
 const srcsOf=q=>{if(CFG.firms)return q.firms||[];if(q.course==='ib')return[srcOf(q)];
   let s=q.source||'';const w=/^Workbook/.test(q.ref||'')&&/^(.+) (?:19|20)\d\d$/.exec(s);if(w)s=ABBR[w[1]]||w[1]; // a workbook's question from a school's paper
   if(OWN.includes(s))return[s,TRIALS];
   return[q.tr||w||/trial|yearly|assessment/i.test(q.ref||'')?TRIALS:s==='HSC Complex'?'HSC':s]};
-const srcOn=()=>!!CFG.firms||!KEY&&(M.alone(pick)==='ib'||!M.alone(pick)&&pick.c.length>0&&pick.c.every(c=>c==='mx1'||c==='mx2'));
+const srcOn=()=>!!CFG.firms||!KEY&&M.alone(pick)!=='h3';
 // Quant: the same dropdown lists the firms a problem was asked at
 const srcPass=q=>!srcSel||!srcOn()||srcsOf(q).includes(srcSel);
 let sx=null,sk='';const sci=()=>{const k=JSON.stringify([pick.c,pick.t,pick.s,pick.y]);if(k!==sk||!sx){sk=k;sx=M.sci(pick,tree(),SC)}return sx};
@@ -305,7 +305,7 @@ function topicsDone(dn){
   const wk=Date.now()-6048e5,w=dn.filter(q=>SET.mq[q.id][1]>wk).length;
   return `<section class="mx-tp" aria-label="Progress by topic"><p class="mx-tp-h"><b>${dn.length}</b> ticked off, <b>${w}</b> in the last 7 days</p><ul>`+rows.map(r=>`<li><span class="mx-tp-t">${esc(r.t)}<i>${esc(SHORT[r.c]||COURSE[r.c]||'')}</i></span><span class="mx-bar"><span style="transform:scaleX(${Math.max(.01,r.n/r.a).toFixed(3)})"></span></span><span class="mx-tp-n">${r.n} of ${r.a}</span></li>`).join('')+'</ul></section>';
 }
-/* the firm (Quant) or source (Integration Bee, Extension 1 and 2) dropdown: one choice, like the others beside it */
+/* the firm (Quant) or source (Mathematics) dropdown: one choice, like the others beside it */
 function srcCheck(){if(srcSel&&srcOn()&&!later.length&&!Q.some(q=>srcsOf(q).includes(srcSel)&&(M.alone(pick)?q.course===M.alone(pick):!pick.c.length||pick.c.includes(q.course))))srcSel=''}
 function srcPop(){
   const n=new Map();for(const q of Q)if(!hid(q)&&M.passes(q,pick,'',null))for(const k of srcsOf(q))if(k)n.set(k,(n.get(k)||0)+1);if(srcSel&&!n.has(srcSel))n.set(srcSel,0);
