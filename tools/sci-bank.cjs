@@ -10,7 +10,9 @@ const SYM=[[/\\textthreequarters(\{\})?/g,'¾'],[/\\textonehalf(\{\})?/g,'½'],[
 // f on everything outside the maths
 const outside=(t,f)=>t.replace(/(<span class="mq-usd">\$<\/span>|\\begin\{(?:align|equation|gather)\*?\}[^]*?\\end\{(?:align|equation|gather)\*?\}|\\\[(?:\\\\|[^])*?\\\]|\\\((?:\\\\|[^])*?\\\)|\$(?:\\[^]|[^$\\])*\$)|\\\\|\\[{}$]|[^\\$<]+|[^]/g,(m,x)=>x?m:f(m));
 const lost=new Set();
-function conv(t){
+// an ampersand written in a table (Goods \& Services) is a letter there, not the edge of a column: hidden from the converter, then put back
+function conv(t){return conv0(t.replace(/(?<!\\)\\&/g,'\ue026')).replace(/\ue026/g,'&amp;')}
+function conv0(t){
   t=t.replace(/(?<!\\)%.*$/gm,'');for(const[a,b]of SYM)t=t.replace(a,b);
   for(const c of['adjustbox','resizebox','parbox','colorbox','raisebox'])t=unwrap(t,c);for(const c of['fbox','uline','shortstack','textcircled'])t=inner(t,c,x=>c==='uline'?'\\underline{'+x+'}':c==='shortstack'?x.replace(/\\\\/g,' '):c==='textcircled'?'('+x+')':x);
   t=inner(t,'textcolor',()=>'');t=inner(t,'phantom',()=>' ');t=inner(t,'textsuperscript',x=>'$^{\\text{'+x.replace(/\$/g,'')+'}}$');t=inner(t,'textsubscript',x=>'$_{\\text{'+x.replace(/\$/g,'')+'}}$');
