@@ -1,0 +1,6 @@
+// no multiple choice question is filed as a written one, or the other way round (tools/mc.cjs), and an ampersand stays inside its cell
+const fs=require('fs'),path=require('path'),R=path.join(__dirname,'..'),{isMC}=require('../tools/mc.cjs');let bad=0,n=0;
+for(const f of['maths/bank-adv','maths/bank-mx1','maths/bank-mx2','maths/trials-adv','maths/trials-mx1','maths/trials-mx2','physics/bank-phys','chem/bank-chem','bio/bank-bio','legal/bank-legal','economics/bank-economics','business/bank-business','history/bank-history']){const p=path.join(R,f+'.json');if(!fs.existsSync(p))continue;
+  const s=path.join(R,f+'-sol.json'),S=fs.existsSync(s)?JSON.parse(fs.readFileSync(s,'utf8')):{};let w=0;for(const q of JSON.parse(fs.readFileSync(p,'utf8')).questions){n++;const m=isMC(q,S[q.id]||q.sol);if(m&&q.shape!=='mc'||!m&&q.shape==='mc'&&/class="mq-choices/.test(q.body))w++}if(w){bad+=w;console.log('BAD',f,w,'filed wrongly: run node tools/mc.cjs')}}
+const{prep,conv}=require('../tools/sci/conv.cjs')('chem',new Map());if(!/<td>Goods &amp; Services<\/td>/.test(conv(prep('\\begin{tabular}{ll}Goods \\& Services & 5\\\\\\end{tabular}')))){bad++;console.log('BAD an ampersand splits a cell')}
+if(bad)process.exit(1);console.log('multiple choice pass,',n,'questions');

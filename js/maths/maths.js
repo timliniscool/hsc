@@ -27,6 +27,9 @@ const MACROS={'\\ut':'\\underset{\\sim}{#1}','\\vect':'\\underset{\\sim}{#1}','\
 const ICON={pen:'<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M13.5 3.5l3 3L7 16l-4 1 1-4z"/></svg>',tick:'<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 10.5l3.5 3.5 7.5-8"/></svg>',flag:'<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 17.5V3.5M5 4h9l-2 3.5 2 3.5H5"/></svg>'};
 
 const SHELF={essays:1,library:1}; // tabs that are a reading panel
+/* the maths trial papers (maths/trials-*.json, tools/maths-trials.cjs): files of their own, fetched once the page is up, with a switch */
+const TRK='hscqb.notrials';let hasTr=false,hideTr=(()=>{try{return localStorage.getItem(TRK)==='1'}catch(_){return false}})(),moreTr=null;
+const hid=q=>hideCog&&q.cog||hideTr&&q.tr;
 let Q=null,byId=new Map(),loading=null,root=null,tab='pick',set=[];
 let pick=M.load((()=>{try{return JSON.parse(localStorage.getItem(PICK))}catch(_){return null}})());
 if(CFG.defaultC&&(!localStorage.getItem(PICK)||CFG.course.old&&!pick.c.length&&!pick.t&&pick.v!==2)){pick.c=CFG.defaultC.slice();pick.v=2}
@@ -42,11 +45,12 @@ function bank(){
     CFG.files?Promise.all(CFG.files.map(f=>loadData(CFG.dir+f))):
     self.__mathsBanks?Promise.resolve(self.__mathsBanks): // tests: a small made-up bank
     loadData('maths/banks')
-      .then(m=>{const get=b=>loadData('maths/'+b.file.replace(/\.json$/,'')).then(x=>Object.assign({levels:b.levels},x)),alone=b=>M.ALONE.includes(b.course),main=m.banks.filter(b=>!alone(b));
+      .then(m=>{const get=b=>loadData('maths/'+b.file.replace(/\.json$/,'')).then(x=>Object.assign({levels:b.levels},x)),alone=b=>M.ALONE.includes(b.course),main=m.banks.filter(b=>!alone(b)&&!b.trials),trials=m.banks.filter(b=>b.trials),behind=l=>{later=[...new Set(l.map(b=>b.course))];whenIdle(()=>Promise.all(l.map(get)).then(more).catch(()=>{}))};hasTr=trials.length>0;if(hideTr&&hasTr)moreTr=()=>behind(trials);
         // the HSC courses first; H3 and the Integration Bee follow in the background, unless one of them is what's open
-        if(M.alone(pick)||/\b(h3|ib|flagged|ticked|q-\w+)$/.test(Route.hash())||!main.length)return Promise.all(m.banks.map(get));
-        later=m.banks.filter(alone).map(b=>b.course);
-        return Promise.all(main.map(get)).then(r=>{whenIdle(()=>Promise.all(m.banks.filter(alone).map(get)).then(more).catch(()=>{}));return r})})
+        // The trial papers, the largest files, come last, unless a link or the list of ticks and flags may need one
+        const one=/\b(flagged|ticked|q-\w+)$/.test(Route.hash());if(one||!main.length){moreTr=null;return Promise.all(m.banks.map(get))}
+        const first=M.alone(pick)||/\b(h3|ib)$/.test(Route.hash())?m.banks.filter(b=>!b.trials):main,rest=m.banks.filter(b=>!first.includes(b)&&!(b.trials&&hideTr));
+        return Promise.all(first.map(get)).then(r=>{if(rest.length)behind(rest);return r})})
   ]).then(([,,banks])=>{Q=[];add(banks);if(pick.t&&!later.length){const T=new Set(Q.map(M.topicKey)),t=pick.t.filter(k=>T.has(k));if(t.length!==pick.t.length){pick.t=t.length||!pick.t.length?t:null;pick.s=pick.t?pick.s.filter(k=>pick.t.includes(M.parentOf(k))):[];savePick()}} // topics renamed since
     if(SC&&pick.v!==2){M.sciLoad(pick,Q,SC);savePick()}
     set=savedSet();if(self.QBSync&&QBSync.tally)QBSync.tally(V,()=>Q);return Q})
@@ -55,7 +59,8 @@ function bank(){
 function add(banks){for(const b of banks){if(b.levels&&b.course)LEVELS[b.course]=b.levels;for(const q of b.questions)if(!byId.has(q.id)){if(CFG.band&&q.level==null)q.level=CFG.band(q);byId.set(q.id,q);if(!q.inv)Q.push(q)}}} // inv: an old second copy of an investigation, kept only for its links
 // the banks that came later: a page showing their questions is drawn again, any other only has its counts updated
 let later=[];
-function more(banks){add(banks);later=[];if(!root||SET.view!==V)return;if(!set.length)set=savedSet();
+function more(banks){add(banks);later=[];if(!root||SET.view!==V)return;const kept=savedSet();if(kept.length>set.length&&set.every(q=>kept.includes(q))){set=kept;if(!open&&tab==='pick'){redraw();return}} // a set with trial questions in it, back after a reload
+  if(!open&&tab==='pick'){const n=pool().length,l=root.querySelector('.mx-left'),sm=root.querySelector('#mxF small'),g=$('mxGo');if(l&&l.firstChild)l.firstChild.data=n+' available';if(sm&&!pick.none)sm.textContent=n+' question'+(n===1?'':'s');if(g&&n)g.disabled=false}
   if(!open&&(M.alone(pick)||tab==='flag'||tab==='done'))redraw();else refreshTabs()}
 /* the set on screen comes back after a reload */
 const SETK='hscqb.set'+KEY;
@@ -88,7 +93,7 @@ const inPick=(q,skip,dn)=>SC?!(dn&&dn(q.id))&&sci().fits(q,skip):M.passes(q,pick
 const noneOf=()=>{pick.none=1;pick.t=[];pick.s=[]},anyOf=()=>{if(pick.none){delete pick.none;pick.t=null;pick.s=[]}};
 // nothing outside the syllabus unless its topic, or the former syllabus, was chosen
 const inSyl=q=>!q.oos||!!pick.t||q.course==='old'||!!M.alone(pick);
-const passes=(q,skip)=>!pick.none&&inSyl(q)&&!(hideCog&&q.cog)&&srcPass(q)&&inPick(q,skip,done);
+const passes=(q,skip)=>!pick.none&&inSyl(q)&&!hid(q)&&srcPass(q)&&inPick(q,skip,done);
 const pool=()=>Q.filter(q=>passes(q));
 /* what has been shown, on this device only: four letters a question (a short hash of its id, or of its copies' shared one), the oldest
    first, so at most four times the size of the bank. Nothing comes back until the rest of the selection has been shown */
@@ -130,7 +135,7 @@ const exp=(attr,v,on,name)=>`<button type="button" class="mx-exp" ${attr}="${esc
 /* the sciences' menu: the modules of the years chosen above it, each opening to its topics, and those to their dot points; then the
    two groups with rules of their own. Only what is open is built */
 function modTree(T){
-  const X=sci(),n=counts('t',M.topicKey),ql=query.trim().toLowerCase(),hit=s=>s.toLowerCase().includes(ql),free=q=>!done(q.id)&&!(hideCog&&q.cog);let h='';
+  const X=sci(),n=counts('t',M.topicKey),ql=query.trim().toLowerCase(),hit=s=>s.toLowerCase().includes(ql),free=q=>!done(q.id)&&!hid(q);let h='';
   const box=(attr,v,name,c,st,cls)=>`<label class="mx-opt${cls||''}" title="${esc(name)}"><input type="checkbox" ${attr}="${esc(v)}"${st==='all'?' checked':''}${st==='some'?' data-mixed="1"':''}><span class="mx-opt-l"><span>${esc(name)}</span></span><span class="mx-n">${c}</span></label>`;
   let ns=null;const dots=()=>ns||(ns=counts('t',M.subKey));
   for(const c of CFG.groups.flatMap(g=>g[1])){const ks=X.has.get(c);if(!ks)continue;
@@ -263,7 +268,7 @@ function fromHash(){
   const m=new RegExp('^#(?:'+V+'(?:/([\\w-]+))?'+(V==='maths'?'|([\\w-]+)':'')+')?$').exec(Route.hash());if(!m||!Q)return;const s=m[1]||m[2]||'practice';if(s==='theory'&&!CFG.theory||SHELF[s]&&!CFG.shelf)return;if(SHELF[s]){tab=s;return}
   if(s==='practice'&&V==='maths'&&Route.hash()==='#maths'&&M.alone(pick)){M.setCourses(pick,[]);savePick()} // Practice is the HSC courses again after H3 or the Integration Bee
   if(SUB[s]){tab=SUB[s];return}
-  const one=/^q-(\w+)$/.exec(s);if(one){const q=byId.get(one[1]);tab='pick';if(q){set=[q];saw(set);keepSet()}else if(self.toast)toast('That question isn’t in the bank any more');return}
+  const one=/^q-(\w+)$/.exec(s);if(one){const q=byId.get(one[1]);tab='pick';if(q){set=[q];saw(set);keepSet()}else if(moreTr){const f=moreTr,h=one[1];moreTr=null;f();const t=setInterval(()=>{if(byId.has(h)){clearInterval(t);set=[byId.get(h)];saw(set);keepSet();render()}else if(!later.length)clearInterval(t)},200)}else if(self.toast)toast('That question isn’t in the bank any more');return}
   if(M.ALONE.includes(s)&&aloneCourses().includes(s)){tab='pick';M.setCourses(pick,[s]);savePick()}
 }
 function syncHash(){
@@ -282,7 +287,7 @@ function chipsHtml(){
   const on=c=>pick.none?false:CFG.empty&&pick.t?pick.t.some(k=>k.startsWith(c+'|')):a?a===c:!M.ALONE.includes(c)&&(!pick.c.length||pick.c.includes(c));
   const one=hsc.length+al.length<2,grp=CFG.chips,eff=pick.none?[]:pick.c.length?pick.c:hsc;
   return '<div class="mx-chips" role="group" aria-label="Course">'+(CFG.topicChips?CFG.topicChips.map(g=>{const k=HSC[0]+'|'+g.t;return `<button type="button" class="mx-chip" data-tch="${esc(k)}" aria-pressed="${!pick.t||pick.t.includes(k)}">${esc(g.l)}</button>`}).join(''):'')+(grp?grp.filter(g=>g.c.some(c=>hsc.includes(c))).map(g=>`<button type="button" class="mx-chip" data-grp="${g.k}" aria-pressed="${grpOn(g,eff)}">${esc(g.l)}</button>`).join(''):'')+(grp||one?[]:hsc.concat(al)).map(c=>`<button type="button" class="mx-chip${M.ALONE.includes(c)?' alone':''}" data-chip="${c}" aria-pressed="${on(c)}">${esc(SHORT[c]||COURSE[c])}</button>`).join('')+
-    '</div>';
+    (hasTr&&!a?`<button type="button" class="mx-chip" id="mxTr" aria-pressed="${!hideTr}" title="Questions from school trial papers, 2019 to 2026">Trial papers</button>`:'')+'</div>';
 }
 /* Ticked off opens with how far each topic has come: the topics with a tick, the most complete first */
 let shownDone=20;
@@ -298,12 +303,12 @@ function topicsDone(dn){
 const srcsOf=q=>CFG.firms?q.firms||[]:[srcOf(q)];
 function srcCheck(){if(srcSel&&srcOn()&&!Q.some(q=>srcsOf(q).includes(srcSel)&&(M.alone(pick)?q.course===M.alone(pick):!pick.c.length||pick.c.includes(q.course))))srcSel=''}
 function srcPop(){
-  const n=new Map();for(const q of Q)if(!(hideCog&&q.cog)&&M.passes(q,pick,'',null))for(const k of srcsOf(q))if(k)n.set(k,(n.get(k)||0)+1);if(srcSel&&!n.has(srcSel))n.set(srcSel,0);
+  const n=new Map();for(const q of Q)if(!hid(q)&&M.passes(q,pick,'',null))for(const k of srcsOf(q))if(k)n.set(k,(n.get(k)||0)+1);if(srcSel&&!n.has(srcSel))n.set(srcSel,0);
   const w=CFG.firms?'firms':'sources',one=(v,l,c)=>`<button type="button" class="mx-opt mx-one" role="radio" aria-checked="${srcSel===v}" data-src="${esc(v)}"><span class="mx-opt-l">${esc(l)}</span>${c==null?'':'<span class="mx-n">'+c+'</span>'}</button>`;
   return popover('f',CFG.firms?'Firm':'Source',`<div class="mx-find"><input type="search" id="mxFind" placeholder="Search ${w}" aria-label="Search ${w}" autocomplete="off"></div><div role="radiogroup" aria-label="${CFG.firms?'Firm':'Source'}">`+one('','All '+w)+[...n].sort((x,y)=>y[1]-x[1]||x[0].localeCompare(y[0])).map(([k,c])=>one(k,k,c)).join('')+'</div>');
 }
 function progressHtml(){
-  let all=0,ticked=0;for(const q of Q)if(!(hideCog&&q.cog)&&srcPass(q)&&inPick(q,'',null)){all++;if(done(q.id))ticked++}
+  let all=0,ticked=0;for(const q of Q)if(!hid(q)&&srcPass(q)&&inPick(q,'',null)){all++;if(done(q.id))ticked++}
   const r=all?ticked/all:0;
   return `<div class="mx-prog"><div class="mx-bar" role="progressbar" aria-label="Ticked off in this selection" aria-valuemin="0" aria-valuemax="${all}" aria-valuenow="${ticked}"><span style="transform:scaleX(${r.toFixed(4)})"></span></div>`+
     `<span class="mx-prog-l">${ticked} of ${all} ticked off</span></div>`;
@@ -463,6 +468,7 @@ function onClick(e){
     else{const nc=M.alone(pick)?[c]:toggleIn(pick.c,allCourses(),c);M.setCourses(pick,nc)}
     redraw();return}
   const thb=e.target.closest&&e.target.closest('.mx-th-jump [data-th]');if(thb){e.preventDefault();const m=$('mxTh'+thb.dataset.th);if(m)m.scrollIntoView({block:'start',behavior:still()?'auto':'smooth'});return}
+  if(t.id==='mxTr'){hideTr=!hideTr;try{localStorage.setItem(TRK,hideTr?'1':'0')}catch(_){}if(!hideTr&&moreTr){const f=moreTr;moreTr=null;f()}redraw();return}
   if(t.id==='mxCog'){hideCog=!hideCog;try{localStorage.setItem('hscqb.nocog'+KEY,hideCog?'1':'0')}catch(_){}redraw();return}
   if(t.id==='mxSrc'){showSrc=!showSrc;try{localStorage.setItem(SRC,showSrc?'1':'0')}catch(_){}root.classList.toggle('mx-nosrc',!showSrc);t.setAttribute('aria-pressed',String(showSrc));return}
   if(t.dataset.group){group=t.dataset.group;try{localStorage.setItem(GRP,group)}catch(_){}redraw();return}
@@ -601,7 +607,7 @@ const APP={_inked:id=>{const b=root&&root.querySelector('.mx-q[data-id="'+id+'"]
 };
 /* phones and tablets: the next set is drawn while this one is being read, and its pictures fetched, so the next tap works at once
    and in a tunnel. Dropped if the choices change or one of its questions is ticked off meanwhile */
-let ahead=null;const aKey=()=>JSON.stringify([pick,srcSel,hideCog]);
+let ahead=null;const aKey=()=>JSON.stringify([pick,srcSel,hideCog,hideTr]);
 // how many questions a set has: by the buttons, the arrow keys, or typed (1 to 50)
 function howMany(n){pick.n=Math.max(1,Math.min(50,Math.round(n)||pick.n||1));savePick();const i=$('mxN');if(!i)return;i.value=pick.n;$('mxMinus').disabled=pick.n<=1;$('mxPlus').disabled=pick.n>=50}
 document.addEventListener('focusin',e=>{if(e.target.id==='mxN')e.target.select()});

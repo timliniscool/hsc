@@ -33,7 +33,9 @@ for(const SUB of Object.keys(SUBS)){if(ONLY.length&&!ONLY.includes(SUB))continue
       else if(m[1]==='chapter'){sub=null;if(C.where){[course,topic]=C.where('chapter',x)}else if(C.parts){course=part;topic=x}else{course=C.ch[a[0].trim()]||null;topic=course==='old'?'Former syllabus':null}}
       else if(m[1]==='section'){if(C.ch&&course&&course!=='old'){topic=x;sub=null}else if(!C.ch)sub=null}
       else sub=x;continue}
-    const ai=m[3]==='writtenproblem',[a,i]=args(body,re.lastIndex,ai?3:5),end=body.indexOf('\\end{'+m[3]+'}',i),raw=body.slice(i,end).trim();re.lastIndex=end;if(!course)continue;
+    const ai=m[3]==='writtenproblem',[a,i]=args(body,re.lastIndex,ai?3:5),end=body.indexOf('\\end{'+m[3]+'}',i),raw=body.slice(i,end).trim()
+      // the paper's own instructions for filling in the answer sheet, printed before its first question
+      .replace(/^[\s\S]*?crossed out what you consider[\s\S]*?drawing an arrow as follows\.\s*correct\s*(?:\\noindent)?\\adjustbox\{(?:[^{}]|\{[^{}]*\})*\}\{\\begin\{tabular\}[\s\S]*?\\end\{tabular\}\}\s*/,'').replace(/\s*Use Source [A-Z] to answer questions? \d+\s*[-–]+\s*\d+\.?\s*(?=\\end\{choices\})/,'\n');re.lastIndex=end;if(!course)continue;
     // History's old topics are a course of their own, like every other subject's: off until somebody asks for them
     let kc=course,kt=topic;if(C.parts&&topic==='Former syllabus'){kc='old';kt={anc:'Ancient History',mod:'Modern History',ext:'History Extension'}[course]}
     const src=ai?'AI-generated':plain(a[1]),ref=ai?'':plain(a[2]),mk=/(\d+)\s*marks?/.exec(ai?a[1]:a[3]),old=course==='old'||kc==='old'||topic==='Former syllabus'||/oos/.test(ai?a[1]:a[3]),h=done(conv(prep(own(raw))));
