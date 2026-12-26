@@ -88,7 +88,9 @@ const srcOn=()=>!!CFG.firms||!KEY&&(M.alone(pick)==='ib'||!M.alone(pick)&&pick.c
 // Quant: the same dropdown lists the firms a problem was asked at
 const srcPass=q=>!srcSel||!srcOn()||(CFG.firms?(q.firms||[]).includes(srcSel):srcOf(q)===srcSel);
 let sx=null,sk='';const sci=()=>{const k=JSON.stringify([pick.c,pick.t,pick.s,pick.y]);if(k!==sk||!sx){sk=k;sx=M.sci(pick,tree(),SC)}return sx};
-const inPick=(q,skip,dn)=>SC?!(dn&&dn(q.id))&&sci().fits(q,skip):M.passes(q,pick,skip,dn);
+// (the marks chosen count here too: sci() knows the years, modules and topics only)
+const inMarks=(q,skip)=>(skip||'').includes('l')||!pick.l.length||pick.l.includes(q.level);
+const inPick=(q,skip,dn)=>SC?!(dn&&dn(q.id))&&inMarks(q,skip)&&sci().fits(q,(skip||'').replace('l','')):M.passes(q,pick,skip,dn);
 // no course chosen at all: nothing is ticked in the topics either; choosing one again starts it with all of its topics
 const noneOf=()=>{pick.none=1;pick.t=[];pick.s=[]},anyOf=()=>{if(pick.none){delete pick.none;pick.t=null;pick.s=[]}};
 // nothing outside the syllabus unless its topic, or the former syllabus, was chosen
