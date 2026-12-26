@@ -423,7 +423,7 @@ body.on-theory .phead{padding-bottom:18px}
 .mq-fig{display:none!important} /* a picture the source didn't have: nothing rather than a note */
 .qb-root .mx-sol .katex-display,.qb-root .mx-sol .mq-tab{max-width:100%;overflow-x:auto}
 /* phones and iPads: nothing moves anywhere */
-body:not(.fx-pc) *,body:not(.fx-pc) *::before,body:not(.fx-pc) *::after{animation:none!important;transition:none!important}
+body:not(.fx-pc) :not(:where(.ld *,.ld-s *,.ld-in>*)),body:not(.fx-pc) *::before,body:not(.fx-pc) *::after{animation:none!important;transition:none!important}
 /* ---------- the theory, alive (js/theory-fx.js) ---------- */
 .qb-root .mx-th-mod>header{min-height:96px}
 .th-scene{position:absolute;right:56px;top:0;width:min(340px,42%);height:100%;pointer-events:none;opacity:.95;-webkit-mask-image:linear-gradient(90deg,transparent,#000 22%);mask-image:linear-gradient(90deg,transparent,#000 22%)}
@@ -662,15 +662,31 @@ body.reduce .tm-n,body.reduce .tm-svg path{transition:none}
 :root.dark{--ok:#6fd39b;--warn:#e8b65a}
 
 /* a subject on its way: its icon draws itself over a moving line (still on phones, iPads and with reduced motion) */
-.ld{display:flex;flex-direction:column;align-items:center;gap:18px;padding:84px 0 60px;color:var(--accent-ink)}
-.ld svg{width:64px;height:64px;fill:none;stroke:currentColor;stroke-width:1.1;stroke-linecap:round;stroke-linejoin:round}
+.ld{display:flex;flex-direction:column;align-items:center;gap:20px;padding:56px 0 60px;color:var(--accent-ink)}
+/* the subject's symbol with planets going round it, as on the home page. On phones too, where nothing else moves: only transforms and
+   opacity, so it keeps going while the questions are unpacked. Still for those who ask their device for less motion (:root.reduce) */
+.ld-o{position:relative;width:220px;height:130px;animation:ld-up .5s var(--ease) both}
+.ld-o svg{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px;fill:none;stroke:currentColor;stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round;animation:ld-breathe 2.6s ease-in-out infinite}
+.ld-o u{position:absolute;left:50%;top:50%;width:112px;height:112px;margin:-56px;border:1.5px solid var(--accent-line);border-radius:50%;transform:rotate(-9deg) scaleY(.5);text-decoration:none}
+.ld-o u:nth-child(2){width:160px;height:160px;margin:-80px;opacity:.75}.ld-o u:nth-child(3){width:210px;height:210px;margin:-105px;opacity:.5}
+.ld-o s{position:absolute;inset:0;text-decoration:none;will-change:transform;animation:ld-spin 1.9s linear infinite}
+.ld-o em{position:absolute;left:50%;top:-6.5px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--accent);transform:scaleY(2);animation:ld-round 1.9s linear infinite}
+.ld-o u:nth-child(2) s,.ld-o u:nth-child(2) em{animation-duration:3.1s;animation-delay:-1.2s}.ld-o u:nth-child(3) s,.ld-o u:nth-child(3) em{animation-duration:4.7s;animation-delay:-3.4s}
+.ld-o u:nth-child(2) em{background:var(--accent-ink)}
 .ld p{margin:0;font:500 var(--t4)/1 var(--sans);color:var(--muted)}
-.ld i{display:block;width:180px;height:3px;border-radius:3px;background:var(--surface-3);overflow:hidden}
-.ld i::after{content:"";display:block;width:40%;height:100%;border-radius:3px;background:var(--accent)}
-body:not(.reduce) .ld svg{stroke-dasharray:60;animation:ld-draw 1.9s cubic-bezier(.5,0,.3,1) infinite}
-body:not(.reduce) .ld i::after{animation:ld-run 1.15s cubic-bezier(.5,0,.4,1) infinite}
-@keyframes ld-draw{0%{stroke-dashoffset:60}55%,75%{stroke-dashoffset:0}100%{stroke-dashoffset:-60}}
-@keyframes ld-run{from{transform:translateX(-110%)}to{transform:translateX(265%)}}
+.ld i{display:block;width:180px;height:4px;border-radius:4px;background:var(--surface-3);overflow:hidden}
+.ld i b{display:block;height:100%;border-radius:4px;background:var(--accent);transform:scaleX(.04);transform-origin:0 50%;transition:transform .35s ease-out}
+@keyframes ld-spin{to{transform:rotate(1turn)}}
+/* the ring is drawn flat (half as high) and turns: the planet undoes both, so it stays a round dot */
+@keyframes ld-round{from{transform:rotate(0) scaleY(2)}to{transform:rotate(-1turn) scaleY(2)}}
+@keyframes ld-breathe{50%{transform:scale(1.09)}}
+@keyframes ld-up{from{opacity:0;transform:scale(.9)}}
+/* what was waited for fades in */
+.qb-root.ld-in>*{animation:ld-fade .35s ease-out}@keyframes ld-fade{from{opacity:0}}
+/* lines where a text will be */
+.ld-s{display:grid;gap:12px;padding:10px 0 14px}.ld-s i{display:block;height:12px;border-radius:6px;background:var(--surface-3);animation:ld-pulse 1.3s ease-in-out infinite}
+.ld-s i:nth-child(1){width:92%}.ld-s i:nth-child(2){width:100%;animation-delay:.12s}.ld-s i:nth-child(3){width:84%;animation-delay:.24s}.ld-s i:nth-child(4){width:46%;animation-delay:.36s}
+@keyframes ld-pulse{50%{opacity:.35}}
 /* with a lesson open, the row of modules scrolls away: it used to lie over the lesson's title */
 .qb-root .mx-theory:has(.mx-les[open]) .mx-th-jump{position:static}
 
@@ -1073,7 +1089,6 @@ body.view-home #main{padding:0;overflow:hidden}#vHome{position:relative;width:10
 @media (min-width:1280px){.qb-root .mx-th-mod{grid-template-columns:minmax(0,1fr)}.qb-root .mx-th-mod .mx-les{border-right:0}}
 /* notes, essays, class notes: which kind is on the page */
 .mx-th-kind{display:inline-flex;gap:2px;margin:0 0 14px;padding:3px;border-radius:var(--r2);background:var(--surface-2)}.mx-th-kind button{min-height:38px;padding:0 16px;border:0;border-radius:calc(var(--r2) - 2px);background:none;color:var(--muted);font:500 var(--t3)/1 var(--sans);cursor:pointer}.mx-th-kind button[aria-pressed=true]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(15,40,80,.14)}
-.mx-th-about{max-width:72ch;margin:0 0 18px;color:var(--muted);font:400 var(--t3)/1.55 var(--sans)}
 body.th-fx .qb-root .mx-lib>.mx-body>*{opacity:1!important;transform:none!important}
 .mx-th-docs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 20px}.mx-th-docs button{display:grid;gap:6px;padding:16px 18px;border:1px solid var(--line);border-radius:var(--r3,12px);background:var(--surface);color:var(--ink);font:400 var(--t5)/1.15 var(--serif);text-align:left;cursor:pointer}.mx-th-docs small{color:var(--muted);font:500 var(--t2)/1 var(--sans)}.mx-th-docs button:hover{border-color:var(--line-3)}.mx-th-docs button[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);background:var(--accent-soft)}@media (max-width:560px){.mx-th-docs{gap:8px}.mx-th-docs button{padding:12px;font-size:var(--t3)}}
 /* essays and class notes: the list, and what is open (js/shelf.js) */
@@ -1111,4 +1126,3 @@ input,textarea,[contenteditable],[contenteditable] *,.mx-theory .mx-les>.mx-body
 .mx-theory .mx-les>.mx-body :is(button,summary){-webkit-user-select:none;user-select:none}
 
 /* what a page holds, under it: only for someone who came straight to its address */
-.about{max-width:64ch;margin:56px auto 24px;color:var(--faint);font:400 var(--t3)/1.6 var(--sans);text-align:center;text-wrap:balance}

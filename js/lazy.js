@@ -46,7 +46,14 @@ async function unzip(b){
   if(self.DecompressionStream)return new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).json();
   await lazyScript('js/vendor/tiny-inflate/tiny-inflate.js'); // older browsers. Gzip: a 10-byte head, the data, a check, then the size it had
   const out=new Uint8Array(new DataView(b.buffer).getUint32(b.length-4,true));tinyInflate(b.subarray(10,b.length-8),out);return JSON.parse(new TextDecoder().decode(out))}
-const bin=n=>fetch('d/'+n+'.bin').then(r=>{if(!r.ok)throw new Error('The question bank isn’t available yet.');return r.arrayBuffer()}).then(b=>unzip(unscramble(b,n)));
+/* the bar on a subject's loading screen (.ld) follows the files as they arrive: it only ever moves forward */
+let LP={},LB=null;const bar=()=>{const e=document.querySelector('.ld i b');if(!e)return;if(e!==LB){LB=e;LB._p=0}let a=0,t=0;for(const k in LP){a+=LP[k][0];t+=LP[k][1]}const p=t?Math.min(1,a/t):0;if(p>e._p){e._p=p;e.style.transform='scaleX('+(.04+.96*p).toFixed(3)+')'}};
+async function body(r,n){const total=+r.headers.get('content-length');if(!total||!r.body||!r.body.getReader||!document.querySelector('.ld'))return r.arrayBuffer();
+  const R=r.body.getReader(),l=[];let got=0;LP[n]=[0,total];try{for(;;){const{done,value}=await R.read();if(done)break;l.push(value);got+=value.length;LP[n][0]=Math.min(got,total);bar()}}finally{const k=LP[n];setTimeout(()=>{if(LP[n]===k)delete LP[n]},4000)}
+  const o=new Uint8Array(got);let i=0;for(const c of l){o.set(c,i);i+=c.length}return o.buffer}
+// lines where a text will be, while it is fetched
+self.waitLines=what=>`<div class="ld-s" role="status"><i></i><i></i><i></i><i></i><span class="sr">Loading ${what}</span></div>`;
+const bin=n=>fetch('d/'+n+'.bin').then(r=>{if(!r.ok)throw new Error('The question bank isn’t available yet.');return body(r,n)}).then(b=>unzip(unscramble(b,n)));
 self.loadData=f=>F()[f]?bin(F()[f]):fetch(f+'.json?v='+self.QBV).then(r=>{if(!r.ok)throw new Error('The question bank isn’t available yet.');return r.json()});
 const parts={};
 // the rest of a file's parts, fetched one at a time and not opened: the service worker keeps them (sw.js), so they can be read offline
