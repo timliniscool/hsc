@@ -109,8 +109,9 @@ function show(){
   if(!s.live){$('soonH').textContent=s.name;$('soonIc').setAttribute('href','#'+s.icon)}
   $('swName').textContent=s.name;$('swIc').setAttribute('href','#'+s.icon);$('swBtn').setAttribute('aria-label',s.name+': change subject');
   try{sessionStorage.setItem('hscqb.homeat',s.id)}catch(_){} // the list of subjects opens at the one just left
+  {const a=$('about');a.hidden=a.dataset.p!==Route.hash()} // what this page holds, for someone who came straight to it (tools/share-cards.cjs)
   const sn=$('subNav');sn.hidden=!s.live;
-  if(s.live&&sn.dataset.s!==s.id){sn.dataset.s=s.id;sn.innerHTML=`<h2 class="sr">${s.name}</h2>`+s.nav.flatMap(r=>r==='theory'&&s.cfg.shelf?[r,'essays','library']:[r]).map(r=>`<a class="nav" href="./#${s.id}${r===s.nav[0]?'':'/'+r}" data-r="${r}"><svg aria-hidden="true"><use href="#${NAV[r][1]}"/></svg><span class="nl">${NAV[r][0]}</span></a>`).join('')+(s.id==='physics'?'<a class="nav" href="https://d-arora.github.io/VisualPhysics/" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-physics"/></svg><span class="nl">Visual Physics ↗</span></a>':s.id==='english'?'<a class="nav" href="https://timliniscool.github.io/recallhsc/#guide" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-guide"/></svg><span class="nl">Guide ↗</span></a>':s.id==='history'?'<a class="nav" href="https://htansw.asn.au/Resources/Student-Resources" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-guide"/></svg><span class="nl">HTA NSW resources ↗</span></a>':'')}
+  if(s.live&&sn.dataset.s!==s.id){sn.dataset.s=s.id;sn.innerHTML=`<h2 class="sr">${s.name}</h2>`+s.nav.flatMap(r=>r==='theory'&&s.cfg.shelf?[r,'essays','library']:[r]).map(r=>`<a class="nav" href="${Route.href('#'+s.id+(r===s.nav[0]?'':'/'+r))}" data-r="${r}"><svg aria-hidden="true"><use href="#${NAV[r][1]}"/></svg><span class="nl">${NAV[r][0]}</span></a>`).join('')+(s.id==='physics'?'<a class="nav" href="https://d-arora.github.io/VisualPhysics/" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-physics"/></svg><span class="nl">Visual Physics ↗</span></a>':s.id==='english'?'<a class="nav" href="https://timliniscool.github.io/recallhsc/#guide" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-guide"/></svg><span class="nl">Guide ↗</span></a>':s.id==='history'?'<a class="nav" href="https://htansw.asn.au/Resources/Student-Resources" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-guide"/></svg><span class="nl">HTA NSW resources ↗</span></a>':'')}
   const mr=LABEL[sub]?sub:s.nav[0];
   sn.querySelectorAll('.nav').forEach(a=>{const on=a.dataset.r===mr;a.classList.toggle('on',on);on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
   $('crumb').innerHTML=`<span>${s.name}</span><svg aria-hidden="true"><use href="#i-down"/></svg>`;
@@ -122,7 +123,7 @@ function show(){
 self.shareUrl=q=>!at_?document.baseURI:new URL(at_.split('/')[0]===at_||!q?at_+'/':at_.split('/')[0]+'/',document.baseURI).href+(q?'?q='+q:'');
 // links inside the site change the page without loading it again
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href^="./"]');if(!a||e.defaultPrevented||e.button||e.ctrlKey||e.metaKey||e.shiftKey||a.target)return;e.preventDefault();goTo(a.getAttribute('href'))});
-const goTo=h=>Route.go(h.replace(/^\.\//,'')); // ./ is the home page
+const goTo=h=>{const x=h.replace(/^\.\//,'').replace(/\/$/,'');Route.go(x&&x[0]!=='#'?'#'+x:x)}; // ./ is the home page, ./physics/theory/ the page #physics/theory
 self.shareLink=q=>{const u=shareUrl(q),copy=()=>(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>toast('Link copied')).catch(()=>prompt('Copy this link',u));
   if(!fine&&navigator.share)navigator.share({title:document.title,url:u}).catch(e=>{if(e.name!=='AbortError')copy()});else copy()};
 $('share').onclick=()=>shareLink();

@@ -1,10 +1,35 @@
 <!doctype html>
 <html lang="en">
 <head>
-<!-- made by tools/share-cards.cjs: this page's own link preview, then straight on to the page itself -->
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<base href="../../">
+<meta name="google-site-verification" content="A9e9j8mlibif_cH4qNYoMWyMVRV0dvFziZwS0zQpunI" />
+<script>
+/* The address. Each page has a real one (physics/, maths/ib/ …), and a copy of this file there with its own title and description
+   (tools/share-cards.cjs --pages); files are always found from the site's own folder, whichever copy this is. Route holds the page as that short name: Route.hash() reads it, go() opens a page, set() only
+   renames this one, and a "route" event says it changed. Old #physics links are read and tidied. */
+(function(){
+  var root=location.pathname.replace(/[^\/]*$/,''),at='',b=document.querySelector('base')||document.createElement('base'),ok=/^#(maths|physics|chem|bio|english|quant|music|legal|economics|business|history|h3|ib|flagged|ticked)(\/[\w-]+)?$/,h;
+  root=root.replace(/\/((maths|physics|chem|bio|english|quant|music|legal|economics|business|history)(?:\/(?:theory|essays|library|flagged|ticked|h3|ib|aural))?)\/$/,function(_,p){at='#'+p;return '/'});b.href=root;document.head.appendChild(b);
+  function url(x){var m=/^#([\w-]+)(?:\/([\w-]+))?/.exec(x);if(!m)return root;if(/^(h3|ib|flagged|ticked)$/.test(m[1]))return root+'maths/'+m[1]+'/';return root+m[1]+'/'+(m[2]&&!/^q-/.test(m[2])&&m[2]!=='practice'?m[2]+'/':'')}
+  function put(how,x){try{history[how+'State']({r:x},'',url(x))}catch(_){}}
+  function tell(){dispatchEvent(new Event('route'))}
+  var one=/[?&]q=(\w+)/.exec(location.search);h=ok.test(location.hash)?location.hash:at&&one?at.split('/')[0]+'/q-'+one[1]:at;if(h)put('replace',h);
+  self.Route={hash:function(){return h},href:function(x){return './'+url(x).slice(root.length)},go:function(x){if(x!==h){h=x;put('push',x)}tell()},set:function(x){if(x===h||!h&&x==='#maths')return;h=x;put('replace',x)}};
+  addEventListener('popstate',function(e){var x=ok.test(location.hash)?location.hash:e.state&&typeof e.state.r==='string'?e.state.r:location.pathname===root?'':'#'+location.pathname.slice(root.length).replace(/\/$/,'');
+    if(ok.test(location.hash))put('replace',x);if(x===h)return;h=x;tell()});
+})()
+</script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Ticked off · Chemistry · HSC Question Bank</title>
+<meta name="theme-color" content="#f4f9ff">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<!-- share -->
+<!-- made from index.html by tools/share-cards.cjs: change that one -->
+<meta name="robots" content="noindex">
 <meta name="description" content="13,681 HSC Chemistry questions from HSC papers and trials by module and dot point, with marks and worked solutions. Always free, no sign-up.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="HSC Question Bank">
@@ -17,9 +42,175 @@
 <meta property="og:image:alt" content="Chemistry: Ticked off">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://timliniscool.github.io/hsc/icons/share/chem.png?v=396faca8">
-<meta name="theme-color" content="#0ea5e9">
-<link rel="icon" href="../../icons/icon.svg" type="image/svg+xml">
-<script>var q=/[?&]q=(\w+)/.exec(location.search);location.replace('../../'+(!q&&location.hash?location.hash:'#chem'+(q?'/q-'+q[1]:'/ticked')))</script>
+<!-- /share -->
+<script>
+// the version stamp of every script, style and bank (set by tools/stamp.cjs): the service worker keeps a stamped file for good
+self.QBV='43758ee7bc';self.QBD='aa2c517219';self.QBN={maths:25807,physics:8213,chem:13681,bio:5127,english:1332,quant:1760,legal:3722,economics:6709,business:3655,history:7751};self.QBT=1798261712;
+// the question files, each under a name made from its contents (tools/pack-banks.cjs); js/lazy.js opens them
+self.QBF={"maths/trials-adv":"061619d58a","maths/trials-mx1":"76c9e5f9b4","maths/trials-mx2":"f48c6bcb4a","maths/banks":"caeec0a8c2","maths/bank-adv":"85da6209fe","maths/bank-mx1":"a6a4f1f4b2","maths/bank-mx2":"d0add2bfed","maths/bank-h3":"f2d9ed195a","maths/bank-ib":"a54f063d32","physics/bank-phys":"c9f37c48ae","physics/bank-phys-sol":"ffd848f1e2","physics/theory":"e4f44e7b32","physics/maps":"8625351c07","chem/bank-chem":"3e079260e0","chem/bank-chem-sol":"08572bcc40","chem/theory":"378b472f8b","bio/bank-bio":"0fa462f42e","bio/bank-bio-sol":"92db3ad765","bio/theory":"89a802588f","english/bank-eng":"16071424d5","quant/bank-quant":"db4bd7c71e","quant/bank-quant-sol":"a6baa0dea3","legal/bank-legal":"7c17243c1f","legal/bank-legal-sol":"865d00ab29","legal/theory":"b0bb906f99","legal/theory-sol":"7dffca916b","legal/library-sol":"9ba34bb075","economics/bank-economics":"fa1da336a8","economics/bank-economics-sol":"3c39b5c1ae","economics/theory":"1d628f910e","economics/theory-sol":"ca3855522e","economics/library-sol":"b213e72062","business/bank-business":"bf8364bf31","business/bank-business-sol":"9e53f83e48","business/theory":"101168ca81","business/theory-sol":"8e00bf537a","business/library-sol":"3f1dc0069d","history/bank-history":"6f3307704c","history/bank-history-sol":"03d950d312","history/theory":"63897b1590","history/theory-sol":"69994083b8","history/library-sol":"31594ec20c"};
+// where the pictures and recordings are: github.com/timliniscool/hsc-media, beside this site on the same address ('' would be this folder)
+self.QBM='../hsc-media/';
+// the first subject's questions start downloading at once, beside the scripts
+// the subjects in the menu (hscqb.subjects; none saved: all of them). QBFIRST: a first launch, so the student chooses before anything is
+// downloaded. Never for someone with work or settings here already, nor for a link to a page or question, which opens at once (the
+// choice then waits for the next launch: 'later')
+self.QBSUB=null;self.QBFIRST=false;(function(){try{var v=localStorage.getItem('hscqb.subjects'),had=v!=='later',n=0,a;
+  if(!v)for(var i=0;i<localStorage.length;i++)if(/^(hscqb\.|essayRecall2\.(maths|aural)|recallhsc\.music)/.test(localStorage.key(i)))n++;
+  if(v&&had){a=JSON.parse(v);if(Array.isArray(a)&&a.length)self.QBSUB=a}else if(!n){var w=Route.hash();if(w)localStorage.setItem('hscqb.subjects','later');else{self.QBFIRST=true;self.QBWANT=''}}}catch(_){}
+  })();
+if(!QBFIRST)(function(){var h=Route.hash(),s=!h?[]:/^#physics/.test(h)?['physics/bank-phys']:/^#english/.test(h)?['english/bank-eng']:/^#quant/.test(h)?['quant/bank-quant']:/^#music/.test(h)?[]:/^#chem/.test(h)?['chem/bank-chem']:/^#bio/.test(h)?['bio/bank-bio']:/^#(legal|economics|business|history)/.test(h)?[h.replace(/^#(\w+).*/,'$1/bank-$1')]:['maths/banks','maths/bank-adv','maths/bank-mx1','maths/bank-mx2'];
+  s.forEach(function(u){var l=document.createElement('link');l.rel='preload';l.as='fetch';l.crossOrigin='anonymous';l.href='d/'+QBF[u]+'.bin';document.head.appendChild(l)});
+  // on a subject's page these are needed at once; on the home page they are only fetched ahead, when the connection is free (and not at all on a data saver)
+  if(!h&&navigator.connection&&navigator.connection.saveData)return;
+  ['css/maths.css','js/maths/select.js','js/maths/maths.js','js/vendor/katex-0.16.11/katex.min.js'].forEach(function(u){var l=document.createElement('link');l.rel=h?'preload':'prefetch';l.as=/css$/.test(u)?'style':'script';l.href=u+(/vendor/.test(u)?'':'?v='+QBV);document.head.appendChild(l)})})();
+// the theme before anything is drawn: the student's choice, else the device's
+(function(){var t;try{t=localStorage.getItem('hscqb.theme')}catch(_){}
+  var d=t?t==='dark':matchMedia('(prefers-color-scheme:dark)').matches;
+  if(d)document.documentElement.classList.add('dark');
+  try{if(localStorage.getItem('hscqb.side')==='off')document.documentElement.classList.add('side-off')}catch(_){}
+  var L=function(k){try{return localStorage.getItem(k)}catch(_){}};
+  var R=L('hscqb.reduce')||(L('hscqb.motion')==='off'?'on':''),G=L('hscqb.gfx'),Z=L('hscqb.size');Z=+({s:.9,l:1.15}[Z]||Z);
+  if(R==='on'||R!=='off'&&matchMedia('(prefers-reduced-motion:reduce)').matches)document.documentElement.classList.add('reduce');
+  document.documentElement.dataset.gfx=!matchMedia('(hover:hover) and (pointer:fine)').matches?'low':/^(high|medium|low)$/.test(G)?G:'high';
+  if(Z>=.8&&Z<=1.5){document.documentElement.dataset.size='';document.documentElement.style.setProperty('--qs',Z)}
+  if(L('hscqb.contrast')==='1'||L('hscqb.contrast')==null&&matchMedia('(prefers-contrast:more)').matches)document.documentElement.classList.add('hc')})();
+</script>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Literata:ital,opsz,wght@0,7..72,400..600;1,7..72,400&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="css/site.css?v=43758ee7bc">
 </head>
-<body><p><a href="../../#chem/ticked">Ticked off · Chemistry · HSC Question Bank</a></p></body>
+<body>
+<script>
+// the opening (js/intro.js): computers only, once per visit, not on a refresh, a link to a question, or with less motion
+(function(){var s;try{s=sessionStorage.getItem('hscqb.intro');sessionStorage.setItem('hscqb.intro','1')}catch(_){s=1}
+  if(/[?&]intro\b/.test(location.search)||!s&&!navigator.webdriver&&!location.search&&!/\/q-\w+/.test(Route.hash())&&matchMedia('(hover:hover) and (pointer:fine) and (min-width:641px)').matches&&!document.documentElement.classList.contains('reduce'))document.write('<script src="js/intro.js?v=43758ee7bc"><\/script>')})();
+</script>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"/></symbol>
+<symbol id="i-flag" viewBox="0 0 24 24"><path d="M5.5 20.5v-16M5.5 4.5h11l-2 4 2 4h-11"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></symbol>
+<symbol id="i-right" viewBox="0 0 24 24"><path d="m10 7 5 5-5 5"/></symbol>
+<symbol id="i-out" viewBox="0 0 24 24"><path d="M9 5.5h9.5V15M18.5 5.5 6 18"/></symbol>
+<symbol id="i-maths" viewBox="0 0 24 24"><path d="M5 6.5h5M7.5 4v5M14 6.5h5M5.5 15.5l4 4M9.5 15.5l-4 4M14 16h5M14 19h5"/></symbol>
+<symbol id="i-physics" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1.6"/><ellipse cx="12" cy="12" rx="9" ry="3.6"/><ellipse cx="12" cy="12" rx="9" ry="3.6" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="9" ry="3.6" transform="rotate(120 12 12)"/></symbol>
+<symbol id="i-chem" viewBox="0 0 24 24"><path d="M9.5 3.5h5M10.5 3.5v6L5 18.5a1.5 1.5 0 0 0 1.3 2h11.4a1.5 1.5 0 0 0 1.3-2l-5.5-9v-6M7.5 14.5h9"/></symbol>
+<symbol id="i-english" viewBox="0 0 24 24"><path d="M5 5.5a2 2 0 0 1 2-2h11.5v15H7a2 2 0 0 0-2 2z"/><path d="M5 20.5a2 2 0 0 1 2-2h11.5v2H7M9 7.5h6"/></symbol>
+<symbol id="i-sigma" viewBox="0 0 24 24"><path d="M17 5.5H7l6 6.5-6 6.5h10"/></symbol>
+<symbol id="i-int" viewBox="0 0 24 24"><path d="M15.5 4.5c-1.5-1-3.5-.5-3.5 2v11c0 2.5-2 3-3.5 2"/></symbol>
+<symbol id="i-quant" viewBox="0 0 24 24"><path d="M4 4v16h16M7.5 15.5l3.5-4.5 3 2.5 5-7M15.5 6.5H19V10"/></symbol>
+<symbol id="i-share" viewBox="0 0 24 24"><path d="M12 14.5V4M8 7.5 12 3.5l4 4M7 11H5.5v9h13v-9H17"/></symbol>
+<symbol id="i-guide" viewBox="0 0 24 24"><path d="M12 6.5C10 4.8 7.2 4.5 4 4.8v13.4c3.2-.3 6 0 8 1.7 2-1.7 4.8-2 8-1.7V4.8c-3.2-.3-6 0-8 1.7zM12 6.5v13.4"/></symbol>
+<symbol id="i-chem" viewBox="0 0 24 24"><path d="M9.5 3.5h5M10.5 3.5v6l-5.3 8.6A1.6 1.6 0 0 0 6.6 20.5h10.8a1.6 1.6 0 0 0 1.4-2.4L13.5 9.5v-6M8 14.5h8"/></symbol>
+<symbol id="i-bio" viewBox="0 0 24 24"><path d="M7 3.5c0 7 10 10 10 17M17 3.5c0 7-10 10-10 17M8 6h8M8 18h8M10 9h4M10 15h4"/></symbol>
+<symbol id="i-pen" viewBox="0 0 24 24"><path d="M4.500 19.500l1-4L16 5l3 3L8.500 18.500zM14 7l3 3M12.500 19.500h7"/></symbol>
+<symbol id="i-notes" viewBox="0 0 24 24"><path d="M6 3.500h9l3.500 3.500v13.500H6zM15 3.500V7h3.500M9 11h6.500M9 14h6.500M9 17h4"/></symbol>
+<symbol id="i-legal" viewBox="0 0 24 24"><path d="M12 4v16M7.5 20h9M5 7.5h14M12 4.6l-7 2.9M12 4.6l7 2.9M5 7.5l-2.6 6.2a2.9 2.9 0 0 0 5.2 0zM19 7.5l-2.6 6.2a2.9 2.9 0 0 0 5.2 0z"/></symbol>
+<symbol id="i-econ" viewBox="0 0 24 24"><path d="M4 4v16h16M7.5 7.5c3 5.5 6 8 11 9M8 17c4.500-1.500 8-4.500 10.500-10"/></symbol>
+<symbol id="i-biz" viewBox="0 0 24 24"><rect x="3.500" y="7.500" width="17" height="12" rx="2"/><path d="M9 7.500V6a1.500 1.500 0 0 1 1.500-1.500h3A1.500 1.500 0 0 1 15 6v1.500M3.500 12.500h17M12 11.500v2"/></symbol>
+<symbol id="i-history" viewBox="0 0 24 24"><path d="M4 20h16M5 17h14M4.500 9 12 4.500 19.500 9zM7 9v8M12 9v8M17 9v8"/></symbol>
+<symbol id="i-music" viewBox="0 0 24 24"><path d="M9 17.5V5.5l10-2v12"/><circle cx="6.5" cy="17.5" r="2.5"/><circle cx="16.5" cy="15.5" r="2.5"/></symbol>
+<symbol id="i-ear" viewBox="0 0 24 24"><path d="M7 9.5a5 5 0 0 1 10 0c0 3.5-3 4.2-3.3 7-.2 2-1.4 3-2.9 3a2.8 2.8 0 0 1-2.8-2.8M10 10a2 2 0 0 1 4 0c0 1.6-1.6 1.7-1.6 3.2"/></symbol>
+<symbol id="i-left" viewBox="0 0 24 24"><path d="m14 7-5 5 5 5"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10-6.5z"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></symbol>
+<symbol id="i-print" viewBox="0 0 24 24"><path d="M7 9V4h10v5M7 17H5a1.5 1.5 0 0 1-1.5-1.5V11A2 2 0 0 1 5.5 9h13a2 2 0 0 1 2 2v4.5A1.5 1.5 0 0 1 19 17h-2M7 14h10v6H7z"/></symbol>
+<symbol id="i-gear" viewBox="0 0 24 24"><path d="M4 7.5h8.5M17.5 7.5H20M4 16.5h2.5M11.5 16.5H20"/><circle cx="15" cy="7.5" r="2.5"/><circle cx="9" cy="16.5" r="2.5"/></symbol>
+<symbol id="i-star" viewBox="0 0 24 24"><path d="m12 4 2.4 5 5.4.6-4 3.7 1.1 5.3L12 16l-4.9 2.6 1.1-5.3-4-3.7 5.4-.6z"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5.5v13M5.5 12h13"/></symbol>
+<symbol id="i-list" viewBox="0 0 24 24"><path d="M9 7h11M9 12h11M9 17h11M4.5 7h.01M4.5 12h.01M4.5 17h.01"/></symbol>
+</svg>
+<a class="skip" href="#main">Skip to the questions</a>
+<div class="scrim" id="scrim" hidden></div>
+<aside class="side" id="side" aria-label="Menu">
+  <div class="side-head">
+    <a class="brand" href="./" aria-label="HSC Question Bank, home">
+      <svg class="logo" viewBox="0 0 512 512" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#0369a1"/></linearGradient></defs><rect width="512" height="512" rx="144" fill="url(#lg)"/><rect x="136" y="140" width="240" height="56" rx="28" fill="#fff"/><rect x="136" y="228" width="176" height="56" rx="28" fill="#fff" opacity=".7"/><rect x="136" y="316" width="112" height="56" rx="28" fill="#fff" opacity=".42"/></svg>
+      <span class="wm"><span class="wm-a">HSC</span> Question Bank</span>
+    </a>
+    <button class="ib close-side" id="closeSide" type="button" aria-label="Hide menu" title="Hide menu"><svg class="cs-x"><use href="#i-x"/></svg><svg class="cs-l"><use href="#i-left"/></svg></button>
+  </div>
+  <a class="sw-btn" id="swBtn" href="./"><svg aria-hidden="true"><use id="swIc" href="#i-list"/></svg><span class="nl" id="swName">Subjects</span><small>Change</small></a>
+  <nav class="side-scroll">
+    <div class="side-sec side-pages" id="subNav"></div>
+    <div class="side-sec side-pages">
+    <button class="nav" type="button" id="addSub"><svg aria-hidden="true"><use href="#i-plus"/></svg><span class="nl">Choose subjects</span></button>
+    <button class="nav" type="button" id="openSet"><svg aria-hidden="true"><use href="#i-gear"/></svg><span class="nl">Settings</span></button>
+    <a class="nav" href="https://timliniscool.github.io/recallhsc/"><svg viewBox="0 0 512 512" class="rl" aria-hidden="true"><rect width="512" height="512" rx="144" fill="#0ea5e9"/><rect x="160" y="128" width="48" height="256" rx="24" fill="#fff"/><rect x="240" y="232" width="112" height="48" rx="24" fill="#fff" opacity=".55"/></svg><span class="nl">RecallHSC ↗</span></a>
+    </div>
+  </nav>
+  <div class="side-foot"><nav class="flinks" aria-label="About the HSC Question Bank"><button type="button" id="footSet">Privacy and copyright</button><span aria-hidden="true">·</span><a href="https://github.com/timliniscool/hsc" target="_blank" rel="noopener">Open source on GitHub</a></nav></div>
+</aside>
+
+<div class="col">
+  <header class="top" id="top">
+    <button class="ib menu" id="openSide" type="button" aria-label="Open menu" aria-controls="side" aria-expanded="false"><svg><use href="#i-menu"/></svg></button>
+    <a class="brand brand-top" href="./" aria-label="HSC Question Bank, home"><svg class="logo"><use href="#lgm"/></svg><span class="wm"><span class="wm-a">HSC</span> Question Bank</span></a>
+    <button class="modebtn" id="crumb" type="button" aria-label="Choose a subject"></button>
+    <div class="top-r">
+      <button class="ib" id="boardBtn" type="button" aria-label="Leaderboard" title="Leaderboard" aria-haspopup="dialog" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 20.5v-10h6v10M3 20.5v-6h6M15 12.5h6v8M2.2 20.5h19.6"/><path class="st" d="m12 1.9.98 2 2.2.32-1.6 1.55.38 2.2L12 6.93l-1.96 1.04.38-2.2-1.6-1.55 2.2-.32z"/></svg></button>
+      <span class="mx-tm tt" id="topTimer"></span>
+      <button class="ib" id="cmdTop" type="button" aria-label="Jump to (Ctrl K)"><svg><use href="#i-search"/></svg></button>
+      <button class="tbtn" id="share" type="button" aria-label="Share this page"><svg aria-hidden="true"><use href="#i-share"/></svg><span>Share</span></button>
+      <button class="ib" id="theme" type="button" aria-label="Switch theme"><svg class="t-sun"><use href="#i-sun"/></svg><svg class="t-moon"><use href="#i-moon"/></svg></button>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="view" id="vMaths">
+      <div class="phead">
+        <p class="eyebrow" id="eyebrow">Mathematics</p>
+        <h1>Chemistry: Ticked off</h1>
+        <p class="lede" id="lede"></p>
+      </div>
+      <div id="roots"></div>
+      <div id="auralBox" hidden></div>
+      <p class="about" id="about" hidden></p>
+    </section>
+    <section class="view" id="vHome" aria-label="Your subjects" hidden><h1 class="sr">HSC Question Bank: your subjects</h1><div id="homeBox"></div><p class="hm-f"><span class="hm-t" id="hmSoon"></span><button type="button" id="hmAdd">Choose subjects</button><button type="button" id="hmSet">Settings</button></p></section>
+    <section class="view" id="vSoon" hidden>
+      <div class="soon">
+        <div class="soon-ic"><svg><use id="soonIc" href="#i-physics"/></svg></div>
+        <p class="eyebrow">Coming soon</p>
+        <h1 id="soonH">Physics</h1>
+        <p class="lede">This subject’s question bank is being written. The others in the sidebar are ready now.</p>
+        <a class="btn primary" href="./">Practise Mathematics</a>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="cmdk-modal" id="cmdk" hidden>
+  <div class="sheet cmdk glass gl-dense" role="dialog" aria-modal="true" aria-label="Jump to">
+    <div class="cmdk-in"><svg><use href="#i-search"/></svg><input id="cmdQ" type="text" placeholder="Jump to a page, or search the questions" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="true" aria-controls="cmdList" aria-autocomplete="list"><kbd>Esc</kbd></div>
+    <div class="cmdk-list" id="cmdList" role="listbox"></div>
+    <div class="cmdk-foot"><span><kbd>↑</kbd><kbd>↓</kbd> to move</span><span><kbd>↵</kbd> to open</span><span><kbd>Esc</kbd> to close</span></div>
+  </div>
+</div>
+<div class="subp" id="subp" role="dialog" aria-modal="true" aria-labelledby="subH" aria-describedby="subD" hidden></div>
+<div class="setm" id="setm" hidden>
+  <div class="setsheet" role="dialog" aria-modal="true" aria-labelledby="setH">
+    <div class="set-side"><h2 id="setH">Settings</h2><div class="stabs" role="tablist" aria-label="Settings sections">
+      <button type="button" class="stab" role="tab" data-t="sync" id="st-sync" aria-controls="sp-sync">Account and sync</button><button type="button" class="stab" role="tab" data-t="look" id="st-look" aria-controls="sp-look">Display</button><button type="button" class="stab" role="tab" data-t="prac" id="st-prac" aria-controls="sp-prac">Practice</button><button type="button" class="stab" role="tab" data-t="data" id="st-data" aria-controls="sp-data">Your data</button><button type="button" class="stab" role="tab" data-t="app" id="st-app" aria-controls="sp-app">App and privacy</button></div></div>
+    <div class="set-main"><div class="set-mainhead"><h3 id="setPane"></h3><button type="button" class="ib" id="setX" aria-label="Close settings"><svg><use href="#i-x"/></svg></button></div>
+      <div class="spanel" role="tabpanel" id="sp-sync" aria-labelledby="st-sync"><div id="syncBox"></div></div>
+      <div class="spanel" role="tabpanel" id="sp-look" aria-labelledby="st-look"><h4 class="sgh">Appearance</h4><div class="set stack"><span class="sl"><span class="st" id="l-sTheme">Theme</span></span><div class="seg" id="sTheme" role="radiogroup" aria-labelledby="l-sTheme" aria-describedby="d-sTheme"><button type="button" role="radio" data-v="auto" data-d="Follows your device, so it turns dark when your device does.">Match device</button><button type="button" role="radio" data-v="light" data-d="Dark text on a white page. Clearest in daylight.">Light</button><button type="button" role="radio" data-v="dark" data-d="Light text on a dark page. Easier on the eyes at night.">Dark</button></div><small class="sd" id="d-sTheme"></small></div><h4 class="sgh">Graphics and motion</h4><p class="pcno set">Phones and iPads always use the still version, so scrolling and writing keep up.</p><div class="pcon"><div class="set stack"><span class="sl"><span class="st" id="l-sGfx">Graphics</span></span><div class="seg" id="sGfx" role="radiogroup" aria-labelledby="l-sGfx" aria-describedby="d-sGfx"><button type="button" role="radio" data-v="auto" data-d="Picks for this device: High on computers.">Match device</button><button type="button" role="radio" data-v="high" data-d="Everything: glass that bends what’s behind it, buttons that lean towards the cursor, a soft light under it, rings where you click, diagrams that tilt, plus all of Medium.">High</button><button type="button" role="radio" data-v="medium" data-d="Sliding pages, the glass highlight, the jump from Jump to, a theme that spreads from your click, and theory that appears as you scroll.">Medium</button><button type="button" role="radio" data-v="low" data-d="Simple fades, with no glass or background scenes. Fastest on older computers.">Low</button></div><small class="sd" id="d-sGfx"></small></div><div class="set stack"><span class="sl"><span class="st" id="l-sReduce">Reduce motion</span></span><div class="seg" id="sReduce" role="radiogroup" aria-labelledby="l-sReduce" aria-describedby="d-sReduce"><button type="button" role="radio" data-v="auto" data-d="Follows your device’s reduce motion setting.">Match device</button><button type="button" role="radio" data-v="on" data-d="Nothing slides or springs: changes happen at once.">On</button><button type="button" role="radio" data-v="off" data-d="All the animations your graphics setting allows, even if your device asks for less motion.">Off</button></div><small class="sd" id="d-sReduce"></small></div></div><h4 class="sgh">Reading</h4><div class="set"><span class="sl"><span class="st">Text size</span><small>For questions, solutions and theory</small></span><span class="rng"><input type="range" id="sFs" min="0.8" max="1.5" step="0.05" aria-label="Text size"><output id="oFs" for="sFs"></output></span></div><div class="set" id="buzzSet" hidden><span class="sl"><span class="st">Vibration</span><small>Small taps you can feel as you choose, scroll and finish things</small></span><input type="checkbox" class="sw" id="sBuzz" aria-label="Vibration"></div><div class="set"><span class="sl"><span class="st">High contrast</span><small>Darker text and stronger lines</small></span><input type="checkbox" class="sw" id="sHc" aria-label="High contrast"></div></div>
+      <div class="spanel" role="tabpanel" id="sp-prac" aria-labelledby="st-prac"><div class="set"><span class="sl"><span class="st">Show sources</span><small>The paper, book or site under each question</small></span><input type="checkbox" class="sw" id="sSrc" aria-label="Show sources"></div><div class="set"><span class="sl"><span class="st">Hide Cognito questions</span><small>In Physics, for students who have already seen them</small></span><input type="checkbox" class="sw" id="sCog" aria-label="Hide Cognito questions"></div><div class="set"><span class="sl"><span class="st">Keyboard shortcuts</span><small>Single keys while practising</small></span><input type="checkbox" class="sw" id="sKeys" aria-label="Keyboard shortcuts"></div><ul class="keys" id="keyList"><li><kbd>G</kbd> Generate</li><li><kbd>J</kbd> <kbd>K</kbd> Next, previous question</li><li><kbd>T</kbd> Tick off</li><li><kbd>F</kbd> Flag</li><li><kbd class="k-ctrl">Ctrl K</kbd> Jump to</li></ul></div>
+      <div class="spanel" role="tabpanel" id="sp-data" aria-labelledby="st-data"><div class="set"><span class="sl"><span class="st">Back up to a file</span><small>Ticks, flags, answers, handwriting and settings</small></span><button type="button" class="btn small" id="bkSave">Save a backup</button></div><div class="set"><span class="sl"><span class="st">Restore from a file</span><small>Adds to what is here. Nothing is replaced by something older</small></span><button type="button" class="btn small" id="bkLoad">Choose a file</button><input type="file" id="bkFile" accept="application/json,.json" hidden></div><div class="set"><span class="sl"><span class="st">Clear ticks and flags</span><small>In every subject. Answers and handwriting stay</small></span><button type="button" class="btn small danger" id="sClear">Clear</button></div></div>
+      <div class="spanel" role="tabpanel" id="sp-app" aria-labelledby="st-app"><div class="set"><span class="sl"><span class="st">Install as an app</span><small id="insNote"></small></span><button type="button" class="btn small" id="sInstall" hidden>Install</button></div><div class="set"><span class="sl"><span class="st">Offline</span><small id="offNote"></small></span></div><div class="set"><span class="sl"><span class="st">Updates</span><small id="verLine"></small></span><button type="button" class="btn small" id="sUpd">Check now</button></div><div class="set"><span class="sl"><span class="st">Anonymous visit counts</span><small>With GoatCounter: no cookies, and nothing about your work. RecallHSC uses the same switch</small></span><input type="checkbox" class="sw" id="stats" aria-label="Anonymous visit counts"></div><div class="set" id="lbSet" hidden><span class="sl"><span class="st">Hide me from the leaderboard</span><small>Other signed-in students see your partly hidden email and how many questions you have ticked off</small></span><input type="checkbox" class="sw" id="sHide" aria-label="Hide me from the leaderboard"></div><div class="set"><span class="sl"><span class="st">Privacy</span><small>Without an account, your work never leaves this device</small></span><button type="button" class="btn small" id="sPriv">What sync stores</button></div><div class="set"><span class="sl"><span class="st" id="copyr">Copyright and fair use</span><small>Questions, texts and pictures belong to their owners: NESA, schools, publishers and authors, named with each question where known. They are here for research and study only. The site is free, has no ads, and is not run or endorsed by any of them. If something of yours is here and you want it corrected or removed, <a href="https://github.com/timliniscool/hsc/issues" target="_blank" rel="noopener">ask here</a></small></span></div></div></div></div></div>
+<div id="toast" class="toast glass" role="status"></div><div id="sr" class="sr" aria-live="polite"></div><div id="srAlert" class="sr" aria-live="assertive"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="lgm" viewBox="0 0 512 512"><rect width="512" height="512" rx="144" fill="url(#lg)"/><rect x="136" y="140" width="240" height="56" rx="28" fill="#fff"/><rect x="136" y="228" width="176" height="56" rx="28" fill="#fff" opacity=".7"/><rect x="136" y="316" width="112" height="56" rx="28" fill="#fff" opacity=".42"/></symbol></svg>
+<script src="js/lazy.js?v=43758ee7bc"></script>
+<script src="js/analytics.js?v=43758ee7bc"></script>
+<script src="js/site.js?v=43758ee7bc"></script>
+<script src="js/sync/core.js?v=43758ee7bc"></script>
+<script src="js/sync/sync.js?v=43758ee7bc"></script>
+<script src="js/settings.js?v=43758ee7bc"></script>
+<script src="js/timer.js?v=43758ee7bc"></script>
+<script>if(matchMedia('(pointer:coarse)').matches)lazyScript('js/haptic.js?v=43758ee7bc')</script>
+<script>if(matchMedia('(hover:hover) and (pointer:fine)').matches)lazyScript('js/fx.js?v=43758ee7bc')</script>
+</body>
 </html>

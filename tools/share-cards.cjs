@@ -1,6 +1,6 @@
-/* The pages people share: a real address for each page of the site (physics/, maths/ib/ …), because the part of an address
-   after # is never sent to the app that draws a link's preview. Each is a small index.html with its own title, text and
-   picture that goes straight on to the page itself (../#physics); ?q=<id> opens that question.
+/* The pages people share and search engines list: a real address for each page of the site (physics/, maths/ib/ …), because the part of
+   an address after # is never sent to them. Each is a copy of index.html with its own title, text, picture and canonical address, so it
+   opens as that page; ?q=<id> opens a question. Run after tools/stamp.cjs, whose version numbers they carry (stamp --check looks).
    Also draws the pictures (icons/share/*.png, 1200 x 630) with a real question or experiment from the page.
    node tools/share-cards.cjs            writes the pages and draws the pictures (needs RecallHSC's Playwright)
    node tools/share-cards.cjs --pages    writes the pages only */
@@ -63,7 +63,7 @@ async function draw(){
   for(let i=0;i<PAGES.length;i++){if(PAGES[i].img||ONLY.length&&!ONLY.includes(PAGES[i].dir))continue;await p.goto('http://127.0.0.1:8820/card/'+i);await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(250);await p.screenshot({path:path.join(R,pic(PAGES[i]))})}
   await b.close();srv.close();
 }
-function pages(){
+function pages(){const pagesOf=[];
   for(const p of PAGES){
     const f=path.join(R,pic(p)),img=SITE+pic(p)+'?v='+crypto.createHash('sha1').update(fs.readFileSync(f)).digest('hex').slice(0,8),url=SITE+(p.dir?p.dir+'/':'');
     const meta=`<meta name="description" content="${esc(p.text)}">
@@ -78,23 +78,15 @@ function pages(){
 <meta property="og:image:alt" content="${esc(p.big)}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="${img}">`;
-    if(!p.dir){const I=path.join(R,'index.html');let t=fs.readFileSync(I,'utf8');const c=t.includes('\r\n');t=t.replace(/\r\n/g,'\n').replace(/<!-- share -->[\s\S]*?<!-- \/share -->/,()=>'<!-- share -->\n'+meta+'\n<!-- /share -->');fs.writeFileSync(I,c?t.replace(/\n/g,'\r\n'):t);continue}
-    const up='../'.repeat(p.dir.split('/').length);fs.mkdirSync(path.join(R,p.dir),{recursive:true});
-    fs.writeFileSync(path.join(R,p.dir,'index.html'),`<!doctype html>
-<html lang="en">
-<head>
-<!-- made by tools/share-cards.cjs: this page's own link preview, then straight on to the page itself -->
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${esc(p.title)}</title>
-${meta}
-<meta name="theme-color" content="#0ea5e9">
-<link rel="icon" href="${up}icons/icon.svg" type="image/svg+xml">
-<script>var q=/[?&]q=(\\w+)/.exec(location.search);location.replace('${up}'+(!q&&location.hash?location.hash:'#${p.go.split('/')[0]}'+(q?'/q-'+q[1]:'${p.go.includes('/')?'/'+p.go.split('/')[1]:''}')))</script>
-</head>
-<body><p><a href="${up}#${p.go}">${esc(p.title)}</a></p></body>
-</html>
-`)}
+    if(!p.dir){const I=path.join(R,'index.html');let t=fs.readFileSync(I,'utf8');const c=t.includes('\r\n');t=t.replace(/\r\n/g,'\n').replace(/<!-- share -->[\s\S]*?<!-- \/share -->/,()=>'<!-- share -->\n<link rel="canonical" href="'+url+'">\n'+meta+'\n<!-- /share -->');fs.writeFileSync(I,c?t.replace(/\n/g,'\r\n'):t);continue}
+    pagesOf.push([p,meta,url])}
+  // every page: the site's own index.html with this page's title, description, address and preview. A student's own lists stay out of search
+  const T=fs.readFileSync(path.join(R,'index.html'),'utf8').replace(/\r\n/g,'\n'),swap=(t,a,b)=>{if(!t.includes(a))throw new Error('index.html has no '+a);return t.replace(a,()=>b)};
+  for(const[p,meta,url]of pagesOf){const own=/(^|\/)(flagged|ticked)$/.test(p.dir);
+    let t=T.replace(/<!-- share -->[\s\S]*?<!-- \/share -->/,()=>'<!-- share -->\n<!-- made from index.html by tools/share-cards.cjs: change that one -->\n'+(own?'<meta name="robots" content="noindex">':'<link rel="canonical" href="'+url+'">')+'\n'+meta+'\n<!-- /share -->');
+    t=swap(t,'<meta charset="utf-8">','<meta charset="utf-8">\n<base href="'+'../'.repeat(p.dir.split('/').length)+'">'); // before the script below sets it, for what the browser fetches ahead
+    t=swap(t,'<title>HSC Question Bank</title>','<title>'+esc(p.title)+'</title>');if(!own)t=swap(t,'<p class="about" id="about" hidden></p>','<p class="about" id="about" data-p="#'+p.go+'">'+esc(p.text)+'</p>');
+    t=swap(t,'<h1>HSC Question Bank</h1>','<h1>'+esc(p.big)+'</h1>');fs.mkdirSync(path.join(R,p.dir),{recursive:true});fs.writeFileSync(path.join(R,p.dir,'index.html'),t)}
   // the map for search engines: every page but a student's own lists; the date is this version's (QBT, tools/stamp.cjs)
   const day=new Date((+(/QBT=(\d+)/.exec(fs.readFileSync(path.join(R,'index.html'),'utf8'))||[])[1]||0)*1000).toISOString().slice(0,10),map=PAGES.filter(p=>!/(^|\/)(flagged|ticked)$/.test(p.dir));
   fs.writeFileSync(path.join(R,'sitemap.xml'),'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+map.map(p=>`  <url><loc>${SITE}${p.dir?p.dir+'/':''}</loc><lastmod>${day}</lastmod></url>`).join('\n')+'\n</urlset>\n');

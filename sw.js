@@ -29,7 +29,7 @@ self.addEventListener('fetch',e=>{
   if(/\/d\/[\w-]+\.bin$/.test(u.pathname)){e.respondWith(caches.open(V).then(c=>c.match(r.url).then(h=>h||fetch(r).then(x=>{if(x.ok)e.waitUntil(c.put(r.url,x.clone()).catch(()=>{}));return x}))));return} // the question files: a name never changes what it holds
   if(u.searchParams.has('u'))return; // the check for a new version: always the server's answer
   if(!local&&u.searchParams.has('v')){e.respondWith(stamped(r));return}
-  if(swr.test(u.pathname)&&!(own.test(u.pathname)&&!/\/vendor\//.test(u.pathname))){
+  if(r.mode!=='navigate'&&swr.test(u.pathname)&&!(own.test(u.pathname)&&!/\/vendor\//.test(u.pathname))){
     e.respondWith(caches.open(V).then(c=>c.match(r).then(hit=>{
       const net=fetch(r).then(res=>{if(res.ok)c.put(r,res.clone());return res}).catch(()=>hit);
       if(hit){e.waitUntil(net.catch(()=>{}));return hit}return net})));

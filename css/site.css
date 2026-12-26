@@ -1109,3 +1109,6 @@ body.view-home .sw-btn,body:not(.view-home) #addSub{display:none}
 body{-webkit-user-select:none;user-select:none}
 input,textarea,[contenteditable],[contenteditable] *,.mx-theory .mx-les>.mx-body{-webkit-user-select:text;user-select:text}
 .mx-theory .mx-les>.mx-body :is(button,summary){-webkit-user-select:none;user-select:none}
+
+/* what a page holds, under it: only for someone who came straight to its address */
+.about{max-width:64ch;margin:56px auto 24px;color:var(--faint);font:400 var(--t3)/1.6 var(--sans);text-align:center;text-wrap:balance}
