@@ -27,9 +27,8 @@ const MACROS={'\\ut':'\\underset{\\sim}{#1}','\\vect':'\\underset{\\sim}{#1}','\
 const ICON={pen:'<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M13.5 3.5l3 3L7 16l-4 1 1-4z"/></svg>',tick:'<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 10.5l3.5 3.5 7.5-8"/></svg>',flag:'<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 17.5V3.5M5 4h9l-2 3.5 2 3.5H5"/></svg>'};
 
 const SHELF={essays:1,library:1}; // tabs that are a reading panel
-/* the maths trial papers (maths/trials-*.json, tools/maths-trials.cjs): files of their own, fetched once the page is up, with a switch */
-const TRK='hscqb.notrials';let hasTr=false,hideTr=(()=>{try{return localStorage.getItem(TRK)==='1'}catch(_){return false}})(),moreTr=null;
-const hid=q=>hideCog&&q.cog||hideTr&&q.tr;
+try{localStorage.removeItem('hscqb.notrials')}catch(_){} // an old switch
+const hid=q=>hideCog&&q.cog;
 let Q=null,byId=new Map(),loading=null,root=null,tab='pick',set=[];
 let pick=M.load((()=>{try{return JSON.parse(localStorage.getItem(PICK))}catch(_){return null}})());
 if(CFG.defaultC&&(!localStorage.getItem(PICK)||CFG.course.old&&!pick.c.length&&!pick.t&&pick.v!==2)){pick.c=CFG.defaultC.slice();pick.v=2}
@@ -45,11 +44,11 @@ function bank(){
     CFG.files?Promise.all(CFG.files.map(f=>loadData(CFG.dir+f))):
     self.__mathsBanks?Promise.resolve(self.__mathsBanks): // tests: a small made-up bank
     loadData('maths/banks')
-      .then(m=>{const get=b=>loadData('maths/'+b.file.replace(/\.json$/,'')).then(x=>Object.assign({levels:b.levels},x)),alone=b=>M.ALONE.includes(b.course),main=m.banks.filter(b=>!alone(b)&&!b.trials),trials=m.banks.filter(b=>b.trials),behind=l=>{later=[...new Set(l.map(b=>b.course))];whenIdle(()=>Promise.all(l.map(get)).then(more).catch(()=>{}))};hasTr=trials.length>0;if(hideTr&&hasTr)moreTr=()=>behind(trials);
+      .then(m=>{const get=b=>loadData('maths/'+b.file.replace(/\.json$/,'')).then(x=>Object.assign({levels:b.levels},x)),alone=b=>M.ALONE.includes(b.course),main=m.banks.filter(b=>!alone(b)&&!b.trials),behind=l=>{later=[...new Set(l.map(b=>b.course))];whenIdle(()=>Promise.all(l.map(get)).then(more).catch(()=>{}))};
         // the HSC courses first; H3 and the Integration Bee follow in the background, unless one of them is what's open
         // The trial papers, the largest files, come last, unless a link or the list of ticks and flags may need one
-        const one=/\b(flagged|ticked|q-\w+)$/.test(Route.hash());if(one||!main.length){moreTr=null;return Promise.all(m.banks.map(get))}
-        const first=M.alone(pick)||/\b(h3|ib)$/.test(Route.hash())?m.banks.filter(b=>!b.trials):main,rest=m.banks.filter(b=>!first.includes(b)&&!(b.trials&&hideTr));
+        const one=/\b(flagged|ticked|q-\w+)$/.test(Route.hash());if(one||!main.length)return Promise.all(m.banks.map(get));
+        const first=M.alone(pick)||/\b(h3|ib)$/.test(Route.hash())?m.banks.filter(b=>!b.trials):main,rest=m.banks.filter(b=>!first.includes(b));
         return Promise.all(first.map(get)).then(r=>{if(rest.length)behind(rest);return r})})
   ]).then(([,,banks])=>{Q=[];add(banks);if(pick.t&&!later.length){const T=new Set(Q.map(M.topicKey)),t=pick.t.filter(k=>T.has(k));if(t.length!==pick.t.length){pick.t=t.length||!pick.t.length?t:null;pick.s=pick.t?pick.s.filter(k=>pick.t.includes(M.parentOf(k))):[];savePick()}} // topics renamed since
     if(SC&&pick.v!==2){M.sciLoad(pick,Q,SC);savePick()}
@@ -83,10 +82,16 @@ function setMark(id,bit,v){
 /* the source dropdown: only for the Integration Bee and for Extension 1 and 2 (not Advanced, not the other subjects).
    An Integration Bee source is grouped by the part before its first comma (one entry for a contest's rounds). */
 const SRCK='hscqb.srcsel'+KEY;let srcSel=(()=>{try{return localStorage.getItem(SRCK)||''}catch(_){return''}})();
-const srcOf=q=>q.course==='ib'?String(q.source||'').split(',')[0].trim():(q.source||'');
+const srcOf=q=>String(q.source||'').split(',')[0].trim();
+/* Extension 1 and 2: every school's papers are one entry, Trials, and these six can also be picked by themselves. Books keep their names. */
+const TRIALS='Trials',OWN=['North Sydney Boys','James Ruse','Sydney Boys','Sydney Girls','Sydney Grammar','CSSA'],ABBR={NSBHS:OWN[0],JRAHS:OWN[1],SBHS:OWN[2]};
+const srcsOf=q=>{if(CFG.firms)return q.firms||[];if(q.course==='ib')return[srcOf(q)];
+  let s=q.source||'';const w=/^Workbook/.test(q.ref||'')&&/^(.+) (?:19|20)\d\d$/.exec(s);if(w)s=ABBR[w[1]]||w[1]; // a workbook's question from a school's paper
+  if(OWN.includes(s))return[s,TRIALS];
+  return[q.tr||w||/trial|yearly|assessment/i.test(q.ref||'')?TRIALS:s==='HSC Complex'?'HSC':s]};
 const srcOn=()=>!!CFG.firms||!KEY&&(M.alone(pick)==='ib'||!M.alone(pick)&&pick.c.length>0&&pick.c.every(c=>c==='mx1'||c==='mx2'));
 // Quant: the same dropdown lists the firms a problem was asked at
-const srcPass=q=>!srcSel||!srcOn()||(CFG.firms?(q.firms||[]).includes(srcSel):srcOf(q)===srcSel);
+const srcPass=q=>!srcSel||!srcOn()||srcsOf(q).includes(srcSel);
 let sx=null,sk='';const sci=()=>{const k=JSON.stringify([pick.c,pick.t,pick.s,pick.y]);if(k!==sk||!sx){sk=k;sx=M.sci(pick,tree(),SC)}return sx};
 // (the marks chosen count here too: sci() knows the years, modules and topics only)
 const inMarks=(q,skip)=>(skip||'').includes('l')||!pick.l.length||pick.l.includes(q.level);
@@ -270,7 +275,7 @@ function fromHash(){
   const m=new RegExp('^#(?:'+V+'(?:/([\\w-]+))?'+(V==='maths'?'|([\\w-]+)':'')+')?$').exec(Route.hash());if(!m||!Q)return;const s=m[1]||m[2]||'practice';if(s==='theory'&&!CFG.theory||SHELF[s]&&!CFG.shelf)return;if(SHELF[s]){tab=s;return}
   if(s==='practice'&&V==='maths'&&Route.hash()==='#maths'&&M.alone(pick)){M.setCourses(pick,[]);savePick()} // Practice is the HSC courses again after H3 or the Integration Bee
   if(SUB[s]){tab=SUB[s];return}
-  const one=/^q-(\w+)$/.exec(s);if(one){const q=byId.get(one[1]);tab='pick';if(q){set=[q];saw(set);keepSet()}else if(moreTr){const f=moreTr,h=one[1];moreTr=null;f();const t=setInterval(()=>{if(byId.has(h)){clearInterval(t);set=[byId.get(h)];saw(set);keepSet();render()}else if(!later.length)clearInterval(t)},200)}else if(self.toast)toast('That question isn’t in the bank any more');return}
+  const one=/^q-(\w+)$/.exec(s);if(one){const q=byId.get(one[1]);tab='pick';if(q){set=[q];saw(set);keepSet()}else if(later.length){const h=one[1],t=setInterval(()=>{if(byId.has(h)){clearInterval(t);set=[byId.get(h)];saw(set);keepSet();render()}else if(!later.length)clearInterval(t)},200)}else if(self.toast)toast('That question isn’t in the bank any more');return}
   if(M.ALONE.includes(s)&&aloneCourses().includes(s)){tab='pick';M.setCourses(pick,[s]);savePick()}
 }
 function syncHash(){
@@ -288,8 +293,7 @@ function chipsHtml(){
   const a=M.alone(pick),hsc=allCourses(),al=aloneCourses();
   const on=c=>pick.none?false:CFG.empty&&pick.t?pick.t.some(k=>k.startsWith(c+'|')):a?a===c:!M.ALONE.includes(c)&&(!pick.c.length||pick.c.includes(c));
   const one=hsc.length+al.length<2,grp=CFG.chips,eff=pick.none?[]:pick.c.length?pick.c:hsc;
-  return '<div class="mx-chips" role="group" aria-label="Course">'+(CFG.topicChips?CFG.topicChips.map(g=>{const k=HSC[0]+'|'+g.t;return `<button type="button" class="mx-chip" data-tch="${esc(k)}" aria-pressed="${!pick.t||pick.t.includes(k)}">${esc(g.l)}</button>`}).join(''):'')+(grp?grp.filter(g=>g.c.some(c=>hsc.includes(c))).map(g=>`<button type="button" class="mx-chip" data-grp="${g.k}" aria-pressed="${grpOn(g,eff)}">${esc(g.l)}</button>`).join(''):'')+(grp||one?[]:hsc.concat(al)).map(c=>`<button type="button" class="mx-chip${M.ALONE.includes(c)?' alone':''}" data-chip="${c}" aria-pressed="${on(c)}">${esc(SHORT[c]||COURSE[c])}</button>`).join('')+
-    (hasTr&&!a?`<button type="button" class="mx-chip" id="mxTr" aria-pressed="${!hideTr}" title="Questions from school trial papers, 2019 to 2026">Trial papers</button>`:'')+'</div>';
+  return '<div class="mx-chips" role="group" aria-label="Course">'+(CFG.topicChips?CFG.topicChips.map(g=>{const k=HSC[0]+'|'+g.t;return `<button type="button" class="mx-chip" data-tch="${esc(k)}" aria-pressed="${!pick.t||pick.t.includes(k)}">${esc(g.l)}</button>`}).join(''):'')+(grp?grp.filter(g=>g.c.some(c=>hsc.includes(c))).map(g=>`<button type="button" class="mx-chip" data-grp="${g.k}" aria-pressed="${grpOn(g,eff)}">${esc(g.l)}</button>`).join(''):'')+(grp||one?[]:hsc.concat(al)).map(c=>`<button type="button" class="mx-chip${M.ALONE.includes(c)?' alone':''}" data-chip="${c}" aria-pressed="${on(c)}">${esc(SHORT[c]||COURSE[c])}</button>`).join('')+'</div>';
 }
 /* Ticked off opens with how far each topic has come: the topics with a tick, the most complete first */
 let shownDone=20;
@@ -302,12 +306,12 @@ function topicsDone(dn){
   return `<section class="mx-tp" aria-label="Progress by topic"><p class="mx-tp-h"><b>${dn.length}</b> ticked off, <b>${w}</b> in the last 7 days</p><ul>`+rows.map(r=>`<li><span class="mx-tp-t">${esc(r.t)}<i>${esc(SHORT[r.c]||COURSE[r.c]||'')}</i></span><span class="mx-bar"><span style="transform:scaleX(${Math.max(.01,r.n/r.a).toFixed(3)})"></span></span><span class="mx-tp-n">${r.n} of ${r.a}</span></li>`).join('')+'</ul></section>';
 }
 /* the firm (Quant) or source (Integration Bee, Extension 1 and 2) dropdown: one choice, like the others beside it */
-const srcsOf=q=>CFG.firms?q.firms||[]:[srcOf(q)];
-function srcCheck(){if(srcSel&&srcOn()&&!Q.some(q=>srcsOf(q).includes(srcSel)&&(M.alone(pick)?q.course===M.alone(pick):!pick.c.length||pick.c.includes(q.course))))srcSel=''}
+function srcCheck(){if(srcSel&&srcOn()&&!later.length&&!Q.some(q=>srcsOf(q).includes(srcSel)&&(M.alone(pick)?q.course===M.alone(pick):!pick.c.length||pick.c.includes(q.course))))srcSel=''}
 function srcPop(){
   const n=new Map();for(const q of Q)if(!hid(q)&&M.passes(q,pick,'',null))for(const k of srcsOf(q))if(k)n.set(k,(n.get(k)||0)+1);if(srcSel&&!n.has(srcSel))n.set(srcSel,0);
+  const top=[TRIALS,...OWN],rank=k=>(top.indexOf(k)+1)||99;
   const w=CFG.firms?'firms':'sources',one=(v,l,c)=>`<button type="button" class="mx-opt mx-one" role="radio" aria-checked="${srcSel===v}" data-src="${esc(v)}"><span class="mx-opt-l">${esc(l)}</span>${c==null?'':'<span class="mx-n">'+c+'</span>'}</button>`;
-  return popover('f',CFG.firms?'Firm':'Source',`<div class="mx-find"><input type="search" id="mxFind" placeholder="Search ${w}" aria-label="Search ${w}" autocomplete="off"></div><div role="radiogroup" aria-label="${CFG.firms?'Firm':'Source'}">`+one('','All '+w)+[...n].sort((x,y)=>y[1]-x[1]||x[0].localeCompare(y[0])).map(([k,c])=>one(k,k,c)).join('')+'</div>');
+  return popover('f',CFG.firms?'Firm':'Source',`<div class="mx-find"><input type="search" id="mxFind" placeholder="Search ${w}" aria-label="Search ${w}" autocomplete="off"></div><div role="radiogroup" aria-label="${CFG.firms?'Firm':'Source'}">`+one('','All '+w)+[...n].sort((x,y)=>rank(x[0])-rank(y[0])||y[1]-x[1]||x[0].localeCompare(y[0])).map(([k,c])=>one(k,k,c)).join('')+'</div>');
 }
 function progressHtml(){
   let all=0,ticked=0;for(const q of Q)if(!hid(q)&&srcPass(q)&&inPick(q,'',null)){all++;if(done(q.id))ticked++}
@@ -470,7 +474,6 @@ function onClick(e){
     else{const nc=M.alone(pick)?[c]:toggleIn(pick.c,allCourses(),c);M.setCourses(pick,nc)}
     redraw();return}
   const thb=e.target.closest&&e.target.closest('.mx-th-jump [data-th]');if(thb){e.preventDefault();const m=$('mxTh'+thb.dataset.th);if(m)m.scrollIntoView({block:'start',behavior:still()?'auto':'smooth'});return}
-  if(t.id==='mxTr'){hideTr=!hideTr;try{localStorage.setItem(TRK,hideTr?'1':'0')}catch(_){}if(!hideTr&&moreTr){const f=moreTr;moreTr=null;f()}redraw();return}
   if(t.id==='mxCog'){hideCog=!hideCog;try{localStorage.setItem('hscqb.nocog'+KEY,hideCog?'1':'0')}catch(_){}redraw();return}
   if(t.id==='mxSrc'){showSrc=!showSrc;try{localStorage.setItem(SRC,showSrc?'1':'0')}catch(_){}root.classList.toggle('mx-nosrc',!showSrc);t.setAttribute('aria-pressed',String(showSrc));return}
   if(t.dataset.group){group=t.dataset.group;try{localStorage.setItem(GRP,group)}catch(_){}redraw();return}
@@ -609,7 +612,7 @@ const APP={_inked:id=>{const b=root&&root.querySelector('.mx-q[data-id="'+id+'"]
 };
 /* phones and tablets: the next set is drawn while this one is being read, and its pictures fetched, so the next tap works at once
    and in a tunnel. Dropped if the choices change or one of its questions is ticked off meanwhile */
-let ahead=null;const aKey=()=>JSON.stringify([pick,srcSel,hideCog,hideTr]);
+let ahead=null;const aKey=()=>JSON.stringify([pick,srcSel,hideCog]);
 // how many questions a set has: by the buttons, the arrow keys, or typed (1 to 50)
 function howMany(n){pick.n=Math.max(1,Math.min(50,Math.round(n)||pick.n||1));savePick();const i=$('mxN');if(!i)return;i.value=pick.n;$('mxMinus').disabled=pick.n<=1;$('mxPlus').disabled=pick.n>=50}
 document.addEventListener('focusin',e=>{if(e.target.id==='mxN')e.target.select()});
