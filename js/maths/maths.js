@@ -33,7 +33,11 @@ let Q=null,byId=new Map(),loading=null,root=null,tab='pick',set=[];
 let pick=M.load((()=>{try{return JSON.parse(localStorage.getItem(PICK))}catch(_){return null}})());
 if(CFG.defaultC&&(!localStorage.getItem(PICK)||CFG.course.old&&!pick.c.length&&!pick.t&&pick.v!==2)){pick.c=CFG.defaultC.slice();pick.v=2}
 if(CFG.empty&&!localStorage.getItem(PICK)){pick.none=1;pick.t=[];pick.s=[]} // History: a student takes a few of its many topics, so none is chosen for them
-const SC=CFG.years||null,tree=()=>M.tree(Q,pick,SC); // the sciences: years and modules (select.js sci)
+const SC=CFG.years||null; // the sciences: years and modules (select.js sci)
+/* what reads every question is kept until something it depends on changes: a tap that only opens a menu needs none of it again */
+const kept=(key,fn)=>{let k=null,v;return()=>{const s=key();if(s!==k){v=fn();k=s}return v}};
+const sig=()=>JSON.stringify([pick.c,pick.t,pick.s,pick.l,pick.y,pick.none,srcSel,hideCog,Q.length,SET.mq]);
+const tree=kept(()=>JSON.stringify([pick.c,Q.length]),()=>M.tree(Q,pick,SC));
 const savePick=()=>{try{localStorage.setItem(PICK,JSON.stringify(pick))}catch(_){}};
 let open=null,query='';const expanded=new Set(); // the dropdown open ('c', 't', 'l'), the topic search, topics opened
 
@@ -93,19 +97,21 @@ const srcOn=()=>!!CFG.firms||!KEY&&M.alone(pick)!=='h3';
 // Quant: the same dropdown lists the firms a problem was asked at
 const srcPass=q=>!srcSel||!srcOn()||srcsOf(q).includes(srcSel);
 let sx=null,sk='';const sci=()=>{const k=JSON.stringify([pick.c,pick.t,pick.s,pick.y]);if(k!==sk||!sx){sk=k;sx=M.sci(pick,tree(),SC)}return sx};
+// for a run over every question: the pick is read once, not once a question
+let held=null;const run=fn=>{held=SC?sci():null;try{return fn()}finally{held=null}};
 // (the marks chosen count here too: sci() knows the years, modules and topics only)
 const inMarks=(q,skip)=>(skip||'').includes('l')||!pick.l.length||pick.l.includes(q.level);
-const inPick=(q,skip,dn)=>SC?!(dn&&dn(q.id))&&inMarks(q,skip)&&sci().fits(q,(skip||'').replace('l','')):M.passes(q,pick,skip,dn);
+const inPick=(q,skip,dn)=>SC?!(dn&&dn(q.id))&&inMarks(q,skip)&&(held||sci()).fits(q,(skip||'').replace('l','')):M.passes(q,pick,skip,dn);
 // no course chosen at all: nothing is ticked in the topics either; choosing one again starts it with all of its topics
 const noneOf=()=>{pick.none=1;pick.t=[];pick.s=[]},anyOf=()=>{if(pick.none){delete pick.none;pick.t=null;pick.s=[]}};
 // nothing outside the syllabus unless its topic, or the former syllabus, was chosen
 const inSyl=q=>!q.oos||!!pick.t||q.course==='old'||!!M.alone(pick);
 const passes=(q,skip)=>!pick.none&&inSyl(q)&&!hid(q)&&srcPass(q)&&inPick(q,skip,done);
-const pool=()=>Q.filter(q=>passes(q));
+const pool=kept(sig,()=>run(()=>Q.filter(q=>passes(q))));
 /* what has been shown, on this device only: four letters a question (a short hash of its id, or of its copies' shared one), the oldest
    first, so at most four times the size of the bank. Nothing comes back until the rest of the selection has been shown */
 const SEENK='hscqb.seen'+KEY,B64='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';let seen=null,clock=0;
-const tag=q=>{let h=2166136261;for(const c of M.keyOf(q))h=Math.imul(h^c.charCodeAt(0),16777619);h=(h^h>>>24)&0xffffff;return B64[h>>18]+B64[h>>12&63]+B64[h>>6&63]+B64[h&63]};
+const tag=q=>q._g||(q._g=tagOf(q)),tagOf=q=>{let h=2166136261;for(const c of M.keyOf(q))h=Math.imul(h^c.charCodeAt(0),16777619);h=(h^h>>>24)&0xffffff;return B64[h>>18]+B64[h>>12&63]+B64[h>>6&63]+B64[h&63]};
 const seenMap=()=>{if(!seen){seen=new Map();let s='';try{s=localStorage.getItem(SEENK)||''}catch(_){}for(let i=0;i+4<=s.length;i+=4)seen.set(s.slice(i,i+4),clock++)}return seen};
 function saw(list){const m=seenMap();for(const q of list){const t=tag(q);m.delete(t);m.set(t,clock++)}const over=m.size-Q.length;if(over>0)for(const k of [...m.keys()].slice(0,over))m.delete(k);try{localStorage.setItem(SEENK,[...m.keys()].join(''))}catch(_){}}
 // another tab showed some: take them in
@@ -113,8 +119,8 @@ addEventListener('storage',e=>{if(e.key===SEENK)seen=null});
 /* a balanced mix of shapes, new questions first (select.js) */
 const draw=n=>{const m=seenMap();return M.fresh(pool(),CFG.nat?{...pick,nat:1}:pick,n,q=>m.get(tag(q)))};
 // (with nothing chosen yet, the topics still say how many they hold)
-function counts(skip,keyOf){const m=new Map(),was=pick.none,bare=was&&(skip.includes('t')||CFG.empty);const kc=pick.c,kt=pick.t;if(bare){delete pick.none;pick.c=[];pick.t=null}try{for(const q of Q){if(!passes(q,skip))continue;const k=keyOf(q);if(k!=null)m.set(k,(m.get(k)||0)+1)}}finally{if(bare){pick.none=was;pick.c=kc;pick.t=kt}}return m}
-const allCourses=()=>HSC.filter(c=>Q.some(q=>q.course===c));
+function counts(skip,keyOf){const m=new Map(),was=pick.none,bare=was&&(skip.includes('t')||CFG.empty);const kc=pick.c,kt=pick.t;if(bare){delete pick.none;pick.c=[];pick.t=null}try{run(()=>{for(const q of Q){if(!passes(q,skip))continue;const k=keyOf(q);if(k!=null)m.set(k,(m.get(k)||0)+1)}})}finally{if(bare){pick.none=was;pick.c=kc;pick.t=kt}}return m}
+const allCourses=kept(()=>Q.length,()=>HSC.filter(c=>Q.some(q=>q.course===c)));
 const aloneCourses=()=>M.ALONE.filter(c=>later.includes(c)||Q.some(q=>q.course===c));
 // the level text for what's chosen: that course's, else the first HSC course's
 function levelText(){const a=M.alone(pick);return(a?LEVELS[a]:LEVELS[pick.c[0]]||LEVELS[HSC[0]]||LEVELS.adv||LEVELS.mx1||LEVELS.mx2)||{}}
@@ -313,8 +319,9 @@ function srcPop(){
   const w=CFG.firms?'firms':'sources',one=(v,l,c)=>`<button type="button" class="mx-opt mx-one" role="radio" aria-checked="${srcSel===v}" data-src="${esc(v)}"><span class="mx-opt-l">${esc(l)}</span>${c==null?'':'<span class="mx-n">'+c+'</span>'}</button>`;
   return popover('f',CFG.firms?'Firm':'Source',`<div class="mx-find"><input type="search" id="mxFind" placeholder="Search ${w}" aria-label="Search ${w}" autocomplete="off"></div><div role="radiogroup" aria-label="${CFG.firms?'Firm':'Source'}">`+one('','All '+w)+[...n].sort((x,y)=>rank(x[0])-rank(y[0])||y[1]-x[1]||x[0].localeCompare(y[0])).map(([k,c])=>one(k,k,c)).join('')+'</div>');
 }
+const ticks=kept(sig,()=>run(()=>{let all=0,ticked=0;for(const q of Q)if(!hid(q)&&srcPass(q)&&inPick(q,'',null)){all++;if(done(q.id))ticked++}return[all,ticked]}));
 function progressHtml(){
-  let all=0,ticked=0;for(const q of Q)if(!hid(q)&&srcPass(q)&&inPick(q,'',null)){all++;if(done(q.id))ticked++}
+  const[all,ticked]=ticks();
   const r=all?ticked/all:0;
   return `<div class="mx-prog"><div class="mx-bar" role="progressbar" aria-label="Ticked off in this selection" aria-valuemin="0" aria-valuemax="${all}" aria-valuenow="${ticked}"><span style="transform:scaleX(${r.toFixed(4)})"></span></div>`+
     `<span class="mx-prog-l">${ticked} of ${all} ticked off</span></div>`;
@@ -322,21 +329,25 @@ function progressHtml(){
 const EMPTY='<div class="mx-empty mx-hello">'+
   '<p class="mx-hello-h">Ready when you are</p><p class="mx-hello-m">'+(CFG.empty?'Choose the topics you study, then tap <b>Start</b>.':'Tap <b>Start</b> for a question.')+'</p><p class="mx-hello-d">Choose '+(CFG.hello||'a course, topics and levels')+', then <b>Generate</b>.<span class="mx-keys-i"> Or press <kbd>G</kbd>.</span></p></div>';
 const tl=(l,n)=>phone.matches?n?l+' '+n:l:l+' ('+n+')';
+const marked=kept(sig,()=>[Q.filter(q=>flagged(q.id)),Q.filter(q=>done(q.id))]);
 let drawn=false; // this subject is on screen already (its first drawing isn't animated)
-function render(){
+// the questions on screen stay as they are when only the choices above them are drawn again (keep): nothing is typeset or measured twice
+let listK='';const lKey=()=>tab==='pick'&&set.length?JSON.stringify([set.map(q=>q.id+mark(q.id)),group]):'';
+function render(keep){
   if(!root||!Q)return;
-  const fl=Q.filter(q=>flagged(q.id)),dn=Q.filter(q=>done(q.id));
+  const lk=lKey(),old=keep===true&&lk&&lk===listK&&!enter&&!root.querySelector('.mx-type')?root.querySelector('.mx-list'):null;listK=lk;
+  const[fl,dn]=marked();
   const tabs=[['pick','Practice'],['flag',tl('Flagged',fl.length)],['done',tl('Ticked off',dn.length)]].concat(CFG.theory?[['theory','Theory']]:[]);
   cur=-1;srcCheck();const v0=view(),r0=drawn&&v0?v0.getBoundingClientRect():null;
   root.classList.toggle('mx-nosrc',!showSrc);
   root.innerHTML=(CFG.guide?'<header class="mx-head"><h2 class="sr">'+CFG.name+'</h2></header>':'<header class="mx-head"><h2 class="sr">'+(CFG.name||'Maths')+' questions</h2><div class="mx-tabs" role="tablist">'+tabs.map(([k,l])=>`<button type="button" role="tab" class="mx-tab${tab===k||k==='theory'&&SHELF[tab]?' on':''}" data-tab="${k}" aria-selected="${tab===k}">${l}</button>`).join('')+'</div></header>')+
     '<div class="mx-pane'+(fade?' mx-fade':'')+'">'+
-    (tab==='pick'?pickHtml()+(set.length?''+listHtml(set,''):EMPTY):tab==='theory'?theoryHtml():SHELF[tab]?kindBar()+'<p class="mx-th-about">'+ABOUT[tab]+'</p><div id="mxShelf"></div>':tab==='flag'?listHtml(fl,'Nothing flagged yet. Flag a question to keep it here.'):topicsDone(dn)+listHtml(dn.slice().sort((a,b)=>SET.mq[b.id][1]-SET.mq[a.id][1]).slice(0,shownDone),'Nothing ticked off yet. Tick a question once you’ve done it, and it won’t come up again.')+(dn.length>shownDone?'<p class="mx-moreb"><button type="button" class="btn" id="mxMoreDone">Show more</button></p>':''))+'</div>';
+    (tab==='pick'?pickHtml()+(set.length?old?groupBar(set)+'<div class="mx-list"></div>':listHtml(set,''):EMPTY):tab==='theory'?theoryHtml():SHELF[tab]?kindBar()+'<p class="mx-th-about">'+ABOUT[tab]+'</p><div id="mxShelf"></div>':tab==='flag'?listHtml(fl,'Nothing flagged yet. Flag a question to keep it here.'):topicsDone(dn)+listHtml(dn.slice().sort((a,b)=>SET.mq[b.id][1]-SET.mq[a.id][1]).slice(0,shownDone),'Nothing ticked off yet. Tick a question once you’ve done it, and it won’t come up again.')+(dn.length>shownDone?'<p class="mx-moreb"><button type="button" class="btn" id="mxMoreDone">Show more</button></p>':''))+'</div>';
   fade=false;
   root.querySelectorAll('input[data-mixed]').forEach(i=>{i.indeterminate=true});
   document.body.classList.toggle('mx-sheet',!!open||fo&&tab==='pick'&&phone.matches);
   if(SHELF[tab])shelf();
-  typeset(root);sizeFigures(root);const moved=layout();wideMaths(root);syncHash();drawn=true;
+  let moved=false;if(old)root.querySelector('.mx-list').replaceWith(old);else{typeset(root);sizeFigures(root);moved=layout();wideMaths(root)}syncHash();drawn=true;
   if(CFG.sols&&!saving()){const ids=[...root.querySelectorAll('[data-sol]')].slice(0,20).map(d=>d.dataset.sol);if(ids.length)whenIdle(()=>sols(ids).catch(()=>{}))}
   const st=moved&&r0&&stretch(r0);if(enter){enter=false;if(!st)fadeIn()}
 }
@@ -345,7 +356,7 @@ function redraw(){
   savePick();
   const a=document.activeElement,sel=a&&a.closest&&root.contains(a)?(a.id?'#'+CSS.escape(a.id):['data-ll','data-mm','data-wx','data-tt','data-ss','data-x','data-xm'].filter(k=>a.hasAttribute(k)).map(k=>`[${k}="${CSS.escape(a.getAttribute(k))}"]`)[0]):null;
   const body=root.querySelector('.mx-pop-body'),st=body?body.scrollTop:0,y=scrollY;
-  render();
+  render(true);
   const b2=root.querySelector('.mx-pop-body');if(b2)b2.scrollTop=st;scrollTo(0,y);
   const f=sel&&root.querySelector(sel);if(f)f.focus();
 }
@@ -530,7 +541,7 @@ function onInput(e){
   if(body)body.scrollTop=0;const s=$('mxSearch');if(s&&document.activeElement!==s){s.focus();s.setSelectionRange(pos,pos)}
 }
 function refreshTabs(){
-  const n={flag:Q.filter(q=>flagged(q.id)).length,done:Q.filter(q=>done(q.id)).length};
+  const[f,d]=marked(),n={flag:f.length,done:d.length};
   root.querySelectorAll('.mx-tab').forEach(b=>{if(b.dataset.tab==='flag')b.textContent=tl('Flagged',n.flag);if(b.dataset.tab==='done')b.textContent=tl('Ticked off',n.done)});
   const pr=root.querySelector('.mx-prog');if(pr){const d=document.createElement('div');d.innerHTML=progressHtml();const nw=d.firstChild,bar=pr.querySelector('.mx-bar span');
     // the bar slides to its new length (only its transform changes)
@@ -596,7 +607,9 @@ const APP={_inked:id=>{const b=root&&root.querySelector('.mx-q[data-id="'+id+'"]
       document.addEventListener('pointerdown',e=>{if(!open||!root||e.target.closest('.mx-dd'))return;const b=$('mxB'+open);open=null;query='';
         const p=$('mxPop');if(p)p.remove();if(b)b.setAttribute('aria-expanded','false');document.body.classList.remove('mx-sheet')},true)}
     if(Q){fromHash();render();return}
-    bank().then(()=>{if(SET.view!==V)return;fromHash();render()}).catch(e=>{root.innerHTML='<p class="mx-empty">'+esc(e.message||'Couldn’t load the questions.')+'</p>'});
+    // a theory page is shown as soon as its lessons are here; the questions, a much larger file, only fill in the numbers on the tabs
+    let early=null;if(CFG.theory&&!CFG.guide&&/\/theory$/.test(Route.hash()))Promise.all([theory(),lazyStyle(KX+'katex.min.css'),lazyScript([KX+'katex.min.js',KX+'auto-render.min.js'])]).then(()=>{if(Q||SET.view!==V||!/\/theory$/.test(Route.hash()))return;tab='theory';Q=[];try{render()}finally{Q=null}early=root.querySelector('.mx-theory')}).catch(()=>{});
+    bank().then(()=>{if(SET.view!==V)return;if(early&&early.isConnected){if(tab==='theory')refreshTabs();else render()}else{fromHash();render()}warm(0)}).catch(e=>{root.innerHTML='<p class="mx-empty">'+esc(e.message||'Couldn’t load the questions.')+'</p>'});
   },
   /* the search in Jump to: every word must appear in the question, its source or its topic; whole phrases first */
   search(s,max){
@@ -621,6 +634,8 @@ document.addEventListener('focusout',e=>{if(e.target.id==='mxN')howMany(+e.targe
 document.addEventListener('input',e=>{const i=e.target;if(i.id!=='mxN')return;i.value=i.value.replace(/\D/g,'');if(+i.value>50)i.value=50;if(+i.value){pick.n=+i.value;savePick();$('mxMinus').disabled=pick.n<=1;$('mxPlus').disabled=pick.n>=50}});
 document.addEventListener('keydown',e=>{const i=e.target;if(i.id!=='mxN'||e.ctrlKey||e.metaKey||e.altKey)return;if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();howMany((+i.value||pick.n)+(e.key==='ArrowUp'?1:-1));i.select()}else if(e.key==='Enter'){e.preventDefault();i.blur()}});
 function nextSet(){const a=ahead;ahead=null;return a&&a.k===aKey()&&!a.s.some(q=>done(q.id))&&!a.s.some(q=>set.includes(q)&&pool().length>set.length)?a.s:draw(pick.n)}
+// the short names the "seen" list goes by, made a few at a time while nothing is happening, so the first Start needn't make them all
+function warm(i){whenIdle(()=>{const e=Math.min(Q.length,i+1500);for(;i<e;i++)tag(Q[i]);if(i<Q.length)warm(i)})}
 function lookAhead(){if(fine||saving())return;whenIdle(()=>{ahead={k:aKey(),s:draw(pick.n)};if(CFG.sols&&pick.n<=5)sols(ahead.s.filter(q=>q.s).map(q=>q.id)).catch(()=>{});if(pick.n<=5)for(const m of ahead.s.map(q=>pics(q.body.split('<details')[0])).join('').matchAll(/<img src="([^"]+)"/g))new Image().src=m[1]})}
 function shut(){fo=false;open=null;redraw();const f=$('mxF');if(f)f.focus()}
 /* figures: on computers the new set's pictures load during a short pause (at most 2.5 s, with the button's own

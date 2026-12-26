@@ -10,7 +10,8 @@
    can't give). */
 (function(root){
 'use strict';
-const topicKey=q=>q.course+'|'+q.topic,subKey=q=>q.course+'|'+q.topic+'|'+(q.subtopic||'');
+// (kept on the question: a pass over every question makes them each time otherwise)
+const topicKey=q=>q._tk||(q._tk=q.course+'|'+q.topic),subKey=q=>q._sk||(q._sk=q.course+'|'+q.topic+'|'+(q.subtopic||''));
 const parentOf=sk=>sk.split('|').slice(0,2).join('|');
 
 // does q fit the pick? skip: groups to leave out ('c', 't' (topics and subtopics), 'l'), for a group's own counts
@@ -106,14 +107,14 @@ function fresh(pool,pick,n,seen,rnd){
      Year 11 content in HSC papers (y12 on the question): with all of Year 12, unless pick.y says otherwise (1 on, 0 off). When Year 11
      is chosen too they are there already, under their own modules, so nothing comes twice */
 function sci(pick,T,S){
-  const on=c=>!pick.c.length||pick.c.includes(c),has=new Map(),part=new Set(pick.s.map(parentOf));for(const k of T.keys()){const m=k.split('|')[0];has.set(m,(has.get(m)||[]).concat(k))}
+  const on=c=>!pick.c.length||pick.c.includes(c),has=new Map(),part=new Set(pick.s.map(parentOf)),inT=pick.t&&new Set(pick.t),inS=new Set(pick.s);for(const k of T.keys()){const m=k.split('|')[0];has.set(m,(has.get(m)||[]).concat(k))}
   const full=k=>!pick.t||pick.t.includes(k)&&!part.has(k),whole=m=>on(m)&&(has.get(m)||[]).length>0&&has.get(m).every(full);
   const some=[...S.y11,...S.y12].some(m=>on(m)&&(has.get(m)||[]).some(k=>!pick.t||pick.t.includes(k))),all12=S.y12.every(whole),W={};for(const m of S.y11.concat(S.y12))W[m]=whole(m);
   const X={on,has,all12,whole:m=>!!W[m],alone:!some,y12on:S.y12.some(on),y:pick.y!=null?!!pick.y:all12,
     ws:q=>!some||(q.mod?W[q.mod]||q.topic==='Investigations'&&on(q.mod)&&T.has(q.mod+'|'+q.subtopic)&&full(q.mod+'|'+q.subtopic):all12),
     // skip 't': the years only, whatever topics are ticked (a topic's own count)
     fits(q,skip){if(q.course==='ws')return on('ws')&&!skip&&X.ws(q);if(!on(q.course))return !!q.y12&&!skip&&X.y12on&&X.y;
-      if(skip||!pick.t)return true;const k=topicKey(q);return pick.t.includes(k)&&(!part.has(k)||pick.s.includes(subKey(q)))}};
+      if(skip||!pick.t)return true;const k=topicKey(q);return inT.has(k)&&(!part.has(k)||inS.has(subKey(q)))}};
   return X}
 // a saved pick from before the menu held the modules: part of a year becomes that year with those modules' topics; Working Scientifically comes on
 function sciLoad(pick,Q,S){
