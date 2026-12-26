@@ -93,6 +93,9 @@ ${meta}
 <body><p><a href="${up}#${p.go}">${esc(p.title)}</a></p></body>
 </html>
 `)}
-  console.log(PAGES.length,'pages');
+  // the map for search engines: every page but a student's own lists; the date is this version's (QBT, tools/stamp.cjs)
+  const day=new Date((+(/QBT=(\d+)/.exec(fs.readFileSync(path.join(R,'index.html'),'utf8'))||[])[1]||0)*1000).toISOString().slice(0,10),map=PAGES.filter(p=>!/(^|\/)(flagged|ticked)$/.test(p.dir));
+  fs.writeFileSync(path.join(R,'sitemap.xml'),'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+map.map(p=>`  <url><loc>${SITE}${p.dir?p.dir+'/':''}</loc><lastmod>${day}</lastmod></url>`).join('\n')+'\n</urlset>\n');
+  console.log(PAGES.length,'pages,',map.length,'in the sitemap');
 }
 (async()=>{if(!process.argv.includes('--pages'))await draw();pages()})();
