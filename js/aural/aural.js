@@ -140,7 +140,7 @@ const sel=(k,opts,label)=>`<select data-set="${k}" aria-label="${esc(label)}">${
 function build(){
   const root=$('auralRoot');if(!root)return;built=true;
   root.innerHTML=`
-<header class="page-h"><h1 id="auralTitle">Aural</h1><p class="page-sub">Melodic dictation from real recordings, generated practice melodies, and sight-singing.</p></header>
+<header class="page-h"><h1 id="auralTitle">Aural</h1></header>
 <div class="ptabs" role="tablist" id="auTabs" aria-label="Aural practice">
 <button type="button" class="ptab" role="tab" id="autab-lib" data-tab="lib" aria-controls="au-dict">Excerpts</button><button type="button" class="ptab" role="tab" id="autab-dict" data-tab="dict" aria-controls="au-dict">Practice dictation</button><button type="button" class="ptab" role="tab" id="autab-sing" data-tab="sing" aria-controls="au-sing">Sight-singing</button><button type="button" class="ptab" role="tab" id="autab-prog" data-tab="prog" aria-controls="au-prog">Progress</button>
 </div>

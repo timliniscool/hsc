@@ -16,7 +16,7 @@ async function load(){
   if(!inn)return body('<div class="lb-veil"><ol class="lb-l" aria-hidden="true">'+[62,54,58,48,66,52,57,45].map((w,i)=>`<li><span class="lb-r">${i+1}</span><span class="lb-w"><i class="lb-x" style="width:${w}%"></i></span><i class="lb-x" style="width:${46-i*3}px"></i></li>`).join('')+'</ol><div class="lb-gate"><b>See who’s on top</b><p>Sign in and sync to see the rankings and your own place.</p><button type="button" class="btn primary" data-a="in">Sign in</button></div></div>');
   if(data&&Date.now()-at<3e5)return draw();
   if(!navigator.onLine)return body('<p class="lb-m">You’re offline. The leaderboard needs a connection.</p>');
-  body('<p class="lb-m">Loading…</p>');try{data=await QBSync.board();at=Date.now();draw()}catch(_){body('<p class="lb-m">Couldn’t load the leaderboard. Try again soon.</p>')}
+  body(waitLines('the leaderboard'));try{data=await QBSync.board();at=Date.now();draw()}catch(_){body('<p class="lb-m">Couldn’t load the leaderboard. Try again soon.</p>')}
 }
 self.openBoard=()=>{
   if(!dlg){dlg=document.createElement('dialog');dlg.className='qbd lb';dlg.setAttribute('aria-labelledby','lbH');

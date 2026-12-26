@@ -3,7 +3,7 @@
 const fs=require('fs'),path=require('path'),R=path.join(__dirname,'..'),OUT=path.join(R,'icons/readme');
 const H=fs.readFileSync(path.join(R,'index.html'),'utf8');
 const glyph=id=>[...H.matchAll(new RegExp('<symbol id="'+id+'" viewBox="0 0 24 24">([\\s\\S]*?)</symbol>','g'))].pop()[1];
-const [,total,subjects]=/Always free: ([\d,]+) practice questions[^"]*? in (\d+) subjects/.exec(H);
+const [,total,subjects]=/content="([\d,]+) practice questions[^"]*? in (\d+) subjects/.exec(H);
 const S=[['maths','Mathematics','i-maths',212],['physics','Physics','i-physics',190],['chem','Chemistry','i-chem',262],['bio','Biology','i-bio',140],['english','English','i-english',28],['history','History','i-history',8],['economics','Economics','i-econ',158],['business','Business','i-biz',44],['legal','Legal Studies','i-legal',24],['music','Music','i-music',322]];
 let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647,f=(x,d=1)=>+x.toFixed(d);
 const STILL='@media (prefers-reduced-motion:reduce){*{animation-play-state:paused!important}}';
@@ -20,7 +20,7 @@ function banner(){
     l.forEach((s,j)=>{const[,,g,h]=S[s];planets+=`<g class="o${i}" style="animation-delay:-${f(secs[i]*(j/l.length+.09+i*.17),2)}s"><circle r="34" fill="hsl(${h} 90% 60%)" opacity=".16"/><circle r="25" fill="hsl(${h} 45% 13%)" stroke="hsl(${h} 85% 68%)" stroke-width="1.6"/><g transform="translate(-14.4 -14.4) scale(1.2)" fill="none" stroke="hsl(${h} 95% 86%)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${glyph(g)}</g></g>`})});
   const stars=Array.from({length:120},()=>`<circle cx="${f(rnd()*W)}" cy="${f(rnd()*Ht)}" r="${f(.5+rnd()*1.1)}" opacity="${f(.2+rnd()*.6,2)}"${rnd()<.25?` class="tw" style="animation-delay:-${f(rnd()*5)}s"`:''}/>`).join('');
   const rings=RX.map((r,i)=>`<ellipse cx="${CX}" cy="${CY}" rx="${r}" ry="${r*K}" transform="rotate(-9 ${CX} ${CY})" stroke-opacity="${f(.5-.08*i,2)}"/>`).join('');
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${Ht}" role="img" aria-label="HSC Question Bank: ${total} questions, ${subjects} subjects, always free">
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${Ht}" role="img" aria-label="HSC Question Bank: ${total} questions, ${subjects} subjects">
 <defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#060b18"/><stop offset=".55" stop-color="#0a1730"/><stop offset="1" stop-color="#071022"/></linearGradient>
 <radialGradient id="glow"><stop offset="0" stop-color="#7dd3fc" stop-opacity=".75"/><stop offset=".3" stop-color="#0ea5e9" stop-opacity=".32"/><stop offset="1" stop-color="#0369a1" stop-opacity="0"/></radialGradient>
 <radialGradient id="sun" cx=".4" cy=".35"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#bae6fd"/><stop offset="1" stop-color="#0ea5e9"/></radialGradient>
@@ -29,7 +29,7 @@ function banner(){
 <g clip-path="url(#c)"><rect width="${W}" height="${Ht}" fill="url(#bg)"/><g fill="#dbeafe">${stars}</g>
 <circle class="gl" cx="${CX}" cy="${CY}" r="200" fill="url(#glow)"/><g fill="none" stroke="#7dd3fc" stroke-width="1.2">${rings}</g><circle cx="${CX}" cy="${CY}" r="36" fill="url(#sun)"/>${planets}
 <g font-family="Georgia,'Times New Roman',serif" fill="url(#ink)" font-size="82" letter-spacing="-2"><text x="70" y="206">HSC</text><text x="70" y="290">Question</text><text x="70" y="374">Bank</text></g>
-<text x="74" y="426" font-family="-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="25" fill="#9fb8d4">${total} questions. Always free.</text></g></svg>`}
+<text x="74" y="426" font-family="-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="25" fill="#9fb8d4">${total} questions in ${subjects} subjects</text></g></svg>`}
 
 const tile=([,name,g,h],i)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 150" role="img" aria-label="${name}">
 <defs><linearGradient id="b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(${h} 55% 17%)"/><stop offset="1" stop-color="hsl(${h} 60% 8%)"/></linearGradient><radialGradient id="g"><stop offset="0" stop-color="hsl(${h} 90% 60%)" stop-opacity=".5"/><stop offset="1" stop-color="hsl(${h} 90% 60%)" stop-opacity="0"/></radialGradient></defs>

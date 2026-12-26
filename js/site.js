@@ -109,7 +109,6 @@ function show(){
   if(!s.live){$('soonH').textContent=s.name;$('soonIc').setAttribute('href','#'+s.icon)}
   $('swName').textContent=s.name;$('swIc').setAttribute('href','#'+s.icon);$('swBtn').setAttribute('aria-label',s.name+': change subject');
   try{sessionStorage.setItem('hscqb.homeat',s.id)}catch(_){} // the list of subjects opens at the one just left
-  {const a=$('about');a.hidden=a.dataset.p!==Route.hash()} // what this page holds, for someone who came straight to it (tools/share-cards.cjs)
   const sn=$('subNav');sn.hidden=!s.live;
   if(s.live&&sn.dataset.s!==s.id){sn.dataset.s=s.id;sn.innerHTML=`<h2 class="sr">${s.name}</h2>`+s.nav.flatMap(r=>r==='theory'&&s.cfg.shelf?[r,'essays','library']:[r]).map(r=>`<a class="nav" href="${Route.href('#'+s.id+(r===s.nav[0]?'':'/'+r))}" data-r="${r}"><svg aria-hidden="true"><use href="#${NAV[r][1]}"/></svg><span class="nl">${NAV[r][0]}</span></a>`).join('')+(s.id==='physics'?'<a class="nav" href="https://d-arora.github.io/VisualPhysics/" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-physics"/></svg><span class="nl">Visual Physics ↗</span></a>':s.id==='english'?'<a class="nav" href="https://timliniscool.github.io/recallhsc/#guide" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-guide"/></svg><span class="nl">Guide ↗</span></a>':s.id==='history'?'<a class="nav" href="https://htansw.asn.au/Resources/Student-Resources" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-guide"/></svg><span class="nl">HTA NSW resources ↗</span></a>':'')}
   const mr=LABEL[sub]?sub:s.nav[0];
@@ -130,9 +129,9 @@ $('share').onclick=()=>shareLink();
 function mount(s){
   $('eyebrow').textContent=s.name;$('lede').textContent='';
   let r=ROOTS[s.id];if(!r){r=ROOTS[s.id]=document.createElement('div');r.className='qb-root';r.id='root-'+s.id;$('roots').appendChild(r)}
-  r.hidden=false;if(!APPS[s.id])r.innerHTML=`<div class="ld" role="status"><svg viewBox="0 0 24 24" aria-hidden="true">${document.getElementById(s.icon).innerHTML}</svg><i aria-hidden="true"></i><p>Loading ${s.name}</p></div>`;
+  r.hidden=false;if(!APPS[s.id])r.innerHTML=`<div class="ld" role="status"><div class="ld-o" aria-hidden="true"><u><s><em></em></s></u><u><s><em></em></s></u><u><s><em></em></s></u><svg viewBox="0 0 24 24">${document.getElementById(s.icon).innerHTML}</svg></div><i aria-hidden="true"><b></b></i><p>Loading ${s.name}</p></div>`;
   (s.id==='music'?Promise.all([engine,music().then(()=>MusicPage.ready())]):engine).then(()=>{if(SET.view!==s.id)return;const a=APPS[s.id]||(APPS[s.id]=QBEngine(s.cfg));if(s.id==='maths')self.MathsApp=a;if(s.id==='music')self.MusicApps=a;a.show(r);
-    const t=()=>{if(SET.view!==s.id)return;const Q=a.questions;if(!Q){setTimeout(t,200);return}setTimeout(show,0)};t()})
+    const t=()=>{if(SET.view!==s.id)return;const Q=a.questions;if(!Q){setTimeout(t,200);return}r.classList.add('ld-in');setTimeout(()=>r.classList.remove('ld-in'),700);setTimeout(show,0)};t()})
    .catch(()=>{r.innerHTML='<p class="mx-empty">Couldn’t load the questions. Check your connection and reload.</p>'});
 }
 addEventListener('route',()=>{show();closeSide()});

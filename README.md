@@ -1,7 +1,5 @@
 <h1 align="center"><a href="https://timliniscool.github.io/hsc/"><img src="icons/readme/banner.svg" width="100%" alt="HSC Question Bank"></a></h1>
 
-<p align="center"><b>Pick a subject and start practising.</b> No ads, no sign-up.</p>
-
 <p align="center">
 <a href="https://timliniscool.github.io/hsc/maths/"><img src="icons/readme/maths.svg" width="18%" alt="Mathematics"></a>
 <a href="https://timliniscool.github.io/hsc/physics/"><img src="icons/readme/physics.svg" width="18%" alt="Physics"></a>
