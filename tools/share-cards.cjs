@@ -31,7 +31,9 @@ const PAGES=[
       ...['essays','library'].map(x=>({dir:k+'/'+x,go:k+'/'+x,big:name+(x==='essays'?' essays':' class notes'),title:name+(x==='essays'?' essays':' class notes')+' · HSC Question Bank',text:(x==='essays'?'Exemplar essays':'Class notes')+` for HSC ${name}, by topic.`,hue})),
       {dir:k+'/theory',go:k+'/theory',big:name+' theory',title:name+' theory · HSC Question Bank',text:`Notes for HSC ${name}, syllabus point by syllabus point.`,hue})}}
 // the home page counts every subject's questions, as the subjects' own pages do
-{const all={};for(const p of PAGES){const m=/^([\d,]+) /.exec(p.text);if(p.dir&&!p.dir.includes('/')&&m)all[p.dir]=+m[1].replace(/,/g,'')}const k=Object.keys(all).length;PAGES[0].text=`${n(Object.values(all).reduce((a,b)=>a+b,0))} questions in ${k} subjects, with theory, worked solutions and experiments, for the HSC. Free, no sign-up.`}
+{const all={};for(const p of PAGES){const m=/^([\d,]+) /.exec(p.text);if(p.dir&&!p.dir.includes('/')&&m)all[p.dir]=+m[1].replace(/,/g,'')}const k=Object.keys(all).length;const all_=n(Object.values(all).reduce((a,b)=>a+b,0));PAGES[0].text=`Always free: ${all_} practice questions for the HSC, by topic, in ${k} subjects, with worked solutions and theory notes. No ads, no sign-up.`;PAGES[0].card=`${all_} questions in ${k} subjects. Always free.`}
+// every page says so: it costs nothing and needs no account
+for(const p of PAGES.slice(1))p.text=p.text.replace(/\s*$/,'')+' Always free, no sign-up.';
 // Flagged and Ticked off have an address too (for a refresh), with their subject's picture
 for(const p of PAGES.filter(p=>/^(maths|physics|chem|bio|english|quant|legal|economics|business|history)$/.test(p.dir)))for(const[k,l]of[['flagged','Flagged'],['ticked','Ticked off']])PAGES.push({...p,dir:p.dir+'/'+k,go:p.dir+'/'+k,big:p.big+': '+l,title:l+' · '+p.title,img:p.dir});
 const esc=s=>s.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;'),pic=p=>'icons/share/'+((p.img||p.dir).replace(/\//g,'-')||'home')+'.png';
