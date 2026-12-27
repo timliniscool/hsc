@@ -9,7 +9,7 @@ const all=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(_){ret
 const subs=new Set(),tell=()=>subs.forEach(f=>f()),wait=ms=>new Promise(r=>setTimeout(r,ms));
 const can=!!(self.caches&&navigator.serviceWorker&&self.isSecureContext);
 const pics=L=>L.p?L.p.split('\n').map(l=>{const a=l.split(' '),h=a.pop(),n=+a.pop();return{u:new URL((self.QBM||'')+a.join(' '),document.baseURI).href,n,h}}):[];
-const stampedUrl=f=>/^(css|js)\/(?!vendor|music\/model)/.test(f)?f+'?v='+V:f;
+const stampedUrl=f=>/^(css|js)\/(?!vendor|fonts|music\/model)/.test(f)?f+'?v='+V:f;
 // one file, tried again if the line or the server falters; GitHub answers 429 when asked too fast
 async function get(u,o,st){for(let k=0;;k++){if(st.stop)throw st;try{const r=await fetch(u,st.ac?{...o,signal:st.ac.signal}:o);if(r.ok)return r;if(r.status===404)return null;if(k>5)throw new Error('server')}catch(e){if(st.stop)throw st;if(k>5||!navigator.onLine)throw new Error('line')}await wait(Math.min(20000,700*2**k)+Math.random()*400)}}
 const pool=(list,n,fn)=>{let i=0;return Promise.all(Array.from({length:n},async()=>{while(i<list.length)await fn(list[i++])}))};
