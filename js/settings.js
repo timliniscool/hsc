@@ -4,7 +4,7 @@
 'use strict';
 const $=id=>document.getElementById(id),m=$('setm'),doc=document.documentElement,get=k=>{try{return localStorage.getItem(k)}catch(_){return null}},put=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(_){}};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),tabs=[...m.querySelectorAll('.stab')];let back=null,cur='sync';
-function tab(t,focus){cur=t;tabs.forEach(b=>{const on=b.dataset.t===t;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1;$('sp-'+b.dataset.t).hidden=!on;if(on){$('setPane').textContent=b.textContent;if(focus)b.focus()}});if(t==='sync')account()}
+function tab(t,focus){cur=t;tabs.forEach(b=>{const on=b.dataset.t===t;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1;$('sp-'+b.dataset.t).hidden=!on;if(on){$('setPane').textContent=b.textContent;if(focus)b.focus()}});if(t==='sync')account();if(t==='app')lazyScript('js/offline.js?v='+self.QBV).then(()=>Offline.mount($('offList'))).catch(()=>{})}
 function open(t){back=document.activeElement;paint();m.hidden=false;document.body.classList.add('locked');tab(t||cur);tabs.find(b=>b.dataset.t===cur).focus()}
 function close(){if(m.hidden)return;m.hidden=true;document.body.classList.remove('locked');if(back&&back.isConnected)back.focus()}
 tabs.forEach(b=>b.onclick=()=>tab(b.dataset.t));
@@ -38,7 +38,7 @@ $('sPriv').onclick=()=>{tab('sync',true);const d=box.querySelector('details');if
 $('sCog').onchange=e=>{put('hscqb.nocog.phys2',e.target.checked?'1':'0');dispatchEvent(new Event('prefs'))};
 const sure=(b,ask,fn)=>{b.onclick=()=>{if(!b._sure){b._sure=b.textContent;b.textContent=ask;setTimeout(()=>{if(b._sure){b.textContent=b._sure;b._sure=null}},4000);return}b.textContent=b._sure;b._sure=null;fn()}};
 sure($('sClear'),'Tap again to clear',()=>{const t=Date.now();let n=0;for(const id in SET.mq)if(SET.mq[id][0]){SET.mq[id]=[0,t];n++}saveSettings();dispatchEvent(new Event('route'));toast(n?n+' cleared':'Nothing was ticked or flagged')});
-function paint(){['sTheme','sGfx','sReduce'].forEach(k=>$(k)._show());showFs();$('offNote').textContent=navigator.serviceWorker&&navigator.serviceWorker.controller?'Ready. Subjects you’ve opened work without a connection, except pictures and solutions you haven’t seen yet, and recordings':'Ready once the site has been opened a second time';$('verLine').textContent='Version '+String(self.QBV||'').slice(0,6);$('sSrc').checked=SRC.some(k=>get(k)!=='0');$('sCog').checked=get('hscqb.nocog.phys2')==='1';$('sHc').checked=doc.classList.contains('hc');$('sKeys').checked=get('hscqb.nokeys')!=='1';$('keyList').classList.toggle('off',!$('sKeys').checked);document.body.classList.toggle('nokeys',!$('sKeys').checked)}
+function paint(){['sTheme','sGfx','sReduce'].forEach(k=>$(k)._show());showFs();$('offNote').textContent=ios&&!mine?'Add the site to your home screen first, then save from there':'Subjects saved here work without a connection';$('verLine').textContent='Version '+String(self.QBV||'').slice(0,6);$('sSrc').checked=SRC.some(k=>get(k)!=='0');$('sCog').checked=get('hscqb.nocog.phys2')==='1';$('sHc').checked=doc.classList.contains('hc');$('sKeys').checked=get('hscqb.nokeys')!=='1';$('keyList').classList.toggle('off',!$('sKeys').checked);document.body.classList.toggle('nokeys',!$('sKeys').checked)}
 
 /* ---------- account and sync ---------- */
 const box=$('syncBox'),Y=self.QBSync,PEND='hscqb.pending';box.className='sy';let busy='',msg='',asked=false;
@@ -66,6 +66,7 @@ function account(){
 }
 Y.watch(()=>{if(!busy)account()});account();
 paint();self.Settings={open,close};
+if(get('hscqb.off'))whenIdle(()=>setTimeout(()=>lazyScript('js/offline.js?v='+self.QBV).then(()=>Offline.resume()).catch(()=>{}),4000));
 try{const r=sessionStorage.getItem('hscqb.reopen');if(r){sessionStorage.removeItem('hscqb.reopen');open(r)}}catch(_){}
 /* ---------- the leaderboard (only once it is switched on: js/sync/sync.js) ---------- */
 if(QBSync.hasBoard){const b=$('boardBtn');b.hidden=false;b.onclick=()=>lazyScript('js/board.js').then(()=>openBoard()).catch(()=>toast('Couldn’t open the leaderboard. Check your connection'));

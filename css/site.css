@@ -1126,3 +1126,5 @@ input,textarea,[contenteditable],[contenteditable] *,.mx-theory .mx-les>.mx-body
 .mx-theory .mx-les>.mx-body :is(button,summary){-webkit-user-select:none;user-select:none}
 
 /* what a page holds, under it: only for someone who came straight to its address */
+/* subjects saved for offline (js/offline.js) */
+.off-a{display:flex;gap:8px}.off-b{display:block;height:4px;margin-top:8px;border-radius:4px;background:var(--surface-3);overflow:hidden}.off-b i{display:block;height:100%;border-radius:4px;background:var(--accent);transform:scaleX(0);transform-origin:0 50%}#offList{border-bottom:0}#offList .set:first-child{border-top:1px solid var(--line)}

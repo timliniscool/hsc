@@ -6,6 +6,8 @@
 const fs=require('fs'),path=require('path'),crypto=require('crypto'),R=path.join(__dirname,'..'),I=path.join(R,'index.html');
 // the question files first: packed, and their names (which change with what they hold) put in index.html
 const P=require('./pack-banks.cjs'),chk=process.argv.includes('--check');if(chk){if(!P.check())process.exit(1)}else{const r=P.pack();console.log(r.made+' question files packed, '+r.gone+' old ones removed')}
+// what each subject needs offline
+const OFF=require('./offline.cjs');if(chk){if(!OFF.check()){console.log('the lists for offline use are old: run node tools/stamp.cjs');process.exit(1)}}else OFF.write();
 const QBD=crypto.createHash('sha1').update(JSON.stringify(P.names())).digest('hex').slice(0,10);
 const h=crypto.createHash('sha1');
 for(const d of['css','js','music'])walk(d);

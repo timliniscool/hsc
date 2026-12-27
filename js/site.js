@@ -78,6 +78,7 @@ let at=0;self.announce=m=>{const el=$('sr');clearTimeout(at);el.textContent='';a
 const parse=()=>{const m=/^#([\w-]+)(?:\/([\w-]+))?/.exec(Route.hash())||[];const s=SUBJECTS.find(x=>x.id===m[1]);return s?{s,sub:m[2]||''}:{s:SUBJECTS[0],sub:m[1]||''}};
 const LABEL={essays:'Essays',library:'Class notes',flagged:'Flagged',ticked:'Ticked off',h3:'H3',ib:'Integration Bee',theory:'Theory',aural:'Aural'};
 let at_='maths';
+self.QBSUBJECTS=SUBJECTS; // js/offline.js
 const APPS={},ROOTS={};let shown='',engine=null;
 let wasAu=false;const music=()=>lazyScript('js/music/page.js?v='+self.QBV); // Music's own page: Aural, the engraved examples
 /* the bare address and the logo: the home page, the student's subjects around an orb (js/home.js) */
