@@ -186,6 +186,8 @@ $('hmAdd').onclick=()=>pickSubjects();$('addSub').onclick=()=>{closeSide();pickS
   const look=()=>{q=0;const g=!mq1.matches&&[...document.querySelectorAll('.mx-gen')].find(x=>x.offsetParent),t=g&&g.getBoundingClientRect().top,over=!!g&&scrollY>4&&t<=parseFloat(getComputedStyle(g).top)+1;body.classList.toggle('bar-over',over)};
   addEventListener('scroll',()=>{if(!q)q=requestAnimationFrame(look)},{passive:true});addEventListener('hashchange',()=>setTimeout(look,60))}
 // another tab changed them
+// the account's subjects, from another device (js/sync)
+addEventListener('synced',e=>{const v=e.detail&&e.detail['hscqb.subjects'];if(!v)return;try{self.QBSUB=JSON.parse(v)}catch(_){return}if(!self.QBFIRST){if(!Route.hash())$('homeBox').innerHTML='';show()}});
 addEventListener('storage',e=>{if(e.key==='hscqb.subjects'&&e.newValue&&e.newValue!=='later'){try{self.QBSUB=JSON.parse(e.newValue)}catch(_){return}if(!self.QBFIRST)show()}});
 
 /* ---------- theme ---------- */

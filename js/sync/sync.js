@@ -23,7 +23,10 @@ const client=()=>sb?Promise.resolve(sb):loading||(loading=(self.__SB__?Promise.r
   sb=(self.__SB__||self.supabase).createClient(URL_,PUB,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,flowType:'pkce',storageKey:AUTH}});
   sb.auth.onAuthStateChange((e,s)=>{const was=user&&user.id;user=s&&s.user||null;if((user&&user.id)!==was){if(user)setTimeout(start,0);tell(user?state:'off')}});
   return sb.auth.getSession().then(r=>{user=r.data.session&&r.data.session.user||null;return sb})}).catch(e=>{loading=null;throw e}));
-const all=()=>{const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(C.synced(k))o[k]=localStorage.getItem(k)}return o};
+const all=()=>{const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(C.synced(k))o[k]=localStorage.getItem(k)}
+  // every subject on, as a new device often has: not a choice to start the account with. Once this device has synced its subjects, it is
+  const S=self.QBSUBJECTS,p=o[C.SUB];if(p&&S&&!(meta().sh||{})[C.SUBS])try{const a=JSON.parse(p);if(S.filter(s=>s.live).every(s=>a.includes(s.id)))delete o[C.SUB]}catch(_){}
+  return o};
 // anything saved that is synced (whichever part of the site saved it) asks for a sync soon
 Storage.prototype.setItem=function(k){raw.apply(this,arguments);if(this===localStorage&&!applying&&C.synced(String(k)))soon(4000)};
 const rem=Storage.prototype.removeItem;Storage.prototype.removeItem=function(k){rem.apply(this,arguments);if(this===localStorage&&!applying&&C.synced(String(k)))soon(4000)};
