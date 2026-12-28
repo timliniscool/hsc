@@ -1,0 +1,31 @@
+# Copies new admin actions (questions taken down, put back, new levels, sign-ins) from the database to LOG.md on the admin-log branch.
+name: Admin log
+on:
+  schedule: [{cron: '17,47 * * * *'}]
+  workflow_dispatch:
+permissions: {contents: write}
+concurrency: admin-log
+jobs:
+  log:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          API: https://fcnqhlcumstgoyfovuzt.supabase.co/rest/v1/hsc_admin_log
+          KEY: sb_publishable_YLDb1WPZSDEAeE5LlKs86g_yF-Du1py
+        run: |
+          set -euo pipefail
+          if git ls-remote --exit-code --heads "https://github.com/$GITHUB_REPOSITORY" admin-log >/dev/null; then
+            git clone -q --depth 1 -b admin-log "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" log; cd log
+          else
+            git init -q -b admin-log log; cd log; git remote add origin "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY"
+            printf '# Admin log\n\n| No. | Time (UTC) | Action | Subject | Question | Level |\n|---|---|---|---|---|---|\n' > LOG.md
+          fi
+          last=$(grep -oE '^\| [0-9]+ ' LOG.md | tail -1 | tr -dc 0-9 || true)
+          curl -fsS --retry 3 -H "apikey: $KEY" "$API?id=gt.${last:-0}&order=id&limit=1000" |
+            jq -r '.[] | "| \(.id) | \(.at[0:19] | sub("T"; " ")) | \(.action) | \(.sub) | \(.q) | \(.level // "") |"' > ../new
+          [ -s ../new ] || { echo 'Nothing new'; exit 0; }
+          cat ../new >> LOG.md
+          git config user.name 'github-actions[bot]'; git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add LOG.md; git commit -qm "Admin log: $(wc -l < ../new) new"; git push -q origin admin-log

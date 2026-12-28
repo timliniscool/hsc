@@ -931,7 +931,7 @@ main{padding:0 var(--gut) 72px}.view{max-width:880px}
   .qb-root .mx-q{padding:4px 0 20px;margin:0}.qb-root .mx-q+.mx-q{border-top:1px solid var(--line);padding-top:12px}
   .qb-root .mx-q::after{display:none}
   .qb-root .mx-q>header{min-height:44px;margin:0 0 4px}.qb-root .mx-q h3{text-transform:none;letter-spacing:0;font-size:14px;color:var(--muted)}
-  .qb-root .mx-try,.qb-root .mx-link,.qb-root .mx-groupbar{display:none}
+  .qb-root .mx-try,.qb-root .mx-link:not(.mx-rep),.qb-root .mx-groupbar{display:none}.qb-root .mx-cat .mx-rep{min-height:44px;padding:0;margin:-8px 0;font-size:12.5px}
   .qb-root .mx-ic{width:44px;height:44px;opacity:1}.qb-root .mx-ic svg{width:22px;height:22px}
   .qb-root .mx-q>.mx-sol{margin-top:16px}.qb-root .mx-q>.mx-sol>summary{min-height:48px;display:flex;align-items:center;font-size:15px}
   .qb-root .mx-src{margin-top:14px}.qb-root .mx-src,.qb-root .mx-cat{font-size:12.5px}

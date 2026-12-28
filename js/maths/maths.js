@@ -35,7 +35,7 @@ if(CFG.empty&&!localStorage.getItem(PICK)){pick.none=1;pick.t=[];pick.s=[]} // H
 const SC=CFG.years||null; // the sciences: years and modules (select.js sci)
 /* what reads every question is kept until something it depends on changes: a tap that only opens a menu needs none of it again */
 const kept=(key,fn)=>{let k=null,v;return()=>{const s=key();if(s!==k){v=fn();k=s}return v}};
-const sig=()=>JSON.stringify([pick.c,pick.t,pick.s,pick.l,pick.y,pick.none,srcSel,Q.length,SET.mq]);
+const sig=()=>JSON.stringify([pick.c,pick.t,pick.s,pick.l,pick.y,pick.none,srcSel,Q.length,SET.mq,self.QBFix?QBFix.v:0]);
 const tree=kept(()=>JSON.stringify([pick.c,Q.length]),()=>M.tree(Q,pick,SC));
 const savePick=()=>{try{localStorage.setItem(PICK,JSON.stringify(pick))}catch(_){}};
 let open=null,query='';const expanded=new Set(); // the dropdown open ('c', 't', 'l'), the topic search, topics opened
@@ -58,7 +58,11 @@ function bank(){
     set=savedSet();if(self.QBSync&&QBSync.tally)QBSync.tally(V,()=>Q);return Q})
     .catch(e=>{loading=null;throw e}));
 }
-function add(banks){for(const b of banks){if(b.levels&&b.course)LEVELS[b.course]=b.levels;for(const q of b.questions)if(!byId.has(q.id)){if(CFG.band&&q.level==null)q.level=CFG.band(q);byId.set(q.id,q);if(!q.inv)Q.push(q)}}} // inv: an old second copy of an investigation, kept only for its links
+function add(banks){for(const b of banks){if(b.levels&&b.course)LEVELS[b.course]=b.levels;for(const q of b.questions)if(!byId.has(q.id)){if(CFG.band&&q.level==null)q.level=CFG.band(q);byId.set(q.id,q);if(!q.inv)Q.push(q)}}fixUp()} // inv: an old second copy of an investigation, kept only for its links
+/* the admin's quick fixes (js/lazy.js QBFix): a question taken down is shown to nobody but the admin, a new level replaces the bank's */
+const gone=q=>q.down&&!QBFix.admin();
+function fixUp(){const F=self.QBFix;if(!F)return false;let on=false;for(const q of byId.values()){const f=F.m[q.dup||q.id];if(!f&&!q._f)continue;const o=q._f||(q._f=[q.level]),l=f&&f[0]||o[0],d=!!(f&&f[1]);if(l!==q.level||d!==!!q.down){q.level=l;q.down=d;on=on||set.some(x=>x.id===q.id||x.dup&&x.dup===(q.dup||q.id))}}return on}
+addEventListener('fixes',()=>{if(!Q)return;const on=fixUp(),n=set.length;set=set.filter(q=>!gone(q));if(n!==set.length)keepSet();if(root&&SET.view===V&&!open&&(on||n!==set.length||tab==='flag'||tab==='done')&&!document.querySelector('.mx-type,.mx-pad,#mxPop'))redraw()});
 // the banks that came later: a page showing their questions is drawn again, any other only has its counts updated
 let later=[];
 function more(banks){add(banks);later=[];if(!root||SET.view!==V)return;const kept=savedSet();if(kept.length>set.length&&set.every(q=>kept.includes(q))){set=kept;if(!open&&tab==='pick'){redraw();return}} // a set with trial questions in it, back after a reload
@@ -67,7 +71,7 @@ function more(banks){add(banks);later=[];if(!root||SET.view!==V)return;const kep
 /* the set on screen comes back after a reload */
 const SETK='hscqb.set'+KEY;
 const keepSet=()=>{try{localStorage.setItem(SETK,JSON.stringify(set.map(q=>q.id)))}catch(_){}};
-function savedSet(){try{return(JSON.parse(localStorage.getItem(SETK))||[]).map(i=>byId.get(i)).filter(q=>q&&!done(q.id))}catch(_){return[]}}
+function savedSet(){try{return(JSON.parse(localStorage.getItem(SETK))||[]).map(i=>byId.get(i)).filter(q=>q&&!gone(q)&&!done(q.id))}catch(_){return[]}}
 /* long solutions are kept apart (CFG.sols), in small parts: those of the questions on screen are fetched while the page is idle, or
    when one is opened if the student saves data */
 const sols=ids=>loadSols(CFG.dir+CFG.sols,ids||set.filter(q=>q.s).map(q=>q.id)),saving=()=>!!(navigator.connection&&navigator.connection.saveData);
@@ -125,7 +129,7 @@ const inPick=(q,skip,dn)=>SC?!(dn&&dn(q.id))&&inMarks(q,skip)&&(held||sci()).fit
 const noneOf=()=>{pick.none=1;pick.t=[];pick.s=[]},anyOf=()=>{if(pick.none){delete pick.none;pick.t=null;pick.s=[]}};
 // nothing outside the syllabus unless its topic, or the former syllabus, was chosen
 const inSyl=q=>!q.oos||!!pick.t||q.course==='old'||!!M.alone(pick);
-const passes=(q,skip)=>!pick.none&&inSyl(q)&&srcPass(q)&&inPick(q,skip,done);
+const passes=(q,skip)=>!pick.none&&!q.down&&inSyl(q)&&srcPass(q)&&inPick(q,skip,done);
 const pool=kept(sig,()=>run(()=>Q.filter(q=>passes(q))));
 /* what has been shown, on this device only: four letters a question (a short hash of its id, or of its copies' shared one), the oldest
    first, so at most four times the size of the bank. Nothing comes back until the rest of the selection has been shown */
@@ -243,11 +247,11 @@ function sourceLine(q){
 // where the question sits, from the bank's own labels (so moving a question updates it)
 const catLine=q=>[...new Set([COURSE[q.course]||q.course.toUpperCase(),q.topic,q.subtopic,q.level?lvName(q.level):''].filter(Boolean))].map(esc).join(' · ');
 function qHtml(q,i){const id=q.dup||q.id;
-  return `<article class="mx-q${done(id)?' done':''}${flagged(id)?' flag':''}" data-id="${id}"><header><h3>${q.title||'Question'} ${i+1}</h3>${q.name?'<span class="mx-name">'+esc(q.name)+'</span>':''}${q.oos?'<span class="mx-oos">Out of syllabus</span>':''}${q.marks?'<span class="mx-mk">'+q.marks+' mark'+(q.marks>1?'s':'')+'</span>':''}<span class="mx-acts">`+
+  return `<article class="mx-q${done(id)?' done':''}${flagged(id)?' flag':''}" data-id="${id}"><header><h3>${q.title||'Question'} ${i+1}</h3>${q.name?'<span class="mx-name">'+esc(q.name)+'</span>':''}${q.down?'<span class="mx-oos">Taken down</span>':''}${q.oos?'<span class="mx-oos">Out of syllabus</span>':''}${q.marks?'<span class="mx-mk">'+q.marks+' mark'+(q.marks>1?'s':'')+'</span>':''}<span class="mx-acts">`+
     `<button type="button" class="mx-try${hasInk(id)?' inked':''}" aria-label="Try it by hand" title="Try it: work it out by hand">${ICON.pen}Try</button>`+
     `<button type="button" class="mx-ic mx-done" aria-pressed="${done(id)}" aria-label="Tick off" title="Tick off: never shown again">${ICON.tick}</button>`+
     `<button type="button" class="mx-ic mx-flag" aria-pressed="${flagged(id)}" aria-label="Flag" title="Flag: keep under Flagged">${ICON.flag}</button></span></header>`+
-    `<div class="mx-body">${pics(q.body)}</div>${q.data?'<details class="mx-sol"><summary>Sample data</summary><div class="mx-body">'+pics(q.data)+'</div></details>':''}${q.sol?'<details class="mx-sol"><summary>Solution</summary><div class="mx-body">'+pics(q.sol)+'</div></details>':q.s?'<details class="mx-sol" data-sol="'+q.id+'"><summary>Solution</summary><div class="mx-body"></div></details>':''}${sourceLine(q)?`<p class="mx-src">${sourceLine(q)}</p>`:''}<p class="mx-cat"><span>${catLine(q)}</span><button type="button" class="mx-link" aria-label="Copy a link to this question">Copy link</button></p></article>`;
+    `<div class="mx-body">${pics(q.body)}</div>${q.data?'<details class="mx-sol"><summary>Sample data</summary><div class="mx-body">'+pics(q.data)+'</div></details>':''}${q.sol?'<details class="mx-sol"><summary>Solution</summary><div class="mx-body">'+pics(q.sol)+'</div></details>':q.s?'<details class="mx-sol" data-sol="'+q.id+'"><summary>Solution</summary><div class="mx-body"></div></details>':''}${sourceLine(q)?`<p class="mx-src">${sourceLine(q)}</p>`:''}<p class="mx-cat"><span>${catLine(q)}</span><button type="button" class="mx-link" aria-label="Copy a link to this question">Copy link</button><button type="button" class="mx-link mx-rep">Report question</button></p></article>`;
 }
 /* a long, mixed list can be grouped by topic or by difficulty (kept between visits); numbering follows the order shown */
 const GRP='essayRecall2.mathsGroup'+KEY;
@@ -302,7 +306,7 @@ function fromHash(){
   const m=new RegExp('^#(?:'+V+'(?:/([\\w-]+))?'+(V==='maths'?'|([\\w-]+)':'')+')?$').exec(Route.hash());if(!m||!Q)return;const s=m[1]||m[2]||'practice';if(s==='theory'&&!CFG.theory||SHELF[s]&&!CFG.shelf)return;if(SHELF[s]){tab=s;return}
   if(s==='practice'&&V==='maths'&&Route.hash()==='#maths'&&M.alone(pick)){M.setCourses(pick,[]);savePick()} // Practice is the HSC courses again after H3 or the Integration Bee
   if(SUB[s]){tab=SUB[s];return}
-  const one=/^q-(\w+)$/.exec(s);if(one){const q=byId.get(one[1]);tab='pick';if(q){set=[q];saw(set);keepSet()}else if(later.length){const h=one[1],t=setInterval(()=>{if(byId.has(h)){clearInterval(t);set=[byId.get(h)];saw(set);keepSet();render()}else if(!later.length)clearInterval(t)},200)}else if(self.toast)toast('That question isn’t in the bank any more');return}
+  const one=/^q-(\w+)$/.exec(s);if(one){const q=byId.get(one[1]);tab='pick';if(q&&gone(q)){if(self.toast)toast('That question is being fixed')}else if(q){set=[q];saw(set);keepSet()}else if(later.length){const h=one[1],t=setInterval(()=>{if(byId.has(h)){clearInterval(t);set=[byId.get(h)];saw(set);keepSet();render()}else if(!later.length)clearInterval(t)},200)}else if(self.toast)toast('That question isn’t in the bank any more');return}
   if(M.ALONE.includes(s)&&aloneCourses().includes(s)){tab='pick';M.setCourses(pick,[s]);savePick()}
 }
 function syncHash(){
@@ -359,10 +363,10 @@ function progressHtml(){
 const EMPTY='<div class="mx-empty mx-hello">'+
   '<p class="mx-hello-h">Ready when you are</p><p class="mx-hello-m">'+(CFG.empty?'Choose the topics you study, then tap <b>Start</b>.':'Tap <b>Start</b> for a question.')+'</p><p class="mx-hello-d">Choose '+(CFG.hello||'a course, topics and levels')+', then <b>Generate</b>.<span class="mx-keys-i"> Or press <kbd>G</kbd>.</span></p></div>';
 const tl=(l,n)=>phone.matches?n?l+' '+n:l:l+' ('+n+')';
-const marked=kept(sig,()=>[Q.filter(q=>flagged(q.id)),Q.filter(q=>done(q.id))]);
+const marked=kept(sig,()=>[Q.filter(q=>flagged(q.id)&&!gone(q)),Q.filter(q=>done(q.id)&&!gone(q))]);
 let drawn=false; // this subject is on screen already (its first drawing isn't animated)
 // the questions on screen stay as they are when only the choices above them are drawn again (keep): nothing is typeset or measured twice
-let listK='';const lKey=()=>tab==='pick'&&set.length?JSON.stringify([set.map(q=>q.id+mark(q.id)),group]):'';
+let listK='';const lKey=()=>tab==='pick'&&set.length?JSON.stringify([set.map(q=>q.id+mark(q.id)+(q.down?'x':'')+'.'+q.level),group]):'';
 function render(keep){
   if(!root||!Q)return;
   const lk=lKey(),old=keep===true&&lk&&lk===listK&&!enter&&!root.querySelector('.mx-type')?root.querySelector('.mx-list'):null;listK=lk;
@@ -542,6 +546,7 @@ function onClick(e){
   if(t.id==='mxMoreDone'){shownDone+=20;redraw();return}
   const card=t.closest('.mx-q');if(!card)return;const id=card.dataset.id;
   if(t.classList.contains('mx-try')){tryIt(id);return}
+  if(t.classList.contains('mx-rep')){const q=byId.get(id);if(q)lazyScript('js/report.js?v='+self.QBV).then(()=>openReport({id:q.dup||q.id,sub:V,level:q.level,levels:CFG.marks?null:LVS.map(lvName)})).catch(()=>toast('Couldn’t open that. Check your connection'));return}
   if(t.classList.contains('mx-link')){shareLink(id);return}
   if(card.classList.contains('mx-out'))return; // already on its way out
   if(t.classList.contains('mx-done')||t.classList.contains('mx-flag'))pop(t);
@@ -683,7 +688,7 @@ function commit(join){if(!Q||undoing)return;const now=standing();if(!base){base=
 function step(back){commit();const s=(back?steps:undone).pop();if(!s)return;(back?undone:steps).push(s);const to=back?s.a:s.b,was=standing();
   undoing=true;try{for(const[id,bit,from,v]of back?s.m.slice().reverse():s.m)setMark(id,bit,back?from:v)}finally{undoing=false}
   const old=JSON.stringify(pick.l);pick=M.load(JSON.parse(to.p));for(const k of['nat','v','y','none']){const v=JSON.parse(to.p)[k];if(v===undefined)delete pick[k];else pick[k]=v}
-  srcSel=to.src.slice();srcKeep();set=to.set.map(i=>byId.get(i)).filter(Boolean);keepSet();savePick();base=standing();
+  srcSel=to.src.slice();srcKeep();set=to.set.map(i=>byId.get(i)).filter(q=>q&&!gone(q));keepSet();savePick();base=standing();
   const moved=was.set.join()!==to.set.join(),grew=to.set.find(i=>!was.set.includes(i));if(moved||was.p!==to.p)tab='pick';else tab=s.tab;
   if(moved){open=null;fo=false;enter=true;preload(set).then(()=>{render();const c=grew&&root.querySelector('.mx-list .mx-q[data-id="'+grew+'"]')||null;if(c)c.scrollIntoView({block:'nearest',behavior:still()?'auto':'smooth'})})}else redraw();
   if(self.announce)announce(back?'Undone.':'Redone.')}

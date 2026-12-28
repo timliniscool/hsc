@@ -298,3 +298,11 @@ body.sheeting>*:not(#sheet){display:none!important}body.sheeting{display:block!i
 /* print: a small icon at the start of the Generate bar */
 .mx-printb{display:inline-grid;place-items:center;flex:none;width:40px;height:40px;padding:0;border:1px solid var(--line-2);border-radius:12px;background:var(--surface);color:var(--ink-2);cursor:pointer}
 .mx-undo{display:inline-flex;gap:4px}.mx-printb svg{width:19px;height:19px}.mx-printb:hover{border-color:var(--line-3);color:var(--ink)}.mx-printb:disabled{opacity:.4;cursor:default}
+
+/* reporting a question (js/report.js) */
+.rp-l{display:block;margin:16px 0 6px;font:500 var(--t3)/1.4 var(--sans);color:var(--ink-2,var(--ink))}.rp .lb-h{margin-bottom:12px}.rp .lb-h h2{margin:0}
+.rp-c{display:flex;flex-wrap:wrap;gap:8px}.rp-c button{min-height:44px;padding:0 14px;border:1px solid var(--line-2);border-radius:var(--r2);background:var(--surface);color:var(--ink);font:500 var(--t3)/1 var(--sans);cursor:pointer}
+.rp-c button[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);font-weight:600}
+.rp-i{box-sizing:border-box;width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--line-2);border-radius:var(--r2);background:var(--surface);color:var(--ink);font:400 16px/1.4 var(--sans);resize:vertical}
+.rp-m{margin:10px 0 0;font:500 var(--t3)/1.4 var(--sans);color:var(--ink)}.rp-m:empty{display:none}.rp-ad{display:grid;place-items:center;width:44px;height:44px;margin:0 auto 0 -14px;border:0;background:none;color:var(--muted);opacity:.45;cursor:pointer}.rp-ad svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}.rp-ad:hover,.rp-ad:focus-visible{opacity:1}.rp .btn{min-height:44px}
+.rp-r ul{margin:0;padding:0;list-style:none}.rp-r li{display:grid;justify-items:start;gap:4px;padding:10px 0;border-top:1px solid var(--line)}.rp-r,.rp-r p{margin:0;font:400 var(--t3)/1.4 var(--sans);color:var(--muted)}.rp-r a{color:var(--accent-ink);overflow-wrap:anywhere}.rp-r q{color:var(--ink);overflow-wrap:anywhere}

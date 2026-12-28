@@ -60,6 +60,16 @@ const parts={};
 const kept={};self.keepSols=f=>{if(kept[f]||!F()[f]||!(navigator.serviceWorker&&navigator.serviceWorker.controller))return;kept[f]=1;(function go(i){if(i>31)return;const n=F()[f]+'-'+String(i).padStart(2,'0');(parts[n]?Promise.resolve():fetch('d/'+n+'.bin').then(r=>r.arrayBuffer())).then(()=>setTimeout(()=>go(i+1),400)).catch(()=>{delete kept[f]})})(0)};
 self.loadSols=(f,ids)=>Promise.all([...new Set(ids.map(i=>parseInt(i.slice(0,2),16)%32))].map(p=>{const n=F()[f]+'-'+String(p).padStart(2,'0');return parts[n]||(parts[n]=bin(n).catch(e=>{delete parts[n];throw e}))})).then(l=>Object.assign({},...l));
 
+/* the admin's quick fixes to questions (supabase/migrations/…_hsc_reports.sql): m is {id: [level or 0, taken down 0/1]}. The last known ones are used at once; the
+   list, a few bytes, is asked for at most every five minutes. The key is Supabase's publishable one, as in js/sync/sync.js */
+const FX='hscqb.fix',readFx=()=>{try{return JSON.parse(localStorage.getItem(FX))||{}}catch(_){return{}}},f0=readFx();
+self.QBFix={v:1,at:f0.at||0,m:f0.m||{},admin(){try{return!!localStorage.getItem('hscqb.admin')}catch(_){return false}},
+  ask:(p,o)=>fetch('https://fcnqhlcumstgoyfovuzt.supabase.co/rest/v1/'+p,{...o,headers:{apikey:'sb_publishable_YLDb1WPZSDEAeE5LlKs86g_yF-Du1py','Content-Type':'application/json'}}),
+  use(m){const same=JSON.stringify(m)===JSON.stringify(this.m);this.m=m;try{localStorage.setItem(FX,JSON.stringify({at:this.at,m}))}catch(_){}if(!same){this.v++;dispatchEvent(new Event('fixes'))}},
+  put(id,l,d){const o=this.m[id]||[0,0],n=[l==null?o[0]:l,d==null?o[1]:d],m={...this.m};if(n[0]||n[1])m[id]=n;else delete m[id];this.use(m)},
+  async load(){if(!navigator.onLine||Date.now()-this.at<3e5&&Date.now()>=this.at)return;const was=this.at;this.at=Date.now();try{const v=this.v,r=await this.ask('hsc_fix?select=q,level,down&order=q');if(!r.ok)throw 0;const m={};for(const x of await r.json())m[x.q]=[x.level||0,x.down?1:0];if(v===this.v)this.use(m)}catch(_){this.at=was}}};
+whenIdle(()=>QBFix.load());document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')QBFix.load()});
+
 /* stand-ins for Don (js/pet.js) and arcade mode (js/game.js) until they load: app.js calls them directly. Each script
    declares the real one (const Pet / const Game), which takes over the name from then on. */
 const noop=()=>{};
