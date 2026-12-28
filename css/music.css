@@ -52,7 +52,7 @@
 .mb.on{background:var(--accent-soft,var(--skysoft));border-color:var(--accent,var(--sky));color:var(--accent-ink,var(--skyink));box-shadow:inset 0 0 0 1px var(--accent,var(--sky))}
 .mb:disabled{opacity:.4}
 .mtup{font:italic 700 19px/1 Newsreader,Georgia,serif}
-.msel{max-width:120px}
+.msel{max-width:120px}@media (pointer:coarse){.msel{font-size:16px!important}} /* under 16px an iPhone zooms the page in */
 .med-mode{min-height:22px;font-size:13.5px;color:var(--ink2);display:flex;flex-wrap:wrap;gap:4px;align-items:baseline}
 .med-mode b{font-weight:700;color:var(--ink)}
 .med.selmode .med-mode b{color:var(--accent-ink,var(--skyink))}

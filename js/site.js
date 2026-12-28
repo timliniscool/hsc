@@ -3,6 +3,8 @@
 (function(){
 const $=id=>document.getElementById(id),doc=document.documentElement,body=document.body;
 const fine=matchMedia('(hover:hover) and (pointer:fine)').matches,reduce=doc.classList.contains('reduce');
+/* no double-tap zoom anywhere: a second quick tap on something that isn't a control does nothing (two fingers still zoom) */
+{let t=0,x=0,y=0;document.addEventListener('touchend',e=>{const p=e.changedTouches[0];if(e.touches.length||e.changedTouches.length>1){t=0;return}const n=e.timeStamp;if(n-t<350&&Math.hypot(p.clientX-x,p.clientY-y)<40&&e.cancelable&&!e.target.closest('a,button,input,textarea,select,label,summary,canvas,audio,video,iframe,[role],[tabindex="0"],[contenteditable]'))e.preventDefault();t=n;x=p.clientX;y=p.clientY},{passive:false})}
 body.classList.toggle('fx-pc',fine);if(reduce||!fine)body.classList.add('reduce');self.RECALL_REDUCE=reduce||!fine; // phones and iPads: no motion at all (as RecallHSC)
 const isDark=()=>doc.classList.contains('dark');
 const syncDark=()=>{body.classList.toggle('dark',isDark());document.querySelector('meta[name=theme-color]').content=isDark()?'#131312':'#f4f9ff'};syncDark();

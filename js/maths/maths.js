@@ -462,9 +462,11 @@ if(!self.__mxFitR){self.__mxFitR=1;
   // a font that arrives later (KaTeX loads its fonts as glyphs need them) changes widths: fit again
   if(document.fonts&&document.fonts.addEventListener)document.fonts.addEventListener('loadingdone',()=>{const r=document.querySelector('.qb-root:not([hidden])');if(r)requestAnimationFrame(()=>r._fit?r._fit():wideMaths(r))});
   let rt=0,lw=innerWidth;addEventListener('resize',()=>{if(innerWidth===lw)return;lw=innerWidth;clearTimeout(rt);rt=setTimeout(()=>{const r=document.querySelector('.qb-root:not([hidden])');if(r)r._fit?r._fit():wideMaths(r)},150)},{passive:true})}
+// rows of fractions one under the other get some air between them
+const airy=s=>/\\begin\{(aligned|alignedat|align\*?|cases|array|gathered|gather\*?|split)\}/.test(s)&&/\\(d?frac|int|sum)/.test(s)?s.replace(/\\\\(?!\s*(\[|\\end|$))/g,'\\\\[6pt]'):s;
 function typeset(el){
   if(!self.renderMathInElement)return;
-  try{renderMathInElement(el,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'$',right:'$',display:false}],macros:Object.assign({},MACROS),throwOnError:false,strict:'ignore',ignoredClasses:['mx-pick','mx-gen']})}catch(_){}
+  try{renderMathInElement(el,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'$',right:'$',display:false}],macros:Object.assign({},MACROS),throwOnError:false,strict:'ignore',preProcess:airy,ignoredClasses:['mx-pick','mx-gen']})}catch(_){}
 }
 function close(back){if(!open)return;const k=open;open=null;query='';redraw();if(back!==false){const b=$('mxB'+k);if(b)b.focus()}}
 

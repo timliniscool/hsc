@@ -29,7 +29,7 @@ const odd=[];while((m=re.exec(body))){
   const mk=/(\d+)(?:~|\\,|\s)*marks?/.exec(a[3]),al=/Also in: ([\s\S]*?)\}\s*$/.exec(raw),old=topic==='Former syllabus topics',q={id:sha('trial'+raw.replace(/\{\\footnotesize\\itshape Also in[\s\S]*$/,'').replace(/\s+/g,' ').trim()),course:crs,topic,subtopic:sub,level,marks:mk?+mk[1]:null,source:a[1].trim(),ref:a[2].trim(),oos:old||/\\oos/.test(a[3]),tr:1,body:conv(prep(own(raw))).replace(/\\endcenter/g,'').trim()};
   if(al){q.ref+=' (also '+al[1].replace(/\.\s*$/,'').trim()+')';also++}
   if(SCH){if(!WANT.has(q.id))continue;q.sch=1;if(q.source==='Tutoring')delete q.tr}
-  q.shape=isMC(q)?'mc':/mq-parts|mq-sub/.test(q.body)?'multi':q.marks>=4?'long':'short';out[crs].push(q)}
+  require('./maths-typos.cjs')(q);q.shape=isMC(q)?'mc':/mq-parts|mq-sub/.test(q.body)?'multi':q.marks>=4?'long':'short';out[crs].push(q)}
 const seen=new Map();let twice=0;for(const k of KEYS)for(const q of out[k]){const n=seen.get(q.id)||0;seen.set(q.id,n+1);if(n){q.id=sha(q.id+n);twice++}}
 const all=KEYS.flatMap(k=>out[k]),left={},c={};for(const q of all){c[q.shape]=(c[q.shape]||0)+1;for(const x of q.body.replace(/<span class="mq-usd">\$<\/span>/g,'').replace(/\$[^$]*\$|\\\[[\s\S]*?\\\]/g,'').match(/\\[a-zA-Z]+/g)||[])left[x]=(left[x]||0)+1}
 for(const k of KEYS)fs.writeFileSync(path.join(M,`trials-${k}.json`),JSON.stringify({v:1,course:k,questions:SCH?[...HAVE[k],...out[k]]:out[k]}));

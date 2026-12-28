@@ -20,7 +20,7 @@ body.view-maths .mem-item{display:none}
 .mx-pop{position:absolute;top:calc(100% + 6px);left:0;z-index:60;width:280px;display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:var(--pop,0 12px 32px rgba(15,23,42,.16))}
 .mx-pop-t{width:min(400px,calc(100vw - 40px))}
 .mx-pop-head{display:none;padding:14px 16px 6px;font:600 1rem var(--sans);color:var(--ink)}
-.mx-pop-body{max-height:min(420px,60vh);overflow-y:auto;overscroll-behavior:contain;padding:6px 0}
+.mx-pop-body{max-height:min(420px,60vh);overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;padding:6px 0}
 .mx-pop-foot{display:flex;align-items:center;gap:14px;justify-content:flex-end;padding:8px 10px;border-top:1px solid var(--line)}
 .mx-opt{display:flex;align-items:center;gap:10px;min-height:36px;padding:4px 12px 4px 14px;font:400 .875rem var(--sans);color:var(--ink);cursor:pointer;flex:1;min-width:0}
 .mx-opt:hover{background:var(--surface-2)}
@@ -31,7 +31,7 @@ body.view-maths .mem-item{display:none}
 .mx-opt.mx-sub{padding-left:40px;font-size:.8125rem;color:var(--ink-2)}
 .mx-search{padding:4px 10px 6px;position:sticky;top:-6px;background:var(--surface);z-index:1}
 .mx-search input{width:100%;box-sizing:border-box;padding:7px 10px;border:1px solid var(--line-2);border-radius:8px;background:var(--surface);color:var(--ink);font:400 16px var(--sans)}
-@media (pointer:coarse) and (max-width:700px),(pointer:coarse) and (max-height:500px){.mx-search{display:none}} /* no topic search on phones */
+@media (pointer:coarse) and (max-width:700px),(pointer:coarse) and (max-height:500px){.mx-search,.mx-find{display:none}} /* no topic or source search on phones */
 .mx-search input:focus{outline:2px solid var(--accent);outline-offset:-1px}
 .mx-ch{font:600 .6875rem var(--sans);letter-spacing:.05em;text-transform:uppercase;color:var(--muted);padding:10px 14px 4px}
 .mx-trow{display:flex;align-items:center}
@@ -152,7 +152,7 @@ body.dark .mx-oos{color:#fda29b;background:rgba(240,68,56,.16);border-color:rgba
 .mx-keys{margin-left:auto;font:400 .75rem var(--sans);color:var(--faint)}
 .mx-keys kbd,.mx-hello kbd{display:inline-block;min-width:18px;padding:1px 5px;margin:0 1px;border:1px solid var(--line-2);border-bottom-width:2px;border-radius:5px;font:500 .6875rem var(--sans);text-align:center;color:var(--muted);background:var(--surface)}
 @media (hover:none),(max-width:640px){.mx-keys,.mx-keys-i{display:none}}
-.mx-infow{position:relative;display:inline-flex}
+.mx-infow{position:relative;display:inline-flex}.mx-info{position:relative}.mx-info::after{content:"";position:absolute;inset:-13px}
 .mx-info{cursor:pointer}.mx-info[aria-expanded="true"]{background:var(--accent-soft);color:var(--accent-ink);border-color:var(--accent-line)}
 .mx-tip{position:absolute;left:50%;top:calc(100% + 8px);transform:translateX(-50%);z-index:30;width:240px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface);box-shadow:var(--pop,0 12px 32px rgba(15,23,42,.16));font:400 .8125rem/1.45 var(--sans);color:var(--ink-2);text-align:left}
 @media (max-width:640px){.mx-tip{position:fixed;left:16px;right:16px;bottom:96px;top:auto;width:auto;transform:none}}
@@ -280,12 +280,12 @@ body.sheeting>*:not(#sheet){display:none!important}body.sheeting{display:block!i
 @media print{.mx-body .mq-code{white-space:pre-wrap}}
 
 /* the firm and source list: one choice, ticked */
-.mx-one{width:100%;border:0;background:none;text-align:left;cursor:pointer;font:inherit;color:var(--ink)}
+.mx-one{width:calc(100% - 12px);border:0;background:none;text-align:left;cursor:pointer;font:inherit;color:var(--ink)}
 .mx-one[hidden]{display:none}
 .mx-one::before{content:"";flex:none;width:16px;height:16px;box-sizing:border-box;border-radius:50%;border:1.5px solid var(--line-3)}
 .mx-one[aria-checked=true]::before{border:5px solid var(--accent-ink)}.mx-one[aria-checked=true]{font-weight:600}
 .mx-find{padding:4px 10px 8px}
-.mx-find input{box-sizing:border-box;width:100%;height:38px;padding:0 12px;border:1px solid var(--line-2);border-radius:10px;background:var(--surface);color:var(--ink);font:400 .9375rem var(--sans)}
+.mx-find input{box-sizing:border-box;width:100%;height:38px;padding:0 12px;border:1px solid var(--line-2);border-radius:10px;background:var(--surface);color:var(--ink);font:400 16px var(--sans)}
 
 /* the dropdowns' buttons: quiet ones on the left, Done on the right */
 .mx-pop-foot{gap:8px;padding:10px 12px;justify-content:flex-start}
