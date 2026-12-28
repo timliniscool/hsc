@@ -1136,3 +1136,10 @@ input,textarea,[contenteditable],[contenteditable] *,.mx-theory .mx-les>.mx-body
 /* what a page holds, under it: only for someone who came straight to its address */
 /* subjects saved for offline (js/offline.js) */
 .off-a{display:flex;gap:8px}.off-b{display:block;height:4px;margin-top:8px;border-radius:4px;background:var(--surface-3);overflow:hidden}.off-b i{display:block;height:100%;border-radius:4px;background:var(--accent);transform:scaleX(0);transform-origin:0 50%}#offList{border-bottom:0}#offList .set:first-child{border-top:1px solid var(--line)}
+
+/* History's topics (maths.js topicIndex) */
+.mx-th-idx section+section{margin-top:36px}.mx-th-idx h3{margin:0 0 8px;font:400 var(--t6)/1.2 var(--serif);letter-spacing:-.01em;color:var(--ink)}.mx-th-idx section>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:32px}
+.mx-th-idx button{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:56px;padding:10px 4px;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:500 var(--t4)/1.35 var(--sans);text-align:left;cursor:pointer}.mx-th-idx button:hover{color:var(--accent-ink)}.mx-th-idx span{min-width:0;overflow-wrap:anywhere}.mx-th-idx small{flex:none;color:var(--muted);font:400 var(--t2)/1 var(--sans)}
+.mx-th-back{min-height:44px;margin:0 0 12px;padding:0 14px;border:1px solid var(--line-2);border-radius:var(--r2);background:var(--surface);color:var(--ink);font:500 var(--t3)/1 var(--sans);cursor:pointer;scroll-margin-top:calc(var(--top-h) + 12px)}.mx-th-back:hover{border-color:var(--line-3)}
+@media (max-width:700px){.mx-th-idx section>div{grid-template-columns:minmax(0,1fr)}.mx-th-idx section+section{margin-top:28px}}
+@media print{.mx-th-idx,.mx-th-back{display:none}}
