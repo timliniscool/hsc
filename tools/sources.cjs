@@ -7,7 +7,11 @@ const fs=require('fs'),path=require('path'),R=path.join(__dirname,'..'),KEEP=pat
 // which names are which is in ../hsc-data-backup/source-names.json, not here: this folder is public
 const N=JSON.parse(fs.readFileSync(path.join(R,'..','hsc-data-backup','source-names.json'),'utf8')),TUT=new RegExp(N.tutoring),NET=new RegExp(N.online),MNET=new RegExp(N.mathsOnline),VIA=new RegExp(N.via,'g');
 const group=(s,maths)=>TUT.test(s)?T:(maths?MNET:NET).test(s)?O:'';
-const one=(q,maths,back)=>{const s=String(q.source||''),r=q.ref==null?q.ref:String(q.ref),g=s===T||s===O?'':group(s,maths);if(g){back[q.id]=[q.source,q.ref];q.source=g;q.ref='';return 1}
+// one trial seller is not named either: its papers are just "Trial" and the year
+const plain=q=>{const s=String(q.source||''),r=q.ref==null?q.ref:String(q.ref);if(/^CSSA\b/.test(s)){q.source=s.replace(/^CSSA/,'Trial').replace(/ trial\b/i,'');if(r)q.ref=r.replace(/\bTrial /,'')}else if(/^Catholic trial/.test(s))q.source=s.replace('Catholic','School');
+  if(q.ref&&/CSSA/.test(q.ref))q.ref=String(q.ref).replace(/[,;]? ?also CSSA [^,;)]*/g,'');if(/\(CSSA/.test(q.body||''))q.body=q.body.replace(/\(CSSA[^)]*\) ?/g,'');return q};
+const one=(q,maths,back)=>{const a=[q.source,q.ref],b=JSON.stringify([a,q.body]);plain(q);if(JSON.stringify([[q.source,q.ref],q.body])!==b){back[q.id]=back[q.id]||a;hide(q,maths,back);return 1}return hide(q,maths,back)};
+const hide=(q,maths,back)=>{const s=String(q.source||''),r=q.ref==null?q.ref:String(q.ref),g=s===T||s===O?'':group(s,maths);if(g){back[q.id]=back[q.id]||[q.source,q.ref];q.source=g;q.ref='';return 1}
   if(r&&r.search(VIA)>=0){if(!back[q.id])back[q.id]=[q.source,q.ref];q.ref=r.replace(VIA,'');return 1}return 0};
 module.exports={one,group};
 if(require.main===module){const all=fs.existsSync(KEEP)?JSON.parse(fs.readFileSync(KEEP,'utf8')):{},put=process.argv[2]==='--back';
