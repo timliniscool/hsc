@@ -24,8 +24,8 @@ seg('sReduce',()=>get('hscqb.reduce')||(get('hscqb.motion')==='off'?'on':'auto')
 const fs=()=>parseFloat(doc.style.getPropertyValue('--qs'))||1,showFs=()=>{const v=fs();$('sFs').value=v;$('oFs').textContent=Math.round(v*100)+'%';$('sFs').setAttribute('aria-valuetext',$('oFs').textContent);$('sFs').style.setProperty('--p',(v-.8)/.7*100+'%')};
 $('sFs').oninput=e=>{const v=+e.target.value;if(v===1){doc.style.removeProperty('--qs');delete doc.dataset.size}else{doc.dataset.size='';doc.style.setProperty('--qs',v)}showFs()};
 $('sFs').onchange=()=>{const v=fs();put('hscqb.size',v===1?null:String(v));dispatchEvent(new Event('prefs'))};
-const SRC=['','.phys2','.eng','.quant'].map(k=>'essayRecall2.mathsSrc'+k);
-$('sSrc').onchange=e=>{SRC.forEach(k=>put(k,e.target.checked?'1':'0'));dispatchEvent(new Event('prefs'))};
+const SRC='essayRecall2.mathsSrc'; // the one switch, for every subject
+$('sSrc').onchange=e=>{put(SRC,e.target.checked?'1':'0');dispatchEvent(new Event('prefs'))};
 $('sHc').onchange=e=>{put('hscqb.contrast',e.target.checked?'1':'0');doc.classList.toggle('hc',e.target.checked)};
 $('buzzSet').hidden=!matchMedia('(pointer:coarse)').matches;$('sBuzz').checked=get('hscqb.buzz')!=='0';$('sBuzz').onchange=e=>{put('hscqb.buzz',e.target.checked?null:'0');if(e.target.checked&&self.buzz)buzz('done')};
 $('sKeys').onchange=e=>{put('hscqb.nokeys',e.target.checked?null:'1');paint()};
@@ -38,7 +38,7 @@ $('sPriv').onclick=()=>{tab('sync',true);const d=box.querySelector('details');if
 $('sCog').onchange=e=>{put('hscqb.nocog.phys2',e.target.checked?'1':'0');dispatchEvent(new Event('prefs'))};
 const sure=(b,ask,fn)=>{b.onclick=()=>{if(!b._sure){b._sure=b.textContent;b.textContent=ask;setTimeout(()=>{if(b._sure){b.textContent=b._sure;b._sure=null}},4000);return}b.textContent=b._sure;b._sure=null;fn()}};
 sure($('sClear'),'Tap again to clear',()=>{const t=Date.now();let n=0;for(const id in SET.mq)if(SET.mq[id][0]){SET.mq[id]=[0,t];n++}saveSettings();dispatchEvent(new Event('route'));toast(n?n+' cleared':'Nothing was ticked or flagged')});
-function paint(){['sTheme','sGfx','sReduce'].forEach(k=>$(k)._show());showFs();$('offNote').textContent=ios&&!mine?'Add the site to your home screen first, then save from there':'Subjects saved here work without a connection';$('verLine').textContent='Version '+String(self.QBV||'').slice(0,6);$('sSrc').checked=SRC.some(k=>get(k)!=='0');$('sCog').checked=get('hscqb.nocog.phys2')==='1';$('sHc').checked=doc.classList.contains('hc');$('sKeys').checked=get('hscqb.nokeys')!=='1';$('keyList').classList.toggle('off',!$('sKeys').checked);document.body.classList.toggle('nokeys',!$('sKeys').checked)}
+function paint(){['sTheme','sGfx','sReduce'].forEach(k=>$(k)._show());showFs();$('offNote').textContent=ios&&!mine?'Add the site to your home screen first, then save from there':'Subjects saved here work without a connection';$('verLine').textContent='Version '+String(self.QBV||'').slice(0,6);$('sSrc').checked=get(SRC)!=='0';$('sCog').checked=get('hscqb.nocog.phys2')==='1';$('sHc').checked=doc.classList.contains('hc');$('sKeys').checked=get('hscqb.nokeys')!=='1';$('keyList').classList.toggle('off',!$('sKeys').checked);document.body.classList.toggle('nokeys',!$('sKeys').checked)}
 
 /* ---------- account and sync ---------- */
 const box=$('syncBox'),Y=self.QBSync,PEND='hscqb.pending';box.className='sy';let busy='',msg='',asked=false;

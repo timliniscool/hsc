@@ -299,7 +299,7 @@ function syncHash(){
 }
 /* ---------- the header: course chips, Show source, how much of the selection is ticked off ---------- */
 let tip=false,fade=false,cur=-1;
-const SRC='essayRecall2.mathsSrc'+KEY;
+const SRC='essayRecall2.mathsSrc'; // one switch for every subject (Settings: Show sources)
 let showSrc=(()=>{try{return localStorage.getItem(SRC)!=='0'}catch(_){return true}})();
 // a year: on, off, or part (some of its modules or topics)
 const grpOn=(g,eff)=>!g.c.some(c=>eff.includes(c))?'false':!SC||g.k==='ws'||!pick.t?'true':((X,ks)=>ks.length&&ks.every(k=>M.topicState(pick,k,tree().get(k))==='all')?'true':'mixed')(sci(),g.c.flatMap(c=>sci().has.get(c)||[]));
