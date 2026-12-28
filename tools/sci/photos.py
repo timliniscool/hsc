@@ -1,4 +1,4 @@
-"""python tools/sci/photos.py <.tex> <picture folder> <bio|chem>: the photos a file uses to <subject>/fig/<name>.webp (at most 1300 px wide)"""
+"""python tools/sci/photos.py <.tex> <picture folder> <bio|chem>: the photos a file uses to <subject>/fig/<name>.webp (full size: never shrunk)"""
 import sys, re, os
 from PIL import Image
 src, d, sub = sys.argv[1:4]; t = open(src, encoding='utf-8').read(); o = os.path.join(os.path.dirname(__file__), '..', '..', sub, 'fig'); os.makedirs(o, exist_ok=True)
@@ -12,7 +12,6 @@ for f in names:
     if not os.path.exists(q) or os.path.getmtime(q) < os.path.getmtime(p):
         im = Image.open(p); im = im.convert('RGBA') if im.mode in ('P', 'LA', 'RGBA') else im.convert('RGB')
         if im.mode == 'RGBA': w = Image.new('RGB', im.size, 'white'); w.paste(im, mask=im.split()[3]); im = w
-        if im.width > 1300: im = im.resize((1300, round(im.height * 1300 / im.width)), Image.LANCZOS)
-        im.save(q, 'WEBP', quality=78, method=4)
+        im.save(q, 'WEBP', quality=92, method=4)
     n += 1; b += os.path.getsize(q)
 print(sub, n, 'photos', b // 1024, 'KB', 'missing', miss[:10])
