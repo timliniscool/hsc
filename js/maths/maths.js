@@ -85,25 +85,36 @@ function setMark(id,bit,v){
 /* ---------- the selection ---------- */
 /* the source dropdown: for Advanced, Extension 1 and 2 and the Integration Bee (not H3, not the other subjects).
    An Integration Bee source is grouped by the part before its first comma (one entry for a contest's rounds). */
-const SRCK='hscqb.srcsel'+KEY;let srcSel=(()=>{try{return localStorage.getItem(SRCK)||''}catch(_){return''}})();
+const SRCK='hscqb.srcsel'+KEY;let srcSel=(()=>{try{const v=localStorage.getItem(SRCK)||'';return v[0]==='['?JSON.parse(v).map(String):v?[v]:[]}catch(_){return[]}})();
+const srcKeep=()=>{try{srcSel.length?localStorage.setItem(SRCK,JSON.stringify(srcSel)):localStorage.removeItem(SRCK)}catch(_){}},srcLabel=()=>{const l=CFG.firms?srcSel:srcSel.filter(k=>k[0]!=='-').map(k=>{if(!isT(k))return k;const h=halfOf(k),out=srcSel.filter(x=>x[0]==='-'&&halfOf(x)===h).length;return k===h?HNAME[h]+(out?` (${out} left out)`:''):k.slice(h.length+1)+(h===HALF[0]?' 2020-Present':' 2019 or Before')});return l.length>2?l.length+(CFG.firms?' firms':' sources'):l.join(', ')};
 const srcOf=q=>String(q.source||'').split(',')[0].trim();
-/* Advanced, Extension 1 and 2: every school's papers are one entry, Trials, and these five can also be picked by themselves. Books keep their names. */
+/* Advanced, Extension 1 and 2: every school's papers are one entry, Trials, in two halves by year (no year counts as the older), each opening to its schools, these five first. Books keep their names. */
 const TRIALS='Trials',OWN=['North Sydney Boys','James Ruse','Sydney Boys','Sydney Girls','Sydney Grammar'],ABBR={NSBHS:OWN[0],JRAHS:OWN[1],SBHS:OWN[2]};
 // two more groups of one entry each, whose members aren't listed by themselves
 const GRP2={Textbooks:['Cambridge','Mastering','Jomaa'],'Online Resources':['Online Resources','Online Resources','Online Resources','Online Resources','Online Resources','Online Resources'],Tutoring:['Tutoring','Tutoring','Tutoring']},IN=new Map(Object.entries(GRP2).flatMap(([g,l])=>l.map(s=>[s,g])));
-if(srcSel==='CSSA')srcSel=TRIALS;if(!KEY&&IN.has(srcSel))srcSel=IN.get(srcSel); // a choice kept from when they were
+const HALF=[TRIALS+'|new',TRIALS+'|old'],HNAME={[HALF[0]]:'Trials 2020-Present',[HALF[1]]:'Trials 2019 or Before'},isT=k=>/^-?Trials\|/.test(k),halfOf=k=>k.replace(/^-/,'').split('|',2).join('|');
+srcSel=[...new Set(srcSel.flatMap(s=>s==='CSSA'||s===TRIALS?HALF:OWN.includes(s)?HALF.map(h=>h+'|'+s):[!KEY&&IN.get(s)||s]))]; // a choice kept from when they were
 // the other subjects: tools/sources.cjs has made tutoring centres and websites one name each already; what is left is the HSC, books and banks, and trials
 const BOOK=/^(Dixon|Bulmer|Riley|Cambridge|Pearson|Nelson|Excel|Success One|Strive|TKS Strive|Mod \d|HSC Preparation|Topic Enhancement|EQ-Bank|NSW DoE|Dept of Education|C-13 NMR|Combined Spectra|Back Titration|Unknown HSC Chem|Biology Practice Paper|Masaken|Power and Authority|Apartheid question|Hard multiple|Operations topic|Business reports|Question set)/,
   OWNS=[/^(North Sydney Boys|NSBHS)/,/^James Ruse/,/^Sydney Boys/,/^Sydney Girls/,/^Sydney Grammar/],TOPS=['HSC',TRIALS,...OWN,'Textbooks',...Object.keys(GRP2)];
-const srcOther=s=>{if(!s)return[];if(GRP2[s]||s==='AI-generated')return[s];if(/^(HSC$|NESA|Board of Studies|\d{4} HSC)/.test(s))return['HSC'];if(/^(AQA|OCR|IB|VCE)$/.test(s))return['Other exam boards'];if(BOOK.test(s))return['Textbooks'];const i=OWNS.findIndex(r=>r.test(s));return i<0?[TRIALS]:[OWN[i],TRIALS]},SMEM=new Map();
-const srcsOf=q=>{if(CFG.firms)return q.firms||[];if(KEY){const s=q.source||'';let r=SMEM.get(s);if(!r)SMEM.set(s,r=srcOther(s));return r}if(q.course==='ib')return[srcOf(q)];
+const srcOther=s=>{if(!s)return[];if(GRP2[s]||s==='AI-generated')return[s];if(/^(HSC$|NESA|Board of Studies|\d{4} HSC)/.test(s))return['HSC'];if(/^(AQA|OCR|IB|VCE)$/.test(s))return['Other exam boards'];if(BOOK.test(s))return['Textbooks'];return[TRIALS]},SMEM=new Map();
+const groupsOf=q=>{if(CFG.firms)return q.firms||[];if(KEY){const s=q.source||'';let r=SMEM.get(s);if(!r)SMEM.set(s,r=srcOther(s));return r}if(q.course==='ib')return[srcOf(q)];
   let s=q.source||'';const w=/^Workbook/.test(q.ref||'')&&/^(.+) (?:19|20)\d\d$/.exec(s);if(w)s=ABBR[w[1]]||w[1]; // a workbook's question from a school's paper
   if(s==='Jomaa')return['Textbooks']; // his inequalities book too, whichever papers its questions are from
-  if(OWN.includes(s))return[s,TRIALS];
+  if(OWN.includes(s))return[TRIALS];
   return[q.tr||w||s==='Trial'||/trial|yearly|assessment/i.test(q.ref||'')?TRIALS:s==='HSC Complex'?'HSC':IN.get(s)||s]};
+// a trial's school, by the name its papers go by, and which half its year puts it in
+const SAB={...ABBR,NSGHS:'North Sydney Girls',Ind:'Independent'},schoolOf=q=>{const s=String(q.source||''),i=OWNS.findIndex(r=>r.test(s));if(i>=0)return OWN[i];
+  const n=s.replace(/\s*\b(?:19|20)\d\d\b.*$/,'').replace(/\s*\b(?:mock |half.yearly |school |external )?trial\b.*$/i,'').replace(/ High School$| High$/,'').trim();return SAB[n]||n||'Other papers'};
+const TMEM=new WeakMap(),srcsOf=q=>{let a=TMEM.get(q);if(a)return a;a=groupsOf(q);if(!CFG.firms&&a[0]===TRIALS){const y=/\b(?:19|20)\d\d\b/.exec(q.source+' '+String(q.ref||'').replace(/\(also.*$/,'')),h=HALF[y&&+y[0]>=2020?0:1];a=[h,h+'|'+schoolOf(q)]}TMEM.set(q,a);return a};
+// what is ticked: a half ('Trials|new'), a school in one ('Trials|new|Barker'), or one taken out of a ticked half ('-Trials|new|Barker')
+const srcHas=a=>CFG.firms||a.length<2?a.some(s=>srcSel.includes(s)):srcSel.includes(a[0])?!srcSel.includes('-'+a[1]):srcSel.includes(a[1]);
+function srcToggle(k){const has=x=>srcSel.includes(x);if(CFG.firms||!isT(k)){srcSel=has(k)?srcSel.filter(x=>x!==k):srcSel.concat(k);return}
+  const h=halfOf(k);if(k===h){const all=has(h)&&!srcSel.some(x=>x[0]==='-'&&halfOf(x)===h);srcSel=srcSel.filter(x=>!isT(x)||halfOf(x)!==h);if(!all)srcSel.push(h);return}
+  const x=has(h)?'-'+k:k;srcSel=has(x)?srcSel.filter(y=>y!==x):srcSel.concat(x)}
 const srcOn=()=>!!KEY||M.alone(pick)!=='h3';
 // Quant: the same dropdown lists the firms a problem was asked at
-const srcPass=q=>!srcSel||!srcOn()||srcsOf(q).includes(srcSel);
+const srcPass=q=>!srcSel.length||!srcOn()||srcHas(srcsOf(q));
 let sx=null,sk='';const sci=()=>{const k=JSON.stringify([pick.c,pick.t,pick.s,pick.y]);if(k!==sk||!sx){sk=k;sx=M.sci(pick,tree(),SC)}return sx};
 // for a run over every question: the pick is read once, not once a question
 let held=null;const run=fn=>{held=SC?sci():null;try{return fn()}finally{held=null}};
@@ -204,13 +215,13 @@ const phone=matchMedia('(max-width:640px)');let fo=false; // fo: the phone's she
 function pickHtml(){
   const T=tree(),n=pool().length;
   const a=M.alone(pick),lv=Q.some(q=>q.level),off={t:!!a,l:a&&!Q.some(q=>q.course===a&&q.level)};
-  const dd=(k,label)=>`<div class="mx-dd"><button type="button" class="mx-ddb${(k==='f'?srcSel:!off[k]&&pick[k]&&(k==='t'?pick.t:pick[k].length))?' set':''}" id="mxB${k}" aria-haspopup="dialog" aria-expanded="${open===k}"${off[k]?' disabled':''}><span>${esc(label)}</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg></button>`+
+  const dd=(k,label)=>`<div class="mx-dd"><button type="button" class="mx-ddb${(k==='f'?srcSel.length:!off[k]&&pick[k]&&(k==='t'?pick.t:pick[k].length))?' set':''}" id="mxB${k}" aria-haspopup="dialog" aria-expanded="${open===k}"${off[k]?' disabled':''}><span>${esc(label)}</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg></button>`+
     (open===k?(k==='t'?topicPop():k==='f'?srcPop():levelPop()):'')+'</div>';
   const tc=CFG.topicChips,extOn=!tc||!pick.t||pick.t.some(k=>k.endsWith('|'+tc[tc.length-1].t));
   const step=`<div class="mx-step" role="group" aria-label="How many questions"><button type="button" class="mx-pm" id="mxMinus" aria-label="Fewer"${pick.n<=1?' disabled':''}>−</button><input id="mxN" type="text" inputmode="numeric" maxlength="2" autocomplete="off" aria-label="Number of questions, 1 to 50" value="${pick.n}"><button type="button" class="mx-pm" id="mxPlus" aria-label="More"${pick.n>=50?' disabled':''}>+</button></div>`;
-  const picks='<div class="mx-pick">'+(!extOn?'':dd('t',off.t?'No topics':tc?(()=>{const k=HSC[0]+'|'+tc[tc.length-1].t,m=pick.s.filter(x=>x.startsWith(k+'|'));return m.length?m.map(x=>x.split('|')[2]).join(', '):'All modules'})():topicLabel(T)))+(lv?dd('l',off.l?'No levels':levelLabel()):'')+(srcOn()?dd('f',srcSel||(CFG.firms?'All firms':'All sources')):'')+'</div>';
+  const picks='<div class="mx-pick">'+(!extOn?'':dd('t',off.t?'No topics':tc?(()=>{const k=HSC[0]+'|'+tc[tc.length-1].t,m=pick.s.filter(x=>x.startsWith(k+'|'));return m.length?m.map(x=>x.split('|')[2]).join(', '):'All modules'})():topicLabel(T)))+(lv?dd('l',off.l?'No levels':levelLabel()):'')+(srcOn()?dd('f',srcLabel()||(CFG.firms?'All firms':'All sources')):'')+'</div>';
   if(phone.matches){ // phones: one bar under the thumb; everything to choose is in a sheet that opens from it
-    const sum=CFG.empty&&pick.none?'Choose topics':[SC?(X=>X.alone||pick.t?'':CFG.label((pick.c.length?pick.c:allCourses()).filter(c=>c!=='ws')))(sci()):allCourses().length>1?courseLabel():'',off.t||tc||!pick.t&&!(SC&&sci().alone)?'':topicLabel(T),lv&&!off.l&&pick.l&&pick.l.length?levelLabel():'',srcSel||''].filter(Boolean).join(' · ')||'All questions';
+    const sum=CFG.empty&&pick.none?'Choose topics':[SC?(X=>X.alone||pick.t?'':CFG.label((pick.c.length?pick.c:allCourses()).filter(c=>c!=='ws')))(sci()):allCourses().length>1?courseLabel():'',off.t||tc||!pick.t&&!(SC&&sci().alone)?'':topicLabel(T),lv&&!off.l&&pick.l&&pick.l.length?levelLabel():'',srcLabel()].filter(Boolean).join(' · ')||'All questions';
     return `<div class="mx-filt" id="mxFilt" role="dialog" aria-label="Choose questions"${fo?'':' hidden'}><div class="mx-filt-h"><b>Choose questions</b><button type="button" class="btn small" id="mxFx">Done</button></div>`+chipsHtml()+picks+`<div class="mx-row"><span>How many at a time</span>${step}</div>`+progressHtml()+'</div>'+
       `<div class="mx-gen"><button type="button" class="mx-fbtn" id="mxF" aria-haspopup="dialog" aria-expanded="${fo}"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-gear"/></svg><span><b>${esc(sum)}</b><small role="status">${CFG.empty&&pick.none?'None chosen yet':n+' question'+(n===1?'':'s')}</small></span></button><button type="button" class="btn primary" id="${CFG.empty&&pick.none?'mxPickT':'mxGo'}"${n||CFG.empty&&pick.none?'':' disabled'}>${CFG.empty&&pick.none?'Choose topics':set.length?'Next':'Start'}</button></div>`}
   return chipsHtml()+picks+progressHtml()+
@@ -321,13 +332,22 @@ function topicsDone(dn){
   const wk=Date.now()-6048e5,w=dn.filter(q=>SET.mq[q.id][1]>wk).length;
   return `<section class="mx-tp" aria-label="Progress by topic"><p class="mx-tp-h"><b>${dn.length}</b> ticked off, <b>${w}</b> in the last 7 days</p><ul>`+rows.map(r=>`<li><span class="mx-tp-t">${esc(r.t)}<i>${esc(SHORT[r.c]||COURSE[r.c]||'')}</i></span><span class="mx-bar"><span style="transform:scaleX(${Math.max(.01,r.n/r.a).toFixed(3)})"></span></span><span class="mx-tp-n">${r.n} of ${r.a}</span></li>`).join('')+'</ul></section>';
 }
-/* the firm (Quant) or source (the others) dropdown: one choice, like the others beside it */
-function srcCheck(){if(srcSel&&srcOn()&&!later.length&&!Q.some(q=>srcsOf(q).includes(srcSel)&&(M.alone(pick)?q.course===M.alone(pick):!pick.c.length||pick.c.includes(q.course))))srcSel=''}
+/* the firm (Quant) or source (the others) dropdown: tick boxes; none ticked is every source */
+let findQ='';const openT=new Set(),moreT=new Set();
+function srcCheck(){if(!srcSel.length||!srcOn()||later.length)return;const has=new Set();for(const q of Q)if(M.alone(pick)?q.course===M.alone(pick):!pick.c.length||pick.c.includes(q.course))for(const k of srcsOf(q))has.add(k);srcSel=srcSel.filter(k=>k[0]==='-'&&isT(k)?has.has(k.slice(1))&&srcSel.includes(halfOf(k)):has.has(k))}
+function srcList(){
+  const n=new Map();for(const q of Q)if(!hid(q)&&M.passes(q,pick,'',null))for(const k of srcsOf(q))if(k)n.set(k,(n.get(k)||0)+1);for(const k of srcSel)if((CFG.firms||k[0]!=='-')&&!n.has(k)){n.set(k,0);if(!CFG.firms&&isT(k)&&!n.has(halfOf(k)))n.set(halfOf(k),0)}
+  const top=KEY?TOPS:[TRIALS,...Object.keys(GRP2)],T=k=>!CFG.firms&&isT(k),rank=k=>HNAME[k]?top.indexOf(TRIALS)+1+HALF.indexOf(k)/2:(top.indexOf(k)+1)||99,ql=findQ.trim().toLowerCase(),hit=t=>!ql||t.toLowerCase().includes(ql);
+  const box=(k,l,c,on,sub)=>row('data-src',k,esc(l),c,on===true,sub).replace('mx-opt','mx-opt mx-one').replace('<input',on==='some'?'<input data-mixed="1"':'<input');
+  return[...n].filter(x=>!T(x[0])||HNAME[x[0]]).sort((x,y)=>rank(x[0])-rank(y[0])||y[1]-x[1]||x[0].localeCompare(y[0])).map(([k,c])=>{
+    if(!T(k))return hit(k)?box(k,k,c,srcSel.includes(k)):'';
+    const full=srcSel.includes(k),name=x=>x.slice(k.length+1),pos=x=>(OWN.indexOf(name(x))+1)||(name(x)==='Other papers'?99:9),all=[...n.keys()].filter(x=>x.startsWith(k+'|')).sort((x,y)=>pos(x)-pos(y)||name(x).localeCompare(name(y))),on=x=>full?!srcSel.includes('-'+x):srcSel.includes(x),cnt=all.filter(on).length;
+    const th=hit(HNAME[k]),op=ql?!th:openT.has(k),five=all.filter(x=>pos(x)<9),show=!op?[]:ql?all.filter(x=>hit(name(x))):moreT.has(k)||!five.length?all:five;if(ql&&!th&&!show.length)return'';
+    return`<div class="mx-trow">${box(k,HNAME[k],c,full&&cnt===all.length?true:cnt?'some':full)}${exp('data-xs',k,op,HNAME[k])}</div>`+show.map(x=>box(x,name(x),n.get(x),on(x),true)).join('')+(op&&!ql&&show.length<all.length?`<button type="button" class="mx-smore" data-xsm="${esc(k)}">Show more</button>`:'')}).join('')||'<p class="mx-none">No '+(CFG.firms?'firms':'sources')+' match.</p>'}
 function srcPop(){
-  const n=new Map();for(const q of Q)if(!hid(q)&&M.passes(q,pick,'',null))for(const k of srcsOf(q))if(k)n.set(k,(n.get(k)||0)+1);if(srcSel&&!n.has(srcSel))n.set(srcSel,0);
-  const top=KEY?TOPS:[TRIALS,...OWN,...Object.keys(GRP2)],rank=k=>(top.indexOf(k)+1)||99;
-  const w=CFG.firms?'firms':'sources',one=(v,l,c)=>`<button type="button" class="mx-opt mx-one" role="radio" aria-checked="${srcSel===v}" data-src="${esc(v)}"><span class="mx-opt-l">${esc(l)}</span>${c==null?'':'<span class="mx-n">'+c+'</span>'}</button>`;
-  return popover('f',CFG.firms?'Firm':'Source',`<div class="mx-find"><input type="search" id="mxFind" placeholder="Search ${w}" aria-label="Search ${w}" autocomplete="off"></div><div role="radiogroup" aria-label="${CFG.firms?'Firm':'Source'}">`+one('','All '+w)+[...n].sort((x,y)=>rank(x[0])-rank(y[0])||y[1]-x[1]||x[0].localeCompare(y[0])).map(([k,c])=>one(k,k,c)).join('')+'</div>',CFG.cog?`<label class="mx-opt" style="padding:0"><input type="checkbox" id="mxCog"${hideCog?' checked':''}><span class="mx-opt-l">Hide Cognito inspired questions</span></label>`:'');
+  const w=CFG.firms?'firms':'sources';
+  return popover('f',CFG.firms?'Firm':'Source',`<div class="mx-find"><input type="search" id="mxFind" value="${esc(findQ)}" placeholder="Search ${w}" aria-label="Search ${w}" autocomplete="off"></div><div class="mx-srcl" role="group" aria-label="${CFG.firms?'Firms':'Sources'}">${srcList()}</div>`,
+    (CFG.cog?`<label class="mx-opt" style="padding:0"><input type="checkbox" id="mxCog"${hideCog?' checked':''}><span class="mx-opt-l">Hide Cognito inspired questions</span></label>`:'')+`<button type="button" class="btn small" id="mxFAll"${srcSel.length?'':' disabled'}>All ${w}</button>`);
 }
 const ticks=kept(sig,()=>run(()=>{let all=0,ticked=0;for(const q of Q)if(!hid(q)&&srcPass(q)&&inPick(q,'',null)){all++;if(done(q.id))ticked++}return[all,ticked]}));
 function progressHtml(){
@@ -364,7 +384,7 @@ function render(keep){
 // draw again, keeping focus and the list's scroll where they were
 function redraw(){
   savePick();
-  const a=document.activeElement,sel=a&&a.closest&&root.contains(a)?(a.id?'#'+CSS.escape(a.id):['data-ll','data-mm','data-wx','data-tt','data-ss','data-x','data-xm'].filter(k=>a.hasAttribute(k)).map(k=>`[${k}="${CSS.escape(a.getAttribute(k))}"]`)[0]):null;
+  const a=document.activeElement,sel=a&&a.closest&&root.contains(a)?(a.id?'#'+CSS.escape(a.id):['data-ll','data-mm','data-wx','data-tt','data-ss','data-x','data-xm','data-src','data-xs'].filter(k=>a.hasAttribute(k)).map(k=>`[${k}="${CSS.escape(a.getAttribute(k))}"]`)[0]):null;
   const body=root.querySelector('.mx-pop-body'),st=body?body.scrollTop:0,y=scrollY;
   render(true);
   const b2=root.querySelector('.mx-pop-body');if(b2)b2.scrollTop=st;scrollTo(0,y);
@@ -501,10 +521,12 @@ function onClick(e){
   if(t.dataset.group){group=t.dataset.group;try{localStorage.setItem(GRP,group)}catch(_){}redraw();return}
   if(t.id==='mxInfo'){setTip(!tip);return}
   if(t.id==='mxLAll'){pick.l=[];redraw();return}
-  if(/^mxB[tlf]$/.test(t.id)){const k=t.id.slice(3);if(open===k){close();return}open=k;query='';redraw();
+  if(/^mxB[tlf]$/.test(t.id)){const k=t.id.slice(3);if(open===k){close();return}open=k;query=findQ='';redraw();
     // with a finger the search box isn't focused: that would open the keyboard over the list
-    const f=!matchMedia('(pointer:coarse)').matches&&root.querySelector('#mxSearch,#mxFind')||root.querySelector('.mx-pop input:not([type=search]),.mx-pop .mx-one');if(f)f.focus({preventScroll:true});return}
-  if(t.dataset.src!=null){srcSel=t.dataset.src;try{srcSel?localStorage.setItem(SRCK,srcSel):localStorage.removeItem(SRCK)}catch(_){}close();return}
+    const f=!matchMedia('(pointer:coarse)').matches&&root.querySelector('#mxSearch,#mxFind')||root.querySelector('.mx-pop input:not([type=search])');if(f)f.focus({preventScroll:true});return}
+  if(t.dataset.xs){const k=t.dataset.xs;openT.has(k)?openT.delete(k):openT.add(k);redraw();return}
+  if(t.dataset.xsm){moreT.add(t.dataset.xsm);redraw();return}
+  if(t.id==='mxFAll'){srcSel=[];srcKeep();redraw();return}
   if(t.id==='mxDone'){close();return}
   if(t.id==='mxAll'){delete pick.none;pick.t=null;pick.s=[];pick.y=null;if(SC&&pick.c.length&&!pick.c.includes('ws')&&allCourses().includes('ws'))pick.c.push('ws');redraw();return}
   if(t.id==='mxClr'){pick.t=[];pick.s=[];pick.y=null;if(SC){pick.c=(pick.c.length?pick.c:allCourses()).filter(c=>c!=='ws');if(!pick.c.length)pick.c=SC.y12.slice()}redraw();return}
@@ -514,25 +536,24 @@ function onClick(e){
   if(t.id==='mxPickT'){fo=true;open='t';redraw();return}
   if(t.id==='mxF'){fo=!fo;redraw();const x=$('mxFx');if(fo&&x)x.focus();return}
   if(t.id==='mxFx'){shut();return}
-  if(t.id==='mxGo'){press(t,()=>{open=null;fo=false;set=nextSet();saw(set);keepSet();if(self.QBStats)QBStats.event('generate-'+V);enter=true;preload(set).then(()=>{render();
-    const f=root.querySelector('.mx-q');if(f)f.scrollIntoView({block:'start',behavior:still()?'auto':'smooth'});
-    if(self.announce)announce(set.length+' question'+(set.length===1?'':'s')+' generated.');lookAhead()})});return}
+  if(t.id==='mxGo'){press(t,gen);return}
   if(t.id==='mxPrint'){lazyScript('js/print.js').then(()=>printSet(set,{title:(CFG.name||'Mathematics'),typeset,sizeFigures,wideMaths,sols,pics,source:q=>(sourceLine(q)||'').replace(/<[^>]+>/g,'')})).catch(()=>print());return}
   if(t.id==='mxMoreDone'){shownDone+=20;redraw();return}
   const card=t.closest('.mx-q');if(!card)return;const id=card.dataset.id;
   if(t.classList.contains('mx-try')){tryIt(id);return}
   if(t.classList.contains('mx-link')){shareLink(id);return}
+  if(card.classList.contains('mx-out'))return; // already on its way out
   if(t.classList.contains('mx-done')||t.classList.contains('mx-flag'))pop(t);
   if(t.classList.contains('mx-done')){setMark(id,1,!done(id));card.classList.toggle('done',done(id));t.setAttribute('aria-pressed',String(done(id)));refreshTabs();
     // ticked off while practising: it leaves the list
-    if(done(id)&&tab==='pick'){set=set.filter(q=>q.id!==id);keepSet();leave(card)}}
+    if(done(id)&&tab==='pick'){set=set.filter(q=>q.id!==id);keepSet();if(!set.length&&nextOn()){card.classList.add('mx-out');setTimeout(gen,still()?0:200)}else leave(card)}}
   if(t.classList.contains('mx-flag')){setMark(id,2,!flagged(id));card.classList.toggle('flag',flagged(id));t.setAttribute('aria-pressed',String(flagged(id)));refreshTabs()}
 }
 // checkboxes in the dropdowns ([] = all for courses and levels; never none)
 function toggleIn(list,all,v){const cur=list.length?list.slice():all.slice(),i=cur.indexOf(v);if(i>=0)cur.splice(i,1);else cur.push(v);return !cur.length?list:cur.length===all.length?[]:cur}
 function onChange(e){
   const i=e.target;
-  if(i.type!=='checkbox')return;if(i.id==='mxCog'){hideCog=!hideCog;try{localStorage.setItem('hscqb.nocog'+KEY,hideCog?'1':'0')}catch(_){}redraw();return}if(pick.none&&!i.dataset.ll)delete pick.none;
+  if(i.type!=='checkbox')return;if(i.id==='mxCog'){hideCog=!hideCog;try{localStorage.setItem('hscqb.nocog'+KEY,hideCog?'1':'0')}catch(_){}redraw();return}if(i.dataset.src!=null){srcToggle(i.dataset.src);srcKeep();redraw();return}if(pick.none&&!i.dataset.ll)delete pick.none;
   if(i.dataset.ll){pick.l=toggleIn(pick.l,LVS,+i.dataset.ll)}
   else if(i.dataset.mm)M.toggleModule(pick,tree(),i.dataset.mm);
   else if(i.dataset.wx==='y')pick.y=sci().y?0:1;
@@ -544,7 +565,7 @@ function onChange(e){
 }
 // the topic search: filters the tree as you type
 function onInput(e){
-  if(e.target.id==='mxFind'){const w=e.target.value.trim().toLowerCase();root.querySelectorAll('.mx-one').forEach(b=>{b.hidden=!!w&&!b.textContent.toLowerCase().includes(w)});return}
+  if(e.target.id==='mxFind'){findQ=e.target.value;const l=root.querySelector('.mx-srcl');if(l){l.innerHTML=srcList();l.querySelectorAll('input[data-mixed]').forEach(x=>{x.indeterminate=true})}return}
   if(e.target.id!=='mxSearch')return;
   query=e.target.value;const pos=e.target.selectionStart;
   const body=root.querySelector('.mx-pop-body'),tree=root.querySelector('.mx-tree');if(!tree)return;
@@ -645,6 +666,11 @@ document.addEventListener('pointerup',e=>{if(e.target.id==='mxN'){e.preventDefau
 document.addEventListener('focusout',e=>{if(e.target.id==='mxN')howMany(+e.target.value)});
 document.addEventListener('input',e=>{const i=e.target;if(i.id!=='mxN')return;i.value=i.value.replace(/\D/g,'');if(+i.value>50)i.value=50;if(+i.value){pick.n=+i.value;savePick();$('mxMinus').disabled=pick.n<=1;$('mxPlus').disabled=pick.n>=50}});
 document.addEventListener('keydown',e=>{const i=e.target;if(i.id!=='mxN'||e.ctrlKey||e.metaKey||e.altKey)return;if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();howMany((+i.value||pick.n)+(e.key==='ArrowUp'?1:-1));i.select()}else if(e.key==='Enter'){e.preventDefault();i.blur()}});
+function gen(){open=null;fo=false;set=nextSet();saw(set);keepSet();if(self.QBStats)QBStats.event('generate-'+V);enter=true;preload(set).then(()=>{render();
+    const f=root.querySelector('.mx-q');if(f)f.scrollIntoView({block:'start',behavior:still()?'auto':'smooth'});
+    if(self.announce)announce(set.length+' question'+(set.length===1?'':'s')+' generated.');lookAhead()})}
+// Settings, Practice: with sets of 1 question, a tick brings up the next one (until every question picked is ticked off)
+const nextOn=()=>{try{return pick.n===1&&localStorage.getItem('hscqb.nextq')==='1'}catch(_){return false}};
 function nextSet(){const a=ahead;ahead=null;return a&&a.k===aKey()&&!a.s.some(q=>done(q.id))&&!a.s.some(q=>set.includes(q)&&pool().length>set.length)?a.s:draw(pick.n)}
 // the short names the "seen" list goes by, made a few at a time while nothing is happening, so the first Start needn't make them all
 function warm(i){whenIdle(()=>{const e=Math.min(Q.length,i+1500);for(;i<e;i++)tag(Q[i]);if(i<Q.length)warm(i)})}
