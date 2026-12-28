@@ -90,7 +90,7 @@ const srcOf=q=>String(q.source||'').split(',')[0].trim();
 /* Advanced, Extension 1 and 2: every school's papers are one entry, Trials, and these five can also be picked by themselves. Books keep their names. */
 const TRIALS='Trials',OWN=['North Sydney Boys','James Ruse','Sydney Boys','Sydney Girls','Sydney Grammar'],ABBR={NSBHS:OWN[0],JRAHS:OWN[1],SBHS:OWN[2]};
 // two more groups of one entry each, whose members aren't listed by themselves
-const GRP2={'Online Resources':['Online Resources','Online Resources','Online Resources','Online Resources','Online Resources','Online Resources'],Tutoring:['Tutoring','Tutoring','Tutoring']},IN=new Map(Object.entries(GRP2).flatMap(([g,l])=>l.map(s=>[s,g])));
+const GRP2={Textbooks:['Cambridge','Mastering','Jomaa'],'Online Resources':['Online Resources','Online Resources','Online Resources','Online Resources','Online Resources','Online Resources'],Tutoring:['Tutoring','Tutoring','Tutoring']},IN=new Map(Object.entries(GRP2).flatMap(([g,l])=>l.map(s=>[s,g])));
 if(srcSel==='CSSA')srcSel=TRIALS;if(!KEY&&IN.has(srcSel))srcSel=IN.get(srcSel); // a choice kept from when they were
 // the other subjects: tools/sources.cjs has made tutoring centres and websites one name each already; what is left is the HSC, books and banks, and trials
 const BOOK=/^(Dixon|Bulmer|Riley|Cambridge|Pearson|Nelson|Excel|Success One|Strive|TKS Strive|Mod \d|HSC Preparation|Topic Enhancement|EQ-Bank|NSW DoE|Dept of Education|C-13 NMR|Combined Spectra|Back Titration|Unknown HSC Chem|Biology Practice Paper|Masaken|Power and Authority|Apartheid question|Hard multiple|Operations topic|Business reports|Question set)/,
@@ -98,7 +98,7 @@ const BOOK=/^(Dixon|Bulmer|Riley|Cambridge|Pearson|Nelson|Excel|Success One|Stri
 const srcOther=s=>{if(!s)return[];if(GRP2[s]||s==='AI-generated')return[s];if(/^(HSC$|NESA|Board of Studies|\d{4} HSC)/.test(s))return['HSC'];if(/^(AQA|OCR|IB|VCE)$/.test(s))return['Other exam boards'];if(BOOK.test(s))return['Textbooks'];const i=OWNS.findIndex(r=>r.test(s));return i<0?[TRIALS]:[OWN[i],TRIALS]},SMEM=new Map();
 const srcsOf=q=>{if(CFG.firms)return q.firms||[];if(KEY){const s=q.source||'';let r=SMEM.get(s);if(!r)SMEM.set(s,r=srcOther(s));return r}if(q.course==='ib')return[srcOf(q)];
   let s=q.source||'';const w=/^Workbook/.test(q.ref||'')&&/^(.+) (?:19|20)\d\d$/.exec(s);if(w)s=ABBR[w[1]]||w[1]; // a workbook's question from a school's paper
-  if(s==='Jomaa')return[s]; // his inequalities book too, whichever papers its questions are from
+  if(s==='Jomaa')return['Textbooks']; // his inequalities book too, whichever papers its questions are from
   if(OWN.includes(s))return[s,TRIALS];
   return[q.tr||w||s==='Trial'||/trial|yearly|assessment/i.test(q.ref||'')?TRIALS:s==='HSC Complex'?'HSC':IN.get(s)||s]};
 const srcOn=()=>!!KEY||M.alone(pick)!=='h3';
