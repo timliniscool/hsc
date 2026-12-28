@@ -36,7 +36,7 @@ const SC=CFG.years||null; // the sciences: years and modules (select.js sci)
 /* what reads every question is kept until something it depends on changes: a tap that only opens a menu needs none of it again */
 const kept=(key,fn)=>{let k=null,v;return()=>{const s=key();if(s!==k){v=fn();k=s}return v}};
 const sig=()=>JSON.stringify([pick.c,pick.t,pick.s,pick.l,pick.y,pick.none,srcSel,Q.length,SET.mq,self.QBFix?QBFix.v:0]);
-const tree=kept(()=>JSON.stringify([pick.c,Q.length]),()=>M.tree(Q,pick,SC));
+const tree=kept(()=>JSON.stringify([pick.c,Q.length,self.QBFix?QBFix.v:0]),()=>M.tree(Q,pick,SC));
 const savePick=()=>{try{localStorage.setItem(PICK,JSON.stringify(pick))}catch(_){}};
 let open=null,query='';const expanded=new Set(); // the dropdown open ('c', 't', 'l'), the topic search, topics opened
 
@@ -53,15 +53,19 @@ function bank(){
         const one=/\b(flagged|ticked|q-\w+)$/.test(Route.hash());if(one||!main.length)return Promise.all(m.banks.map(get));
         const first=M.alone(pick)||/\b(h3|ib)$/.test(Route.hash())?m.banks.filter(b=>!b.trials):main,rest=m.banks.filter(b=>!first.includes(b));
         return Promise.all(first.map(get)).then(r=>{if(rest.length)behind(rest);return r})})
-  ]).then(([,,banks])=>{Q=[];add(banks);if(pick.t&&!later.length){const T=new Set(Q.map(M.topicKey)),t=pick.t.filter(k=>T.has(k));if(t.length!==pick.t.length){pick.t=t.length||!pick.t.length?t:null;pick.s=pick.t?pick.s.filter(k=>pick.t.includes(M.parentOf(k))):[];savePick()}} // topics renamed since
+  ]).then(([,,banks])=>{Q=[];add(banks);if(pick.c.some(c=>!COURSE[c])){pick.c=pick.c.filter(c=>COURSE[c]);if(!pick.c.length&&CFG.empty)noneOf();savePick()} // a course taken out since
+    if(pick.t&&!later.length){const T=new Set(Q.map(M.topicKey)),t=pick.t.filter(k=>T.has(k));if(t.length!==pick.t.length){pick.t=t.length||!pick.t.length?t:null;pick.s=pick.t?pick.s.filter(k=>pick.t.includes(M.parentOf(k))):[];savePick()}} // topics renamed since
     if(SC&&pick.v!==2){M.sciLoad(pick,Q,SC);savePick()}
     set=savedSet();if(self.QBSync&&QBSync.tally)QBSync.tally(V,()=>Q);return Q})
     .catch(e=>{loading=null;throw e}));
 }
 function add(banks){for(const b of banks){if(b.levels&&b.course)LEVELS[b.course]=b.levels;for(const q of b.questions)if(!byId.has(q.id)){if(CFG.band&&q.level==null)q.level=CFG.band(q);byId.set(q.id,q);if(!q.inv)Q.push(q)}}fixUp()} // inv: an old second copy of an investigation, kept only for its links
-/* the admin's quick fixes (js/lazy.js QBFix): a question taken down is shown to nobody but the admin, a new level replaces the bank's */
+// every topic a question could belong to, for a report: [[course · topic, [[key, subtopic]]]], in the courses' order
+function topicList(c){const m=new Map();for(const q of Q){if(M.ALONE.includes(c)?q.course!==c:M.ALONE.includes(q.course)||q.course==='ws')continue;const k=M.subKey(q),t=(COURSE[q.course]||q.course)+' · '+q.topic;if(!m.has(t))m.set(t,[HSC.indexOf(q.course),new Map()]);m.get(t)[1].set(k,q.subtopic||'The whole topic')}
+  return[...m].sort((a,b)=>a[1][0]-b[1][0]).map(([t,v])=>[t,[...v[1]]])}
+/* the admin's quick fixes (js/lazy.js QBFix): a question taken down is shown to nobody but the admin, a new level or topic replaces the bank's */
 const gone=q=>q.down&&!QBFix.admin();
-function fixUp(){const F=self.QBFix;if(!F)return false;let on=false;for(const q of byId.values()){const f=F.m[q.dup||q.id];if(!f&&!q._f)continue;const o=q._f||(q._f=[q.level]),l=f&&f[0]||o[0],d=!!(f&&f[1]);if(l!==q.level||d!==!!q.down){q.level=l;q.down=d;on=on||set.some(x=>x.id===q.id||x.dup&&x.dup===(q.dup||q.id))}}return on}
+function fixUp(){const F=self.QBFix;if(!F)return false;let on=false;for(const q of byId.values()){const f=F.m[q.dup||q.id];if(!f&&!q._f)continue;const o=q._f||(q._f=[q.level,q.course,q.topic,q.subtopic,!!q.oos]),l=f&&f[0]||o[0],d=!!(f&&f[1]),t=!q.inv&&f&&f[2]?f[2].split('|'):o.slice(1,4),s=f&&f[3]?f[3]===1:o[4];if(s!==!!q.oos||l!==q.level||d!==!!q.down||t[0]!==q.course||t[1]!==q.topic||(t[2]||'')!==(q.subtopic||'')){q.level=l;q.down=d;q.oos=s;[q.course,q.topic,q.subtopic]=t;q._tk=q._sk=null;on=on||set.some(x=>x.id===q.id||x.dup&&x.dup===(q.dup||q.id))}}return on}
 addEventListener('fixes',()=>{if(!Q)return;const on=fixUp(),n=set.length;set=set.filter(q=>!gone(q));if(n!==set.length)keepSet();if(root&&SET.view===V&&!open&&(on||n!==set.length||tab==='flag'||tab==='done')&&!document.querySelector('.mx-type,.mx-pad,#mxPop'))redraw()});
 // the banks that came later: a page showing their questions is drawn again, any other only has its counts updated
 let later=[];
@@ -143,7 +147,7 @@ addEventListener('storage',e=>{if(e.key===SEENK)seen=null});
 const draw=n=>{const m=seenMap();return M.fresh(pool(),CFG.nat?{...pick,nat:1}:pick,n,q=>m.get(tag(q)))};
 // (with nothing chosen yet, the topics still say how many they hold)
 function counts(skip,keyOf){const m=new Map(),was=pick.none,bare=was&&(skip.includes('t')||CFG.empty);const kc=pick.c,kt=pick.t;if(bare){delete pick.none;pick.c=[];pick.t=null}try{run(()=>{for(const q of Q){if(!passes(q,skip))continue;const k=keyOf(q);if(k!=null)m.set(k,(m.get(k)||0)+1)}})}finally{if(bare){pick.none=was;pick.c=kc;pick.t=kt}}return m}
-const allCourses=kept(()=>Q.length,()=>HSC.filter(c=>Q.some(q=>q.course===c)));
+const allCourses=kept(()=>Q.length+'.'+(self.QBFix?QBFix.v:0),()=>HSC.filter(c=>Q.some(q=>q.course===c)));
 const aloneCourses=()=>M.ALONE.filter(c=>later.includes(c)||Q.some(q=>q.course===c));
 // the level text for what's chosen: that course's, else the first HSC course's
 function levelText(){const a=M.alone(pick);return(a?LEVELS[a]:LEVELS[pick.c[0]]||LEVELS[HSC[0]]||LEVELS.adv||LEVELS.mx1||LEVELS.mx2)||{}}
@@ -366,7 +370,7 @@ const tl=(l,n)=>phone.matches?n?l+' '+n:l:l+' ('+n+')';
 const marked=kept(sig,()=>[Q.filter(q=>flagged(q.id)&&!gone(q)),Q.filter(q=>done(q.id)&&!gone(q))]);
 let drawn=false; // this subject is on screen already (its first drawing isn't animated)
 // the questions on screen stay as they are when only the choices above them are drawn again (keep): nothing is typeset or measured twice
-let listK='';const lKey=()=>tab==='pick'&&set.length?JSON.stringify([set.map(q=>q.id+mark(q.id)+(q.down?'x':'')+'.'+q.level),group]):'';
+let listK='';const lKey=()=>tab==='pick'&&set.length?JSON.stringify([set.map(q=>q.id+mark(q.id)+(q.down?'x':'')+(q.oos?'o':'')+'.'+q.level+q.course+q.topic+q.subtopic),group]):'';
 function render(keep){
   if(!root||!Q)return;
   const lk=lKey(),old=keep===true&&lk&&lk===listK&&!enter&&!root.querySelector('.mx-type')?root.querySelector('.mx-list'):null;listK=lk;
@@ -546,7 +550,7 @@ function onClick(e){
   if(t.id==='mxMoreDone'){shownDone+=20;redraw();return}
   const card=t.closest('.mx-q');if(!card)return;const id=card.dataset.id;
   if(t.classList.contains('mx-try')){tryIt(id);return}
-  if(t.classList.contains('mx-rep')){const q=byId.get(id);if(q)lazyScript('js/report.js?v='+self.QBV).then(()=>openReport({id:q.dup||q.id,sub:V,level:q.level,levels:CFG.marks?null:LVS.map(lvName)})).catch(()=>toast('Couldn’t open that. Check your connection'));return}
+  if(t.classList.contains('mx-rep')){const q=byId.get(id);if(q)lazyScript('js/report.js?v='+self.QBV).then(()=>openReport({id:q.dup||q.id,sub:V,level:q.level,levels:CFG.marks?null:LVS.map(lvName),oos:!!q.oos,topic:q.inv?null:M.subKey(q),topics:()=>topicList(q.course),full:el=>{el.innerHTML='<div class="mx-body">'+pics(q.body)+'</div>'+(sourceLine(q)?'<p class="mx-src">'+sourceLine(q)+'</p>':'')+'<p class="mx-cat">'+catLine(q)+'</p>';typeset(el);sizeFigures(el);wideMaths(el)}})).catch(()=>toast('Couldn’t open that. Check your connection'));return}
   if(t.classList.contains('mx-link')){shareLink(id);return}
   if(card.classList.contains('mx-out'))return; // already on its way out
   if(t.classList.contains('mx-done')||t.classList.contains('mx-flag'))pop(t);
