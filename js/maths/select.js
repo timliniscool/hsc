@@ -14,6 +14,8 @@
 const topicKey=q=>q._tk||(q._tk=q.course+'|'+q.topic),subKey=q=>q._sk||(q._sk=q.course+'|'+q.topic+'|'+(q.subtopic||''));
 const parentOf=sk=>sk.split('|').slice(0,2).join('|');
 
+// "Former syllabus topics" in Maths is never part of "all topics": only ticking it brings it in
+const FORMER=/\|Former syllabus topics(\||$)/;
 // does q fit the pick? skip: groups to leave out ('c', 't' (topics and subtopics), 'l'), for a group's own counts
 /* courses on their own: H3 and Integration Bee are never mixed with the HSC courses; with one chosen, only its
    questions count, and topics don't apply (levels do, where it has them) */
@@ -32,6 +34,7 @@ function passes(q,pick,skip,done){
     const tk=topicKey(q);if(!pick.t.includes(tk))return false;
     const mine=pick.s.filter(k=>parentOf(k)===tk);if(mine.length&&!mine.includes(subKey(q)))return false;
   }
+  if(!skip.includes('t')&&!pick.t&&FORMER.test(topicKey(q)))return false;
   if(!skip.includes('l')&&pick.l.length&&!pick.l.includes(q.level))return false;
   return true;
 }
@@ -138,20 +141,20 @@ function tree(Q,pick,sc){
 }
 // 'all' | 'some' | 'none' for a topic; true/false for a subtopic
 function topicState(pick,tk,subs){
-  if(!pick.t)return'all';
+  if(!pick.t)return FORMER.test(tk)?'none':'all';
   if(!pick.t.includes(tk))return'none';
   const mine=pick.s.filter(k=>parentOf(k)===tk);
   return mine.length&&subs&&mine.length<subs.size?'some':'all';
 }
 function subOn(pick,sk){const tk=parentOf(sk);if(/\|Investigations$/.test(sk))return (pick.s||[]).includes(sk); // off until chosen
-  if(!pick.t)return true;if(!pick.t.includes(tk))return false;const mine=pick.s.filter(k=>parentOf(k)===tk);return !mine.length||mine.includes(sk)}
+  if(!pick.t)return!FORMER.test(tk);if(!pick.t.includes(tk))return false;const mine=pick.s.filter(k=>parentOf(k)===tk);return !mine.length||mine.includes(sk)}
 // all topics chosen one by one is "all topics" again
 function tidy(pick,T){
-  if(pick.t&&T.size&&[...T.keys()].every(k=>pick.t.includes(k)&&!pick.s.some(s=>parentOf(s)===k)))pick.t=null;
+  if(pick.t&&T.size&&pick.t.length&&!pick.t.some(k=>FORMER.test(k))&&[...T.keys()].every(k=>FORMER.test(k)||pick.t.includes(k)&&!pick.s.some(s=>parentOf(s)===k)))pick.t=null;
   if(!pick.t)pick.s=[];
   return pick;
 }
-const explicit=(pick,T)=>pick.t?pick.t.slice():[...T.keys()];
+const explicit=(pick,T)=>pick.t?pick.t.slice():[...T.keys()].filter(k=>!FORMER.test(k));
 // a topic's checkbox: from all (or some) to none; from none to all
 function toggleTopic(pick,T,tk){
   const st=topicState(pick,tk,T.get(tk));

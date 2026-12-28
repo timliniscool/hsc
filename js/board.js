@@ -1,14 +1,14 @@
 /* HSC Question Bank · the leaderboard: how many questions people have ticked off, in all and by subject. Loaded when it is opened.
-   The server sends only partly hidden emails and counts (supabase/migrations/…_leaderboard.sql); kept for five minutes. */
+   The server sends only usernames (or partly hidden emails), schools, emoji and counts (supabase/migrations/…_profiles.sql); kept for five minutes. */
 (function(){
 'use strict';
-const NAMES={all:'Total',maths:'Maths',physics:'Physics',chem:'Chemistry',bio:'Biology',english:'English',quant:'Quant'},n=x=>Number(x).toLocaleString('en-AU'),esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const NAMES={all:'Total',bio:'Biology',chem:'Chemistry',english:'English',maths:'Maths',physics:'Physics',quant:'Quant'},n=x=>Number(x).toLocaleString('en-AU'),esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 let dlg=null,data=null,at=0,tab='all';
 const body=h=>{dlg.querySelector('.lb-b').innerHTML=h};
 function draw(){
   dlg.querySelectorAll('[role=tab]').forEach(b=>{const on=b.dataset.t===tab;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1;b.classList.toggle('on',on)});
   const r=(data[tab]||[]);if(!r.length)return body('<p class="lb-m">Nobody has ticked off a question here yet.</p>');
-  let last=0;body('<ol class="lb-l">'+r.map(x=>{const gap=x.rank>last+1&&x.me&&last?'<li class="lb-gap" aria-hidden="true">⋯</li>':'';last=+x.rank||0;const c=[x.me?'me':'',x.rank<4?'p'+x.rank:''].filter(Boolean).join(' ');return gap+`<li${c?` class="${c}"`:''}${x.me?' aria-current="true"':''}><span class="lb-r">${+x.rank||0}</span><span class="lb-w">${esc(x.who)}${x.me?' <i>you</i>':''}</span><b>${n(x.n)}</b></li>`}).join('')+'</ol>');
+  let last=0;body('<ol class="lb-l">'+r.map(x=>{const gap=x.rank>last+1&&x.me&&last?'<li class="lb-gap" aria-hidden="true">⋯</li>':'';last=+x.rank||0;const c=[x.me?'me':'',x.rank<4?'p'+x.rank:''].filter(Boolean).join(' ');return gap+`<li${c?` class="${c}"`:''}${x.me?' aria-current="true"':''}><span class="lb-r">${+x.rank||0}</span><span class="lb-e" aria-hidden="true">${x.icon?esc(x.icon):'<svg><use href="#i-user"/></svg>'}</span><span class="lb-w"><span class="lb-u">${esc(x.who)}${x.me?' <i>you</i>':''}</span>${x.school?`<small>${esc(x.school)}</small>`:''}</span><b>${n(x.n)}</b></li>`}).join('')+'</ol>');
 }
 async function load(){
   const inn=QBSync.known()&&QBSync.view.on;dlg.classList.toggle('lb-out',!inn);
@@ -18,6 +18,7 @@ async function load(){
   if(!navigator.onLine)return body('<p class="lb-m">You’re offline. The leaderboard needs a connection.</p>');
   body(waitLines('the leaderboard'));try{data=await QBSync.board();at=Date.now();draw()}catch(_){body('<p class="lb-m">Couldn’t load the leaderboard. Try again soon.</p>')}
 }
+addEventListener('profile',()=>{data=null});
 self.openBoard=()=>{
   if(!dlg){dlg=document.createElement('dialog');dlg.className='qbd lb';dlg.setAttribute('aria-labelledby','lbH');
     dlg.innerHTML='<div class="lb-h"><h2 id="lbH">Leaderboard</h2><button type="button" class="ib" data-a="x" aria-label="Close"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div><p class="lb-n">Questions ticked off. A subject counts once you have opened it on this version of the site.</p><div class="lb-t" role="tablist" aria-label="Subject">'+Object.keys(NAMES).map(k=>`<button type="button" role="tab" id="lb-${k}" aria-controls="lbP" data-t="${k}">${NAMES[k]}</button>`).join('')+'</div><div class="lb-b" id="lbP" role="tabpanel" aria-live="polite" tabindex="0"></div>';

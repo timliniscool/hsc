@@ -199,15 +199,23 @@ body.mx-padding{overflow:hidden}
 .mx-pad-b.on{background:var(--accent-soft);border-color:var(--accent-line);color:var(--accent-ink)}.mx-pad-b:disabled{opacity:.45;cursor:default}
 .mx-pad-done{background:var(--accent);border-color:var(--accent);color:#fff}
 .mx-pad-sep{width:6px}
-.mx-pad-q{position:relative;flex:none;max-height:38vh;overflow:auto;padding:14px 18px;border-bottom:1px solid var(--line);background:var(--surface)}
+.mx-pad-q{position:relative;flex:none;max-height:var(--ph,38vh);overflow:auto;padding:14px 18px;background:var(--surface)}
 .mx-pad-qb{max-width:860px;margin:0 auto}
+/* a question in parts shows one; the bar under it holds the parts and is dragged to share out the screen */
+.mx-pad-qb li[hidden]{display:none}.mx-pad-q.sliding{overflow-x:hidden}
+.mx-pad-div{position:relative;z-index:2;flex:none;display:flex;align-items:center;height:22px;padding:0 max(14px,env(safe-area-inset-left));border-bottom:1px solid var(--line-2);background:var(--surface);cursor:ns-resize;touch-action:none}.mx-pad.parts .mx-pad-div{height:42px}
+.mx-pad-grip{position:absolute;left:50%;top:-6px;bottom:-6px;width:112px;margin-left:-56px;padding:0;border:0;background:none;cursor:ns-resize;touch-action:none}.mx-pad-grip::before{content:"";position:absolute;left:50%;top:50%;width:44px;height:5px;margin:-2.5px 0 0 -22px;border-radius:3px;background:var(--line-3);transition:background-color .15s,width .15s,margin .15s}
+.mx-pad-div:is(:hover,.on) .mx-pad-grip::before{background:var(--muted)}.mx-pad-div.on .mx-pad-grip::before{width:60px;margin-left:-30px}.mx-pad-grip:focus-visible{outline:2px solid var(--focus);outline-offset:-6px;border-radius:12px}
+.mx-pad-ps{position:relative;z-index:1;display:flex;gap:2px;max-width:calc(50% - 40px);overflow-x:auto;scrollbar-width:none;overscroll-behavior:contain;touch-action:pan-x}.mx-pad-ps[hidden]{display:none}.mx-pad-ps::-webkit-scrollbar{display:none}
+.mx-pad-p{flex:none;min-width:40px;height:34px;padding:0 8px;border:0;border-radius:999px;background:none;color:var(--muted);font:500 .9375rem/1 var(--sans);cursor:pointer;touch-action:manipulation}.mx-pad-p:hover{color:var(--ink)}.mx-pad-p.on{background:var(--accent-soft);color:var(--accent-ink)}
+@media (hover:none),(any-pointer:coarse){.mx-pad-div{height:28px}.mx-pad.parts .mx-pad-div{height:48px}.mx-pad-p{min-width:44px;height:44px}}
 .mx-pad-page{position:relative;flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#fffef9}
 .mx-pad-sheet{position:relative;min-height:100%}
 /* ruled paper, as in Recall's answer sheet: light in both themes */
 .mx-pad-sheet{background:linear-gradient(rgba(200,50,40,.28),rgba(200,50,40,.28)) 56px 0/1.5px 100% no-repeat,repeating-linear-gradient(transparent 0 51px,rgba(40,70,160,.18) 51px 52px) 0 24px,#fffef9}
 .mx-pad.rub .mx-pad-cv{cursor:cell}.mx-pad.rub .mx-pad-page{box-shadow:inset 0 0 0 2px rgba(179,48,42,.3)}
 .mx-pad-cv{position:absolute;left:0;top:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
-.mx-pad.pen .mx-pad-cv{touch-action:pan-x pan-y} /* a pen draws; a finger scrolls */
+.mx-pad.pen .mx-pad-cv{touch-action:pan-x pan-y} /* a pen draws; a finger scrolls */.mx-pad.pen.parts .mx-pad-q:not(.wide) .mx-pad-cv{touch-action:pan-y}
 /* while the pad is open nothing on the page can be selected, picked up or magnified: iPadOS would otherwise take the pen's stroke for it */
 body.mx-inking,body.mx-inking *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none;-webkit-tap-highlight-color:transparent}
 .mx-pad-bar button{touch-action:manipulation}.mx-pad-page,.mx-pad-q{overscroll-behavior:contain}
@@ -289,4 +297,4 @@ body.sheeting>*:not(#sheet){display:none!important}body.sheeting{display:block!i
 .mx-pop-foot .primary{margin-left:auto}
 /* print: a small icon at the start of the Generate bar */
 .mx-printb{display:inline-grid;place-items:center;flex:none;width:40px;height:40px;padding:0;border:1px solid var(--line-2);border-radius:12px;background:var(--surface);color:var(--ink-2);cursor:pointer}
-.mx-printb svg{width:19px;height:19px}.mx-printb:hover{border-color:var(--line-3);color:var(--ink)}.mx-printb:disabled{opacity:.4;cursor:default}
+.mx-undo{display:inline-flex;gap:4px}.mx-printb svg{width:19px;height:19px}.mx-printb:hover{border-color:var(--line-3);color:var(--ink)}.mx-printb:disabled{opacity:.4;cursor:default}

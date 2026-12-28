@@ -30,7 +30,7 @@ const SUBJECTS=[
     lede:n=>n+' questions from HSC papers, school trials and textbooks: Advanced, Extension 1 and Extension 2, with H3 and the Integration Bee. Choose topics and a difficulty, then generate a set.',cfg:{hash:'maths'}},
   {id:'physics',name:'Physics',icon:'i-physics',live:true,nav:['practice','theory','flagged','ticked'],
     lede:n=>n+' questions from HSC papers, trials and question banks, with marks and worked solutions, and theory lesson by lesson. Choose modules and topics, then generate a set.',
-    cfg:{hash:'physics',key:'.phys2',name:'Physics',dir:'physics/',files:['bank-phys'],sols:'bank-phys-sol',theory:true,cog:true,hello:'modules and dot points',courseTitle:'Modules',
+    cfg:{hash:'physics',key:'.phys2',name:'Physics',dir:'physics/',files:['bank-phys'],sols:'bank-phys-sol',theory:true,hello:'modules and dot points',courseTitle:'Modules',
       course:{m1:'Module 1: Kinematics',m2:'Module 2: Dynamics',m3:'Module 3: Waves and Thermodynamics',m4:'Module 4: Electricity and Magnetism',m5:'Module 5: Advanced Mechanics',m6:'Module 6: Electromagnetism',m7:'Module 7: The Nature of Light',m8:'Module 8: From the Universe to the Atom',ws:'Working Scientifically',old:'Former syllabus'},...MODULES}},
   {id:'chem',name:'Chemistry',icon:'i-chem',live:true,nav:['practice','theory','flagged','ticked'],
     lede:n=>n+' questions from HSC papers and trials, with marks and worked solutions, and notes dot point by dot point. Choose modules and topics, then generate a set.',
@@ -64,6 +64,8 @@ const SUBJECTS=[
 /* on their way: named where subjects are chosen, under a rough date (a passed one just says soon). When one arrives, it moves to SUBJECTS */
 const SOON=[].map(([d,names])=>({names,when:new Date(d+'T23:59')>new Date()?'Coming around '+new Date(d+'T12:00').toLocaleDateString('en-AU',{day:'numeric',month:'long'}):'Coming soon'}));
 const soonHtml=()=>SOON.length?'<div class="cs">'+SOON.map(g=>`<div><h3>${g.when}</h3><ul>${g.names.map(n=>`<li>${n}</li>`).join('')}</ul></div>`).join('')+'</div>':'';
+// everywhere subjects are listed: by name, and Quant last
+SUBJECTS.sort((a,b)=>(a.id==='quant')-(b.id==='quant')||a.name.localeCompare(b.name));
 const shownIds=()=>self.QBSUB||SUBJECTS.map(s=>s.id),home=()=>{const a=shownIds();return a.includes('maths')?'maths':a[0]};
 
 /* ---------- the engine's globals ---------- */
@@ -77,7 +79,7 @@ let at=0;self.announce=m=>{const el=$('sr');clearTimeout(at);el.textContent='';a
 
 /* ---------- routes: ./ (practice), #flagged, #ticked, #h3, #ib, #physics … (old #maths/… links still work) ---------- */
 // #maths, #maths/flagged, #physics/theory, #english …; a bare #flagged, #h3 or #ib (and old #maths links) is Mathematics
-const parse=()=>{const m=/^#([\w-]+)(?:\/([\w-]+))?/.exec(Route.hash())||[];const s=SUBJECTS.find(x=>x.id===m[1]);return s?{s,sub:m[2]||''}:{s:SUBJECTS[0],sub:m[1]||''}};
+const parse=()=>{const m=/^#([\w-]+)(?:\/([\w-]+))?/.exec(Route.hash())||[];const s=SUBJECTS.find(x=>x.id===m[1]);return s?{s,sub:m[2]||''}:{s:SUBJECTS.find(x=>x.id==='maths'),sub:m[1]||''}};
 const LABEL={essays:'Essays',library:'Class notes',flagged:'Flagged',ticked:'Ticked off',h3:'H3',ib:'Integration Bee',theory:'Theory',aural:'Aural'};
 let at_='maths';
 self.QBSUBJECTS=SUBJECTS; // js/offline.js
@@ -246,7 +248,7 @@ document.addEventListener('keydown',e=>{
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'&&$('subp').hidden){e.preventDefault();$('cmdk').hidden?openCmd():closeCmd();return}
   if(e.key==='Escape'&&$('setm').hidden&&side.classList.contains('open')){closeSide();$('openSide').focus()}
 },true);
-if(/Mac|iPhone|iPad/.test(navigator.platform))document.querySelectorAll('.k-ctrl').forEach(k=>k.textContent='⌘ K');
+if(/Mac|iPhone|iPad/.test(navigator.platform))document.querySelectorAll('.k-ctrl').forEach(k=>k.textContent=k.textContent.replace('Ctrl','⌘'));
 
 /* ---------- liquid glass: the rim and the soft highlight follow the pointer (computers only, never with reduced motion) ---------- */
 let px=-1e4,py=-1e4,raf=0;

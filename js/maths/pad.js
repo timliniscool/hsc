@@ -4,10 +4,12 @@
    (localStorage essayRecall2.mathsInk.<id>), never synced or read.
    The pen works like the answer sheet's (js/handwriting/handwriting.js): pressure sets the width, coalesced events
    keep fast strokes smooth (Apple Pencil), and once a pen is seen a finger scrolls instead of drawing (palm rejection;
-   a very large contact never draws; a button lets the finger draw again). Two fingers scroll; a two-finger tap switches pen and eraser. Only the canvas is drawn on; the sheet itself moves with transform/opacity. */
+   a very large contact never draws; a button lets the finger draw again). Two fingers scroll; a two-finger tap switches pen and eraser.
+   A question in parts shows one part at a time under its opening text: swipe the question left or right, or tap (a), (b). The bar under the
+   question is dragged to give it more or less of the screen; the text keeps its size and scrolls. Only the canvas is drawn on; the sheet itself moves with transform/opacity. */
 (function(){
 'use strict';
-const KEY='essayRecall2.mathsInk.',GROW=900,PALM=76,HAND=650,PEN='essayRecall2.padPen'; // a contact wider than PALM is a hand, not a fingertip; HAND: ms after the pen lifts in which a touch is still the hand resting
+const KEY='essayRecall2.mathsInk.',GROW=900,PALM=76,HAND=650,PEN='essayRecall2.padPen',SPLIT='essayRecall2.padSplit',calm=()=>document.documentElement.classList.contains('reduce')||matchMedia('(prefers-reduced-motion:reduce)').matches; // a contact wider than PALM is a hand, not a fingertip; HAND: ms after the pen lifts in which a touch is still the hand resting
 const get=k=>{try{return localStorage.getItem(k)}catch(_){return null}},put=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v);return true}catch(_){return false}};
 // like the answer sheet in Recall: the page is always light paper with dark ink, in dark mode too. Only what is written on the
 // question itself follows the theme, since the question's own background does. Strokes keep the name of the ink, not the shade
@@ -21,8 +23,8 @@ const AB='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_',AT=O
 function pack(p){let x=0,y=0,z='';for(const q of p){let X=Math.round(q[0]*4),Y=Math.round(q[1]*4);if(!z){z=two(X+131072>>12)+two(X+131072&4095)+two(Y+131072>>12)+two(Y+131072&4095)+AB[Math.round(q[2]*63)];x=X;y=Y;continue}
   const n=Math.ceil(Math.max(Math.abs(X-x),Math.abs(Y-y),1)/2000),x0=x,y0=y;for(let i=1;i<=n;i++){const a=Math.round(x0+(X-x0)*i/n),b=Math.round(y0+(Y-y0)*i/n);z+=two(a-x+2048)+two(b-y+2048)+AB[Math.round(q[2]*63)];x=a;y=b}}return z}
 function unpack(z){const v=i=>AT[z[i]]*64+AT[z[i+1]],p=[];if(typeof z!=='string'||z.length<9||/[^\w-]/.test(z))return p;let x=(v(0)<<12)+v(2)-131072,y=(v(4)>>0)*4096+v(6)-131072;p.push([x/4,y/4,AT[z[8]]/63]);for(let i=9;i+4<z.length;i+=5){x+=v(i)-2048;y+=v(i+2)-2048;p.push([x/4,y/4,AT[z[i+4]]/63])}return p}
-const bare=s=>{const o={z:s.z||(s.z=pack(s.pts))};if(INKS[s.c]&&s.c!=='ink')o.c=s.c;if(s.w)o.w=1;return o},
-  back_=s=>{const o={pts:Array.isArray(s.pts)?s.pts:unpack(s.z)};if(s.z)o.z=s.z;if(INKS[s.c]&&s.c!=='ink')o.c=s.c;if(s.w)o.w=1;return o};
+const bare=s=>{const o={z:s.z||(s.z=pack(s.pts))};if(s.p!=null)o.p=s.p;if(INKS[s.c]&&s.c!=='ink')o.c=s.c;if(s.w)o.w=1;return o},
+  back_=s=>{const o={pts:Array.isArray(s.pts)?s.pts:unpack(s.z)};if(s.z)o.z=s.z;if(Number.isInteger(s.p))o.p=s.p;if(INKS[s.c]&&s.c!=='ink')o.c=s.c;if(s.w)o.w=1;return o};
 
 /* what a stroke keeps: an Apple Pencil gives 240 points a second, far more than its line needs, and this browser's storage is
    small. Points that lie on the line between the ones kept (within a third of a pixel, with the same pressure) are left out */
@@ -36,7 +38,7 @@ function thin(p){if(p.length<3)return p;const keep=new Uint8Array(p.length),st=[
    screen and some way past it, and moves along as the box scrolls, so a long page is as sharp and as quick as a short one.
    size() gives the box's full width and height; S.ox shifts the ink sideways with the text it was written on */
 function Surface(cv,scr,size,strokes,onChange,paper){
-  const cx=cv.getContext('2d');let dpr=1,cur=null,rolled=-1e4,held=false,oy=0,W=0,H=0,full=0;const S={strokes,cv,erasing:false,ox:0,busy:()=>!!cur};
+  const cx=cv.getContext('2d');let dpr=1,cur=null,rolled=-1e4,held=false,oy=0,W=0,H=0,full=0;const S={strokes,cv,erasing:false,ox:0,slide:0,shows:()=>true,busy:()=>!!cur};
   // smooth: the line bends at each point, starting at most 4 px before it, so writing flows and a corner (z, L, =) stays a corner
   const cut=(a,b)=>{const l=Math.hypot(b[0]-a[0],b[1]-a[1]),t=l?Math.min(.5,4/l):0;return[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]},wide_=(s,pr)=>(1.1+pr*2.6)*(s.w?1.9:1);
   function seg(s,last){const p=s.pts,n=p.length;if(!n)return;cx.lineCap=cx.lineJoin='round';cx.strokeStyle=cx.fillStyle=shade(s.c,!paper&&dark());
@@ -46,7 +48,7 @@ function Surface(cv,scr,size,strokes,onChange,paper){
   const span=s=>{if(!s.span||s===(cur&&cur.s)){let a=1e9,b=-1e9;for(const p of s.pts){if(p[1]<a)a=p[1];if(p[1]>b)b=p[1]}s.span=[a-6,b+6]}return s.span};
   S.redraw=(from,to)=>{const part=from!=null,y0=part?Math.max(0,Math.floor((from-oy)*dpr)):0,y1=part?Math.min(cv.height,Math.ceil((to-oy)*dpr)):cv.height;if(!part)band=null;if(y1<=y0)return;
     cx.save();cx.setTransform(1,0,0,1,0,0);if(part){cx.beginPath();cx.rect(0,y0,cv.width,y1-y0);cx.clip()}cx.clearRect(0,y0,cv.width,y1-y0);cx.setTransform(dpr,0,0,dpr,S.ox*dpr,-oy*dpr);const lo=oy+y0/dpr,hi=oy+y1/dpr;
-    for(const s of S.strokes){const[a,b]=span(s);if(b<lo||a>hi)continue;s.drawn=0;seg(s,!cur||s!==cur.s)}cx.restore();cx.setTransform(dpr,0,0,dpr,S.ox*dpr,-oy*dpr)};
+    for(const s of S.strokes){const[a,b]=span(s);if(b<lo||a>hi||!S.shows(s))continue;s.drawn=0;const x=s.p?S.slide:0;if(x)cx.translate(x,0);seg(s,!cur||s!==cur.s);if(x)cx.translate(-x,0)}cx.restore();cx.setTransform(dpr,0,0,dpr,S.ox*dpr,-oy*dpr)};
   // rubbing out: only the band that changed is drawn again, once a frame
   let band=null;const soon=(a,b)=>{if(band){band[0]=Math.min(band[0],a);band[1]=Math.max(band[1],b);return}band=[a,b];requestAnimationFrame(()=>{const w=band;band=null;if(w)S.redraw(w[0],w[1])})};
   // the canvas follows the scrolling; while a line is being drawn it stays
@@ -60,18 +62,18 @@ function Surface(cv,scr,size,strokes,onChange,paper){
   // rubbed out: any line within reach of the eraser's own path, however fast it moves
   const near=(p,a,b)=>{const x=b[0]-a[0],y=b[1]-a[1],l=x*x+y*y,t=l?Math.max(0,Math.min(1,((p[0]-a[0])*x+(p[1]-a[1])*y)/l)):0;return Math.hypot(p[0]-a[0]-x*t,p[1]-a[1]-y*t)<11};
   const cross=(a,b,c,d)=>{const o=(p,q,r)=>(q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0]);return o(a,b,c)*o(a,b,d)<0&&o(c,d,a)*o(c,d,b)<0};
-  function eraseAt(p){const f=cur.at||p;cur.at=p;const lo=Math.min(f[1],p[1])-12,hi=Math.max(f[1],p[1])+12,hit=S.strokes.filter(s=>{const[a,b]=span(s);return b>=lo&&a<=hi&&s.pts.some((q,i)=>{const o=i?s.pts[i-1]:q;return near(p,o,q)||near(q,f,p)||i&&cross(f,p,o,q)})});
+  function eraseAt(p){const f=cur.at||p;cur.at=p;const lo=Math.min(f[1],p[1])-12,hi=Math.max(f[1],p[1])+12,hit=S.strokes.filter(s=>{if(!S.shows(s))return false;const[a,b]=span(s);return b>=lo&&a<=hi&&s.pts.some((q,i)=>{const o=i?s.pts[i-1]:q;return near(p,o,q)||near(q,f,p)||i&&cross(f,p,o,q)})});
     if(hit.length){S.strokes=S.strokes.filter(s=>!hit.includes(s));cur.hit.push(...hit);for(const s of hit)soon(...span(s))}}
   const drop=()=>{free();if(cur&&!cur.erase){S.strokes=S.strokes.filter(s=>s!==cur.s);S.redraw()}else if(cur&&cur.hit.length)onChange({erase:cur.hit,surface:S});cur=null};S.drop=drop;
   cv.addEventListener('pointerdown',e=>{
-    if(e.pointerType==='pen'){penAt=performance.now();if(cur&&cur.touch)drop(); // the palm landed first: its mark goes
+    if(e.pointerType==='pen'){penAt=performance.now();if(fly){cancelAnimationFrame(fly);fly=0}if(cur&&cur.touch)drop(); // the palm landed first: its mark goes
       if(!penNow){penNow=true;finger=false;put(PEN,'off');if(ui)ui.hand()}
       if(performance.now()-rolled<250){scr.style.overflow='hidden';held=true}} // the page was still gliding: it stops under the pen
     if(cur||!draws(e))return;e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}
     const r=cv.getBoundingClientRect(),touch=e.pointerType==='touch';
     if(S.erasing||e.button===5||(e.buttons&32)){cur={erase:true,hit:[],pid:e.pointerId,touch};eraseAt(at(e,r));return}
-    const s={pts:[at(e,r)]};if(inkNow!=='ink')s.c=inkNow;if(wide)s.w=1;if(S.onStart)S.onStart();cur={s,pid:e.pointerId,touch};S.strokes.push(s);seg(s)});
-  cv.addEventListener('pointermove',e=>{if(e.pointerType==='pen')penAt=performance.now();if(!cur||e.pointerId!==cur.pid)return;e.preventDefault();
+    const s={pts:[at(e,r)]};if(inkNow!=='ink')s.c=inkNow;if(wide)s.w=1;if(S.onStart)S.onStart(s);cur={s,pid:e.pointerId,touch};S.strokes.push(s);seg(s)});
+  cv.addEventListener('pointermove',e=>{if(e.pointerType==='pen'&&(e.buttons||e.pressure>0))penAt=performance.now();if(!cur||e.pointerId!==cur.pid)return;e.preventDefault();
     if(e.pointerType==='pen'&&!(e.buttons&1)&&!(e.buttons&32)&&!(e.pressure>0)){end();return} // Apple Pencil hover: not a stroke
     if(cur.touch&&((+e.width||0)>PALM||(+e.height||0)>PALM)){drop();return} // the contact spread out: a palm landing, not a finger writing
     const r=cv.getBoundingClientRect();if(cur.erase){for(const ev of all(e))eraseAt(at(ev,r));return}
@@ -81,12 +83,22 @@ function Surface(cv,scr,size,strokes,onChange,paper){
     seg(c.s,true);c.s.pts=thin(c.s.pts);c.s.span=null;onChange({add:c.s,surface:S});if(S.onEnd)S.onEnd(Math.max(...c.s.pts.map(p=>p[1])));if(place())S.redraw()}
   const up=e=>{if(cur&&e.pointerId===cur.pid)end()};cv.addEventListener('pointerup',up);cv.addEventListener('lostpointercapture',up);
   cv.addEventListener('pointercancel',e=>{if(cur&&e.pointerId===cur.pid)cur.touch?drop():end()}); // the system took over: what the pen wrote stays
-  // iPadOS decides on scrolling, selecting and the magnifier from touch events: a pen's never get that far, nor a palm's while the pen is down
-  let two=null;const ty=e=>[(e.touches[0].clientX+e.touches[1].clientX)/2,(e.touches[0].clientY+e.touches[1].clientY)/2],stop=e=>{const pen=[...e.changedTouches].some(t=>t.touchType==='stylus');
-    if(e.touches.length===2&&!pen&&(!cur||cur.touch)&&finger){if(e.type==='touchstart'){drop();two=ty(e)}else if(two!=null){const y=ty(e);scr.scrollTop-=y[1]-two[1];scr.scrollLeft-=y[0]-two[0];two=y}}
-    const hand=performance.now()-penAt<HAND||[...e.touches].some(t=>t.touchType!=='stylus'&&(t.radiusX>PALM/2||t.radiusY>PALM/2)); // a hand resting between words doesn't move the page
-    if((pen||cur||finger||hand)&&e.cancelable)e.preventDefault()};
-  cv.addEventListener('touchstart',stop,{passive:false});cv.addEventListener('touchmove',stop,{passive:false});cv.addEventListener('touchend',e=>{if(e.touches.length<2)two=null});
+  // iPadOS decides on scrolling, selecting and the magnifier from touch events: a pen's never get that far, nor a palm's while the pen is down.
+  // A touch just after the pen lifts, or a broad one while it is in use, may be the hand resting: the page waits until it has plainly moved up
+  // or down, then follows it, so a real scroll is never lost
+  let two=null,from2=null,maybe=null,fly=0;const ty=e=>[(e.touches[0].clientX+e.touches[1].clientX)/2,(e.touches[0].clientY+e.touches[1].clientY)/2],
+    glide=v=>{let t=performance.now();const go=n=>{const d=Math.min(40,n-t);t=n;scr.scrollTop-=v*d;v*=Math.pow(.95,d/16);fly=Math.abs(v)>.04?requestAnimationFrame(go):0};fly=requestAnimationFrame(go)},
+    stop=e=>{const pen=[...e.changedTouches].some(t=>t.touchType==='stylus'),now=performance.now(),t=e.touches[0],start=e.type==='touchstart';if(start&&fly){cancelAnimationFrame(fly);fly=0}
+    if(e.touches.length===2&&!pen&&(!cur||cur.touch)&&finger){if(start){drop();two=from2=ty(e)}else if(two!=null){const y=ty(e);scr.scrollTop-=y[1]-two[1];scr.scrollLeft-=y[0]-two[0];two=y}}
+    if(start){const broad=[...e.touches].some(t=>t.touchType!=='stylus'&&(t.radiusX>PALM/2||t.radiusY>PALM/2)),ago=now-penAt;maybe=!pen&&!cur&&!finger&&(ago<HAND||broad&&ago<3000)?{x:t.clientX,y:t.clientY,at:now,v:0,far:broad?56:18,go:false,one:e.touches.length===1}:null}
+    else if(maybe&&(cur||pen))maybe=null;
+    else if(maybe&&maybe.one&&e.touches.length===1){const y=t.clientY-maybe.y;if(!maybe.go&&Math.abs(y)>maybe.far&&Math.abs(y)>1.5*Math.abs(t.clientX-maybe.x))maybe.go=true;
+      if(maybe.go){scr.scrollTop-=y;maybe.v=maybe.v*.6+y/Math.max(1,now-maybe.at)*.4;maybe.y=t.clientY}else if(now-maybe.at>1200)maybe.one=false;if(maybe.go)maybe.at=now}
+    if((pen||cur||finger||maybe)&&e.cancelable)e.preventDefault()};
+  cv.addEventListener('touchstart',stop,{passive:false});cv.addEventListener('touchmove',stop,{passive:false});
+  const lift=e=>{if(maybe&&!e.touches.length){if(maybe.go&&e.type==='touchend'&&performance.now()-maybe.at<80&&Math.abs(maybe.v)>.15)glide(maybe.v);maybe=null}
+    if(e.touches.length<2){if(two&&from2&&S.onSwipe){const x=two[0]-from2[0];if(Math.abs(x)>50&&Math.abs(x)>1.5*Math.abs(two[1]-from2[1]))S.onSwipe(x<0?1:-1)}two=from2=null}};
+  cv.addEventListener('touchend',lift);cv.addEventListener('touchcancel',lift);
   return S;
 }
 
@@ -101,6 +113,7 @@ function open(q,html,opt){opt=opt||{};
     <span class="mx-pad-sep"></span><button type="button" class="mx-pad-b" data-pad="undo" disabled>Undo</button><button type="button" class="mx-pad-b" data-pad="redo" disabled>Redo</button><button type="button" class="mx-pad-b" data-pad="clear">Clear</button>
     <span class="mx-pad-sep" style="flex:1"></span><button type="button" class="mx-pad-b" data-pad="finger" aria-label="Draw with finger" title="On: a finger draws. Off: a finger scrolls" hidden>Finger</button>${opt.text?'<button type="button" class="mx-pad-b" data-pad="text" aria-pressed="false">Show text</button>':''}<button type="button" class="mx-pad-b mx-pad-done" data-pad="close">Done</button></div>
     <div class="mx-pad-q"><div class="mx-body mx-pad-qb">${html}</div><canvas class="mx-pad-cv" aria-hidden="true"></canvas></div>
+    <div class="mx-pad-div"><span class="mx-pad-ps" role="group" aria-label="Parts" hidden></span><button type="button" class="mx-pad-grip" role="separator" aria-orientation="horizontal" aria-label="Question height"></button></div>
     <div class="mx-pad-page"><div class="mx-pad-sheet"><canvas class="mx-pad-cv" aria-hidden="true"></canvas></div></div>`;
   document.body.appendChild(root);document.body.classList.add('mx-padding','mx-inking');try{getSelection().removeAllRanges()}catch(_){}
   for(const t of ['selectstart','contextmenu','dragstart'])root.addEventListener(t,e=>e.preventDefault());
@@ -117,13 +130,44 @@ function open(q,html,opt){opt=opt||{};
   let wd=qS.strokes.length&&!saved.wd?0:opt.wide?opt.wide(qb,pane,qS.strokes.length?saved.wd:0):0;
   // once the question has been written on, its text keeps the width and place it had, so the ink stays on its words however the screen is turned
   let qw=qS.strokes.length&&Array.isArray(saved.qw)?saved.qw:null;const hold=()=>{if(qw){qb.style.boxSizing='border-box';qb.style.maxWidth='none';qb.style.width=qw[1]+'px';qS.ox=qb.offsetLeft-qw[0]}};
-  qS.onStart=()=>{if(!qw||!qS.strokes.length){qw=[qb.offsetLeft,qb.offsetWidth];hold();qS.ox=0}};
+  /* parts: one at a time. Ink written on the opening text shows with every part (p 0), the rest with its own (p 1, 2 …). A question written on
+     before parts came apart has ink without a part: it stays whole, so that ink stays on its words */
+  const lists=[...qb.querySelectorAll('ol.mq-parts,ol.mq-sub')].filter(o=>!o.parentElement.closest('li')),ol=lists.length===1&&lists[0].children.length>1&&!qS.strokes.some(s=>s.p==null)?lists[0]:null,
+    items=ol?[...ol.children]:[],ps=root.querySelector('.mx-pad-ps');let part=0,sw=null;
+  const topOf=()=>ol.getBoundingClientRect().top-pane.getBoundingClientRect().top+pane.scrollTop,
+    slide=x=>{qS.slide=x;pane.classList.toggle('sliding',!!x);ol.style.transform=x?'translateX('+x+'px)':'';qS.redraw()},
+    settle=(x,then)=>{if(sw)cancelAnimationFrame(sw);if(calm()||!x){sw=null;slide(0);return}const t0=performance.now();const go=n=>{const k=Math.min(1,(n-t0)/190),z=Math.round(x*Math.pow(1-k,3));slide(z);sw=k<1?requestAnimationFrame(go):null};slide(x);sw=requestAnimationFrame(go)},
+    turn=(k,dir)=>{if(!ol||k<1||k>items.length)return false;const was=part;part=k;items.forEach((li,i)=>li.hidden=i!==k-1);ol.style.counterReset=(ol.classList.contains('mq-sub')?'pr ':'pa ')+(k-1);
+      ps.querySelectorAll('button').forEach((b,i)=>{const on=i===k-1;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});const b=ps.children[k-1],l=b.offsetLeft-ps.offsetLeft;if(l<ps.scrollLeft||l+b.offsetWidth>ps.scrollLeft+ps.clientWidth)ps.scrollLeft=l-40;
+      if(was){const t=topOf()-10;if(pane.scrollTop>t||t>pane.scrollTop+pane.clientHeight*.6)pane.scrollTop=t;qS.fit();settle((dir||Math.sign(k-was))*Math.min(220,pane.clientWidth*.35))}return true};
+  if(ol){const name=ol.classList.contains('mq-sub')?i=>['i','ii','iii','iv','v','vi','vii','viii','ix','x','xi','xii'][i]||i+1:i=>String.fromCharCode(97+i);
+    ps.hidden=false;ps.innerHTML=items.map((_,i)=>`<button type="button" class="mx-pad-p" data-part="${i+1}" aria-label="Part ${name(i)}">(${name(i)})</button>`).join('');ps.onclick=e=>{const b=e.target.closest('button');if(b&&+b.dataset.part!==part)turn(+b.dataset.part)};
+    root.classList.add('parts');qS.shows=s=>!s.p||s.p===part;qS.onSwipe=d=>turn(part+d);turn(1);
+    // a finger's swipe on the question, when the finger isn't the pen (with Finger on, two fingers do it)
+    let g=null;const over=e=>(+e.width||0)>PALM||(+e.height||0)>PALM;
+    qcv.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch'||finger||qS.busy()||wS.busy()||over(e)||!e.isPrimary){g=null;return}g={id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now(),on:false,wide:pane.scrollWidth>pane.clientWidth+2}});
+    qcv.addEventListener('pointermove',e=>{if(!g||e.pointerId!==g.id)return;const x=e.clientX-g.x,y=e.clientY-g.y;if(qS.busy()||wS.busy()){if(g.on)slide(0);g=null;return}
+      if(!g.on){if(Math.abs(y)>14&&Math.abs(y)>Math.abs(x)){g=null;return}if(Math.abs(x)<12||Math.abs(x)<1.3*Math.abs(y)||g.wide)return;g.on=true;if(sw){cancelAnimationFrame(sw);sw=null}try{qcv.setPointerCapture(e.pointerId)}catch(_){}}
+      const end=x<0?part===items.length:part===1;if(!calm())slide(Math.round(end?x*.25:x))});
+    const done=e=>{if(!g||e.pointerId!==g.id)return;const x=e.clientX-g.x,f=Math.abs(x)/Math.max(1,performance.now()-g.t),on=g.on;g=null;if(!on)return;const d=x<0?1:-1;if(e.type==='pointerup'&&(Math.abs(x)>Math.min(110,pane.clientWidth*.2)||f>.45&&Math.abs(x)>28)&&turn(part+d,d))return;settle(qS.slide)};
+    qcv.addEventListener('pointerup',done);qcv.addEventListener('pointercancel',done)}
+  // the bar between the question and the page: dragged like a split screen. It sets the most the question may take (kept for the next one); the text keeps its size
+  const grip=root.querySelector('.mx-pad-grip'),bar=root.querySelector('.mx-pad-div'),room=()=>pane.offsetHeight+page.offsetHeight,most=()=>room()-Math.min(140,room()*.3),
+    small=()=>{if(!pane.classList.contains('big'))return;const h=pane.offsetHeight,b=root.querySelector('[data-pad="text"]');pane.classList.remove('big');if(b){b.classList.remove('on');b.setAttribute('aria-pressed',false);b.textContent='Show text'}split(h)},
+    split=h=>{h=Math.round(Math.max(56,Math.min(most(),h)));pane.style.setProperty('--ph',h+'px');grip.setAttribute('aria-valuenow',Math.round(h/room()*100));return h};
+  {const v=+get(SPLIT);if(v>0&&v<1)split(v*room());let d=null;const keepIt=h=>{put(SPLIT,(h/room()).toFixed(3));fitAll()};
+    bar.addEventListener('pointerdown',e=>{if(e.button||e.target.closest('.mx-pad-p'))return;e.preventDefault();small();d={id:e.pointerId,y:e.clientY,h:pane.offsetHeight,to:0};try{bar.setPointerCapture(e.pointerId)}catch(_){}bar.classList.add('on')});
+    bar.addEventListener('pointermove',e=>{if(d&&e.pointerId===d.id&&Math.abs(e.clientY-d.y)>(d.to?-1:3))d.to=split(d.h+e.clientY-d.y)});
+    const end=e=>{if(!d||e.pointerId!==d.id)return;const h=d.to;d=null;bar.classList.remove('on');if(h)keepIt(h)};bar.addEventListener('pointerup',end);bar.addEventListener('pointercancel',end);
+    bar.addEventListener('touchstart',e=>{if(!e.target.closest('.mx-pad-p')&&e.cancelable)e.preventDefault()},{passive:false});
+    grip.addEventListener('keydown',e=>{const k=e.key==='ArrowUp'?-40:e.key==='ArrowDown'?40:0;if(k){e.preventDefault();small();keepIt(split(pane.offsetHeight+k))}})}
+  qS.onStart=s=>{if(ol&&s)s.p=s.pts[0][1]<topOf()-4?0:part;if(!qw||!qS.strokes.filter(x=>x!==s).length){qw=[qb.offsetLeft,qb.offsetWidth];hold();qS.ox=0}};
   const minH=()=>Math.max(page.clientHeight+GROW/2,+saved.h||0);
   sheet.style.height=minH()+'px';
   wS.onEnd=y=>{if(y>sheet.offsetHeight-300){sheet.style.height=(sheet.offsetHeight+GROW)+'px';wS.fit()}};
   // written on a wider screen: the page scrolls sideways to the rest
   const across=()=>{let x=0;for(const s of wS.strokes)for(const p of s.pts)if(p[0]>x)x=p[0];const w=x+24>page.clientWidth;sheet.style.width=w?Math.ceil(x+24)+'px':'';root.classList.toggle('across',w)};
-  const fitAll=()=>{if(qS.busy()||wS.busy())return;hold();across();qS.fit();wS.fit()};
+  const fitAll=()=>{if(qS.busy()||wS.busy())return;hold();across();qS.fit();wS.fit();if(ol&&!qS.slide)pane.classList.toggle('wide',pane.scrollWidth>pane.clientWidth+2)};
   requestAnimationFrame(fitAll);const ro=self.ResizeObserver&&new ResizeObserver(()=>requestAnimationFrame(()=>{if(ui&&ui.root===root)fitAll()}));if(ro)ro.observe(qb); // pictures arriving, turning the iPad
   let rub=false;const tools=()=>{for(const S of [qS,wS])S.erasing=rub;root.classList.toggle('rub',rub);const set=(b,on)=>{b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))};
     root.querySelectorAll('.mx-pad-c').forEach(b=>{const k=b.dataset.ink,n=INKS[k]+' pen';set(b,!rub&&k===inkNow);b.style.setProperty('--c',shade(k,false));b.setAttribute('aria-label',n);b.title=n});
@@ -134,19 +178,21 @@ function open(q,html,opt){opt=opt||{};
       if(e.touches.length===2&&!palm&&e.target.closest('.mx-pad-cv')&&[...e.touches].every(t=>t.touchType!=='stylus'&&!(t.radiusX>PALM/2||t.radiusY>PALM/2))){t0=performance.now();p0=[...e.touches].map(t=>[t.clientX,t.clientY])}},{passive:true});
     root.addEventListener('touchmove',e=>{if(t0&&[...e.touches].some((t,i)=>p0[i]&&Math.hypot(t.clientX-p0[i][0],t.clientY-p0[i][1])>10))t0=0},{passive:true});
     root.addEventListener('touchend',e=>{if(t0&&!e.touches.length){if(performance.now()-t0<350)setRub(!rub);t0=0}},{passive:true})}
+  const see=h=>{const s=h.surface===qS&&(h.add||h.erase&&h.erase[0]);if(s&&s.p&&s.p!==part)turn(s.p)}; // undoing something written on another part shows that part
   const look=new MutationObserver(()=>{qS.redraw()});look.observe(document.documentElement,{attributes:true,attributeFilter:['class']});
   root.addEventListener('click',e=>{const b=e.target.closest('[data-pad]');if(!b)return;const a=b.dataset.pad;if(a==='text'){const qa=root.querySelector('.mx-pad-q'),on=qa.classList.toggle('big');b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);b.textContent=on?'Back to writing':'Show text';qa.scrollTop=0;window.dispatchEvent(new Event('resize'));return}
     if(a==='ink'){inkNow=b.dataset.ink;rub=false;tools()}else if(a==='erase'){setRub(!rub)}else if(a==='wide'){wide=!wide;tools()}else if(a==='finger'){finger=!finger;put(PEN,finger?'on':'off');tools()}
     else if(a==='close')close();
     else if(a==='clear'){if(!qS.strokes.length&&!wS.strokes.length)return;const was=[[qS,qS.strokes],[wS,wS.strokes]];changed({clear:was});qS.strokes=[];wS.strokes=[];qS.redraw();wS.redraw()}
-    else if(a==='undo'){const h=hist.pop();if(!h)return;fut.push(h);
+    else if(a==='undo'){const h=hist.pop();if(!h)return;fut.push(h);see(h);
       if(h.add)h.surface.strokes=h.surface.strokes.filter(s=>s!==h.add);else if(h.erase)h.surface.strokes=h.surface.strokes.concat(h.erase);else for(const[S,st]of h.clear)S.strokes=st;
       qS.redraw();wS.redraw();btns();save()}
-    else if(a==='redo'){const h=fut.pop();if(!h)return;hist.push(h);
+    else if(a==='redo'){const h=fut.pop();if(!h)return;hist.push(h);see(h);
       if(h.add)h.surface.strokes=h.surface.strokes.concat([h.add]);else if(h.erase)h.surface.strokes=h.surface.strokes.filter(s=>!h.erase.includes(s));else for(const[S]of h.clear)S.strokes=[];
       qS.redraw();wS.redraw();btns();save()}});
   const onKey=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close()}
-    else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();(e.shiftKey?redoB:undoB).click()}else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='y'){e.preventDefault();redoB.click()}};
+    else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();(e.shiftKey?redoB:undoB).click()}else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='y'){e.preventDefault();redoB.click()}
+    else if(ol&&/^Arrow(Left|Right)$/.test(e.key)&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)){if(turn(part+(e.key==='ArrowRight'?1:-1)))e.preventDefault()}};
   const onResize=()=>requestAnimationFrame(fitAll);
   addEventListener('keydown',onKey,true);addEventListener('resize',onResize);
   const was=document.activeElement;

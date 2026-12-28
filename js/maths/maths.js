@@ -16,7 +16,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const M=self.MathsSelect;
 const KX='js/vendor/katex-0.16.11/',VQ=self.QBV?'?v='+self.QBV:'';
 const COURSE=CFG.course||{adv:'Advanced',mx1:'Extension 1',mx2:'Extension 2',h3:'H3',ib:'Integration Bee'},SHORT=CFG.short||{adv:'Adv',mx1:'Ext 1',mx2:'Ext 2'};
-const HSC=CFG.order||['adv','mx1','mx2'];const KEY=CFG.key||'';let TH=null,hideCog=(()=>{try{return localStorage.getItem('hscqb.nocog'+KEY)==='1'}catch(_){return false}})();
+const HSC=CFG.order||['adv','mx1','mx2'];const KEY=CFG.key||'';let TH=null;
 // what each level means, per course, from the banks' own lists (maths/banks.json)
 const LEVELS={};
 const PICK='essayRecall2.mathsPick'+KEY;
@@ -28,7 +28,6 @@ const ICON={pen:'<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M13.5 3.5l
 
 const SHELF={essays:1,library:1}; // tabs that are a reading panel
 try{localStorage.removeItem('hscqb.notrials')}catch(_){} // an old switch
-const hid=q=>hideCog&&q.cog;
 let Q=null,byId=new Map(),loading=null,root=null,tab='pick',set=[];
 let pick=M.load((()=>{try{return JSON.parse(localStorage.getItem(PICK))}catch(_){return null}})());
 if(CFG.defaultC&&(!localStorage.getItem(PICK)||CFG.course.old&&!pick.c.length&&!pick.t&&pick.v!==2)){pick.c=CFG.defaultC.slice();pick.v=2}
@@ -36,7 +35,7 @@ if(CFG.empty&&!localStorage.getItem(PICK)){pick.none=1;pick.t=[];pick.s=[]} // H
 const SC=CFG.years||null; // the sciences: years and modules (select.js sci)
 /* what reads every question is kept until something it depends on changes: a tap that only opens a menu needs none of it again */
 const kept=(key,fn)=>{let k=null,v;return()=>{const s=key();if(s!==k){v=fn();k=s}return v}};
-const sig=()=>JSON.stringify([pick.c,pick.t,pick.s,pick.l,pick.y,pick.none,srcSel,hideCog,Q.length,SET.mq]);
+const sig=()=>JSON.stringify([pick.c,pick.t,pick.s,pick.l,pick.y,pick.none,srcSel,Q.length,SET.mq]);
 const tree=kept(()=>JSON.stringify([pick.c,Q.length]),()=>M.tree(Q,pick,SC));
 const savePick=()=>{try{localStorage.setItem(PICK,JSON.stringify(pick))}catch(_){}};
 let open=null,query='';const expanded=new Set(); // the dropdown open ('c', 't', 'l'), the topic search, topics opened
@@ -79,6 +78,7 @@ const mark=id=>{const v=SET.mq&&SET.mq[id];return v?v[0]:0};
 const done=id=>!!(mark(id)&1),flagged=id=>!!(mark(id)&2);
 function setMark(id,bit,v){
   if(!SET.mq)SET.mq={};
+  noted(id,bit,!!(mark(id)&bit),!!v);
   SET.mq[id]=[v?mark(id)|bit:mark(id)&~bit,Date.now()];saveSettings();
 }
 
@@ -125,7 +125,7 @@ const inPick=(q,skip,dn)=>SC?!(dn&&dn(q.id))&&inMarks(q,skip)&&(held||sci()).fit
 const noneOf=()=>{pick.none=1;pick.t=[];pick.s=[]},anyOf=()=>{if(pick.none){delete pick.none;pick.t=null;pick.s=[]}};
 // nothing outside the syllabus unless its topic, or the former syllabus, was chosen
 const inSyl=q=>!q.oos||!!pick.t||q.course==='old'||!!M.alone(pick);
-const passes=(q,skip)=>!pick.none&&inSyl(q)&&!hid(q)&&srcPass(q)&&inPick(q,skip,done);
+const passes=(q,skip)=>!pick.none&&inSyl(q)&&srcPass(q)&&inPick(q,skip,done);
 const pool=kept(sig,()=>run(()=>Q.filter(q=>passes(q))));
 /* what has been shown, on this device only: four letters a question (a short hash of its id, or of its copies' shared one), the oldest
    first, so at most four times the size of the bank. Nothing comes back until the rest of the selection has been shown */
@@ -167,7 +167,7 @@ const exp=(attr,v,on,name)=>`<button type="button" class="mx-exp" ${attr}="${esc
 /* the sciences' menu: the modules of the years chosen above it, each opening to its topics, and those to their dot points; then the
    two groups with rules of their own. Only what is open is built */
 function modTree(T){
-  const X=sci(),n=counts('t',M.topicKey),ql=query.trim().toLowerCase(),hit=s=>s.toLowerCase().includes(ql),free=q=>!done(q.id)&&!hid(q);let h='';
+  const X=sci(),n=counts('t',M.topicKey),ql=query.trim().toLowerCase(),hit=s=>s.toLowerCase().includes(ql),free=q=>!done(q.id);let h='';
   const box=(attr,v,name,c,st,cls)=>`<label class="mx-opt${cls||''}" title="${esc(name)}"><input type="checkbox" ${attr}="${esc(v)}"${st==='all'?' checked':''}${st==='some'?' data-mixed="1"':''}><span class="mx-opt-l"><span>${esc(name)}</span></span><span class="mx-n">${c}</span></label>`;
   let ns=null;const dots=()=>ns||(ns=counts('t',M.subKey));
   for(const c of CFG.groups.flatMap(g=>g[1])){const ks=X.has.get(c);if(!ks)continue;
@@ -223,10 +223,10 @@ function pickHtml(){
   if(phone.matches){ // phones: one bar under the thumb; everything to choose is in a sheet that opens from it
     const sum=CFG.empty&&pick.none?'Choose topics':[SC?(X=>X.alone||pick.t?'':CFG.label((pick.c.length?pick.c:allCourses()).filter(c=>c!=='ws')))(sci()):allCourses().length>1?courseLabel():'',off.t||tc||!pick.t&&!(SC&&sci().alone)?'':topicLabel(T),lv&&!off.l&&pick.l&&pick.l.length?levelLabel():'',srcLabel()].filter(Boolean).join(' · ')||'All questions';
     return `<div class="mx-filt" id="mxFilt" role="dialog" aria-label="Choose questions"${fo?'':' hidden'}><div class="mx-filt-h"><b>Choose questions</b><button type="button" class="btn small" id="mxFx">Done</button></div>`+chipsHtml()+picks+`<div class="mx-row"><span>How many at a time</span>${step}</div>`+progressHtml()+'</div>'+
-      `<div class="mx-gen"><button type="button" class="mx-fbtn" id="mxF" aria-haspopup="dialog" aria-expanded="${fo}"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-gear"/></svg><span><b>${esc(sum)}</b><small role="status">${CFG.empty&&pick.none?'None chosen yet':n+' question'+(n===1?'':'s')}</small></span></button><button type="button" class="btn primary" id="${CFG.empty&&pick.none?'mxPickT':'mxGo'}"${n||CFG.empty&&pick.none?'':' disabled'}>${CFG.empty&&pick.none?'Choose topics':set.length?'Next':'Start'}</button></div>`}
+      `<div class="mx-gen"><button type="button" class="mx-fbtn" id="mxF" aria-haspopup="dialog" aria-expanded="${fo}"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-gear"/></svg><span><b>${esc(sum)}</b><small role="status">${CFG.empty&&pick.none?'None chosen yet':n+' question'+(n===1?'':'s')}</small></span></button>${undoHtml()}<button type="button" class="btn primary" id="${CFG.empty&&pick.none?'mxPickT':'mxGo'}"${n||CFG.empty&&pick.none?'':' disabled'}>${CFG.empty&&pick.none?'Choose topics':set.length?'Next':'Start'}</button></div>`}
   return chipsHtml()+picks+progressHtml()+
     `<div class="mx-gen"><button type="button" class="mx-printb" id="mxPrint" aria-label="Print this set" title="${set.length?'Print this set':'Generate a set to print it'}"${set.length?'':' disabled'}><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-print"/></svg></button>${step}`+
-    `<button type="button" class="btn primary" id="mxGo"${n?'':' disabled'}>Generate</button><span class="mx-left" role="status">${n} available`+
+    undoHtml()+`<button type="button" class="btn primary" id="mxGo"${n?'':' disabled'}>Generate</button><span class="mx-left" role="status">${n} available`+
     (pick.t||a||!Q.some(q=>q.oos)?'':' <span class="mx-infow"><button type="button" class="mx-info" id="mxInfo" aria-expanded="'+tip+'" aria-controls="mxTip" aria-label="About out-of-syllabus questions">i</button>'+
       '<span class="mx-tip" id="mxTip" role="note"'+(tip?'':' hidden')+'>Questions outside the syllabus are left out. Choose their topic to include them; they are marked.</span></span>')+'</span>'+
     '<span class="mx-keys" aria-hidden="true"><kbd>G</kbd> generate · <kbd>J</kbd><kbd>K</kbd> move · <kbd>T</kbd> tick · <kbd>F</kbd> flag</span></div>';
@@ -336,7 +336,7 @@ function topicsDone(dn){
 let findQ='';const openT=new Set(),moreT=new Set();
 function srcCheck(){if(!srcSel.length||!srcOn()||later.length)return;const has=new Set();for(const q of Q)if(M.alone(pick)?q.course===M.alone(pick):!pick.c.length||pick.c.includes(q.course))for(const k of srcsOf(q))has.add(k);srcSel=srcSel.filter(k=>k[0]==='-'&&isT(k)?has.has(k.slice(1))&&srcSel.includes(halfOf(k)):has.has(k))}
 function srcList(){
-  const n=new Map();for(const q of Q)if(!hid(q)&&M.passes(q,pick,'',null))for(const k of srcsOf(q))if(k)n.set(k,(n.get(k)||0)+1);for(const k of srcSel)if((CFG.firms||k[0]!=='-')&&!n.has(k)){n.set(k,0);if(!CFG.firms&&isT(k)&&!n.has(halfOf(k)))n.set(halfOf(k),0)}
+  const n=new Map();for(const q of Q)if(M.passes(q,pick,'',null))for(const k of srcsOf(q))if(k)n.set(k,(n.get(k)||0)+1);for(const k of srcSel)if((CFG.firms||k[0]!=='-')&&!n.has(k)){n.set(k,0);if(!CFG.firms&&isT(k)&&!n.has(halfOf(k)))n.set(halfOf(k),0)}
   const top=KEY?TOPS:[TRIALS,...Object.keys(GRP2)],T=k=>!CFG.firms&&isT(k),rank=k=>HNAME[k]?top.indexOf(TRIALS)+1+HALF.indexOf(k)/2:(top.indexOf(k)+1)||99,ql=findQ.trim().toLowerCase(),hit=t=>!ql||t.toLowerCase().includes(ql);
   const box=(k,l,c,on,sub)=>row('data-src',k,esc(l),c,on===true,sub).replace('mx-opt','mx-opt mx-one').replace('<input',on==='some'?'<input data-mixed="1"':'<input');
   return[...n].filter(x=>!T(x[0])||HNAME[x[0]]).sort((x,y)=>rank(x[0])-rank(y[0])||y[1]-x[1]||x[0].localeCompare(y[0])).map(([k,c])=>{
@@ -347,9 +347,9 @@ function srcList(){
 function srcPop(){
   const w=CFG.firms?'firms':'sources';
   return popover('f',CFG.firms?'Firm':'Source',`<div class="mx-find"><input type="search" id="mxFind" value="${esc(findQ)}" placeholder="Search ${w}" aria-label="Search ${w}" autocomplete="off"></div><div class="mx-srcl" role="group" aria-label="${CFG.firms?'Firms':'Sources'}">${srcList()}</div>`,
-    (CFG.cog?`<label class="mx-opt" style="padding:0"><input type="checkbox" id="mxCog"${hideCog?' checked':''}><span class="mx-opt-l">Hide Cognito inspired questions</span></label>`:'')+`<button type="button" class="btn small" id="mxFAll"${srcSel.length?'':' disabled'}>All ${w}</button>`);
+    `<button type="button" class="btn small" id="mxFAll"${srcSel.length?'':' disabled'}>All ${w}</button>`);
 }
-const ticks=kept(sig,()=>run(()=>{let all=0,ticked=0;for(const q of Q)if(!hid(q)&&srcPass(q)&&inPick(q,'',null)){all++;if(done(q.id))ticked++}return[all,ticked]}));
+const ticks=kept(sig,()=>run(()=>{let all=0,ticked=0;for(const q of Q)if(srcPass(q)&&inPick(q,'',null)){all++;if(done(q.id))ticked++}return[all,ticked]}));
 function progressHtml(){
   const[all,ticked]=ticks();
   const r=all?ticked/all:0;
@@ -528,7 +528,8 @@ function onClick(e){
   if(t.dataset.xsm){moreT.add(t.dataset.xsm);redraw();return}
   if(t.id==='mxFAll'){srcSel=[];srcKeep();redraw();return}
   if(t.id==='mxDone'){close();return}
-  if(t.id==='mxAll'){delete pick.none;pick.t=null;pick.s=[];pick.y=null;if(SC&&pick.c.length&&!pick.c.includes('ws')&&allCourses().includes('ws'))pick.c.push('ws');redraw();return}
+  if(t.id==='mxAll'){delete pick.none;pick.t=null;pick.s=[];pick.y=null;
+    if(!M.alone(pick)){const all=allCourses(),own=l=>l.filter(c=>c!=='old'&&c!=='ws'),c=own(pick.c.length?pick.c:all),x=c.length?c:own(all);if(x.length)pick.c=x.length<all.length?x:[]}redraw();return}
   if(t.id==='mxClr'){pick.t=[];pick.s=[];pick.y=null;if(SC){pick.c=(pick.c.length?pick.c:allCourses()).filter(c=>c!=='ws');if(!pick.c.length)pick.c=SC.y12.slice()}redraw();return}
   if(t.dataset.xm){openMod=openMod===t.dataset.xm?'':t.dataset.xm;redraw();return}
   if(t.dataset.x){const k=t.dataset.x;if(expanded.has(k))expanded.delete(k);else expanded.add(k);redraw();return}
@@ -536,7 +537,7 @@ function onClick(e){
   if(t.id==='mxPickT'){fo=true;open='t';redraw();return}
   if(t.id==='mxF'){fo=!fo;redraw();const x=$('mxFx');if(fo&&x)x.focus();return}
   if(t.id==='mxFx'){shut();return}
-  if(t.id==='mxGo'){press(t,gen);return}
+  if(t.id==='mxGo'){press(t,gen);return}if(t.id==='mxUndo'||t.id==='mxRedo'){step(t.id==='mxUndo');return}
   if(t.id==='mxPrint'){lazyScript('js/print.js').then(()=>printSet(set,{title:(CFG.name||'Mathematics'),typeset,sizeFigures,wideMaths,sols,pics,source:q=>(sourceLine(q)||'').replace(/<[^>]+>/g,'')})).catch(()=>print());return}
   if(t.id==='mxMoreDone'){shownDone+=20;redraw();return}
   const card=t.closest('.mx-q');if(!card)return;const id=card.dataset.id;
@@ -546,14 +547,14 @@ function onClick(e){
   if(t.classList.contains('mx-done')||t.classList.contains('mx-flag'))pop(t);
   if(t.classList.contains('mx-done')){setMark(id,1,!done(id));card.classList.toggle('done',done(id));t.setAttribute('aria-pressed',String(done(id)));refreshTabs();
     // ticked off while practising: it leaves the list
-    if(done(id)&&tab==='pick'){set=set.filter(q=>q.id!==id);keepSet();if(!set.length&&nextOn()){card.classList.add('mx-out');setTimeout(gen,still()?0:200)}else leave(card)}}
+    if(done(id)&&tab==='pick'){set=set.filter(q=>q.id!==id);keepSet();if(!set.length&&nextOn()){card.classList.add('mx-out');setTimeout(()=>{if(!set.length)gen(true)},still()?0:200)}else leave(card)}}
   if(t.classList.contains('mx-flag')){setMark(id,2,!flagged(id));card.classList.toggle('flag',flagged(id));t.setAttribute('aria-pressed',String(flagged(id)));refreshTabs()}
 }
 // checkboxes in the dropdowns ([] = all for courses and levels; never none)
 function toggleIn(list,all,v){const cur=list.length?list.slice():all.slice(),i=cur.indexOf(v);if(i>=0)cur.splice(i,1);else cur.push(v);return !cur.length?list:cur.length===all.length?[]:cur}
 function onChange(e){
   const i=e.target;
-  if(i.type!=='checkbox')return;if(i.id==='mxCog'){hideCog=!hideCog;try{localStorage.setItem('hscqb.nocog'+KEY,hideCog?'1':'0')}catch(_){}redraw();return}if(i.dataset.src!=null){srcToggle(i.dataset.src);srcKeep();redraw();return}if(pick.none&&!i.dataset.ll)delete pick.none;
+  if(i.type!=='checkbox')return;if(i.dataset.src!=null){srcToggle(i.dataset.src);srcKeep();redraw();return}if(pick.none&&!i.dataset.ll)delete pick.none;
   if(i.dataset.ll){pick.l=toggleIn(pick.l,LVS,+i.dataset.ll)}
   else if(i.dataset.mm)M.toggleModule(pick,tree(),i.dataset.mm);
   else if(i.dataset.wx==='y')pick.y=sci().y?0:1;
@@ -586,7 +587,10 @@ function setTip(v){tip=v;const b=$('mxInfo'),s=$('mxTip');if(b)b.setAttribute('a
    (none while typing in a field, with a modifier, or with a dropdown open) */
 function onKey(e){
   if(document.body.classList.contains('nokeys')||['setm','cmdk','subp'].some(x=>$(x)&&!$(x).hidden))return;
-  if(typeof SET==='undefined'||SET.view!==V||!root||!Q||open||e.ctrlKey||e.metaKey||e.altKey)return;
+  {const k=e.key.toLowerCase(),x=e.target,c=(e.ctrlKey||e.metaKey)&&!e.altKey;if(c&&(k==='z'||k==='y'&&!e.shiftKey)){ // in a box being typed in, the browser's own undo
+    if(typeof SET==='undefined'||SET.view!==V||!root||!Q||x&&(x.isContentEditable||/^(TEXTAREA|SELECT)$/.test(x.tagName)||x.tagName==='INPUT'&&!/^(checkbox|radio|button)$/.test(x.type))||document.querySelector('dialog[open],.mx-type,.modal:not([hidden])')||self.MathsPad&&MathsPad.isOpen()||!['pick','flag','done'].includes(tab))return;
+    e.preventDefault();step(k==='z'&&!e.shiftKey);return}}
+  if(typeof SET==='undefined'||SET.view!==V||!root||!Q||open||e.altKey)return;if(e.ctrlKey||e.metaKey)return;
   const el=e.target;if(el&&(el.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)))return;
   if(document.querySelector('.modal:not([hidden])')||(self.MathsPad&&MathsPad.isOpen()))return; // a dialog is open
   const k=e.key.toLowerCase(),qs=[...root.querySelectorAll('.mx-list .mx-q')];
@@ -622,7 +626,7 @@ function padIt(q){const id=q.id;
 const APP={_inked:id=>{const b=root&&root.querySelector('.mx-q[data-id="'+id+'"] .mx-try');if(b)b.classList.toggle('inked',hasInk(id))},
   show(el){
     root=el;drawn=false;el._fit=relayout;
-    if(!root._mx){root._mx=1;root.addEventListener('click',onClick);root.addEventListener('toggle',lessonOpen,true);root.addEventListener('change',onChange);root.addEventListener('input',onInput);
+    if(!root._mx){root._mx=1;root.addEventListener('click',e=>{commit();onClick(e);if(!e.target.closest('#mxUndo,#mxRedo'))commit()});root.addEventListener('toggle',lessonOpen,true);root.addEventListener('change',e=>{onChange(e);commit()});root.addEventListener('input',onInput);
       root.addEventListener('keydown',e=>{if(e.key==='Escape'&&tip){e.stopPropagation();setTip(false);const b=$('mxInfo');if(b)b.focus();return}if(e.key==='Escape'&&open){e.stopPropagation();close()}});
       document.addEventListener('keydown',onKey);
       document.addEventListener('pointerdown',e=>{if(tip&&!e.target.closest('.mx-infow'))setTip(false)},true);
@@ -634,7 +638,7 @@ const APP={_inked:id=>{const b=root&&root.querySelector('.mx-q[data-id="'+id+'"]
       addEventListener('online',()=>{if(root)root.querySelectorAll('.mx-list img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.getAttribute('src'))i.src=i.getAttribute('src')})});
       // ticks that came from another device; a choice made in Settings
       addEventListener('marks',()=>{if(SET.view===V&&Q&&!open){if(tab==='pick')refreshTabs();else render()}});
-      addEventListener('prefs',()=>{try{showSrc=localStorage.getItem(SRC)!=='0';hideCog=localStorage.getItem('hscqb.nocog'+KEY)==='1'}catch(_){}if(SET.view===V&&Q&&!open)render()});
+      addEventListener('prefs',()=>{try{showSrc=localStorage.getItem(SRC)!=='0'}catch(_){}if(SET.view===V&&Q&&!open)render()});
       // a click outside the open dropdown closes it
       // (only the popover goes, nothing is redrawn, so the tap still lands where it was aimed)
       document.addEventListener('pointerdown',e=>{if(!open||!root||e.target.closest('.mx-dd'))return;const b=$('mxB'+open);open=null;query='';
@@ -658,15 +662,35 @@ const APP={_inked:id=>{const b=root&&root.querySelector('.mx-q[data-id="'+id+'"]
 };
 /* phones and tablets: the next set is drawn while this one is being read, and its pictures fetched, so the next tap works at once
    and in a tunnel. Dropped if the choices change or one of its questions is ticked off meanwhile */
-let ahead=null;const aKey=()=>JSON.stringify([pick,srcSel,hideCog]);
+let ahead=null;const aKey=()=>JSON.stringify([pick,srcSel]);
 // how many questions a set has: by the buttons, the arrow keys, or typed (1 to 50)
 function howMany(n){pick.n=Math.max(1,Math.min(50,Math.round(n)||pick.n||1));savePick();const i=$('mxN');if(!i)return;i.value=pick.n;$('mxMinus').disabled=pick.n<=1;$('mxPlus').disabled=pick.n>=50}
 document.addEventListener('focusin',e=>{if(e.target.id==='mxN')e.target.select()});
 document.addEventListener('pointerup',e=>{if(e.target.id==='mxN'){e.preventDefault();e.target.select()}});
-document.addEventListener('focusout',e=>{if(e.target.id==='mxN')howMany(+e.target.value)});
+document.addEventListener('focusout',e=>{if(e.target.id==='mxN'&&root&&root.contains(e.target)){howMany(+e.target.value);commit()}});
 document.addEventListener('input',e=>{const i=e.target;if(i.id!=='mxN')return;i.value=i.value.replace(/\D/g,'');if(+i.value>50)i.value=50;if(+i.value){pick.n=+i.value;savePick();$('mxMinus').disabled=pick.n<=1;$('mxPlus').disabled=pick.n>=50}});
 document.addEventListener('keydown',e=>{const i=e.target;if(i.id!=='mxN'||e.ctrlKey||e.metaKey||e.altKey)return;if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();howMany((+i.value||pick.n)+(e.key==='ArrowUp'?1:-1));i.select()}else if(e.key==='Enter'){e.preventDefault();i.blur()}});
-function gen(){open=null;fo=false;set=nextSet();saw(set);keepSet();if(self.QBStats)QBStats.event('generate-'+V);enter=true;preload(set).then(()=>{render();
+/* undo and redo (Ctrl Z, Ctrl Shift Z or Ctrl Y, or the two buttons): a new set, a tick, a flag, and every choice of course, topic, level,
+   source and number, one step at a time. A step holds how things stood before and after, and the marks it changed. commit() is called
+   once something has been done, and keeps a step if anything differs. Kept while the page is open */
+let steps=[],undone=[],base=null,marksNow=[],undoing=false;
+const standing=()=>({p:JSON.stringify(pick),src:srcSel.slice(),set:set.map(q=>q.id)}),alike=(a,b)=>a.p===b.p&&a.src.join('\n')===b.src.join('\n')&&a.set.join()===b.set.join();
+const noted=(id,bit,from,to)=>{if(!undoing&&from!==to)marksNow.push([id,bit,from,to])};
+function commit(join){if(!Q||undoing)return;const now=standing();if(!base){base=now;marksNow=[];return}if(alike(base,now)&&!marksNow.length)return;
+  const l=steps[steps.length-1],count=x=>x.replace(/"n":\d+/,''),onlyN=!marksNow.length&&base.p!==now.p&&count(base.p)===count(now.p)&&alike({...base,p:''},{...now,p:''});
+  if(l&&(join||onlyN&&l.n)&&!undone.length){l.b=now;l.m.push(...marksNow)}else{steps.push({a:base,b:now,m:marksNow,n:onlyN,tab});if(steps.length>200)steps.shift()}
+  undone=[];base=now;marksNow=[];undoBtns()}
+function step(back){commit();const s=(back?steps:undone).pop();if(!s)return;(back?undone:steps).push(s);const to=back?s.a:s.b,was=standing();
+  undoing=true;try{for(const[id,bit,from,v]of back?s.m.slice().reverse():s.m)setMark(id,bit,back?from:v)}finally{undoing=false}
+  const old=JSON.stringify(pick.l);pick=M.load(JSON.parse(to.p));for(const k of['nat','v','y','none']){const v=JSON.parse(to.p)[k];if(v===undefined)delete pick[k];else pick[k]=v}
+  srcSel=to.src.slice();srcKeep();set=to.set.map(i=>byId.get(i)).filter(Boolean);keepSet();savePick();base=standing();
+  const moved=was.set.join()!==to.set.join(),grew=to.set.find(i=>!was.set.includes(i));if(moved||was.p!==to.p)tab='pick';else tab=s.tab;
+  if(moved){open=null;fo=false;enter=true;preload(set).then(()=>{render();const c=grew&&root.querySelector('.mx-list .mx-q[data-id="'+grew+'"]')||null;if(c)c.scrollIntoView({block:'nearest',behavior:still()?'auto':'smooth'})})}else redraw();
+  if(self.announce)announce(back?'Undone.':'Redone.')}
+const undoAttr=n=>n?'':phone.matches?' hidden':' disabled';
+const undoHtml=()=>`<span class="mx-undo"><button type="button" class="mx-printb" id="mxUndo" aria-label="Undo" title="Undo (Ctrl Z)"${undoAttr(steps.length)}><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-back"/></svg></button><button type="button" class="mx-printb" id="mxRedo" aria-label="Redo" title="Redo (Ctrl Shift Z)"${undoAttr(undone.length)}><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-redo"/></svg></button></span>`;
+function undoBtns(){for(const[id,n]of[['mxUndo',steps.length],['mxRedo',undone.length]]){const b=root&&root.querySelector('#'+id);if(b){b.hidden=phone.matches&&!n;b.disabled=!n}}}
+function gen(join){commit();open=null;fo=false;set=nextSet();saw(set);keepSet();commit(join===true);if(self.QBStats)QBStats.event('generate-'+V);enter=true;preload(set).then(()=>{render();
     const f=root.querySelector('.mx-q');if(f)f.scrollIntoView({block:'start',behavior:still()?'auto':'smooth'});
     if(self.announce)announce(set.length+' question'+(set.length===1?'':'s')+' generated.');lookAhead()})}
 // Settings, Practice: with sets of 1 question, a tick brings up the next one (until every question picked is ticked off)

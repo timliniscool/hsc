@@ -44,7 +44,7 @@ addEventListener('online',()=>setTimeout(resume,1500));
 
 /* ---------- the list in Settings ---------- */
 let box=null;const sig=id=>{const r=rec(id)||{};return run[id]&&run[id].stop?'halt':run[id]&&!run[id].quiet?'run':(r.s||'')+(r.e||'')};
-function draw(){if(!box||!box.isConnected)return;const ids=[...new Set([...(self.QBSUB||self.QBSUBJECTS.filter(s=>s.live).map(s=>s.id)),...Object.keys(all())])].filter(id=>O[id]);
+function draw(){if(!box||!box.isConnected)return;const ids=[...new Set([...(self.QBSUB||self.QBSUBJECTS.filter(s=>s.live).map(s=>s.id)),...Object.keys(all())])].filter(id=>O[id]).sort((a,b)=>{const at=x=>self.QBSUBJECTS.findIndex(s=>s.id===x);return at(a)-at(b)});
   if(box._k!==ids.join()){box._k=ids.join();box.innerHTML=ids.map(id=>`<div class="set off-r" data-id="${id}"></div>`).join('')}
   for(const r of box.children){const id=r.dataset.id,k=sig(id),x=rec(id)||{},st=run[id],p=st?Math.min(99,Math.floor(st.done/st.total*100)):0;
     if(r._s!==k){r._s=k;const b=(a,l,c)=>`<button type="button" class="btn small${c||''}" data-a="${a}" aria-label="${l}: ${name(id)}">${l}</button>`,had=r.contains(document.activeElement);
