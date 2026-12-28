@@ -29,7 +29,7 @@ const SUBJECTS=[
   {id:'maths',name:'Mathematics',icon:'i-maths',live:true,nav:['practice','flagged','ticked','h3','ib'],
     lede:n=>n+' questions from HSC papers, school trials and textbooks: Advanced, Extension 1 and Extension 2, with H3 and the Integration Bee. Choose topics and a difficulty, then generate a set.',cfg:{hash:'maths'}},
   {id:'physics',name:'Physics',icon:'i-physics',live:true,nav:['practice','theory','flagged','ticked'],
-    lede:n=>n+' questions from HSC papers, trials and Cognito, with marks and worked solutions, and Cognito’s theory lesson by lesson. Choose modules and topics, then generate a set.',
+    lede:n=>n+' questions from HSC papers, trials and question banks, with marks and worked solutions, and theory lesson by lesson. Choose modules and topics, then generate a set.',
     cfg:{hash:'physics',key:'.phys2',name:'Physics',dir:'physics/',files:['bank-phys'],sols:'bank-phys-sol',theory:true,cog:true,hello:'modules and dot points',courseTitle:'Modules',
       course:{m1:'Module 1: Kinematics',m2:'Module 2: Dynamics',m3:'Module 3: Waves and Thermodynamics',m4:'Module 4: Electricity and Magnetism',m5:'Module 5: Advanced Mechanics',m6:'Module 6: Electromagnetism',m7:'Module 7: The Nature of Light',m8:'Module 8: From the Universe to the Atom',ws:'Working Scientifically',old:'Former syllabus'},...MODULES}},
   {id:'chem',name:'Chemistry',icon:'i-chem',live:true,nav:['practice','theory','flagged','ticked'],
