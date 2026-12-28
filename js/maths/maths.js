@@ -222,9 +222,11 @@ function pickHtml(){
 }
 
 /* ---------- the questions ---------- */
+// a book's question is inspired by it, not taken from it; so is one tutoring centre's, by name
+const srcName=q=>{const s=q.source||'';return q.cog&&s==='Tutoring'?'Inspired by Cognito':!CFG.firms&&s&&srcsOf(q).includes('Textbooks')?'Inspired by '+s:s};
 function sourceLine(q){
   if(q.srcx)return q.srcx+(q.firms?'<span class="mx-firms">Asked at '+esc(q.firms.join(', '))+'</span>':''); // our own markup (tools/quant-bank.cjs)
-  const s=q.source?(q.source==='HSC'?'HSC '+q.ref:q.source+(q.ref?', '+q.ref:'')):'';
+  const s=q.source?(q.source==='HSC'?'HSC '+q.ref:srcName(q)+(q.ref?', '+q.ref:'')):'';
   return (s?esc(s.replace(/\\(?=[#&%_$])/g,'')):'')+(q.y12?(s?' · ':'')+'<span class="mx-y11">Year 11 content</span>':'')+(/^https:\/\//.test(q.url||'')?(s?' · ':'')+`<a class="mx-paper" href="${esc(q.url)}" target="_blank" rel="noopener noreferrer">the paper</a>`:'');
 }
 // where the question sits, from the bank's own labels (so moving a question updates it)
@@ -628,7 +630,7 @@ const APP={_inked:id=>{const b=root&&root.querySelector('.mx-q[data-id="'+id+'"]
     for(const q of Q){const t=q._t||(q._t=plain([q.body.replace(/<[^>]+>/g,' ').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&').replace(/\s+/g,' ').trim(),q.source||'',q.ref||'',q.topic||'',q.subtopic||'',q.name||'',(q.firms||[]).join(' ')].join(' \u00b7 ')));
       if(ws.every(w=>t.includes(w)))out.push([t.includes(ph)?0:1,q])}
     out.sort((a,b)=>a[0]-b[0]);
-    return{n:out.length,list:out.slice(0,max||12).map(([,q])=>({id:q.id,text:plainTex(noOrig(q.body)).slice(0,150),src:[q.source,q.ref].filter(Boolean).join(', ')}))}},
+    return{n:out.length,list:out.slice(0,max||12).map(([,q])=>({id:q.id,text:plainTex(noOrig(q.body)).slice(0,150),src:[srcName(q),q.ref].filter(Boolean).join(', ')}))}},
   openLesson(i){const d=root&&root.querySelectorAll('.mx-les')[i];if(!d)return false;d.open=true;setTimeout(()=>d.scrollIntoView({block:'start',behavior:still()?'auto':'smooth'}),60);return d},get lessons(){return TH},
   // tests
   _draw:draw,_pool:()=>pool(),get questions(){return Q},LEVELS,MACROS,
@@ -689,7 +691,7 @@ function lessonOpen(e){const d=e.target;if(d.classList&&d.classList.contains('mx
 function typeIt(q,html){
   const k='hscqb.typed.'+q.id,el=document.createElement('div');let v='';try{v=localStorage.getItem(k)||''}catch(_){}
   el.className='mx-type'+(q.topic==='Extended response'&&q.subtopic!=='The Craft of Writing'?' essay':''); // essays (not Module C): the question across the topel.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Type your answer');
-  el.innerHTML='<div class="mx-type-bar"><b>'+esc((q.source||'')+(q.ref?' · '+q.ref:''))+'</b><button type="button" class="mx-pad-b mx-back-in" data-t="back" hidden>Bring text back</button><span class="mx-tm-slot"></span><button type="button" class="mx-pad-b" data-t="hand">Handwrite instead</button><button type="button" class="mx-pad-b mx-pad-done" data-t="done">Done</button></div>'+
+  el.innerHTML='<div class="mx-type-bar"><b>'+esc((srcName(q)||'')+(q.ref?' · '+q.ref:''))+'</b><button type="button" class="mx-pad-b mx-back-in" data-t="back" hidden>Bring text back</button><span class="mx-tm-slot"></span><button type="button" class="mx-pad-b" data-t="hand">Handwrite instead</button><button type="button" class="mx-pad-b mx-pad-done" data-t="done">Done</button></div>'+
     '<div class="mx-type-cols"><div class="mx-type-q mx-body"><button type="button" class="mx-pop-out" data-t="pop" title="Open the text in its own window"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 4.5h6v6M19.5 4.5l-8 8M17 14v4.5a1 1 0 0 1-1 1H5.5a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1H10"/></svg>Pop out</button>'+html+'</div><div class="mx-type-a"><textarea spellcheck="true" placeholder="Write your answer…" aria-label="Your answer"></textarea><span class="mx-type-wc" aria-live="off"></span></div></div>';
   el.querySelector('.mx-tm-slot').replaceWith(QBTimer.el());document.body.appendChild(el);document.body.classList.add('mx-padding');
   const ta=el.querySelector('textarea'),wc=el.querySelector('.mx-type-wc'),cnt=()=>{const n=(ta.value.match(/\S+/g)||[]).length;wc.textContent=n+' word'+(n===1?'':'s')};
@@ -702,11 +704,11 @@ function typeIt(q,html){
   let pop=null,watch=0;
   const dock=()=>{clearInterval(watch);if(pop&&pop.close&&!pop.closed)pop.close();if(pop&&pop.remove)pop.remove();pop=null;el.classList.remove('popped');el.querySelector('.mx-back-in').hidden=true};
   const popOut=()=>{const w=window.open('','qbstim','popup,width=640,height=860');if(!w){floatOut();return}
-    pop=w;const d=w.document,base=document.baseURI;d.open();d.write('<!doctype html><html class="'+document.documentElement.className+'"><head><meta charset="utf-8"><title>'+esc((q.source||'Question')+(q.ref?' · '+q.ref:''))+'</title><base href="'+base+'"><link rel="stylesheet" href="css/site.css"><link rel="stylesheet" href="css/maths.css"><link rel="stylesheet" href="'+KX+'katex.min.css"></head><body class="mx-popwin"><div class="mx-type-q mx-body">'+el.querySelector('.mx-type-q').innerHTML.replace(/<button[^>]*class="mx-pop-out"[\s\S]*?<\/button>/,'')+'</div></body></html>');d.close();
+    pop=w;const d=w.document,base=document.baseURI;d.open();d.write('<!doctype html><html class="'+document.documentElement.className+'"><head><meta charset="utf-8"><title>'+esc((srcName(q)||'Question')+(q.ref?' · '+q.ref:''))+'</title><base href="'+base+'"><link rel="stylesheet" href="css/site.css"><link rel="stylesheet" href="css/maths.css"><link rel="stylesheet" href="'+KX+'katex.min.css"></head><body class="mx-popwin"><div class="mx-type-q mx-body">'+el.querySelector('.mx-type-q').innerHTML.replace(/<button[^>]*class="mx-pop-out"[\s\S]*?<\/button>/,'')+'</div></body></html>');d.close();
     el.classList.add('popped');el.querySelector('.mx-back-in').hidden=false;clearInterval(watch);watch=setInterval(()=>{if(!pop||pop.closed)dock()},400)};
   // pop-ups blocked: the text floats in the page instead, dragged by its bar and resized from its corner
   const floatOut=()=>{const f=document.createElement('div');f.className='mx-float';f.setAttribute('role','dialog');f.setAttribute('aria-label','The question text');
-    f.innerHTML='<div class="mx-float-bar"><span>'+esc(q.source||'Question')+'</span><button type="button" class="mx-tm-x" aria-label="Put the text back">×</button></div><div class="mx-type-q mx-body">'+el.querySelector('.mx-type-q').innerHTML.replace(/<button[^>]*class="mx-pop-out"[\s\S]*?<\/button>/,'')+'</div>';
+    f.innerHTML='<div class="mx-float-bar"><span>'+esc(srcName(q)||'Question')+'</span><button type="button" class="mx-tm-x" aria-label="Put the text back">×</button></div><div class="mx-type-q mx-body">'+el.querySelector('.mx-type-q').innerHTML.replace(/<button[^>]*class="mx-pop-out"[\s\S]*?<\/button>/,'')+'</div>';
     el.appendChild(f);pop=f;el.classList.add('popped');el.querySelector('.mx-back-in').hidden=false;
     f.querySelector('.mx-tm-x').onclick=dock;const bar=f.querySelector('.mx-float-bar');let sx,sy,ox,oy;
     bar.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;bar.setPointerCapture(e.pointerId);const r=f.getBoundingClientRect();sx=e.clientX;sy=e.clientY;ox=r.left;oy=r.top});
