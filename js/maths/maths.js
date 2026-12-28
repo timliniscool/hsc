@@ -491,7 +491,8 @@ function onClick(e){
   if(t.id==='mxInfo'){setTip(!tip);return}
   if(t.id==='mxLAll'){pick.l=[];redraw();return}
   if(/^mxB[tlf]$/.test(t.id)){const k=t.id.slice(3);if(open===k){close();return}open=k;query='';redraw();
-    const f=root.querySelector('#mxSearch,#mxFind')||root.querySelector('.mx-pop input');if(f)f.focus();return}
+    // with a finger the search box isn't focused: that would open the keyboard over the list
+    const f=!matchMedia('(pointer:coarse)').matches&&root.querySelector('#mxSearch,#mxFind')||root.querySelector('.mx-pop input:not([type=search]),.mx-pop .mx-one');if(f)f.focus({preventScroll:true});return}
   if(t.dataset.src!=null){srcSel=t.dataset.src;try{srcSel?localStorage.setItem(SRCK,srcSel):localStorage.removeItem(SRCK)}catch(_){}close();return}
   if(t.id==='mxDone'){close();return}
   if(t.id==='mxAll'){delete pick.none;pick.t=null;pick.s=[];pick.y=null;if(SC&&pick.c.length&&!pick.c.includes('ws')&&allCourses().includes('ws'))pick.c.push('ws');redraw();return}

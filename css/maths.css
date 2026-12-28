@@ -31,6 +31,7 @@ body.view-maths .mem-item{display:none}
 .mx-opt.mx-sub{padding-left:40px;font-size:.8125rem;color:var(--ink-2)}
 .mx-search{padding:4px 10px 6px;position:sticky;top:-6px;background:var(--surface);z-index:1}
 .mx-search input{width:100%;box-sizing:border-box;padding:7px 10px;border:1px solid var(--line-2);border-radius:8px;background:var(--surface);color:var(--ink);font:400 16px var(--sans)}
+@media (pointer:coarse) and (max-width:700px),(pointer:coarse) and (max-height:500px){.mx-search{display:none}} /* no topic search on phones */
 .mx-search input:focus{outline:2px solid var(--accent);outline-offset:-1px}
 .mx-ch{font:600 .6875rem var(--sans);letter-spacing:.05em;text-transform:uppercase;color:var(--muted);padding:10px 14px 4px}
 .mx-trow{display:flex;align-items:center}
