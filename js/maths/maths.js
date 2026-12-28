@@ -327,7 +327,7 @@ function srcPop(){
   const n=new Map();for(const q of Q)if(!hid(q)&&M.passes(q,pick,'',null))for(const k of srcsOf(q))if(k)n.set(k,(n.get(k)||0)+1);if(srcSel&&!n.has(srcSel))n.set(srcSel,0);
   const top=KEY?TOPS:[TRIALS,...OWN,...Object.keys(GRP2)],rank=k=>(top.indexOf(k)+1)||99;
   const w=CFG.firms?'firms':'sources',one=(v,l,c)=>`<button type="button" class="mx-opt mx-one" role="radio" aria-checked="${srcSel===v}" data-src="${esc(v)}"><span class="mx-opt-l">${esc(l)}</span>${c==null?'':'<span class="mx-n">'+c+'</span>'}</button>`;
-  return popover('f',CFG.firms?'Firm':'Source',`<div class="mx-find"><input type="search" id="mxFind" placeholder="Search ${w}" aria-label="Search ${w}" autocomplete="off"></div><div role="radiogroup" aria-label="${CFG.firms?'Firm':'Source'}">`+one('','All '+w)+[...n].sort((x,y)=>rank(x[0])-rank(y[0])||y[1]-x[1]||x[0].localeCompare(y[0])).map(([k,c])=>one(k,k,c)).join('')+'</div>');
+  return popover('f',CFG.firms?'Firm':'Source',`<div class="mx-find"><input type="search" id="mxFind" placeholder="Search ${w}" aria-label="Search ${w}" autocomplete="off"></div><div role="radiogroup" aria-label="${CFG.firms?'Firm':'Source'}">`+one('','All '+w)+[...n].sort((x,y)=>rank(x[0])-rank(y[0])||y[1]-x[1]||x[0].localeCompare(y[0])).map(([k,c])=>one(k,k,c)).join('')+'</div>',CFG.cog?`<label class="mx-opt" style="padding:0"><input type="checkbox" id="mxCog"${hideCog?' checked':''}><span class="mx-opt-l">Hide Cognito inspired questions</span></label>`:'');
 }
 const ticks=kept(sig,()=>run(()=>{let all=0,ticked=0;for(const q of Q)if(!hid(q)&&srcPass(q)&&inPick(q,'',null)){all++;if(done(q.id))ticked++}return[all,ticked]}));
 function progressHtml(){
@@ -497,7 +497,6 @@ function onClick(e){
     else{const nc=M.alone(pick)?[c]:toggleIn(pick.c,allCourses(),c);M.setCourses(pick,nc)}
     redraw();return}
   const thb=e.target.closest&&e.target.closest('.mx-th-jump [data-th]');if(thb){e.preventDefault();const m=$('mxTh'+thb.dataset.th);if(m)m.scrollIntoView({block:'start',behavior:still()?'auto':'smooth'});return}
-  if(t.id==='mxCog'){hideCog=!hideCog;try{localStorage.setItem('hscqb.nocog'+KEY,hideCog?'1':'0')}catch(_){}redraw();return}
   if(t.id==='mxSrc'){showSrc=!showSrc;try{localStorage.setItem(SRC,showSrc?'1':'0')}catch(_){}root.classList.toggle('mx-nosrc',!showSrc);t.setAttribute('aria-pressed',String(showSrc));return}
   if(t.dataset.group){group=t.dataset.group;try{localStorage.setItem(GRP,group)}catch(_){}redraw();return}
   if(t.id==='mxInfo'){setTip(!tip);return}
@@ -533,7 +532,7 @@ function onClick(e){
 function toggleIn(list,all,v){const cur=list.length?list.slice():all.slice(),i=cur.indexOf(v);if(i>=0)cur.splice(i,1);else cur.push(v);return !cur.length?list:cur.length===all.length?[]:cur}
 function onChange(e){
   const i=e.target;
-  if(i.type!=='checkbox')return;if(pick.none&&!i.dataset.ll)delete pick.none;
+  if(i.type!=='checkbox')return;if(i.id==='mxCog'){hideCog=!hideCog;try{localStorage.setItem('hscqb.nocog'+KEY,hideCog?'1':'0')}catch(_){}redraw();return}if(pick.none&&!i.dataset.ll)delete pick.none;
   if(i.dataset.ll){pick.l=toggleIn(pick.l,LVS,+i.dataset.ll)}
   else if(i.dataset.mm)M.toggleModule(pick,tree(),i.dataset.mm);
   else if(i.dataset.wx==='y')pick.y=sci().y?0:1;
