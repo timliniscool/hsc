@@ -92,7 +92,7 @@ const srcOf=q=>String(q.source||'').split(',')[0].trim();
 const TRIALS='Trials',OWN=['North Sydney Boys','James Ruse','Sydney Boys','Sydney Girls','Sydney Grammar'],ABBR={NSBHS:OWN[0],JRAHS:OWN[1],SBHS:OWN[2]};
 // two more groups of one entry each, whose members aren't listed by themselves
 const GRP2={Textbooks:['Cambridge','Mastering','Jomaa'],'Online Resources':['Online Resources','Online Resources','Online Resources','Online Resources','Online Resources','Online Resources'],Tutoring:['Tutoring','Tutoring','Tutoring']},IN=new Map(Object.entries(GRP2).flatMap(([g,l])=>l.map(s=>[s,g])));
-const HALF=[TRIALS+'|new',TRIALS+'|old'],HNAME={[HALF[0]]:'Trials 2020-Present',[HALF[1]]:'Trials 2019 or Before'},isT=k=>/^-?Trials\|/.test(k),halfOf=k=>k.replace(/^-/,'').split('|',2).join('|');
+const THEN=['Normanhurst Boys','Baulkham Hills','Girraween','Killara','North Sydney Girls'];const HALF=[TRIALS+'|new',TRIALS+'|old'],HNAME={[HALF[0]]:'Trials 2020-Present',[HALF[1]]:'Trials 2019 or Before'},isT=k=>/^-?Trials\|/.test(k),halfOf=k=>k.replace(/^-/,'').split('|',2).join('|');
 srcSel=[...new Set(srcSel.flatMap(s=>s==='CSSA'||s===TRIALS?HALF:OWN.includes(s)?HALF.map(h=>h+'|'+s):[!KEY&&IN.get(s)||s]))]; // a choice kept from when they were
 // the other subjects: tools/sources.cjs has made tutoring centres and websites one name each already; what is left is the HSC, books and banks, and trials
 const BOOK=/^(Dixon|Bulmer|Riley|Cambridge|Pearson|Nelson|Excel|Success One|Strive|TKS Strive|Mod \d|HSC Preparation|Topic Enhancement|EQ-Bank|NSW DoE|Dept of Education|C-13 NMR|Combined Spectra|Back Titration|Unknown HSC Chem|Biology Practice Paper|Masaken|Power and Authority|Apartheid question|Hard multiple|Operations topic|Business reports|Question set)/,
@@ -341,7 +341,7 @@ function srcList(){
   const box=(k,l,c,on,sub)=>row('data-src',k,esc(l),c,on===true,sub).replace('mx-opt','mx-opt mx-one').replace('<input',on==='some'?'<input data-mixed="1"':'<input');
   return[...n].filter(x=>!T(x[0])||HNAME[x[0]]).sort((x,y)=>rank(x[0])-rank(y[0])||y[1]-x[1]||x[0].localeCompare(y[0])).map(([k,c])=>{
     if(!T(k))return hit(k)?box(k,k,c,srcSel.includes(k)):'';
-    const full=srcSel.includes(k),name=x=>x.slice(k.length+1),pos=x=>(OWN.indexOf(name(x))+1)||(name(x)==='Other papers'?99:9),all=[...n.keys()].filter(x=>x.startsWith(k+'|')).sort((x,y)=>pos(x)-pos(y)||name(x).localeCompare(name(y))),on=x=>full?!srcSel.includes('-'+x):srcSel.includes(x),cnt=all.filter(on).length;
+    const full=srcSel.includes(k),name=x=>x.slice(k.length+1),pos=x=>(OWN.indexOf(name(x))+1)||(THEN.indexOf(name(x))+1)*10||(name(x)==='Other papers'?99:90),all=[...n.keys()].filter(x=>x.startsWith(k+'|')).sort((x,y)=>pos(x)-pos(y)||name(x).localeCompare(name(y))),on=x=>full?!srcSel.includes('-'+x):srcSel.includes(x),cnt=all.filter(on).length;
     const th=hit(HNAME[k]),op=ql?!th:openT.has(k),five=all.filter(x=>pos(x)<9),show=!op?[]:ql?all.filter(x=>hit(name(x))):moreT.has(k)||!five.length?all:five;if(ql&&!th&&!show.length)return'';
     return`<div class="mx-trow">${box(k,HNAME[k],c,full&&cnt===all.length?true:cnt?'some':full)}${exp('data-xs',k,op,HNAME[k])}</div>`+show.map(x=>box(x,name(x),n.get(x),on(x),true)).join('')+(op&&!ql&&show.length<all.length?`<button type="button" class="mx-smore" data-xsm="${esc(k)}">Show more</button>`:'')}).join('')||'<p class="mx-none">No '+(CFG.firms?'firms':'sources')+' match.</p>'}
 function srcPop(){
