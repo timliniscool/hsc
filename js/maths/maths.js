@@ -237,7 +237,7 @@ function pickHtml(){
     undoHtml()+`<button type="button" class="btn primary" id="mxGo"${n?'':' disabled'}>Generate</button><span class="mx-left" role="status">${n} available`+
     (pick.t||a||!Q.some(q=>q.oos)?'':' <span class="mx-infow"><button type="button" class="mx-info" id="mxInfo" aria-expanded="'+tip+'" aria-controls="mxTip" aria-label="About out-of-syllabus questions">i</button>'+
       '<span class="mx-tip" id="mxTip" role="note"'+(tip?'':' hidden')+'>Questions outside the syllabus are left out. Choose their topic to include them; they are marked.</span></span>')+'</span>'+
-    '<span class="mx-keys" aria-hidden="true"><kbd>Enter</kbd> generate · <kbd>←</kbd><kbd>→</kbd> move · <kbd>Space</kbd> tick · <kbd>F</kbd> flag</span></div>';
+    '<span class="mx-keys" aria-hidden="true"><kbd>Enter</kbd> generate · <kbd>↑</kbd><kbd>↓</kbd> move · <kbd>Space</kbd> tick · <kbd>F</kbd> flag</span></div>';
 }
 
 /* ---------- the questions ---------- */
@@ -593,7 +593,7 @@ function refreshTabs(){
 }
 
 function setTip(v){tip=v;const b=$('mxInfo'),s=$('mxTip');if(b)b.setAttribute('aria-expanded',String(v));if(s)s.hidden=!v}
-/* keys on the Maths page: Enter generates; the left and right arrows move between questions; Space ticks off and F flags the current one
+/* keys on the Maths page: Enter generates; the up and down arrows move between questions; Space ticks off and F flags the current one
    (none while typing in a field, with a modifier, or with a dropdown open) */
 function onKey(e){
   if(document.body.classList.contains('nokeys')||['setm','cmdk','subp'].some(x=>$(x)&&!$(x).hidden))return;
@@ -603,7 +603,7 @@ function onKey(e){
   if(typeof SET==='undefined'||SET.view!==V||!root||!Q||open||e.altKey)return;if(e.ctrlKey||e.metaKey)return;
   const el=e.target;if(el&&(el.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)))return;
   if(document.querySelector('dialog[open],.modal:not([hidden])')||(self.MathsPad&&MathsPad.isOpen()))return; // a dialog is open
-  const k=e.key.toLowerCase(),go=k==='arrowright'?1:k==='arrowleft'?-1:0,tick=k===' '&&!e.shiftKey,qs=[...root.querySelectorAll('.mx-list .mx-q')];
+  const k=e.key.toLowerCase(),go=k==='arrowdown'||k==='s'?1:k==='arrowup'||k==='w'?-1:0,tick=k===' '&&!e.shiftKey,qs=[...root.querySelectorAll('.mx-list .mx-q')];
   // Space and Enter press a button reached with Tab, as anywhere; one that was only clicked gives them up
   if(tick||k==='enter'){const b=el&&el.closest&&el.closest('button,a,summary,[role=button]');if(b&&b.matches(':focus-visible')||e.defaultPrevented)return;if(b&&(tick?qs.length:tab==='pick'))b.blur()}
   if(k==='enter'&&tab==='pick'){const b=$('mxGo');if(b&&!b.disabled){e.preventDefault();if(!e.repeat)b.click()}return}
