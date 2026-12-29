@@ -64,7 +64,7 @@ self.loadSols=(f,ids)=>Promise.all([...new Set(ids.map(i=>parseInt(i.slice(0,2),
    list, a few bytes, is asked for at most every five minutes. The key is Supabase's publishable one, as in js/sync/sync.js */
 const FX='hscqb.fix',readFx=()=>{try{return JSON.parse(localStorage.getItem(FX))||{}}catch(_){return{}}},f0=readFx();
 self.QBFix={v:1,at:f0.at||0,m:f0.m||{},admin(){try{return!!localStorage.getItem('hscqb.admin')}catch(_){return false}},
-  ask:(p,o)=>fetch('https://fcnqhlcumstgoyfovuzt.supabase.co/rest/v1/'+p,{...o,headers:{apikey:'sb_publishable_YLDb1WPZSDEAeE5LlKs86g_yF-Du1py','Content-Type':'application/json'}}),
+  ask:(p,o)=>fetch('https://fcnqhlcumstgoyfovuzt.supabase.co/rest/v1/'+p,{...o,headers:{apikey:'sb_publishable_YLDb1WPZSDEAeE5LlKs86g_yF-Du1py','Content-Type':'application/json',...(o&&o.headers)}}),
   use(m){const same=JSON.stringify(m)===JSON.stringify(this.m);this.m=m;try{localStorage.setItem(FX,JSON.stringify({at:this.at,m}))}catch(_){}if(!same){this.v++;dispatchEvent(new Event('fixes'))}},
   put(id,l,d,t,s){const o=this.m[id]||[0,0,0,0],n=[l==null?o[0]:l,d==null?o[1]:d,t==null?o[2]||0:t,s==null?o[3]||0:s],m={...this.m};if(n.some(Boolean))m[id]=n;else delete m[id];this.use(m)},
   async load(){if(!navigator.onLine||Date.now()-this.at<3e5&&Date.now()>=this.at)return;const was=this.at;this.at=Date.now();try{const v=this.v,r=await this.ask('hsc_fix?select=q,level,down,topic,oos&order=q');if(!r.ok)throw 0;const m={};for(const x of await r.json())m[x.q]=[x.level||0,x.down?1:0,x.topic||0,x.oos==null?0:x.oos?1:2];if(v===this.v)this.use(m)}catch(_){this.at=was}}};

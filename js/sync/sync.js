@@ -80,6 +80,8 @@ self.QBSync={
     if(r.error&&r.error.code==='23505')throw new Error('That username is taken. Try another.');if(r.error&&r.error.code==='23514')throw new Error('That can’t be used. Check the username and school.');
     b.pf=prof(need(r)[0]);setBd(b);dispatchEvent(new Event('profile'));tell(state,why)},
   known:()=>{try{return!!localStorage.getItem(AUTH)}catch(_){return false}},
+  // the signed-in account's own key and email, for the admin's requests (js/report.js); null when signed out
+  async pass(){if(!this.known())return null;await client();const s=(await sb.auth.getSession()).data.session;return s&&s.user&&s.user.email?{key:s.access_token,email:s.user.email}:null},
   code:async email=>{await client();need(await sb.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin+'/recallhsc/'}}))},
   verify:async(email,token)=>{await client();let r=await sb.auth.verifyOtp({email,token,type:'email'});if(r.error&&/expired|invalid/i.test(r.error.message||'')){const q=await sb.auth.verifyOtp({email,token,type:'signup'});if(!q.error)r=q}need(r);user=r.data.user||user;tell(state);start()},
   on(){const m=meta(),same=m.user===user.id;setMeta({on:true,user:user.id,sh:same?m.sh:undefined,last:same?m.last:0});if(self.QBStats)QBStats.event('sync-on');return run()},

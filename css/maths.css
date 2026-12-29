@@ -308,3 +308,5 @@ body.sheeting>*:not(#sheet){display:none!important}body.sheeting{display:block!i
 .rp-r ul{margin:0;padding:0;list-style:none}.rp-r li{display:grid;justify-items:start;gap:4px;padding:10px 0;border-top:1px solid var(--line)}.rp-r,.rp-r p{margin:0;font:400 var(--t3)/1.4 var(--sans);color:var(--muted)}.rp-r a{color:var(--accent-ink);overflow-wrap:anywhere}.rp-r q{color:var(--ink);overflow-wrap:anywhere}
 .rp.rp-w{width:min(720px,calc(100vw - 32px))}.rp-w h2{font-size:20px;overflow-wrap:anywhere}.rp-q{padding:4px 0 8px;overflow-wrap:anywhere}.rp-f{position:sticky;bottom:-22px;margin:14px -22px -22px;padding:12px 22px 22px;background:var(--surface);border-top:1px solid var(--line)}select.rp-i{height:44px;padding:0 12px;text-overflow:ellipsis}
 .rp-s{display:flex;flex-wrap:wrap;gap:8px}
+
+.rp-a{margin:0;font:400 var(--t3)/1.45 var(--sans);color:var(--ink);overflow-wrap:anywhere}.rp-g{margin-top:16px}.rp-g summary{padding:12px 0;font-weight:500;color:var(--ink);cursor:pointer}.rp-g b{font-weight:500;color:var(--ink)}.rp-g span{overflow-wrap:anywhere}
