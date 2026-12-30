@@ -263,9 +263,10 @@ let group=(()=>{try{return localStorage.getItem(GRP)||(CFG.nat?'level':'none')}c
 const topicKey=(q,many)=>(many?(COURSE[q.course]||q.course)+' · ':'')+(q.topic||'Other');
 function groupBar(list){
   const many=new Set(list.map(q=>q.course)).size>1,nt=new Set(list.map(q=>topicKey(q,many))).size,nl=new Set(list.map(q=>q.level)).size;
-  if(list.length<3||(nt<2&&nl<2))return'';
+  const all=list===set&&set.length>1?'<button type="button" class="mx-all" id="mxTickA">Tick all</button>':'';
+  if(list.length<3||(nt<2&&nl<2))return all&&'<div class="mx-groupbar">'+all+'</div>';
   const b=(k,l,off)=>off?'':`<button type="button" class="mx-tab${group===k?' on':''}" data-group="${k}" aria-pressed="${group===k}">${l}</button>`;
-  return `<div class="mx-groupbar" role="group" aria-label="Group questions"><span class="mx-groupl">Group</span><div class="mx-tabs">${b('none','As drawn')}${b('topic','By topic',nt<2)}${b('level',CFG.marks?'By marks':'By difficulty',nl<2)}</div></div>`;
+  return `<div class="mx-groupbar" role="group" aria-label="Group questions"><span class="mx-groupl">Group</span><div class="mx-tabs">${b('none','As drawn')}${b('topic','By topic',nt<2)}${b('level',CFG.marks?'By marks':'By difficulty',nl<2)}</div>${all}</div>`;
 }
 function listHtml(list,empty){
   if(!list.length)return `<p class="mx-empty">${empty}</p>`;
@@ -366,6 +367,10 @@ function progressHtml(){
 }
 const EMPTY='<div class="mx-empty mx-hello">'+
   '<p class="mx-hello-h">Ready when you are</p><p class="mx-hello-m">'+(CFG.empty?'Choose the topics you study, then tap <b>Start</b>.':'Tap <b>Start</b> for a question.')+'</p><p class="mx-hello-d">Choose '+(CFG.hello||'a course, topics and levels')+', then <b>Generate</b>.<span class="mx-keys-i"> Or press <kbd>Enter</kbd>.</span></p></div>';
+/* Tick all: the whole set at once, for one done on paper. It is one step for Undo (below), which holds only the ticks it made */
+function tickAll(){commit();const ids=set.map(q=>q.id).filter(i=>!done(i));if(!ids.length)return;for(const i of ids)setMark(i,1,true);set=[];keepSet();commit();const l=steps[steps.length-1];if(l)l.all=ids.length;redraw();const u=$('mxAllU');if(u)u.focus({preventScroll:true});if(self.announce)announce(ids.length+' questions ticked off.')}
+function untickAll(){while(steps.length){const a=steps[steps.length-1].all;step(true);if(a)return}}
+const allGone=()=>{const l=steps[steps.length-1];return l&&l.all?`<div class="mx-empty mx-alld"><p>${l.all} ticked off</p><button type="button" class="btn" id="mxAllU">Undo</button></div>`:''};
 const tl=(l,n)=>phone.matches?n?l+' '+n:l:l+' ('+n+')';
 const marked=kept(sig,()=>[Q.filter(q=>flagged(q.id)&&!gone(q)),Q.filter(q=>done(q.id)&&!gone(q))]);
 let drawn=false; // this subject is on screen already (its first drawing isn't animated)
@@ -380,7 +385,7 @@ function render(keep){
   root.classList.toggle('mx-nosrc',!showSrc);
   root.innerHTML=(CFG.guide?'<header class="mx-head"><h2 class="sr">'+CFG.name+'</h2></header>':'<header class="mx-head"><h2 class="sr">'+(CFG.name||'Maths')+' questions</h2><div class="mx-tabs" role="tablist">'+tabs.map(([k,l])=>`<button type="button" role="tab" class="mx-tab${tab===k||k==='theory'&&SHELF[tab]?' on':''}" data-tab="${k}" aria-selected="${tab===k}">${l}</button>`).join('')+'</div></header>')+
     '<div class="mx-pane'+(fade?' mx-fade':'')+'">'+
-    (tab==='pick'?pickHtml()+(set.length?old?groupBar(set)+'<div class="mx-list"></div>':listHtml(set,''):EMPTY):tab==='theory'?theoryHtml():SHELF[tab]?kindBar()+'<div id="mxShelf"></div>':tab==='flag'?listHtml(fl,'Nothing flagged yet. Flag a question to keep it here.'):topicsDone(dn)+listHtml(dn.slice().sort((a,b)=>SET.mq[b.id][1]-SET.mq[a.id][1]).slice(0,shownDone),'Nothing ticked off yet. Tick a question once you’ve done it, and it won’t come up again.')+(dn.length>shownDone?'<p class="mx-moreb"><button type="button" class="btn" id="mxMoreDone">Show more</button></p>':''))+'</div>';
+    (tab==='pick'?pickHtml()+(set.length?old?groupBar(set)+'<div class="mx-list"></div>':listHtml(set,''):allGone()||EMPTY):tab==='theory'?theoryHtml():SHELF[tab]?kindBar()+'<div id="mxShelf"></div>':tab==='flag'?listHtml(fl,'Nothing flagged yet. Flag a question to keep it here.'):topicsDone(dn)+listHtml(dn.slice().sort((a,b)=>SET.mq[b.id][1]-SET.mq[a.id][1]).slice(0,shownDone),'Nothing ticked off yet. Tick a question once you’ve done it, and it won’t come up again.')+(dn.length>shownDone?'<p class="mx-moreb"><button type="button" class="btn" id="mxMoreDone">Show more</button></p>':''))+'</div>';
   fade=false;
   root.querySelectorAll('input[data-mixed]').forEach(i=>{i.indeterminate=true});
   document.body.classList.toggle('mx-sheet',!!open||fo&&tab==='pick'&&phone.matches);
@@ -548,6 +553,7 @@ function onClick(e){
   if(t.id==='mxF'){fo=!fo;redraw();const x=$('mxFx');if(fo&&x)x.focus();return}
   if(t.id==='mxFx'){shut();return}
   if(t.id==='mxGo'){press(t,gen);return}if(t.id==='mxUndo'||t.id==='mxRedo'){step(t.id==='mxUndo');return}
+  if(t.id==='mxTickA'){tickAll();return}if(t.id==='mxAllU'){untickAll();return}
   if(t.id==='mxPrint'){lazyScript('js/print.js').then(()=>printSet(set,{title:(CFG.name||'Mathematics'),typeset,sizeFigures,wideMaths,sols,pics,source:q=>(sourceLine(q)||'').replace(/<[^>]+>/g,'')})).catch(()=>print());return}
   if(t.id==='mxMoreDone'){shownDone+=20;redraw();return}
   const card=t.closest('.mx-q');if(!card)return;const id=card.dataset.id;
@@ -558,7 +564,7 @@ function onClick(e){
   if(t.classList.contains('mx-done')||t.classList.contains('mx-flag'))pop(t);
   if(t.classList.contains('mx-done')){setMark(id,1,!done(id));card.classList.toggle('done',done(id));t.setAttribute('aria-pressed',String(done(id)));refreshTabs();
     // ticked off while practising: it leaves the list
-    if(done(id)&&tab==='pick'){set=set.filter(q=>q.id!==id);keepSet();if(!set.length&&nextOn()){card.classList.add('mx-out');setTimeout(()=>{if(!set.length)gen(true)},still()?0:200)}else leave(card)}}
+    if(done(id)&&tab==='pick'){set=set.filter(q=>q.id!==id);keepSet();if(set.length<2&&$('mxTickA'))$('mxTickA').remove();if(!set.length&&nextOn()){card.classList.add('mx-out');setTimeout(()=>{if(!set.length)gen(true)},still()?0:200)}else leave(card)}}
   if(t.classList.contains('mx-flag')){setMark(id,2,!flagged(id));card.classList.toggle('flag',flagged(id));t.setAttribute('aria-pressed',String(flagged(id)));refreshTabs()}
 }
 // checkboxes in the dropdowns ([] = all for courses and levels; never none)

@@ -226,6 +226,7 @@ body.mx-inking,body.mx-inking *{-webkit-user-select:none;user-select:none;-webki
 
 /* grouping a long, mixed list: by topic or by difficulty */
 .mx-groupbar{max-width:64ch;margin:18px auto 0;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.mx-all{margin-left:auto;min-height:32px;padding:0 2px;border:0;background:none;font:500 .8125rem var(--sans);color:var(--muted);cursor:pointer}.mx-all:hover{color:var(--ink)}@media (pointer:coarse){.mx-all{min-height:44px}}.mx-alld p{margin:0 0 14px}
 .mx-groupl{font:500 .8125rem var(--sans);color:var(--muted)}
 .mx-grp+.mx-grp{margin-top:8px}
 .mx-grph{font:600 .8125rem var(--sans);letter-spacing:.02em;text-transform:uppercase;color:var(--muted);margin:26px 0 2px;padding-bottom:6px;border-bottom:1px solid var(--line)}
