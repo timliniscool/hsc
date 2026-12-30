@@ -138,7 +138,7 @@ const TEMPI=[['auto','By level'],[50,50],[60,60],[66,66],[72,72],[80,80],[88,88]
 const seg=(k,opts)=>`<div class="seg au-seg" role="radiogroup" data-set="${k}">${opts.map(([v,l])=>`<button type="button" role="radio" data-v="${v}">${esc(l)}</button>`).join('')}</div>`;
 const sel=(k,opts,label)=>`<select data-set="${k}" aria-label="${esc(label)}">${opts.map(([v,l])=>`<option value="${v}">${esc(l)}</option>`).join('')}</select>`;
 function build(){
-  const root=$('auralRoot');if(!root)return;built=true;
+  const root=$('auralRoot');if(!root)return;built=true;if(self.ResizeObserver)new ResizeObserver(refit).observe(root);else addEventListener('resize',refit);
   root.innerHTML=`
 <header class="page-h"><h1 id="auralTitle">Aural</h1></header>
 <div class="ptabs" role="tablist" id="auTabs" aria-label="Aural practice">
@@ -241,6 +241,7 @@ function tab(t,focus){
   document.querySelectorAll('.au-set [data-for]').forEach(r=>{r.hidden=!r.dataset.for.split(' ').includes(t)});
   paintSet();
   if(t==='prog')renderProg();
+  if(t==='sing'&&SS.mel&&SS.old)singScore();
   if(t!=='prog'&&self.MusicVrv)MusicVrv.warm();
   if(t==='lib'||t==='dict')showDict(t==='lib'?'lib':'gen');
 }
@@ -297,8 +298,9 @@ const SS={mel:null,take:null,sung:false};
 function newSing(){
   SS.mel=A.generate(Object.assign(genOpts('sing'),self.__AURAL_SEED__!=null?{seed:self.__AURAL_SEED__}:{}));SS.take=null;SS.sung=false;
   paintInfo();$('ssMark').innerHTML='';$('ssTake').innerHTML='';$('ssStatus').textContent='';
-  engrave($('ssScore'),SS.mel.fig,`Melody to sing: ${SS.mel.name}, ${timeStr(SS.mel)}`);
+  singScore();
 }
+function singScore(){SS.old=!$('ssScore').clientWidth;engrave($('ssScore'),SS.mel.fig,`Melody to sing: ${SS.mel.name}, ${timeStr(SS.mel)}`,{maxScale:1.5,width:Math.max(280,($('ssScore').clientWidth||$('auralRoot').clientWidth||700)-2)})}
 function paintInfo(){
   if(SS.mel){const m=SS.mel;$('ssInfo').innerHTML=`<b>${esc(m.name)}</b><span>${timeStr(m)}</span><span>${beatSym(m)} = ${tempoOf(m)}</span><span>${m.bars} bars</span><span>Level ${m.level}</span>`}
   if(DS&&DS.mel&&TAB==='dict')paintFacts();
@@ -385,7 +387,7 @@ let DS=STATES.lib;
 // keep an answer in progress when switching tabs
 function parkDict(){
   const d=DS;stopAll();if(d.exam)stopExam();
-  if(d.pad&&d.pad.hasInk())d.draft={k:'write',v:d.pad.strokes.map(s=>s.slice()),m:(d.pad.meta||[]).map(m=>m?m.slice():null)};
+  if(d.pad&&d.pad.hasInk())d.draft={k:'write',v:d.pad.strokes.map(s=>s.slice()),m:(d.pad.meta||[]).map(m=>m?m.slice():null),S:d.sheet};
   else if(d.conf&&d.ed)d.conf.read=M.clone(d.ed.fig);
   else if(d.ed)d.draft={k:'tap',v:M.clone(d.ed.fig)};
   clearAnswer(d);
@@ -514,12 +516,12 @@ function stopExam(){const d=DS;if(d.exam){d.exam.stop=true;d.exam=null}stopAll()
 const hasAnswer=d=>{d=d||DS;return!!(d.pad&&d.pad.hasInk())||!!(d.ed&&!d.conf&&d.mel&&M.noteCount(d.ed.fig)>M.noteCount(SH.prefill(planOf(d.mel))))||!!d.draft};
 function clearAnswer(d){d=d||DS;if(d.ed){d.ed.destroy();d.ed=null}if(d.pad){d.pad.destroy();d.pad=null}if(d===DS){const a=$('dsArea');if(a)a.innerHTML='';const f=$('dsFoot');if(f)f.innerHTML=''}}
 // the sheet drawn for the pad at the area's width (kept for reading the ink: its bars are the layout's)
-function sheetFor(d,w){const r=SH.draw(planOf(d.mel),{width:w,label:'Answer sheet'});d.sheet=r;return r}
+function sheetFor(d,w,ink){const r=SH.draw(planOf(d.mel),{width:w,label:'Answer sheet',keep:ink&&ink.sheet,inked:ink&&SH.inked(ink.sheet,ink.strokes)});d.sheet=r;return r}
 // the wide sheet's width (measured, as the answer area may be hidden)
 function wideW(){const p=$('au-dict'),t=document.createElement('div');t.className='au-wide';t.style.height='0';p.appendChild(t);const w=t.clientWidth;t.remove();return Math.max(300,(w||760)-2)}
 const sheetW=()=>{const a=$('dsArea');return a&&a.clientWidth?Math.max(300,a.clientWidth-2):wideW()};
 // the tap editor drawn like the sheet: the same bars on each line, numbered, no time signature where none is printed
-function edRender(d){const P=planOf(d.mel),r=SH.draw(P,{width:sheetW()});return{breaks:r.breaks,noTime:!P.time,barLabels:b=>P.label(b),minBarW:22,tight:true,room:()=>({above:7.5,below:6.5,between:10}),sysGap:1}}
+function edRender(d){const P=planOf(d.mel),coarse=matchMedia('(pointer:coarse)').matches;return(fig,w)=>SH.tap(P,fig,w,coarse)}
 function answerArea(){
   const d=DS;clearAnswer(d);if(!d.mel||d.res||d.conf)return;
   const area=$('dsArea'),P=planOf(d.mel);
@@ -531,8 +533,8 @@ function answerArea(){
     d.ed=M.createEditor(area,{fig:draft&&draft.k==='tap'?draft.v:SH.prefill(P),mode:'answer',render:edRender(d)});
     $('dsFoot').innerHTML=`<span class="au-note">Pick a note value, then tap the stave. The printed notes are fixed.</span><span class="spacer"></span>${sw}<button type="button" class="btn primary" id="dsCheck">Check</button>`;
   }else{
-    d.pad=self.MusicPad?MusicPad.create(area,SH.write(P),{hint:'a',sheet:w=>sheetFor(d,w),label:'Answer sheet: write the melody with Apple Pencil, then press Check.'}):null;
-    if(d.pad&&draft&&draft.k==='write')d.pad.setStrokes(draft.v,draft.m);
+    d.pad=self.MusicPad?MusicPad.create(area,SH.write(P),{hint:'a',sheet:(w,ink)=>sheetFor(d,w,ink),carry:(st,a,b)=>SH.carry(P,st,a,b),label:'Answer sheet: write the melody with Apple Pencil, then press Check.'}):null;
+    if(d.pad&&draft&&draft.k==='write')d.pad.setStrokes(draft.v,draft.m,draft.S);
     $('dsFoot').innerHTML=`<button type="button" class="btn small" id="dsUndo">Undo</button><button type="button" class="btn small" id="dsErase" aria-pressed="false">Eraser</button><button type="button" class="btn small" id="dsClear">Clear</button><span class="spacer"></span>${sw}<button type="button" class="btn primary" id="dsCheck">Check</button>`;
     $('dsUndo').onclick=()=>d.pad&&d.pad.undo();$('dsClear').onclick=()=>d.pad&&d.pad.clear();
     $('dsErase').onclick=e=>{const x=e.currentTarget,on=x.getAttribute('aria-pressed')!=='true';x.setAttribute('aria-pressed',String(on));x.classList.toggle('on',on);x.textContent=on?'Eraser on':'Eraser';d.pad&&d.pad.setEraser&&d.pad.setEraser(on)};
@@ -560,7 +562,7 @@ async function check(){
   if(DS!==d)return;
   const got=SH.merge(P,S,rd,hv);
   const L=d.pad.layout;
-  d.conf={read:got,first:M.clone(got),notes:rd.notes||[],strokes,pen:(d.pad.meta||[]).map(m=>m?m.slice():null),ink:d.pad.snapshot(),sheet:{breaks:S.breaks,barW:S.barW,sp:S.sp,width:S.width},
+  d.conf={S,read:got,first:M.clone(got),notes:rd.notes||[],strokes,pen:(d.pad.meta||[]).map(m=>m?m.slice():null),ink:d.pad.snapshot(),sheet:{breaks:S.breaks,barW:S.barW,sp:S.sp,width:S.width},
     layout:{W:L.W,H:L.H,systems:(L.systems||[]).map(sy=>({y:sy.y,x0:sy.x0,x1:sy.x1,prefix:sy.prefix,extra:!!sy.extra,staves:sy.staves,bars:(sy.bars||[]).map(b=>({b:b.b,x0:b.x0,x1:b.x1}))}))}};
   if(d.exam){d.exam.stop=true;d.exam=null}
   stopAll();clearAnswer(d);$('dsAns').hidden=true;paintPlays();
@@ -595,7 +597,7 @@ ${c.notes&&c.notes.length?`<p class="au-note">${c.notes.map(esc).join(' ')}</p>`
   $('dsBack').onclick=()=>{if(d.ed){d.ed.destroy();d.ed=null}
     if(again){c.read=M.clone(d.got);$('dsConf').innerHTML='';renderDict();return}
     // back to the pad with the writing as it was
-    d.draft={k:'write',v:c.strokes,m:c.pen};d.conf=null;$('dsConf').innerHTML='';$('dsAns').hidden=false;answerArea();$('dsStatus').textContent='Back to your writing.'};
+    d.draft={k:'write',v:c.strokes,m:c.pen,S:c.S};d.conf=null;$('dsConf').innerHTML='';$('dsAns').hidden=false;answerArea();$('dsStatus').textContent='Back to your writing.'};
   $('dsMark').onclick=()=>{const got=M.clone(d.ed.fig);if(d.ed){d.ed.destroy();d.ed=null}markIt(d,got,c)};
   $('dsBack2').onclick=()=>$('dsBack').click();$('dsMark2').onclick=()=>$('dsMark').click();
   $('dsStatus').textContent='Read. Check what I read, then Mark it.';
@@ -630,8 +632,20 @@ function restoreMarked(m){
   if(m.id){const p=libProg();if(m.lib==='null')delete p[m.id];else p[m.id]=JSON.parse(m.lib);store.set('aural.lib',p)}
   if(m.take)dropTake(m.take);
 }
+// the melody and the answer, one above the other, at the width there is
+function drawResult(d,res,got){
+  const P=planOf(d.mel),w=Math.max(300,($('dsRes').clientWidth||$('auralRoot').clientWidth||700)-14);
+  engrave($('dsRight'),P.fig,'The melody with your mistakes marked',{width:w,marks:res.marks});
+  // the answer in the sheet's bars, coloured by the marking (printed notes black)
+  const am=M.attemptMarks(P.fig,SH.forMatch(got));
+  $('dsMine').innerHTML=SH.draw(P,{width:w,read:got,status:am,label:'Your answer, marked'}).svg.replace(/ width="[^"]*" height="[^"]*" style=""/,' style="width:100%;height:auto"');
+}
+// the space changed (the window, a tablet turned, the menu put away): what is engraved is engraved again for it
+let fitW=0,fitT=0;
+function refit(){const r=$('auralRoot'),w=r&&r.clientWidth;if(!w||!built||Math.abs(w-fitW)<2)return;clearTimeout(fitT);fitT=setTimeout(()=>{const w=$('auralRoot').clientWidth;if(!w||Math.abs(w-fitW)<2)return;const first=!fitW;fitW=w;if(first)return;
+  if(SS.mel){if(TAB==='sing')singScore();else SS.old=1}if((TAB==='lib'||TAB==='dict')&&DS.res&&$('dsRight'))drawResult(DS,DS.res,DS.got)},160)}
 function showResult(res,got){
-  const d=DS,c=res.counts,w=Math.max(300,($('dsRes').clientWidth||$('auralRoot').clientWidth||700)-14),P=planOf(d.mel);
+  const d=DS,c=res.counts,P=planOf(d.mel);
   const bits=[c.pitch&&`<span class="fk pitch">${c.pitch} wrong pitch</span>`,c.rhythm&&`<span class="fk rhythm">${c.rhythm} wrong rhythm</span>`,c.wrong&&`<span class="fk pitch">${c.wrong} wrong pitch and rhythm</span>`,c.missing&&`<span class="fk missing">${c.missing} missing</span>`,c.extra&&`<span class="fk extra">${c.extra} extra</span>`].filter(Boolean).join('');
   const lib=d.src==='lib',why=SH.explain(P,got,res),fromInk=!!(d.conf||d.marked&&d.marked.take);
   $('dsRes').innerHTML=`<div class="au-res"><div class="au-steps au-res-top"><button type="button" class="btn" id="dsAgain">Try again</button><span class="spacer"></span><button type="button" class="btn primary" id="dsNext2">${lib?'Next excerpt':'Next melody'}</button></div>
@@ -641,11 +655,7 @@ ${why.length?`<ul class="au-why" id="dsWhy">${why.map((x,i)=>`<li${i>=6?' hidden
 <p class="au-legend"><span class="fk pitch">wrong pitch</span><span class="fk rhythm">wrong rhythm</span><span class="fk missing">missing</span><span class="au-note">Printed notes aren’t marked.</span></p>
 ${d.take&&flagOn()?`<div class="au-savetake" id="dsTake"><span class="au-note">Did it read your writing wrong?</span><span class="spacer"></span><button type="button" class="btn small" id="dsFlag">Flag a misread</button></div>`:''}
 <div class="au-steps">${lib?'':'<button type="button" class="btn" id="dsHearRight" data-play>Play the melody</button>'}<button type="button" class="btn" id="dsHearMine" data-play>Play what I wrote</button></div></div>`;
-  engrave($('dsRight'),P.fig,'The melody with your mistakes marked',{width:w,marks:res.marks});
-  // the answer in the sheet's bars, coloured by the marking (printed notes black)
-  // the answer on the sheet as it was laid out for writing, scaled to the card
-  const am=M.attemptMarks(P.fig,SH.forMatch(got)),g=d.conf&&d.conf.sheet||{width:wideW()};
-  $('dsMine').innerHTML=SH.draw(P,Object.assign({},g,{read:got,status:am,label:'Your answer, marked'})).svg.replace(/ width="[^"]*" height="[^"]*" style=""/,' style="width:100%;height:auto"');
+  drawResult(d,res,got);
   const mine=M.normalise(Object.assign({},got,{id:'aumine'}));
   if(!lib)$('dsHearRight').onclick=()=>toggle('dsHearRight',()=>playEv(notesOf(d.mel),{},'dsHearRight'));
   $('dsHearMine').onclick=()=>toggle('dsHearMine',()=>playEv(notesOf({fig:mine,tempo:tempoOf(d.mel),pickup:d.mel.pickup,src:'lib'}),{},'dsHearMine'));

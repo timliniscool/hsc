@@ -32,6 +32,7 @@
 .hgflash{animation:none;outline:2px solid var(--accent);outline-offset:3px}
 /* the answer sheet keeps to its own column here (RecallHSC lets it out to the window's edges) */
 .mu .page{max-width:1120px}.mu .au-wide,.mu .au-wide:not(#x){--sheet-w:100%;width:100%;max-width:100%;margin-left:0;margin-right:0}
+@media (min-width:1100px){.view:has(>#auralBox:not([hidden])){max-width:1240px}.mu .page{max-width:none}}
 /* notation: this site draws its icons as outlines (svg{fill:none;stroke:…}); engraved music is solid ink on white paper */
 :is(.mu,.calmodal) svg:not(.ic){stroke:none;stroke-width:1;stroke-linecap:butt;stroke-linejoin:miter}
 :is(.mu,.calmodal) .vrv svg{fill:currentColor}

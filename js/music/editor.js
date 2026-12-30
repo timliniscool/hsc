@@ -241,9 +241,11 @@ ${mode==='edit'?`<details class="med-setup" ${M.isEmpty(fig)?'open':''}><summary
   function snapThen(fn){const before=JSON.stringify({fig,cur:st.cur,last:st.last});const ok=fn();if(ok){st.hist.push(before);if(st.hist.length>200)st.hist.shift();st.fut=[]}return ok}
 
   /* ---------- drawing ---------- */
+  // opts.render can be worked out for the width there is and the notes so far (an answer sheet): it is asked again at each drawing
+  const width=()=>Math.max(280,(score.clientWidth||host.clientWidth||800)-10),live=typeof opts.render==='function';let given={};
   function chooseSp(){
-    if(opts.sp)return opts.sp;
-    const w=Math.max(280,(score.clientWidth||host.clientWidth||800)-10);
+    if(opts.sp)return opts.sp;if(live)return given.sp;
+    const w=width();
     const coarse=matchMedia('(pointer:coarse)').matches,big=Math.min(innerWidth,innerHeight)>=600;
     const max=coarse&&big?21:innerWidth<600?14:17,min=coarse?14:11;
     const nat=M.layout(fig,{openSlots:true,minBarW:18,...(opts.render||{})}).W;
@@ -255,11 +257,12 @@ ${mode==='edit'?`<details class="med-setup" ${M.isEmpty(fig)?'open':''}><summary
     const N=fig.staves.length;
     return{sp:st.sp,maxW:Math.max(280,(score.clientWidth||800)-10),fixed:true,openSlots:true,loose:!!fig.loose,minBarW:mode==='answer'?18:16,
       sel:st.sel?st.sel.s+':'+st.sel.b+':'+st.sel.i:null,label:'Figure being edited',top,gap:N>1?12:undefined,
-      ghost:{s:N-1,b:-1,pos:-7},...(opts.render||{})}; // a ghost in no bar: draws nothing, keeps room for 3 ledger lines under the lowest stave
+      ghost:{s:N-1,b:-1,pos:-7},...(live?given:opts.render||{})}; // a ghost in no bar: draws nothing, keeps room for 3 ledger lines under the lowest stave
   }
   let lastSvg='';
   function paintScore(){
-    if(!st.sp)st.sp=chooseSp();
+    if(live)given=opts.render(fig,width());
+    if(live||!st.sp)st.sp=chooseSp();
     let r=M.render(fig,renderOpts(0));
     const t0=r.L.systems[0]&&r.L.systems[0].staves[0]?r.L.systems[0].staves[0].top:HEADROOM;
     if(t0<HEADROOM-.01)r=M.render(fig,renderOpts(HEADROOM-t0));
@@ -600,7 +603,9 @@ ${mode==='edit'?`<details class="med-setup" ${M.isEmpty(fig)?'open':''}><summary
     });
   }
 
-  addEventListener('resize',onResize);let rT=0;function onResize(){clearTimeout(rT);rT=setTimeout(()=>{st.sp=0;lastSvg='';paint()},150)}
+  addEventListener('resize',onResize);let rT=0;function onResize(){clearTimeout(rT);rT=setTimeout(()=>{if(!root.isConnected||!score.clientWidth)return;lastW=score.clientWidth;st.sp=0;lastSvg='';paint()},120)}
+  // the space can change without the window (the menu put away)
+  let lastW=score.clientWidth;const ro=self.ResizeObserver?new ResizeObserver(()=>{if(score.clientWidth&&Math.abs(score.clientWidth-lastW)>1)onResize()}):null;if(ro)ro.observe(score);
   // the caret starts after the last note of the first stave
   (function initCaret(){const sv=fig.staves[0];for(let b=fig.bars-1;b>=0;b--)if(sv.bars[b].length){st.cur={s:0,b};const i=sv.bars[b].length-1;if(sv.bars[b][i].notes)st.last={s:0,b,i};if(appendIndex(fig,0,b)<0&&b+1<fig.bars)st.cur={s:0,b:b+1};return}})();
   paint();
@@ -609,7 +614,7 @@ ${mode==='edit'?`<details class="med-setup" ${M.isEmpty(fig)?'open':''}><summary
     set(f){fig=M.normalise(f);st.lockSig=lockSig(fig);st.safe=JSON.stringify(fig);st.sel=null;st.last=null;st.cur={s:0,b:0};st.hist=[];st.fut=[];st.sp=0;paint()},
     replace(f){snap();fig=M.normalise(f);st.sel=null;st.last=null;st.sp=0;st.lockSig=lockSig(fig);changed()},
     paint,undo,redo,focus(){score.focus({preventScroll:true})},
-    destroy(){removeEventListener('resize',onResize);root.remove()},
+    destroy(){clearTimeout(rT);removeEventListener('resize',onResize);if(ro)ro.disconnect();root.remove()},
     _hit:hit,_tap:tapAt,_st:st,el:root,
   };
 }

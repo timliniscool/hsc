@@ -27,7 +27,8 @@ const clone=o=>JSON.parse(JSON.stringify(o));
 const T=e=>M.ticks(e);
 const DUR={w:'w',h:'h',q:'q',e:'8',s:'16',t:'32',x:'64'}; // x: a hemidemisemiquaver, printed rhythm only
 const NOTE=/^([A-G])(bb|##|b|#|n|x)?(\d)([whqest])(\.{0,2})(~?)$/,HEAD=/^([A-G])(bb|##|b|#|n|x)?(\d)(o?)$/,RHY=/^X([whqestx]?)(\.{0,2})(~?)$/,REST=/^r([whqest])(\.{0,2})$/;
-const PER=3.6,MINBAR=22; // staff spaces per handwritten note; the narrowest bar
+const PER=3.6,PERMIN=2.7,MINBAR=16; // staff spaces per handwritten note (as many as it would like, and the fewest); the narrowest bar
+const TAPBAR=12,SNUG=.85; // tapped notes: the narrowest bar, and how close engraved notes may sit
 
 /* ---------- the plan ---------- */
 function tokens(bar){return bar.replace(/(\d)\(/g,' $1( ').replace(/\)/g,' ) ').split(/\s+/).filter(Boolean)}
@@ -192,13 +193,13 @@ function drawOpts(P,o,extra){
     room:(si,sy)=>({above:sy.bars.some(x=>hasRhy(P,x.b))?ROOM.rhy:ROOM.above,below:ROOM.below,between:ROOM.between}),sysGap:ROOM.gap,
     barLabels:b=>P.label(b),rhythmAbove:7,timeSym:P.timeSym,barlines:P.barlines,voltas:P.voltas,barRests:P.barRests},extra);
 }
-// the narrowest each bar can be (its printed material, never under 22 staff spaces) and the share it would like (by
+// the narrowest each bar can be (its printed material, never under 16 staff spaces, and room to write its notes) and the share it would like (by
 // how many notes the melody has in it)
 function widths(P){
   const g0=P.items[0].map(items=>{const o={};items.forEach((it,k)=>{if(it.k==='gap')o[k]=3});return o}); // gaps at their narrowest
   const {D}=display(P,g0),L0=M.layout(D,drawOpts(P,{},{maxW:1e7}));
   const nat=[],min=[],want=[];for(const sy of L0.systems)for(const bar of sy.bars)nat[bar.b]=bar.x1-bar.x0;
-  for(let b=0;b<P.bars;b++){min[b]=Math.max(MINBAR,nat[b]);want[b]=Math.max(min[b],P.count[b]*PER+4)}
+  for(let b=0;b<P.bars;b++){min[b]=Math.max(MINBAR,nat[b],P.count[b]*PERMIN+3);want[b]=Math.max(min[b],P.count[b]*PER+4)}
   return{nat,min,want,pre1:L0.systems[0].prefix,preN:L0.prefixN};
 }
 // the room in each bar's gaps: what the printed material leaves, shared by how many notes go in each gap
@@ -211,19 +212,25 @@ function gapWidths(P,nat,barW){ // nat: the bars' widths with each gap 3 staff s
   }
   return gw;
 }
+// bars -> n lines, as evenly filled as they can be (the fullest line as empty as possible, then the least uneven)
+function even(w,pre1,preN,n){
+  const B=w.length,best=[];for(let k=0;k<=n;k++)best.push(new Array(B+1).fill(null));best[0][0]={m:0,q:0,br:[]};
+  for(let k=1;k<=n;k++)for(let e=k;e<=B;e++){let u=k===1?pre1:preN;for(let a=e-1;a>=k-1;a--){u+=w[a];const p=best[k-1][a];if(!p)continue;const m=Math.max(p.m,u),q=p.q+u*u,z=best[k][e];if(!z||m<z.m-.01||m<z.m+.01&&q<z.q)best[k][e]={m,q,br:a?p.br.concat(a):[]}}}
+  return best[n][B].br;
+}
+function fitLines(w,pre1,preN,lim){const br=[];let used=pre1,n=0;for(let b=0;b<w.length;b++){if(n&&used+w[b]>lim){br.push(b);used=preN;n=0}used+=w[b];n++}return br.length?even(w,pre1,preN,br.length+1):br}
 // lines: as many bars as fit at their narrowest at spMin px per staff space (evened out over the lines); the staff space
 // then grows a little where there is room, and each line's width is shared out by note count (no bar under its narrowest)
 function systems(P,W,width,o){
-  o=o||{};const spMin=spMinOf(width,o),spMax=o.spMax||17,{min,want,pre1,preN}=W;
-  const fit=()=>{const lim=width/spMin-.35,br=[];let used=pre1,n=0;for(let b=0;b<P.bars;b++){if(n&&used+min[b]>lim){br.push(b);used=preN;n=0}used+=min[b];n++}return br};
-  const breaks=fit();
+  o=o||{};const spMin=spMinOf(width,o),spMax=o.spMax||spMin+2,{want,pre1,preN}=W;
+  // a bar with more notes than a whole line has room for takes the line, rather than making every line smaller
+  const line=width/spMin-.4-Math.max(pre1,preN),min=W.min.map((m,b)=>Math.max(Math.min(m,Math.max(line,W.nat[b],MINBAR)),o.floor?o.floor[b]||0:0)),br=fitLines(min,pre1,preN,width/spMin-.35);
   const lines=br=>{const st=[0,...br,P.bars],out=[];for(let k=0;k+1<st.length;k++){const bs=[];for(let b=st[k];b<st[k+1];b++)bs.push(b);out.push({pre:k?preN:pre1,bs})}return out};
   const lineMin=ln=>ln.pre+ln.bs.reduce((a,b)=>a+min[b],0);
-  const nSys=breaks.length+1,per=Math.ceil(P.bars/nSys),even=[];for(let b=per;b<P.bars;b+=per)even.push(b);
-  const br=even.length===breaks.length&&Math.max(...lines(even).map(lineMin))<=width/spMin-.35?even:breaks;
   const L=lines(br),tight=Math.max(...L.map(lineMin));
   // as much as fits; a little slack (12%) so bars with more notes can take more room
-  const sp=Math.max(spMin,Math.min(spMax,width/(tight*1.12+.35),width/(tight+.35)));
+  // (one bar too wide for a narrow screen makes the whole sheet smaller: nothing ever runs off it)
+  const sp=Math.min(width/(tight+.4),Math.max(spMin,Math.min(spMax,width/(tight*1.12+.35))));
   const avail=width/sp-.4,barW=[];
   for(const ln of L){
     let room=avail-ln.pre,todo=ln.bs.slice();
@@ -234,9 +241,14 @@ function systems(P,W,width,o){
   }
   return{breaks:br,sp,barW};
 }
-const spMinOf=(width,o)=>o&&o.spMin||(width>=600?14:10);
+// px per staff space: a stave about as tall as on manuscript paper
+const spMinOf=(width,o)=>o&&o.spMin||(width>=600?11:9.5);
+/* o.keep: the sheet some writing is on, o.inked: the bars it is in (Set). At the same width the sheet comes out the same; at
+   another, those bars are never narrower than they were, so the writing (carry) always has its room */
 function draw(P,o){
-  o=o||{};const width=o.width||800,W=widths(P);
+  o=o||{};const width=o.width||800,W=widths(P),K=o.keep;
+  if(K&&Math.abs(K.width-width)<1)o=Object.assign({},o,{breaks:K.breaks,barW:K.barW,sp:K.sp});
+  else if(K)o=Object.assign({},o,{floor:K.barW.map((w,b)=>o.inked&&o.inked.has(b)?w:0)});
   const sysP=o.breaks&&o.barW?{breaks:o.breaks,sp:o.sp,barW:o.barW}:systems(P,W,width,o);
   const gw=gapWidths(P,W.nat,sysP.barW);
   const {D,src,ferm}=display(P,gw);
@@ -280,6 +292,38 @@ function applyRead(D,P,read,gw,status){
     st.bars[b]=out;
   }));
   return marks;
+}
+
+/* ---------- the tap editor's lines ----------
+   The same bars, engraved rather than handwritten, so closer together. The lines are worked out for the finished melody, and don't
+   move while notes go in, unless what is entered needs more room than that. */
+function tap(P,fig,width,coarse){
+  const base={tight:true,noTime:!P.time,openSlots:true},wOf=(f,o)=>{const L=M.layout(f,Object.assign({maxW:1e9,sp:1},base,o));return{w:L.systems[0].bars.map(b=>b.x1-b.x0),pre1:L.systems[0].prefix,preN:L.prefixN}};
+  const T0=P.tapW||(P.tapW=(()=>{const z=wOf(P.fig,{});z.w=z.w.map(w=>Math.max(TAPBAR,w*SNUG));return z})());
+  const sp0=width<600?9.5:coarse?11:10,lim=width/sp0-.4,sum=(w,br)=>{const st=[0,...br,P.bars];return Math.max(...st.slice(1).map((e,k)=>(k?T0.preN:T0.pre1)+w.slice(st[k],e).reduce((a,b)=>a+b,0)))};
+  let br=fitLines(T0.w,T0.pre1,T0.preN,lim),w=T0.w;const now=wOf(fig,{}).w.map((x,b)=>Math.max(T0.w[b],x*SNUG));
+  if(now.length===P.bars&&sum(now,br)>lim*1.1){w=now;br=fitLines(w,T0.pre1,T0.preN,lim)}
+  const sp=Math.min(width/(sum(w,br)+.4),sp0);
+  return{sp,breaks:br,minBarWOf:T0.w,stretch:width-.4*sp,maxW:width-.4*sp,shrink:true,tight:true,noTime:!P.time,barLabels:b=>P.label(b),room:()=>({above:6.5,below:5.5,between:10}),sysGap:.6};
+}
+
+/* ---------- writing carried from one layout of the sheet to another ----------
+   Each piece of writing goes with its bar: strokes that touch (a note's head, stem and beam) move together and keep their
+   shape, to the same place between the printed notes around them. */
+function whereOf(S,q){let r=null;S.L.systems.forEach((sy,i)=>sy.staves.forEach((sv,s)=>{const d=Math.abs(q.cy-(sv.top+2));if(!r||d<r.d)r={d,i,s,sy}}));
+  const bs=r.sy.bars,bar=bs.find(b=>q.cx>=b.x0&&q.cx<b.x1)||(q.cx<bs[0].x0?bs[0]:bs[bs.length-1]);return{s:r.s,b:bar.b}}
+const inked=(S,strokes)=>new Set(strokes.map(p=>whereOf(S,bb(p)).b));
+function carry(P,strokes,A,B){
+  const SA=segments(P,A),SB=segments(P,B),B0=strokes.map(bb),grp=new Map();
+  B0.forEach((q,i)=>{const w=whereOf(A,q),k=w.s+':'+w.b;(grp.get(k)||grp.set(k,[]).get(k)).push(i)});
+  const out=strokes.slice();
+  for(const[k,ix]of grp){const[s,b]=k.split(':').map(Number),a=SA[s][b],z=SB[s][b],pts=[[a.x0,z.x0]];
+    a.segs.forEach((g,j)=>{const h=z.segs[j];if(g.k!=='gap'&&h&&g.x>pts[pts.length-1][0]&&h.x>pts[pts.length-1][1])pts.push([g.x,h.x],[g.x+1.2,h.x+1.2])});
+    if(a.x1>pts[pts.length-1][0])pts.push([a.x1,z.x1]);
+    const at=x=>{let j=1;while(j<pts.length-1&&x>pts[j][0])j++;const p=pts[j-1],q=pts[j]||p;return x<=pts[0][0]?x+pts[0][1]-pts[0][0]:x>=q[0]?x+q[1]-q[0]:p[1]+(x-p[0])/(q[0]-p[0])*(q[1]-p[1])};
+    const cl=[];for(const i of ix.slice().sort((x,y)=>B0[x].x0-B0[y].x0)){const c=cl[cl.length-1];if(c&&B0[i].x0<=c.x1+.25){c.i.push(i);c.x1=Math.max(c.x1,B0[i].x1)}else cl.push({x0:B0[i].x0,x1:B0[i].x1,i:[i]})}
+    for(const c of cl){const m=(c.x0+c.x1)/2,dx=at(m)-m,dy=z.top-a.top;for(const i of c.i)out[i]=strokes[i].map(p=>[+(p[0]+dx).toFixed(3),+(p[1]+dy).toFixed(3)].concat(p.slice(2)))}}
+  return out;
 }
 
 /* ---------- where each item sits on the drawn sheet ---------- */
@@ -444,6 +488,6 @@ function explain(P,got,res){
   }
   return out;
 }
-A.sheet={writtenTicks,forMatch,assign,plan,draw,segments,headValues,merge,prefill,write,mark,explain,display,widths,ROOM,parseItems};
+A.sheet={tap,carry,inked,writtenTicks,forMatch,assign,plan,draw,segments,headValues,merge,prefill,write,mark,explain,display,widths,ROOM,parseItems};
 })(typeof globalThis!=='undefined'?(globalThis.RecallAural=globalThis.RecallAural||{}):this.RecallAural=this.RecallAural||{});
 if(typeof module!=='undefined'&&module.exports)module.exports=globalThis.RecallAural;

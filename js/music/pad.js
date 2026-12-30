@@ -25,12 +25,15 @@ function create(host,fig,o){
   const wrap=document.createElement('div');wrap.className='mpad';wrap.setAttribute('role','group');
   wrap.setAttribute('aria-label',o.label||'Writing area: write the figure with Apple Pencil, then press Check. More staves appear below as you write.');
   host.appendChild(wrap);
-  let mw=0,sp=12,base=null,L=null,nExtra=1,strokes=[],meta=[],cur=null,curM=null,t0=0,penSeen=penKnown(),dpr=1,exEl=null,sheetSvg='';
+  let mw=0,sp=12,base=null,L=null,nExtra=1,strokes=[],meta=[],cur=null,curM=null,t0=0,penSeen=penKnown(),dpr=1,exEl=null,sheetSvg='',sheetR=null,canon=null;
+  // the writing as it was last written, and the sheet it was written on: every new width is worked out from these, so nothing drifts
+  const wrote=()=>{canon=null},hold=()=>canon||(canon={sheet:sheetR,strokes:strokes.map(s=>s.slice())});
+  let rT=0,lastW=0;
   const cv=document.createElement('canvas'),cx=cv.getContext('2d');
   function layout(){
-    const w=Math.max(300,host.clientWidth-2);
+    const w=Math.max(300,host.clientWidth-2);lastW=host.clientWidth;
     // a fixed answer sheet (o.sheet(width) -> {svg, L, sp}, js/aural/sheet.js): its bars are the layout, no extra room
-    if(o.sheet){const r=o.sheet(w);sp=r.sp;mw=w/sp;base=r.L;L=Object.assign({},base,{base:base.systems.length});exEl=null;sheetSvg=r.svg;
+    if(o.sheet){const ink=strokes.length&&o.carry?hold():null,r=o.sheet(w,ink);if(ink)strokes=ink.sheet===r?ink.strokes:o.carry(ink.strokes,ink.sheet,r);sheetR=r;sp=r.sp;mw=w/sp;base=r.L;L=Object.assign({},base,{base:base.systems.length});exEl=null;sheetSvg=r.svg;
       wrap.style.width=(base.W*sp).toFixed(1)+'px';wrap.innerHTML=r.svg.replace('class="mscore"','class="mscore" aria-hidden="true"');wrap.dataset.systems=L.systems.length;wrap.dataset.extra=0;
       wrap.appendChild(cv);requestAnimationFrame(fit);return}
     // writing size: as big as fits the width and the screen height, 11–20 px per staff space (handwriting is bigger
@@ -72,7 +75,7 @@ function create(host,fig,o){
   const at=e=>{const r=wrap.getBoundingClientRect(),u=L.W/r.width;return[(e.clientX-r.left)*u,(e.clientY-r.top)*u]};
   let pid=null,scrolling=null,erasing=false,locked=false,mkEl=null;
   // eraser: touching a stroke removes it (the Eraser button turns it on; a pencil's eraser end too, where reported)
-  const eraseAt=p=>{const n=strokes.length,keep=strokes.map(s=>!s.some(q=>Math.hypot(q[0]-p[0],q[1]-p[1])<.45));strokes=strokes.filter((_,i)=>keep[i]);meta=meta.filter((_,i)=>keep[i]);if(strokes.length!==n){redraw();o.onInk&&o.onInk(strokes.length)}};
+  const eraseAt=p=>{const n=strokes.length,keep=strokes.map(s=>!s.some(q=>Math.hypot(q[0]-p[0],q[1]-p[1])<.45));strokes=strokes.filter((_,i)=>keep[i]);meta=meta.filter((_,i)=>keep[i]);if(strokes.length!==n){wrote();redraw();o.onInk&&o.onInk(strokes.length)}};
   wrap.addEventListener('pointerdown',e=>{
     if(locked)return; // marked: the ink is kept as it was written
     if(e.pointerType==='pen'){if(!penSeen){penSeen=true;wrap.style.touchAction='';try{localStorage.setItem(PEN_KEY,'1')}catch(_){}}wrap.classList.add('pen')}
@@ -90,11 +93,11 @@ function create(host,fig,o){
     // Apple Pencil hover (newer iPads) sends moves with nothing pressed: never draw then; the stroke ends
     if(e.pointerType!=='mouse'&&!(e.buttons&1)&&!(e.pressure>0)){end(e);return}
     const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];for(const q of evs){const p=at(q),l=cur[cur.length-1],d=Math.hypot(p[0]-l[0],p[1]-l[1]);
-      if(d>3){if(cur.length>1){strokes.push(cur.map(v=>[+v[0].toFixed(3),+v[1].toFixed(3)]));meta.push(curM)}cur=[p];curM=[tp(q)];continue} // a jump: a new stroke, not a stray line
+      if(d>3){if(cur.length>1){wrote();strokes.push(cur.map(v=>[+v[0].toFixed(3),+v[1].toFixed(3)]));meta.push(curM)}cur=[p];curM=[tp(q)];continue} // a jump: a new stroke, not a stray line
       if(d>.03){cur.push(p);curM.push(tp(q))}}
     redraw();
   });
-  function end(e){if(e.pointerId!==pid)return;pid=null;if(penSeen)wrap.style.touchAction='';if(cur&&cur.length){strokes.push(cur.map(p=>[+p[0].toFixed(3),+p[1].toFixed(3)]));meta.push(curM);cur=null;grow();o.onInk&&o.onInk(strokes.length)}cur=null;redraw()}
+  function end(e){if(e.pointerId!==pid)return;pid=null;if(penSeen)wrap.style.touchAction='';if(cur&&cur.length){wrote();strokes.push(cur.map(p=>[+p[0].toFixed(3),+p[1].toFixed(3)]));meta.push(curM);cur=null;grow();o.onInk&&o.onInk(strokes.length)}cur=null;redraw()}
   wrap.addEventListener('pointerup',end);wrap.addEventListener('pointercancel',end);
   // two fingers scroll (finger-drawing mode, where one finger writes): the stroke the first finger began is dropped
   const mid=t=>({y:(t[0].clientY+t[1].clientY)/2,x:(t[0].clientX+t[1].clientX)/2});
@@ -110,7 +113,7 @@ function create(host,fig,o){
   wrap.addEventListener('touchend',stopScroll);wrap.addEventListener('touchcancel',stopScroll);
   if(penSeen)wrap.classList.add('pen');else wrap.style.touchAction='none';
   // the area can still be settling when the pad is made (and the window can turn): lay out again while it's empty
-  let rT=0,lastW=0;const onResize=()=>{clearTimeout(rT);rT=setTimeout(()=>{const w=host.clientWidth;if(!strokes.length&&Math.abs(w-lastW)>8){lastW=w;nExtra=1;layout()}else fit()},120)};addEventListener('resize',onResize);
+  const onResize=()=>{clearTimeout(rT);rT=setTimeout(()=>{if(pid!=null){onResize();return}const w=host.clientWidth;if(w&&(!strokes.length||o.carry&&!locked)&&Math.abs(w-lastW)>(o.carry?1:8)){nExtra=1;layout()}else fit()},120)};addEventListener('resize',onResize);
   const ro=self.ResizeObserver?new ResizeObserver(onResize):null;if(ro)ro.observe(host);
   layout();
   return{
@@ -130,17 +133,18 @@ function create(host,fig,o){
       const marks=(over||[]).map(m=>`<circle cx="${m.x.toFixed(2)}" cy="${m.y.toFixed(2)}" r=".95" fill="none" stroke="${M.COL[m.status]||M.COL.ok}" stroke-width=".22" opacity=".9"/>`).join('');
       return`<svg xmlns="http://www.w3.org/2000/svg" class="mscore" viewBox="0 0 ${W.toFixed(2)} ${H.toFixed(2)}" width="${(W*10).toFixed(2)}" height="${(H*10).toFixed(2)}" style="width:100%;height:auto;max-width:${(W*16).toFixed(2)}px" role="img" aria-label="Your writing">${body}<g>${paths}</g><g>${marks}</g></svg>`;
     },
-    undo(){if(locked)return;strokes.pop();meta.pop();redraw()},
+    undo(){if(locked)return;wrote();strokes.pop();meta.pop();redraw()},
     // after Check: no more writing, and the marking drawn in place over the ink
     lock(v){locked=!!v;wrap.classList.toggle('locked',locked)},
     mark(items){if(mkEl)mkEl.remove();mkEl=null;if(!items||!L)return;
       const el=document.createElementNS('http://www.w3.org/2000/svg','svg');el.setAttribute('class','mpad-marks');el.setAttribute('viewBox',`0 0 ${L.W.toFixed(2)} ${L.H.toFixed(2)}`);el.setAttribute('preserveAspectRatio','none');el.setAttribute('aria-hidden','true');
       el.innerHTML=marksSVG(items);wrap.appendChild(el);mkEl=el;wrap.classList.add('marked')},
     setEraser(v){erasing=!!v;wrap.classList.toggle('erasing',erasing)},get erasing(){return erasing},
-    clear(){if(locked)return;strokes=[];meta=[];t0=0;if(nExtra!==1){nExtra=1;extra();fit()}redraw()},
-    setStrokes(s,m){strokes=s.map(x=>x.slice());meta=strokes.map((_,i)=>m&&m[i]?m[i].slice():null);grow();redraw()},
+    clear(){if(locked)return;wrote();strokes=[];meta=[];t0=0;if(nExtra!==1){nExtra=1;extra();fit()}redraw()},
+    // from: the sheet they were written on, when it may have been another
+    setStrokes(s,m,from){wrote();strokes=s.map(x=>x.slice());meta=strokes.map((_,i)=>m&&m[i]?m[i].slice():null);if(from&&o.carry&&strokes.length){canon={sheet:from,strokes};layout()}grow();redraw()},
     get layout(){return L},get strokes(){return strokes},get meta(){return meta},get extraSystems(){return nExtra},
-    destroy(){removeEventListener('resize',onResize);if(ro)ro.disconnect();wrap.remove()},
+    destroy(){clearTimeout(rT);removeEventListener('resize',onResize);if(ro)ro.disconnect();wrap.remove()},
   };
 }
 /* the marking over the ink, in staff spaces: one box per note or symbol read (all heads of a chord), tinted and
