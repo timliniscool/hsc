@@ -334,5 +334,10 @@ document.addEventListener('click',e=>{const s=$('hgSheet');if(s&&s.open&&e.targe
 
 // open a document from outside (Ctrl K): shown when the view is (or becomes) visible
 const open=id=>{SEC=id||HOME;ls.set('mgsec',SEC);clearQuery();if(SET.view==='mguide'&&$('hgBody'))paint()};
-self.MusicGuide={scores,maps,play,load,LABEL,stopPlay,show:renderGuide,nav:NAV,open};
+async function paper(root){
+  const F=[...root.querySelectorAll('.hgscore')];for(let i=0;i<F.length;i+=4)await Promise.all(F.slice(i,i+4).map(draw));
+  root.querySelectorAll('.hgdraw').forEach(x=>x.classList.remove('hgdraw'));root.querySelectorAll('.hgmap,.hgplay').forEach(x=>x.remove());// a scan that isn't on the site is left out
+  await Promise.all([...root.querySelectorAll('.hgscan')].map(f=>{const i=f.querySelector('img');i.loading='eager';return i.decode().catch(()=>f.remove())}));
+}
+self.MusicGuide={scores,paper,maps,play,load,LABEL,stopPlay,show:renderGuide,nav:NAV,open};
 })();

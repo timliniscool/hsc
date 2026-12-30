@@ -511,6 +511,7 @@ function close(back){if(!open)return;const k=open;open=null;query='';redraw();if
 function onClick(e){
   const t=e.target.closest('button');if(!t||!root.contains(t))return;
   if(t.dataset.tab){if(t.dataset.tab!==tab)fade=!still();tab=t.dataset.tab;open=null;tip=false;render();return}
+  if(t.dataset.lpr!=null){lessonPrint(t.closest('.mx-les'));return}
   if(t.dataset.tk){tab=t.dataset.tk;render();return}
   if(t.dataset.tm!=null){const to=t.dataset.tm,was=thMod;if(to)thY=scrollY;thMod=to;render();if(to){const b=root.querySelector('.mx-th-back');if(b){b.focus({preventScroll:true});b.scrollIntoView({block:'start'})}}else{scrollTo(0,thY);const b=[...root.querySelectorAll('.mx-th-idx [data-tm]')].find(b=>b.dataset.tm===was);if(b)b.focus({preventScroll:true})}return}
   if(t.dataset.td){thMod='';thDoc=t.dataset.td;try{localStorage.setItem('hscqb.doc'+KEY,thDoc)}catch(_){}render();return}
@@ -729,7 +730,7 @@ let thDoc=(()=>{try{return localStorage.getItem('hscqb.doc'+KEY)||''}catch(_){re
 function kindBar(){const K=[['theory','Notes'],['essays','Essays'],['library','Class notes']].filter(([k])=>k==='theory'||TH&&TH.some(l=>l.part===k));return!CFG.shelf||K.length<2?'':'<div class="mx-th-kind" role="group" aria-label="What to read">'+K.map(([k,l])=>`<button type="button" data-tk="${k}" aria-pressed="${k===tab}">${l}</button>`).join('')+'</div>'}
 function shelf(){
   if(!TH){theory().then(()=>{if(SHELF[tab])render()}).catch(()=>{});return}
-  const box=$('mxShelf'),kind=tab;if(!box)return;lazyScript('js/shelf.js?v='+self.QBV).then(()=>{if(!box.isConnected)return;Shelf.mount(box,{kind,key:'hscqb.shelf.'+V+'.'+kind,items:TH.filter(l=>l.part===kind),load:l=>l.html?Promise.resolve(l.html):loadSols(CFG.dir+'library-sol',[l.ref]).then(S=>l.html=S[l.ref]||'<p>This one is missing.</p>'),
+  const box=$('mxShelf'),kind=tab;if(!box)return;lazyScript('js/shelf.js?v='+self.QBV).then(()=>{if(!box.isConnected)return;Shelf.mount(box,{kind,print:docPrint,subject:CFG.name||'',key:'hscqb.shelf.'+V+'.'+kind,items:TH.filter(l=>l.part===kind),load:l=>l.html?Promise.resolve(l.html):loadSols(CFG.dir+'library-sol',[l.ref]).then(S=>l.html=S[l.ref]||'<p>This one is missing.</p>'),
     show:(b,h)=>{b.innerHTML=pics(h);typeset(b);sizeFigures(b);wideMaths(b.parentElement)}})}).catch(()=>{box.innerHTML='<p class="mx-empty">Couldn’t load it. Check your connection.</p>'})}
 /* History's topics, under the syllabus's own headings (each starts at the topic named): one is chosen, then only its lessons are shown */
 let thMod='',thY=0;
@@ -737,6 +738,14 @@ const PARTS={Ancient:{'Cities of Vesuvius':'Core study','New Kingdom Egypt socie
   Modern:{'Power and Authority in the Modern World 1919–1946':'Core study','Australia 1918–1949':'National studies','Conflict in Indochina 1954–1979':'Peace and conflict','Pro-democracy Movement in Burma 1945–2010':'Change in the modern world'},
   Extension:{'What is history?':'Constructing history','Case study: Cleopatra VII':'Case studies','History project':'History project'}};
 function topicIndex(mods){let h='',open=false;for(const m of mods){const g=PARTS[thDoc][m.name];if(g||!open){h+=(open?'</div></section>':'')+'<section><h3>'+esc(g||'Topics')+'</h3><div>';open=true}h+=`<button type="button" data-tm="${esc(m.name)}"><span>${esc(m.name.replace(/^Case study: /,''))}</span><small>${m.ls.length} lessons</small></button>`}return'<nav class="mx-th-idx" aria-label="Topics">'+h+(open?'</div></section>':'')+'</nav>'}
+const clean=t=>t.replace(/^M\d+\s*[^:]*:\s*Lesson\s*\d+\s*:?\s*/,'').replace(/^Booklet\s*\d+:\s*/,'');
+/* a lesson on paper, or the topic it is in (js/print.js) */
+function docPrint(o){lazyScript('js/print.js?v='+self.QBV).then(()=>printDoc(o,{typeset,sizeFigures,wideMaths,pics,after:CFG.printLesson})).catch(()=>{if(self.toast)toast('Couldn’t open printing. Check your connection')})}
+function lessonPrint(d){
+  const i=+d.dataset.l.replace(/\D/g,''),L=TH[i],one=(l,f)=>({title:clean(l.title),fills:f,html:()=>l.html?Promise.resolve(l.html):loadSols(CFG.dir+'theory-sol',[l.ref]).then(S=>{if(!S[l.ref])throw new Error('missing');return l.html=S[l.ref]})});
+  const f=[...d.querySelectorAll('.mq-fill')].map(x=>x.value),all=TH.filter(l=>!l.part&&l.module===L.module&&l.doc===L.doc),mod=L.module.replace(/^Case study: /,'');
+  docPrint({subject:CFG.guide?'Music':CFG.name||'',scopes:[{label:'This lesson',title:clean(L.title),items:[one(L,f)]}].concat(all.length>1?[{label:'Whole topic',title:mod,items:all.map(l=>one(l,l===L?f:null))}]:[])});
+}
 function theoryHtml(){
   if(!TH){theory().then(()=>{if(tab==='theory')render()}).catch(()=>{});return waitLines('the theory')}
   // History: Ancient, Modern and Extension each have a document of their own (Music's lessons have a doc too, of another kind)
@@ -745,11 +754,10 @@ function theoryHtml(){
   const allMods=mods.slice(),chosen=docs.length?mods.find(m=>m.name===thMod):null;if(docs.length)mods.splice(0,mods.length,...(chosen?[chosen]:[]));
   const KIND={homework:'Homework',exam:'Exam prep',booklet:'Booklet'};
   const head=n=>{const g=TH.find(l=>l.module===n&&l.k&&!l.part);if(g)return{k:g.k,t:n,s:g.short,d:g.line,c:g.scene};const x=/^Module (\d+):\s*(.*)$/.exec(n);return x?{k:'Module '+x[1],t:x[2],s:'M'+x[1]}:{k:'Investigations',t:n.replace(/\s*\/.*$/,''),s:'WS'}};
-  const clean=t=>t.replace(/^M\d+\s*[^:]*:\s*Lesson\s*\d+\s*:?\s*/,'').replace(/^Booklet\s*\d+:\s*/,'');
   return '<div class="mx-theory">'+kindBar()+(docs.length?'<div class="mx-th-docs" role="group" aria-label="Course">'+docs.map(d=>`<button type="button" data-td="${d}" aria-pressed="${d===thDoc}">${d==='Extension'?'History Extension':d+' History'}<small>${(n=>n?n+(n===1?' lesson':' lessons'):'Not written yet')(TH.filter(l=>!l.part&&l.doc===d).length)}</small></button>`).join('')+'</div>':'')+(docs.length&&!allMods.length?'<p class="mx-empty">The Extension notes aren’t written yet. There are class notes to read in the meantime.</p>':'')+(docs.length?chosen?'<button type="button" class="mx-th-back" data-tm="">All topics</button>':topicIndex(allMods):'<nav class="mx-th-jump" aria-label="Modules">'+mods.map((m,j)=>`<button type="button" data-th="${j}">${esc(head(m.name).s)}${CFG.guide||head(m.name).s===head(m.name).t||head(m.name).t.startsWith(head(m.name).s)?'':'<span>'+esc(head(m.name).t)+'</span>'}</button>`).join('')+'</nav>')+
     mods.map((m,j)=>{const hd=head(m.name);return `<section class="mx-th-mod" id="mxTh${j}"${hd.c?' data-scene="'+hd.c+'"':''}><header><p>${esc(hd.k)}</p><h3>${esc(hd.t)}</h3>${hd.d?'<em>'+esc(hd.d)+'</em>':''}<span>${m.ls.length} ${m.ls.length===1?'part':'parts'}</span></header>`+
       m.ls.map(i=>{const l=TH[i],n=l.kind==='exam'?'★':l.kind==='booklet'?(/Booklet\s*(\d+)/.exec(l.title)||[])[1]||'·':l.lesson!=null?l.lesson:'·';
-        return `<details class="mx-les" data-l="${CFG.lp||CFG.guide||''}${i}"><summary><span class="mx-les-n">${n}</span><span class="mx-les-t">${esc(clean(l.title))}</span>${KIND[l.kind]?`<span class="mx-les-k">${KIND[l.kind]}</span>`:''}<svg class="mx-les-c" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg></summary><div class="mx-body"></div></details>`}).join('')+'</section>'}).join('')+'</div>';
+        return `<details class="mx-les" data-l="${CFG.lp||CFG.guide||''}${i}"><summary><span class="mx-les-n">${n}</span><span class="mx-les-t">${esc(clean(l.title))}</span>${KIND[l.kind]?`<span class="mx-les-k">${KIND[l.kind]}</span>`:''}<svg class="mx-les-c" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg></summary><button type="button" class="mx-lpr" data-lpr aria-label="Print or save this lesson as a PDF" title="Print or save as PDF"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-print"/></svg></button><div class="mx-body"></div></details>`}).join('')+'</section>'}).join('')+'</div>';
 }
 function lessonOpen(e){const d=e.target;if(d.classList&&d.classList.contains('mx-sol')&&d.open){if(d.dataset.sol){const b=d.querySelector('.mx-body');if(!b.childNodes.length){b.innerHTML=waitLines('the solution');sols([d.dataset.sol]).then(S=>{b.innerHTML=pics(S[d.dataset.sol])||'<p>No solution for this one.</p>';typeset(b);sizeFigures(b);wideMaths(b)}).catch(()=>{b.innerHTML='';d.open=false;if(self.toast)toast('Couldn’t load the solution. Check your connection')})}return}sizeFigures(d);wideMaths(d);return}if(!d.classList||!d.classList.contains('mx-les'))return;const b=d.querySelector('.mx-body');if(!d.open||b.childNodes.length){lessonWide(d);return}const L=TH[+d.dataset.l.replace(/\D/g,'')],fill=()=>{b.innerHTML=pics(L.html);if(CFG.lesson){CFG.lesson(b);return}typeset(b);sizeFigures(b);lessonWide(d);wideMaths(b);setTimeout(()=>{if(d.open&&d.isConnected)lessonCols(d)},900)};
   // a lesson whose text isn't in the list (tools/theory-split.cjs) is fetched when it is opened; once one has been read, the rest are saved for reading offline

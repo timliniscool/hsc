@@ -22,6 +22,8 @@ self.MusicPage={
   // the add-on's styles are for its own pages only
   css(on){for(const h of CSS){const l=document.querySelector('link[rel="stylesheet"][href="'+h+'"]');if(l)l.disabled=!on}},
   lesson(b){b.classList.add('hgbody','mu');MusicGuide.scores(b);MusicGuide.maps(b)},
+  // lessons on paper (js/print.js): every example engraved at once, without what plays them
+  paper(s){s.querySelectorAll('.mx-body').forEach(b=>b.classList.add('hgbody','mu'));return guide().then(()=>MusicGuide.paper(s))},
   // the example with this name: the lesson it is in opens, and it is scrolled to
   jump(id){const L=self.MusicApps&&MusicApps.lessons,A=self.MusicApps;if(!L)return false;const vis=x=>x.replace(/<div class="mu-ix"[\s\S]*$/,'');
     const k=L.findIndex(l=>vis(l.html).includes('data-ex="'+id+'"'));if(k<0)return false;const d=A.openLesson(k);if(!d)return false;

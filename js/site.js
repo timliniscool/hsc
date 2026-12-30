@@ -45,7 +45,7 @@ const SUBJECTS=[
     cfg:{hash:'english',key:'.eng',topicChips:[{l:'SAQ',t:'Short answer'},{l:'Extended response',t:'Extended response'}],name:'English',dir:'english/',files:['bank-eng'],typed:true,all:'All modules',hello:'short answer or extended response, and the module',
       order:['adv'],course:{adv:'English Advanced'},short:{adv:'English Advanced'}}},
   {id:'music',name:'Music',icon:'i-music',live:true,nav:['guides','aural'],h1:'Music guides',
-    cfg:{hash:'music',key:'.music',name:'Music guides',dir:'music/',files:[],theory:true,guide:'mu',lesson:b=>self.MusicPage&&MusicPage.lesson(b)}},
+    cfg:{hash:'music',key:'.music',name:'Music guides',dir:'music/',files:[],theory:true,guide:'mu',lesson:b=>self.MusicPage&&MusicPage.lesson(b),printLesson:s=>MusicPage.paper(s)}},
   {id:'quant',name:'Quant',icon:'i-quant',live:true,nav:['practice','flagged','ticked'],
     cfg:{hash:'quant',key:'.quant',name:'Quant',dir:'quant/',files:['bank-quant'],sols:'bank-quant-sol',hello:'topics and a difficulty',firms:true,levels:['','Basic','Easy','Medium','Hard'],
       order:['quant'],course:{quant:'Quant interview problems'},short:{quant:'Quant'}}},
