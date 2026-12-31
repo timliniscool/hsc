@@ -7,10 +7,11 @@
    a very large contact never draws; a button lets the finger draw again). Two fingers scroll; a two-finger tap switches pen and eraser.
    A question in parts shows one part at a time under its opening text: swipe the question left or right, or tap (a), (b). The bar under the
    question is dragged to give it more or less of the screen; the text keeps its size and scrolls. Separate pages gives each part a page of its own,
-   and Clear then clears only that part. Only the canvas is drawn on; the sheet itself moves with transform/opacity. */
+   and Clear then clears only that part. On a wide screen (an iPad on its side) a
+   question that needs the room goes beside the page instead of above it, and its solution can be opened under it. Only the canvas is drawn on; the sheet itself moves with transform/opacity. */
 (function(){
 'use strict';
-const KEY='essayRecall2.mathsInk.',GROW=900,PALM=76,HAND=650,PEN='essayRecall2.padPen',SPLIT='essayRecall2.padSplit',OWN='essayRecall2.padOwn',calm=()=>document.documentElement.classList.contains('reduce')||matchMedia('(prefers-reduced-motion:reduce)').matches; // a contact wider than PALM is a hand, not a fingertip; HAND: ms after the pen lifts in which a touch is still the hand resting
+const KEY='essayRecall2.mathsInk.',GROW=900,PALM=76,HAND=650,PEN='essayRecall2.padPen',SPLIT='essayRecall2.padSplit',OWN='essayRecall2.padOwn',SIDE='essayRecall2.padSide',calm=()=>document.documentElement.classList.contains('reduce')||matchMedia('(prefers-reduced-motion:reduce)').matches; // a contact wider than PALM is a hand, not a fingertip; HAND: ms after the pen lifts in which a touch is still the hand resting
 const get=k=>{try{return localStorage.getItem(k)}catch(_){return null}},put=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v);return true}catch(_){return false}};
 // like the answer sheet in Recall: the page is always light paper with dark ink, in dark mode too. Only what is written on the
 // question itself follows the theme, since the question's own background does. Strokes keep the name of the ink, not the shade
@@ -111,8 +112,8 @@ function open(q,html,opt){opt=opt||{};
   root.innerHTML=`<div class="mx-pad-bar" role="toolbar" aria-label="Pen tools">
     <span class="mx-pad-g" role="group" aria-label="Pen colour">${Object.keys(INKS).map(k=>`<button type="button" class="mx-pad-c" data-pad="ink" data-ink="${k}"><i></i></button>`).join('')}</span>
     <button type="button" class="mx-pad-b" data-pad="wide">Thick</button><button type="button" class="mx-pad-b" data-pad="erase">Eraser</button>
-    <span class="mx-pad-sep"></span><button type="button" class="mx-pad-b" data-pad="undo" disabled>Undo</button><button type="button" class="mx-pad-b" data-pad="redo" disabled>Redo</button><button type="button" class="mx-pad-b" data-pad="clear">Clear</button>
-    <span class="mx-pad-sep" style="flex:1"></span><button type="button" class="mx-pad-b" data-pad="finger" aria-label="Draw with finger" title="On: a finger draws. Off: a finger scrolls" hidden>Finger</button>${opt.text?'<button type="button" class="mx-pad-b" data-pad="text" aria-pressed="false">Show text</button>':''}<button type="button" class="mx-pad-b mx-pad-done" data-pad="close">Done</button></div>
+    <span class="mx-pad-sep"></span><button type="button" class="mx-pad-b" data-pad="undo" aria-label="Undo" title="Undo" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5 4.5 9l4 4M4.5 9H14a5.2 5.2 0 0 1 0 10.4H9.5"/></svg></button><button type="button" class="mx-pad-b" data-pad="redo" aria-label="Redo" title="Redo" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15.5 5 4 4-4 4M19.5 9H10a5.2 5.2 0 0 0 0 10.4h4.5"/></svg></button><button type="button" class="mx-pad-b" data-pad="clear">Clear</button>
+    <span class="mx-pad-sep mx-pad-gap" style="flex:1"></span><button type="button" class="mx-pad-b" data-pad="finger" aria-label="Draw with finger" title="On: a finger draws. Off: a finger scrolls" hidden>Finger</button>${opt.text?'<button type="button" class="mx-pad-b" data-pad="text" aria-pressed="false">Show text</button>':''}${opt.sol?'<button type="button" class="mx-pad-b" data-pad="sol" aria-pressed="false">Solution</button>':''}${opt.next?'<button type="button" class="mx-pad-b" data-pad="next">Next</button>':''}<button type="button" class="mx-pad-b mx-pad-done" data-pad="close">Done</button></div>
     <div class="mx-pad-q"><div class="mx-body mx-pad-qb">${html}</div><canvas class="mx-pad-cv" aria-hidden="true"></canvas></div>
     <div class="mx-pad-div"><span class="mx-pad-ps" role="group" aria-label="Parts" hidden></span><button type="button" class="mx-pad-grip" role="separator" aria-orientation="horizontal" aria-label="Question height"></button><button type="button" class="mx-pad-p mx-pad-own" data-pad="own" aria-pressed="false" hidden>Separate pages</button></div>
     <div class="mx-pad-page"><div class="mx-pad-sheet"><canvas class="mx-pad-cv" aria-hidden="true"></canvas></div></div>`;
@@ -125,8 +126,8 @@ function open(q,html,opt){opt=opt||{};
   let own=false,bands=null;
   const save=()=>{clearTimeout(saveT);saveT=setTimeout(function go(){qS.busy()||wS.busy()?saveT=setTimeout(go,400):keep()},900)}; // never in the middle of a line
   const changed=a=>{hist.push(a);if(hist.length>200)hist.shift();fut.length=0;btns();save()};
-  const pane=root.querySelector('.mx-pad-q'),qb=root.querySelector('.mx-pad-qb');
-  const qS=Surface(qcv,pane,()=>[Math.max(pane.clientWidth,qb.offsetLeft+qb.offsetWidth+18),Math.max(qb.offsetHeight+28,pane.clientHeight)],clean(saved.q),changed),wS=Surface(wcv,page,()=>[sheet.offsetWidth,sheet.offsetHeight],clean(saved.w),changed,true);
+  const pane=root.querySelector('.mx-pad-q');let solB=null;const qb=root.querySelector('.mx-pad-qb');
+  const qS=Surface(qcv,pane,()=>[Math.max(pane.clientWidth,qb.offsetLeft+qb.offsetWidth+18),Math.max(qb.offsetHeight+28+(solB?solB.offsetHeight+18:0),pane.clientHeight)],clean(saved.q),changed),wS=Surface(wcv,page,()=>[sheet.offsetWidth,sheet.offsetHeight],clean(saved.w),changed,true);
   // the page grows downward as you write near its end
   // a long question takes the window's width; one already written on keeps the width it was written at
   let wd=qS.strokes.length&&!saved.wd?0:opt.wide?opt.wide(qb,pane,qS.strokes.length?saved.wd:0):0;
@@ -173,19 +174,31 @@ function open(q,html,opt){opt=opt||{};
     small=()=>{if(!pane.classList.contains('big'))return;const h=pane.offsetHeight,b=root.querySelector('[data-pad="text"]');pane.classList.remove('big');if(b){b.classList.remove('on');b.setAttribute('aria-pressed',false);b.textContent='Show text'}split(h)},
     split=h=>{h=Math.round(Math.max(56,Math.min(most(),h)));pane.style.setProperty('--ph',h+'px');grip.setAttribute('aria-valuenow',Math.round(h/room()*100));return h};
   {const v=+get(SPLIT);if(v>0&&v<1)split(v*room());let d=null;const keepIt=h=>{put(SPLIT,(h/room()).toFixed(3));fitAll()};
-    bar.addEventListener('pointerdown',e=>{if(e.button||e.target.closest('.mx-pad-p'))return;e.preventDefault();small();d={id:e.pointerId,y:e.clientY,h:pane.offsetHeight,to:0};try{bar.setPointerCapture(e.pointerId)}catch(_){}bar.classList.add('on')});
-    bar.addEventListener('pointermove',e=>{if(d&&e.pointerId===d.id&&Math.abs(e.clientY-d.y)>(d.to?-1:3))d.to=split(d.h+e.clientY-d.y)});
-    const end=e=>{if(!d||e.pointerId!==d.id)return;const h=d.to;d=null;bar.classList.remove('on');if(h)keepIt(h)};bar.addEventListener('pointerup',end);bar.addEventListener('pointercancel',end);
+    bar.addEventListener('pointerdown',e=>{if(e.button||e.target.closest('.mx-pad-p'))return;e.preventDefault();if(!side)small();d={id:e.pointerId,y:e.clientY,h:pane.offsetHeight,x:e.clientX,w:pane.offsetWidth,to:0};try{bar.setPointerCapture(e.pointerId)}catch(_){}bar.classList.add('on')});
+    bar.addEventListener('pointermove',e=>{if(d&&side&&e.pointerId===d.id){if(Math.abs(e.clientX-d.x)>(d.to?-1:3))d.to=across_(d.w+e.clientX-d.x);return}if(d&&e.pointerId===d.id&&Math.abs(e.clientY-d.y)>(d.to?-1:3))d.to=split(d.h+e.clientY-d.y)});
+    const end=e=>{if(!d||e.pointerId!==d.id)return;const h=d.to;d=null;bar.classList.remove('on');if(h)side?keepW(h):keepIt(h)};bar.addEventListener('pointerup',end);bar.addEventListener('pointercancel',end);
     bar.addEventListener('touchstart',e=>{if(!e.target.closest('.mx-pad-p')&&e.cancelable)e.preventDefault()},{passive:false});
-    grip.addEventListener('keydown',e=>{const k=e.key==='ArrowUp'?-40:e.key==='ArrowDown'?40:0;if(k){e.preventDefault();small();keepIt(split(pane.offsetHeight+k))}})}
+    grip.addEventListener('keydown',e=>{if(side){const k=e.key==='ArrowLeft'?-40:e.key==='ArrowRight'?40:0;if(k){e.preventDefault();keepW(across_(pane.offsetWidth+k))}return}const k=e.key==='ArrowUp'?-40:e.key==='ArrowDown'?40:0;if(k){e.preventDefault();small();keepIt(split(pane.offsetHeight+k))}})}
+  /* beside: the question on the left and the page on the right, when the screen is wide and the question (with all its parts) would take more
+     than a quarter of the height, or its solution is open. Writing already there decides how much room the page and the question need */
+  let side=false,tall=false,seen='',solOn=false;
+  const inkX=()=>{let x=0;for(const s of wS.strokes)for(const p of s.pts)if(p[0]>x)x=p[0];return x},
+    across_=w=>{w=Math.round(Math.max(280,Math.min(root.clientWidth*.68,w)));root.style.setProperty('--pw',w+'px');grip.setAttribute('aria-valuenow',Math.round(w/root.clientWidth*100));return w},
+    keepW=w=>{put(SIDE,(w/root.clientWidth).toFixed(3));fitAll()},
+    beside=()=>{const W=root.clientWidth,H=root.clientHeight;if(W<940||W<H*1.1)return 0;const x=inkX(),most=W-28-(x?Math.max(x+24,420):420),v=+get(SIDE),w=Math.min((v>0&&v<1?v:.42)*W,most),need=qw&&qS.strokes.length?qw[1]+36:0;return Math.max(w,need)>most||most<300?0:Math.max(w,need,300)},
+    lay=()=>{const at=root.clientWidth+'x'+root.clientHeight,turned=at!==seen;if(!turned&&(hist.length||tall))return;if(turned)tall=false;seen=at;
+      if(!solOn&&!side||turned){const was=side;if(was)set(false);items.forEach(li=>li.hidden=false);const h=qb.offsetHeight;items.forEach((li,i)=>li.hidden=i!==part-1);tall=solOn||h>.26*(root.clientHeight-root.querySelector('.mx-pad-bar').offsetHeight)}else tall=true;set(tall)},
+    set=on=>{const w=on?beside():0;on=!!w;if(on)across_(w);if(on===side)return;side=on;root.classList.toggle('beside',on);grip.setAttribute('aria-orientation',on?'vertical':'horizontal');grip.setAttribute('aria-label',on?'Question width':'Question height');
+      // the parts go in the bar at the top, where there is room for them
+      if(on)root.querySelector('.mx-pad-gap').before(ps,ownB);else{bar.prepend(ps);bar.append(ownB);const v=+get(SPLIT);if(v>0&&v<1)split(v*room())}};
   qS.onStart=s=>{if(ol&&s)s.p=s.pts[0][1]<topOf()-4?0:part;if(!qw||!qS.strokes.filter(x=>x!==s).length){qw=[qb.offsetLeft,qb.offsetWidth];hold();qS.ox=0}};
   const minH=()=>own||bands?height():Math.max(page.clientHeight+GROW/2,+saved.h||0);
   sheet.style.height=minH()+'px';
   wS.onEnd=y=>{if(y>sheet.offsetHeight-300){sheet.style.height=(sheet.offsetHeight+GROW)+'px';wS.fit()}};
   // written on a wider screen: the page scrolls sideways to the rest
   const across=()=>{let x=0;for(const s of wS.strokes)if(wS.shows(s))for(const p of s.pts)if(p[0]>x)x=p[0];const w=x+24>page.clientWidth;sheet.style.width=w?Math.ceil(x+24)+'px':'';root.classList.toggle('across',w)};
-  const fitAll=()=>{if(qS.busy()||wS.busy())return;hold();across();qS.fit();wS.fit();if(ol&&!qS.slide)pane.classList.toggle('wide',pane.scrollWidth>pane.clientWidth+2)};
-  requestAnimationFrame(fitAll);const ro=self.ResizeObserver&&new ResizeObserver(()=>requestAnimationFrame(()=>{if(ui&&ui.root===root)fitAll()}));if(ro)ro.observe(qb); // pictures arriving, turning the iPad
+  const fitAll=()=>{if(qS.busy()||wS.busy())return;lay();hold();across();qS.fit();wS.fit();if(ol&&!qS.slide)pane.classList.toggle('wide',pane.scrollWidth>pane.clientWidth+2)};
+  requestAnimationFrame(fitAll);const ro=self.ResizeObserver&&new ResizeObserver(()=>requestAnimationFrame(()=>{if(ui&&ui.root===root)fitAll()}));if(ro){ro.observe(qb);ro.observe(pane)} // pictures arriving, turning the iPad
   let rub=false;const tools=()=>{for(const S of [qS,wS])S.erasing=rub;root.classList.toggle('rub',rub);const set=(b,on)=>{b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))};
     root.querySelectorAll('.mx-pad-c').forEach(b=>{const k=b.dataset.ink,n=INKS[k]+' pen';set(b,!rub&&k===inkNow);b.style.setProperty('--c',shade(k,false));b.setAttribute('aria-label',n);b.title=n});
     set(root.querySelector('[data-pad="erase"]'),rub);set(root.querySelector('[data-pad="wide"]'),wide);const f=root.querySelector('[data-pad="finger"]');f.hidden=!penNow;set(f,finger);root.classList.toggle('pen',!finger)};tools();
@@ -198,6 +211,9 @@ function open(q,html,opt){opt=opt||{};
   const see=h=>{const s=h.surface&&(h.add||h.erase&&h.erase[0]),p=s?s.p:h.part;if(p&&p!==part)turn(p)}; // undoing something written on another part shows that part
   const look=new MutationObserver(()=>{qS.redraw()});look.observe(document.documentElement,{attributes:true,attributeFilter:['class']});
   root.addEventListener('click',e=>{const b=e.target.closest('[data-pad]');if(!b)return;const a=b.dataset.pad;if(a==='text'){const qa=root.querySelector('.mx-pad-q'),on=qa.classList.toggle('big');b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);b.textContent=on?'Back to writing':'Show text';qa.scrollTop=0;window.dispatchEvent(new Event('resize'));return}
+    if(a==='next'){if(opt.next)opt.next();return}
+    if(a==='sol'){solOn=!solOn;b.classList.toggle('on',solOn);b.setAttribute('aria-pressed',solOn);root.classList.toggle('sol',solOn);if(!solOn){solB.remove();solB=null;pane.scrollTop=0;fitAll();return}
+      solB=document.createElement('div');solB.className='mx-body mx-pad-sol';pane.append(solB);tall=true;set(true);if(ro)ro.observe(solB);opt.sol(solB).catch(()=>{if(solOn)b.click();if(self.toast)toast('Couldn’t load the solution. Check your connection')}).then(()=>{if(solB)requestAnimationFrame(()=>{fitAll();if(solB)pane.scrollTop=Math.max(0,solB.offsetTop-(side?90:12))})});fitAll();return}
     if(a==='ink'){inkNow=b.dataset.ink;rub=false;tools()}else if(a==='erase'){setRub(!rub)}else if(a==='wide'){wide=!wide;tools()}else if(a==='finger'){finger=!finger;put(PEN,finger?'on':'off');tools()}
     else if(a==='close')close();
     else if(a==='own'){if(wS.busy()||qS.busy())return;const was=sorted();if(own){together();own=false}else{apart();own=true}put(OWN,own?'on':'off');const now=sorted();if(was[0].length||hist.length)changed({sort:[was,now]});sort(now)}
@@ -210,21 +226,21 @@ function open(q,html,opt){opt=opt||{};
       qS.redraw();wS.redraw();btns();save()}});
   const onKey=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close()}
     else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();(e.shiftKey?redoB:undoB).click()}else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='y'){e.preventDefault();redoB.click()}
-    else if(ol&&/^Arrow(Left|Right)$/.test(e.key)&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)){if(turn(part+(e.key==='ArrowRight'?1:-1)))e.preventDefault()}};
+    else if(ol&&e.target!==grip&&/^Arrow(Left|Right)$/.test(e.key)&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)){if(turn(part+(e.key==='ArrowRight'?1:-1)))e.preventDefault()}};
   const onResize=()=>requestAnimationFrame(fitAll);
   addEventListener('keydown',onKey,true);addEventListener('resize',onResize);
   const was=document.activeElement;
   // leaving for another app or closing the tab: what was just written is saved at once. The page behind is out of reach while the pad is open
   const gone=()=>{if(document.visibilityState==='hidden')keep()};document.addEventListener('visibilitychange',gone);addEventListener('pagehide',keep);
   const back=[...document.body.children].filter(e=>e!==root&&!e.inert&&e.id!=='toast'&&!/^(SCRIPT|STYLE|LINK)$/.test(e.tagName));back.forEach(e=>e.inert=true);
-  ui={root,q,hand:tools,flush:keep,
+  ui={root,q,shut:opt.shut,hand:tools,flush:keep,
     off:()=>{back.forEach(e=>e.inert=false);document.removeEventListener('visibilitychange',gone);removeEventListener('pagehide',keep);look.disconnect();if(ro)ro.disconnect();removeEventListener('keydown',onKey,true);removeEventListener('resize',onResize);if(was&&was.focus)try{was.focus({preventScroll:true})}catch(_){}}};
   root.querySelector('.mx-pad-done').focus({preventScroll:true});
 }
 function close(){
   if(!ui)return;const u=ui;ui=null;u.flush();u.off();document.body.classList.remove('mx-padding','mx-inking');
   u.root.classList.add('out');setTimeout(()=>u.root.remove(),160);
-  if(self.MathsApp&&MathsApp._inked)MathsApp._inked(u.q.id);
+  if(u.shut)u.shut(u.q.id);
 }
 const has=id=>!!get(KEY+id);
 self.MathsPad={open,close,has,isOpen:()=>!!ui};

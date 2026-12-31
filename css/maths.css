@@ -210,6 +210,15 @@ body.mx-padding{overflow:hidden}
 .mx-pad-p{flex:none;min-width:40px;height:34px;padding:0 8px;border:0;border-radius:999px;background:none;color:var(--muted);font:500 .9375rem/1 var(--sans);cursor:pointer;touch-action:manipulation}.mx-pad-p:hover{color:var(--ink)}.mx-pad-p.on{background:var(--accent-soft);color:var(--accent-ink)}
 .mx-pad-own{position:relative;z-index:1;margin-left:auto;padding:0 12px}.mx-pad-own[hidden]{display:none}
 @media (hover:none),(any-pointer:coarse){.mx-pad-div{height:28px}.mx-pad.parts .mx-pad-div{height:48px}.mx-pad-p{min-width:44px;height:44px}}
+/* beside: the question on the left, the page on the right; the bar between them is dragged sideways */
+.mx-pad.beside{display:grid;grid-template:auto minmax(0,1fr)/min(var(--pw,42%),68%) 28px minmax(0,1fr)}.mx-pad.beside .mx-pad-bar{grid-column:1/-1}.mx-pad.beside .mx-pad-q{max-height:none}.mx-pad.beside [data-pad=text]{display:none}
+.mx-pad.beside .mx-pad-div{width:28px;height:auto;padding:0;border:solid var(--line-2);border-width:0 1px;cursor:ew-resize}
+.mx-pad.beside .mx-pad-grip{left:-6px;right:-6px;top:50%;bottom:auto;width:auto;height:112px;margin:-56px 0 0;cursor:ew-resize}.mx-pad.beside .mx-pad-grip::before{width:5px;height:44px;margin:-22px 0 0 -2.5px}.mx-pad.beside .mx-pad-div.on .mx-pad-grip::before{width:5px;height:60px;margin:-30px 0 0 -2.5px}
+.mx-pad.beside .mx-pad-ps{max-width:none;margin-left:8px}.mx-pad.beside .mx-pad-own{margin-left:0}
+/* the solution, under the question: read, not written on */
+.mx-pad-sol{position:relative;z-index:1;max-width:860px;margin:18px auto 0;padding:14px 0 24px;border-top:1px solid var(--line-2);background:var(--surface)}.mx-pad-sol>h3{margin:0 0 8px;font:600 .9375rem/1.3 var(--sans);color:var(--muted)}
+.mx-pad.sol:not(.beside) .mx-pad-q{max-height:max(var(--ph,38vh),52vh)}
+.mx-pad-b svg{display:block;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.mx-pad-b:has(>svg){padding:0 11px!important}
 .mx-pad-page{position:relative;flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#fffef9}
 .mx-pad-sheet{position:relative;min-height:100%}
 /* ruled paper, as in Recall's answer sheet: light in both themes */

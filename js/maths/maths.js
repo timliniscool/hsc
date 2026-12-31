@@ -84,7 +84,8 @@ const theory=()=>TH?Promise.resolve(TH):loadData(CFG.dir+'theory').then(j=>TH=j.
 /* ---------- ticks and flags ---------- */
 const mark=id=>{const v=SET.mq&&SET.mq[id];return v?v[0]:0};
 const done=id=>!!(mark(id)&1),flagged=id=>!!(mark(id)&2);
-function setMark(id,bit,v){
+let asked=false; // Safari clears a site it thinks is unused, unless the site has asked for its storage to be kept
+function setMark(id,bit,v){if(!asked){asked=true;if(navigator.storage&&navigator.storage.persist&&!/Firefox/.test(navigator.userAgent))navigator.storage.persist().catch(()=>{})}
   if(!SET.mq)SET.mq={};
   noted(id,bit,!!(mark(id)&bit),!!v);
   SET.mq[id]=[v?mark(id)|bit:mark(id)&~bit,Date.now()];saveSettings();
@@ -394,13 +395,16 @@ function render(keep){
   if(CFG.sols&&!saving()){const ids=[...root.querySelectorAll('[data-sol]')].slice(0,20).map(d=>d.dataset.sol);if(ids.length)whenIdle(()=>sols(ids).catch(()=>{}))}
   const st=moved&&r0&&stretch(r0);if(enter){enter=false;if(!st)fadeIn()}
 }
+// an open list ends above the bottom of the screen, so its buttons are always there
+function popFit(){const p=$('mxPop');if(!p||phone.matches)return;const b=p.querySelector('.mx-pop-body');b.style.maxHeight='';const over=p.getBoundingClientRect().bottom-innerHeight+12;if(over>0)b.style.maxHeight=Math.max(170,b.offsetHeight-over)+'px'}
+addEventListener('resize',()=>{if(open)popFit()});
 // draw again, keeping focus and the list's scroll where they were
 function redraw(){
   savePick();
   const a=document.activeElement,sel=a&&a.closest&&root.contains(a)?(a.id?'#'+CSS.escape(a.id):['data-ll','data-mm','data-wx','data-tt','data-ss','data-x','data-xm','data-src','data-xs'].filter(k=>a.hasAttribute(k)).map(k=>`[${k}="${CSS.escape(a.getAttribute(k))}"]`)[0]):null;
   const body=root.querySelector('.mx-pop-body'),st=body?body.scrollTop:0,y=scrollY;
   render(true);
-  const b2=root.querySelector('.mx-pop-body');if(b2)b2.scrollTop=st;scrollTo(0,y);
+  popFit();const b2=root.querySelector('.mx-pop-body');if(b2)b2.scrollTop=st;scrollTo(0,y);
   const f=sel&&root.querySelector(sel);if(f)f.focus();
 }
 /* ---------- how wide the page of questions is (never on phones). One width for the whole set, always one column and always centred: the
@@ -641,8 +645,12 @@ function padWide(qb,pane,w){
   const W=Math.min(w||WIDEST,WIDEST,pane.clientWidth-48);if(W<900||phone.matches)return 0;sizeFigures(qb);if(!w&&(qb.offsetHeight<pane.clientHeight*1.25||words(qb.querySelector(':scope>.eq')||qb)<700))return 0;qb.style.maxWidth=W+'px';return W}
 function padIt(q){const id=q.id;
   const b=root&&root.querySelector('.mx-q[data-id="'+id+'"] .mx-body');
-  lazyScript('js/maths/pad.js').then(()=>{MathsPad.open(q,noOrig(b?flatHtml(b):pics(q.body)),{text:CFG.typed,wide:padWide});const d=CFG.typed&&document.querySelector('.mx-pad-done');if(d)d.before(QBTimer.el())}).catch(e=>{if(self.toast)toast('Couldn’t open the pad (offline?)')})}
-const APP={_inked:id=>{const b=root&&root.querySelector('.mx-q[data-id="'+id+'"] .mx-try');if(b)b.classList.toggle('inked',hasInk(id))},
+  // the next question in the set, and this one's solution, without leaving the pad
+  const card=b&&b.closest('.mx-q'),all=card?[...root.querySelectorAll('.mx-q')]:[],nx=all[all.indexOf(card)+1],
+    fill=(el,h)=>{el.innerHTML='<h3>Solution</h3>'+(pics(h)||'<p>No solution for this one.</p>');typeset(el);sizeFigures(el);wideMaths(el)},
+    sol=q.sol?el=>{fill(el,q.sol);return Promise.resolve()}:q.s?el=>{el.innerHTML=waitLines('the solution');return sols([q.id]).then(S=>fill(el,S[q.id]))}:null;
+  lazyScript('js/maths/pad.js').then(()=>{MathsPad.open(q,noOrig(b?flatHtml(b):pics(q.body)),{text:CFG.typed,wide:padWide,sol,shut:APP._inked,next:nx?()=>padIt(byId.get(nx.dataset.id)):null});const d=CFG.typed&&document.querySelector('.mx-pad-done');if(d)d.before(QBTimer.el())}).catch(e=>{if(self.toast)toast('Couldn’t open the pad (offline?)')})}
+const APP={_inked:id=>{const b=root&&root.querySelector('.mx-q[data-id="'+id+'"] .mx-try');if(!b)return;b.classList.toggle('inked',hasInk(id));const c=b.closest('.mx-q'),r=c.getBoundingClientRect();if(r.bottom<80||r.top>innerHeight-80)c.scrollIntoView({block:'start',behavior:'auto'})},
   show(el){
     root=el;drawn=false;el._fit=relayout;
     if(!root._mx){root._mx=1;root.addEventListener('click',e=>{commit();onClick(e);if(!e.target.closest('#mxUndo,#mxRedo'))commit()});root.addEventListener('toggle',lessonOpen,true);root.addEventListener('change',e=>{onChange(e);commit()});root.addEventListener('input',onInput);

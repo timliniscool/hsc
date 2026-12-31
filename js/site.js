@@ -299,26 +299,33 @@ if(self.QBFIRST)pickSubjects(true);else show();
    for that moment, so a click on a part of a lesson that can't take focus (an experiment's canvas, its readouts) never
    moves focus to main, which some browsers answer by scrolling main's top into view */
 {const sk=document.querySelector('a.skip'),mn=$('main');if(sk&&mn)sk.addEventListener('click',e=>{e.preventDefault();mn.tabIndex=-1;mn.focus();mn.addEventListener('blur',()=>mn.removeAttribute('tabindex'),{once:true})})}
+// a tablet sharing its screen with another app gets the phone's layout, but there is a pen to write with: Try stays
+if(Math.min(screen.width,screen.height)>=700&&matchMedia('(any-pointer:coarse)').matches&&!matchMedia('(any-hover:hover) and (pointer:fine)').matches)document.body.classList.add('slab');
 /* ---------- offline ---------- */
 if('serviceWorker' in navigator&&isSecureContext)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').then(()=>{let was;try{was=localStorage.getItem('hscqb.files')}catch(_){}if(was===self.QBD)return;return navigator.serviceWorker.ready.then(r=>{r.active.postMessage({files:Object.values(self.QBF||{})});try{localStorage.setItem('hscqb.files',self.QBD)}catch(_){}})}).catch(()=>{}));
 /* ---------- updates: when a new version is published, a bar offers "Update now" (it never reloads by itself) ----------
-   The page reads the version in the server's index.html as it opens, when the tab comes back, and every half hour. */
-(()=>{let shownBar=false,later='';
+   The page reads the version in the server's index.html as it opens and when the tab comes back. The bar waits while the pad, a dialog or
+   Settings is open (what is behind those can't be pressed), and after Later it keeps quiet for twelve hours. */
+(()=>{let shownBar=false,quiet=0;try{quiet=+localStorage.getItem('hscqb.updLater')||0}catch(_){}
   /* The page's own version (QBV) and when it was made (QBT) against the ones the server has now. Only a different version made
      LATER counts: no answer, a cached copy or an older one from another server is not an update */
   const read=t=>({v:(/QBV='([^']+)'/.exec(t)||[])[1],t:+(/QBT=(\d+)/.exec(t)||[])[1]||0,d:(/QBD='([^']+)'/.exec(t)||[])[1]||''}); // QBD: the same for the question files
-  self.newVersion=()=>fetch('index.html?u='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():Promise.reject()).then(read).then(n=>n.v&&(n.v!==self.QBV||n.d!==self.QBD)&&n.t>(self.QBT||0)?n.v+n.d:'');
-  let last=0;const check=()=>{if(navigator.onLine===false||Date.now()-last<5*60*1000)return;last=Date.now();newVersion().then(v=>{if(v&&v!==later)offer(v)}).catch(()=>{last=0})};
-  function offer(v){if(shownBar)return;shownBar=true;const bar=document.createElement('div');bar.className='updbar glass';bar.setAttribute('role','status');
+  self.newVersion=()=>fetch('index.html?u='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():Promise.reject()).then(read).then(n=>n.v&&(n.v!==self.QBV||n.d!==self.QBD)&&n.t>(self.QBT||0)?n.v+n.d:'')
+    // the page at this address has to be the new one as well (for a few minutes after a release some of the servers still give the old one), or updating would only bring the old page back
+    .then(v=>v&&fetch(location.pathname,{cache:'reload'}).then(r=>r.ok?r.text():'').then(read).then(n=>n.v?n.v+n.d===v?v:'':v));
+  let last=0;const check=()=>{if(navigator.onLine===false||Date.now()-last<5*60*1000)return;last=Date.now();newVersion().then(v=>{if(v&&Date.now()>quiet)offer()}).catch(()=>{last=0})};
+  const busy=()=>document.body.classList.contains('mx-padding')||!!document.querySelector('dialog[open],.modal:not([hidden])');
+  function offer(){if(shownBar)return;shownBar=true;if(busy()){const t=setInterval(()=>{if(!busy()){clearInterval(t);shownBar=false;offer()}},1500);return}const bar=document.createElement('div');bar.className='updbar glass';bar.setAttribute('role','status');
     bar.innerHTML='<span>A new version of the HSC Question Bank is ready.</span><button type="button" class="ub-go">Update now</button><button type="button" class="ub-no">Later</button>';
     document.body.appendChild(bar);requestAnimationFrame(()=>bar.classList.add('on'));if(self.announce)announce('A new version is ready. Use Update now when you’re ready.');
-    bar.querySelector('.ub-no').onclick=()=>{later=v;shownBar=false;bar.classList.remove('on');setTimeout(()=>bar.remove(),300)};
-    bar.querySelector('.ub-go').onclick=async()=>{bar.querySelector('.ub-go').textContent='Updating…';
-      try{if(self.caches)for(const k of await caches.keys())if(k.startsWith('hscqb-'))await caches.delete(k);
-        const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();if(reg)await reg.update().catch(()=>{});await fetch(location.pathname,{cache:'reload'}).catch(()=>{})}catch(_){}
+    bar.querySelector('.ub-no').onclick=()=>{quiet=Date.now()+12*36e5;try{localStorage.setItem('hscqb.updLater',quiet)}catch(_){}shownBar=false;bar.classList.remove('on');setTimeout(()=>bar.remove(),300)};
+    bar.querySelector('.ub-go').onclick=async()=>{const b=bar.querySelector('.ub-go');b.textContent='Updating…';b.disabled=true;
+      // at most four seconds of clearing up: a slow connection must not leave it stuck here
+      await Promise.race([new Promise(r=>setTimeout(r,4000)),(async()=>{try{if(self.caches)for(const k of await caches.keys())if(k.startsWith('hscqb-'))await caches.delete(k);
+        const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();if(reg)await reg.update().catch(()=>{});await fetch(location.pathname,{cache:'reload'}).catch(()=>{})}catch(_){}})()]);
       location.reload()}}
   self.offerUpdate=()=>{if(!document.querySelector('.updbar.on')){shownBar=false;offer()}};
-  if(location.protocol.startsWith('http')){addEventListener('load',()=>setTimeout(check,1500));setInterval(check,30*60*1000);
+  if(location.protocol.startsWith('http')){addEventListener('load',()=>setTimeout(check,1500));
     document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check()})}
 })();
 })();
