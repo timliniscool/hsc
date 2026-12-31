@@ -6,10 +6,11 @@
    keep fast strokes smooth (Apple Pencil), and once a pen is seen a finger scrolls instead of drawing (palm rejection;
    a very large contact never draws; a button lets the finger draw again). Two fingers scroll; a two-finger tap switches pen and eraser.
    A question in parts shows one part at a time under its opening text: swipe the question left or right, or tap (a), (b). The bar under the
-   question is dragged to give it more or less of the screen; the text keeps its size and scrolls. Only the canvas is drawn on; the sheet itself moves with transform/opacity. */
+   question is dragged to give it more or less of the screen; the text keeps its size and scrolls. Separate pages gives each part a page of its own,
+   and Clear then clears only that part. Only the canvas is drawn on; the sheet itself moves with transform/opacity. */
 (function(){
 'use strict';
-const KEY='essayRecall2.mathsInk.',GROW=900,PALM=76,HAND=650,PEN='essayRecall2.padPen',SPLIT='essayRecall2.padSplit',calm=()=>document.documentElement.classList.contains('reduce')||matchMedia('(prefers-reduced-motion:reduce)').matches; // a contact wider than PALM is a hand, not a fingertip; HAND: ms after the pen lifts in which a touch is still the hand resting
+const KEY='essayRecall2.mathsInk.',GROW=900,PALM=76,HAND=650,PEN='essayRecall2.padPen',SPLIT='essayRecall2.padSplit',OWN='essayRecall2.padOwn',calm=()=>document.documentElement.classList.contains('reduce')||matchMedia('(prefers-reduced-motion:reduce)').matches; // a contact wider than PALM is a hand, not a fingertip; HAND: ms after the pen lifts in which a touch is still the hand resting
 const get=k=>{try{return localStorage.getItem(k)}catch(_){return null}},put=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v);return true}catch(_){return false}};
 // like the answer sheet in Recall: the page is always light paper with dark ink, in dark mode too. Only what is written on the
 // question itself follows the theme, since the question's own background does. Strokes keep the name of the ink, not the shade
@@ -113,14 +114,15 @@ function open(q,html,opt){opt=opt||{};
     <span class="mx-pad-sep"></span><button type="button" class="mx-pad-b" data-pad="undo" disabled>Undo</button><button type="button" class="mx-pad-b" data-pad="redo" disabled>Redo</button><button type="button" class="mx-pad-b" data-pad="clear">Clear</button>
     <span class="mx-pad-sep" style="flex:1"></span><button type="button" class="mx-pad-b" data-pad="finger" aria-label="Draw with finger" title="On: a finger draws. Off: a finger scrolls" hidden>Finger</button>${opt.text?'<button type="button" class="mx-pad-b" data-pad="text" aria-pressed="false">Show text</button>':''}<button type="button" class="mx-pad-b mx-pad-done" data-pad="close">Done</button></div>
     <div class="mx-pad-q"><div class="mx-body mx-pad-qb">${html}</div><canvas class="mx-pad-cv" aria-hidden="true"></canvas></div>
-    <div class="mx-pad-div"><span class="mx-pad-ps" role="group" aria-label="Parts" hidden></span><button type="button" class="mx-pad-grip" role="separator" aria-orientation="horizontal" aria-label="Question height"></button></div>
+    <div class="mx-pad-div"><span class="mx-pad-ps" role="group" aria-label="Parts" hidden></span><button type="button" class="mx-pad-grip" role="separator" aria-orientation="horizontal" aria-label="Question height"></button><button type="button" class="mx-pad-p mx-pad-own" data-pad="own" aria-pressed="false" hidden>Separate pages</button></div>
     <div class="mx-pad-page"><div class="mx-pad-sheet"><canvas class="mx-pad-cv" aria-hidden="true"></canvas></div></div>`;
   document.body.appendChild(root);document.body.classList.add('mx-padding','mx-inking');try{getSelection().removeAllRanges()}catch(_){}
   for(const t of ['selectstart','contextmenu','dragstart'])root.addEventListener(t,e=>e.preventDefault());
   const [qcv,wcv]=root.querySelectorAll('canvas'),sheet=root.querySelector('.mx-pad-sheet'),page=root.querySelector('.mx-pad-page');
   const hist=[],fut=[],undoB=root.querySelector('[data-pad="undo"]'),redoB=root.querySelector('[data-pad="redo"]'),btns=()=>{undoB.disabled=!hist.length;redoB.disabled=!fut.length};let saveT=0;
-  let full=false;const keep=()=>{clearTimeout(saveT);const d={q:qS.strokes.map(bare),w:wS.strokes.map(bare),h:sheet.offsetHeight,wd};if(qw&&d.q.length)d.qw=qw;const ok=put(KEY+q.id,d.q.length||d.w.length?JSON.stringify(d):null);
+  let full=false;const keep=()=>{clearTimeout(saveT);const d={q:qS.strokes.map(bare),w:wS.strokes.map(bare),h:sheet.offsetHeight,wd};if(!own&&bands)d.of=bands;if(qw&&d.q.length)d.qw=qw;const ok=put(KEY+q.id,d.q.length||d.w.length?JSON.stringify(d):null);
     if(!ok&&!full){full=true;if(self.toast)toast('This device’s storage for the site is full, so new writing here won’t be kept. Clear some older working')}else if(ok)full=false};
+  let own=false,bands=null;
   const save=()=>{clearTimeout(saveT);saveT=setTimeout(function go(){qS.busy()||wS.busy()?saveT=setTimeout(go,400):keep()},900)}; // never in the middle of a line
   const changed=a=>{hist.push(a);if(hist.length>200)hist.shift();fut.length=0;btns();save()};
   const pane=root.querySelector('.mx-pad-q'),qb=root.querySelector('.mx-pad-qb');
@@ -137,12 +139,26 @@ function open(q,html,opt){opt=opt||{};
   const topOf=()=>ol.getBoundingClientRect().top-pane.getBoundingClientRect().top+pane.scrollTop,
     slide=x=>{qS.slide=x;pane.classList.toggle('sliding',!!x);ol.style.transform=x?'translateX('+x+'px)':'';qS.redraw()},
     settle=(x,then)=>{if(sw)cancelAnimationFrame(sw);if(calm()||!x){sw=null;slide(0);return}const t0=performance.now();const go=n=>{const k=Math.min(1,(n-t0)/190),z=Math.round(x*Math.pow(1-k,3));slide(z);sw=k<1?requestAnimationFrame(go):null};slide(x);sw=requestAnimationFrame(go)},
-    turn=(k,dir)=>{if(!ol||k<1||k>items.length)return false;const was=part;part=k;items.forEach((li,i)=>li.hidden=i!==k-1);ol.style.counterReset=(ol.classList.contains('mq-sub')?'pr ':'pa ')+(k-1);
+    turn=(k,dir)=>{if(!ol||k<1||k>items.length||part&&own&&wS.busy())return false;const was=part;if(was&&own)tops[was]=page.scrollTop;part=k;items.forEach((li,i)=>li.hidden=i!==k-1);ol.style.counterReset=(ol.classList.contains('mq-sub')?'pr ':'pa ')+(k-1);
       ps.querySelectorAll('button').forEach((b,i)=>{const on=i===k-1;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});const b=ps.children[k-1],l=b.offsetLeft-ps.offsetLeft;if(l<ps.scrollLeft||l+b.offsetWidth>ps.scrollLeft+ps.clientWidth)ps.scrollLeft=l-40;
+      if(was&&own&&was!==k)leaf();
       if(was){const t=topOf()-10;if(pane.scrollTop>t||t>pane.scrollTop+pane.clientHeight*.6)pane.scrollTop=t;qS.fit();settle((dir||Math.sign(k-was))*Math.min(220,pane.clientWidth*.35))}return true};
+  /* separate pages: what is written on the page carries its part too (p), and only the part on screen is shown. Put back on one page, the
+     parts go under one another, (a) first; bands says where each begins, so that separating them again gives every part its own back */
+  const tops={},ownB=root.querySelector('.mx-pad-own'),low=s=>{let y=0;for(const p of s.pts)if(p[1]>y)y=p[1];return y},high=s=>{let y=1e9;for(const p of s.pts)if(p[1]<y)y=p[1];return y},
+    moved=(s,dy,p)=>{const o=back_(bare(s));if(dy){o.pts=o.pts.map(q=>[q[0],q[1]+dy,q[2]]);delete o.z}delete o.p;if(p)o.p=p;return o},
+    height=()=>{let y=0;for(const s of wS.strokes)if(wS.shows(s))y=Math.max(y,low(s));return Math.max(page.clientHeight+GROW/2,y?y+GROW/2+300:0)},
+    leaf=()=>{sheet.style.height=height()+'px';across();wS.fit();page.scrollTop=own?tops[part]||0:bands&&bands[part]||0;wS.fit()},
+    show=()=>{ownB.classList.toggle('on',own);ownB.setAttribute('aria-pressed',own)},
+    apart=()=>{const at=bands&&Object.entries(bands).map(([k,y])=>[Math.min(+k,items.length),y]).sort((a,b)=>a[1]-b[1]);
+      wS.strokes=wS.strokes.map(s=>{let k=part,y0=0;if(at){[k,y0]=at[0];const m=(low(s)+high(s))/2;for(const[p,y]of at)if(m>=y)[k,y0]=[p,y]}return moved(s,-y0,k)});bands=null},
+    together=()=>{const by={};for(const s of wS.strokes)(by[s.p||1]=by[s.p||1]||[]).push(s);let y=0;bands={};const out=[];
+      for(const k of Object.keys(by).map(Number).sort((a,b)=>a-b)){let end=0;bands[k]=y;for(const s of by[k]){out.push(moved(s,y));end=Math.max(end,low(s))}y=Math.ceil((y+end+40)/52)*52}wS.strokes=out;if(!out.length)bands=null},
+    sorted=()=>[wS.strokes,own,bands],sort=([st,o,b])=>{wS.strokes=st;own=o;bands=b;show();leaf();save()};
   if(ol){const name=ol.classList.contains('mq-sub')?i=>['i','ii','iii','iv','v','vi','vii','viii','ix','x','xi','xii'][i]||i+1:i=>String.fromCharCode(97+i);
-    ps.hidden=false;ps.innerHTML=items.map((_,i)=>`<button type="button" class="mx-pad-p" data-part="${i+1}" aria-label="Part ${name(i)}">(${name(i)})</button>`).join('');ps.onclick=e=>{const b=e.target.closest('button');if(b&&+b.dataset.part!==part)turn(+b.dataset.part)};
+    ownB.hidden=false;ps.hidden=false;ps.innerHTML=items.map((_,i)=>`<button type="button" class="mx-pad-p" data-part="${i+1}" aria-label="Part ${name(i)}">(${name(i)})</button>`).join('');ps.onclick=e=>{const b=e.target.closest('button');if(b&&+b.dataset.part!==part)turn(+b.dataset.part)};
     root.classList.add('parts');qS.shows=s=>!s.p||s.p===part;qS.onSwipe=d=>turn(part+d);turn(1);
+    wS.shows=s=>!own||s.p===part;wS.onStart=s=>{if(own)s.p=part};bands=!wS.strokes.some(s=>s.p)&&saved.of&&typeof saved.of==='object'&&Object.keys(saved.of).length?saved.of:null;
     // a finger's swipe on the question, when the finger isn't the pen (with Finger on, two fingers do it)
     let g=null;const over=e=>(+e.width||0)>PALM||(+e.height||0)>PALM;
     qcv.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch'||finger||qS.busy()||wS.busy()||over(e)||!e.isPrimary){g=null;return}g={id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now(),on:false,wide:pane.scrollWidth>pane.clientWidth+2}});
@@ -151,6 +167,7 @@ function open(q,html,opt){opt=opt||{};
       const end=x<0?part===items.length:part===1;if(!calm())slide(Math.round(end?x*.25:x))});
     const done=e=>{if(!g||e.pointerId!==g.id)return;const x=e.clientX-g.x,f=Math.abs(x)/Math.max(1,performance.now()-g.t),on=g.on;g=null;if(!on)return;const d=x<0?1:-1;if(e.type==='pointerup'&&(Math.abs(x)>Math.min(110,pane.clientWidth*.2)||f>.45&&Math.abs(x)>28)&&turn(part+d,d))return;settle(qS.slide)};
     qcv.addEventListener('pointerup',done);qcv.addEventListener('pointercancel',done)}
+  own=!!ol&&(wS.strokes.length?wS.strokes.some(s=>s.p):get(OWN)==='on');if(own&&wS.strokes.some(s=>!s.p||s.p>items.length)||!ol&&wS.strokes.some(s=>s.p)){own=false;together()}show(); // the question's parts have changed since: one page, nothing lost
   // the bar between the question and the page: dragged like a split screen. It sets the most the question may take (kept for the next one); the text keeps its size
   const grip=root.querySelector('.mx-pad-grip'),bar=root.querySelector('.mx-pad-div'),room=()=>pane.offsetHeight+page.offsetHeight,most=()=>room()-Math.min(140,room()*.3),
     small=()=>{if(!pane.classList.contains('big'))return;const h=pane.offsetHeight,b=root.querySelector('[data-pad="text"]');pane.classList.remove('big');if(b){b.classList.remove('on');b.setAttribute('aria-pressed',false);b.textContent='Show text'}split(h)},
@@ -162,11 +179,11 @@ function open(q,html,opt){opt=opt||{};
     bar.addEventListener('touchstart',e=>{if(!e.target.closest('.mx-pad-p')&&e.cancelable)e.preventDefault()},{passive:false});
     grip.addEventListener('keydown',e=>{const k=e.key==='ArrowUp'?-40:e.key==='ArrowDown'?40:0;if(k){e.preventDefault();small();keepIt(split(pane.offsetHeight+k))}})}
   qS.onStart=s=>{if(ol&&s)s.p=s.pts[0][1]<topOf()-4?0:part;if(!qw||!qS.strokes.filter(x=>x!==s).length){qw=[qb.offsetLeft,qb.offsetWidth];hold();qS.ox=0}};
-  const minH=()=>Math.max(page.clientHeight+GROW/2,+saved.h||0);
+  const minH=()=>own||bands?height():Math.max(page.clientHeight+GROW/2,+saved.h||0);
   sheet.style.height=minH()+'px';
   wS.onEnd=y=>{if(y>sheet.offsetHeight-300){sheet.style.height=(sheet.offsetHeight+GROW)+'px';wS.fit()}};
   // written on a wider screen: the page scrolls sideways to the rest
-  const across=()=>{let x=0;for(const s of wS.strokes)for(const p of s.pts)if(p[0]>x)x=p[0];const w=x+24>page.clientWidth;sheet.style.width=w?Math.ceil(x+24)+'px':'';root.classList.toggle('across',w)};
+  const across=()=>{let x=0;for(const s of wS.strokes)if(wS.shows(s))for(const p of s.pts)if(p[0]>x)x=p[0];const w=x+24>page.clientWidth;sheet.style.width=w?Math.ceil(x+24)+'px':'';root.classList.toggle('across',w)};
   const fitAll=()=>{if(qS.busy()||wS.busy())return;hold();across();qS.fit();wS.fit();if(ol&&!qS.slide)pane.classList.toggle('wide',pane.scrollWidth>pane.clientWidth+2)};
   requestAnimationFrame(fitAll);const ro=self.ResizeObserver&&new ResizeObserver(()=>requestAnimationFrame(()=>{if(ui&&ui.root===root)fitAll()}));if(ro)ro.observe(qb); // pictures arriving, turning the iPad
   let rub=false;const tools=()=>{for(const S of [qS,wS])S.erasing=rub;root.classList.toggle('rub',rub);const set=(b,on)=>{b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))};
@@ -178,17 +195,18 @@ function open(q,html,opt){opt=opt||{};
       if(e.touches.length===2&&!palm&&e.target.closest('.mx-pad-cv')&&[...e.touches].every(t=>t.touchType!=='stylus'&&!(t.radiusX>PALM/2||t.radiusY>PALM/2))){t0=performance.now();p0=[...e.touches].map(t=>[t.clientX,t.clientY])}},{passive:true});
     root.addEventListener('touchmove',e=>{if(t0&&[...e.touches].some((t,i)=>p0[i]&&Math.hypot(t.clientX-p0[i][0],t.clientY-p0[i][1])>10))t0=0},{passive:true});
     root.addEventListener('touchend',e=>{if(t0&&!e.touches.length){if(performance.now()-t0<350)setRub(!rub);t0=0}},{passive:true})}
-  const see=h=>{const s=h.surface===qS&&(h.add||h.erase&&h.erase[0]);if(s&&s.p&&s.p!==part)turn(s.p)}; // undoing something written on another part shows that part
+  const see=h=>{const s=h.surface&&(h.add||h.erase&&h.erase[0]),p=s?s.p:h.part;if(p&&p!==part)turn(p)}; // undoing something written on another part shows that part
   const look=new MutationObserver(()=>{qS.redraw()});look.observe(document.documentElement,{attributes:true,attributeFilter:['class']});
   root.addEventListener('click',e=>{const b=e.target.closest('[data-pad]');if(!b)return;const a=b.dataset.pad;if(a==='text'){const qa=root.querySelector('.mx-pad-q'),on=qa.classList.toggle('big');b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);b.textContent=on?'Back to writing':'Show text';qa.scrollTop=0;window.dispatchEvent(new Event('resize'));return}
     if(a==='ink'){inkNow=b.dataset.ink;rub=false;tools()}else if(a==='erase'){setRub(!rub)}else if(a==='wide'){wide=!wide;tools()}else if(a==='finger'){finger=!finger;put(PEN,finger?'on':'off');tools()}
     else if(a==='close')close();
-    else if(a==='clear'){if(!qS.strokes.length&&!wS.strokes.length)return;const was=[[qS,qS.strokes],[wS,wS.strokes]];changed({clear:was});qS.strokes=[];wS.strokes=[];qS.redraw();wS.redraw()}
+    else if(a==='own'){if(wS.busy()||qS.busy())return;const was=sorted();if(own){together();own=false}else{apart();own=true}put(OWN,own?'on':'off');const now=sorted();if(was[0].length||hist.length)changed({sort:[was,now]});sort(now)}
+    else if(a==='clear'){const left=s=>own&&s.p!==part,q=qS.strokes.filter(left),w=wS.strokes.filter(left);if(q.length===qS.strokes.length&&w.length===wS.strokes.length)return;changed({clear:[[qS,qS.strokes,q],[wS,wS.strokes,w]],part:own?part:0,bands});if(!own)bands=null;qS.strokes=q;wS.strokes=w;qS.redraw();wS.redraw()}
     else if(a==='undo'){const h=hist.pop();if(!h)return;fut.push(h);see(h);
-      if(h.add)h.surface.strokes=h.surface.strokes.filter(s=>s!==h.add);else if(h.erase)h.surface.strokes=h.surface.strokes.concat(h.erase);else for(const[S,st]of h.clear)S.strokes=st;
+      if(h.add)h.surface.strokes=h.surface.strokes.filter(s=>s!==h.add);else if(h.erase)h.surface.strokes=h.surface.strokes.concat(h.erase);else if(h.sort)sort(h.sort[0]);else{bands=h.bands;for(const[S,st]of h.clear)S.strokes=st}
       qS.redraw();wS.redraw();btns();save()}
     else if(a==='redo'){const h=fut.pop();if(!h)return;hist.push(h);see(h);
-      if(h.add)h.surface.strokes=h.surface.strokes.concat([h.add]);else if(h.erase)h.surface.strokes=h.surface.strokes.filter(s=>!h.erase.includes(s));else for(const[S]of h.clear)S.strokes=[];
+      if(h.add)h.surface.strokes=h.surface.strokes.concat([h.add]);else if(h.erase)h.surface.strokes=h.surface.strokes.filter(s=>!h.erase.includes(s));else if(h.sort)sort(h.sort[1]);else{if(!own)bands=null;for(const[S,,st]of h.clear)S.strokes=st}
       qS.redraw();wS.redraw();btns();save()}});
   const onKey=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close()}
     else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();(e.shiftKey?redoB:undoB).click()}else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='y'){e.preventDefault();redoB.click()}

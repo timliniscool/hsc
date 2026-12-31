@@ -208,6 +208,7 @@ body.mx-padding{overflow:hidden}
 .mx-pad-div:is(:hover,.on) .mx-pad-grip::before{background:var(--muted)}.mx-pad-div.on .mx-pad-grip::before{width:60px;margin-left:-30px}.mx-pad-grip:focus-visible{outline:2px solid var(--focus);outline-offset:-6px;border-radius:12px}
 .mx-pad-ps{position:relative;z-index:1;display:flex;gap:2px;max-width:calc(50% - 40px);overflow-x:auto;scrollbar-width:none;overscroll-behavior:contain;touch-action:pan-x}.mx-pad-ps[hidden]{display:none}.mx-pad-ps::-webkit-scrollbar{display:none}
 .mx-pad-p{flex:none;min-width:40px;height:34px;padding:0 8px;border:0;border-radius:999px;background:none;color:var(--muted);font:500 .9375rem/1 var(--sans);cursor:pointer;touch-action:manipulation}.mx-pad-p:hover{color:var(--ink)}.mx-pad-p.on{background:var(--accent-soft);color:var(--accent-ink)}
+.mx-pad-own{position:relative;z-index:1;margin-left:auto;padding:0 12px}.mx-pad-own[hidden]{display:none}
 @media (hover:none),(any-pointer:coarse){.mx-pad-div{height:28px}.mx-pad.parts .mx-pad-div{height:48px}.mx-pad-p{min-width:44px;height:44px}}
 .mx-pad-page{position:relative;flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#fffef9}
 .mx-pad-sheet{position:relative;min-height:100%}
