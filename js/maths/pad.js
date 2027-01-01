@@ -11,7 +11,7 @@
    question that needs the room goes beside the page instead of above it, and its solution can be opened under it. Only the canvas is drawn on; the sheet itself moves with transform/opacity. */
 (function(){
 'use strict';
-const KEY='essayRecall2.mathsInk.',GROW=900,PALM=76,HAND=650,PEN='essayRecall2.padPen',SPLIT='essayRecall2.padSplit',OWN='essayRecall2.padOwn',SIDE='essayRecall2.padSide',calm=()=>document.documentElement.classList.contains('reduce')||matchMedia('(prefers-reduced-motion:reduce)').matches; // a contact wider than PALM is a hand, not a fingertip; HAND: ms after the pen lifts in which a touch is still the hand resting
+const KEY='essayRecall2.mathsInk.',GROW=900,PALM=76,HAND=650,PEN='essayRecall2.padPen',SPLIT='essayRecall2.padSplit',OWN='essayRecall2.padOwn',WIDE='essayRecall2.padWide',SIDE='essayRecall2.padSide',calm=()=>document.documentElement.classList.contains('reduce')||matchMedia('(prefers-reduced-motion:reduce)').matches; // a contact wider than PALM is a hand, not a fingertip; HAND: ms after the pen lifts in which a touch is still the hand resting
 const get=k=>{try{return localStorage.getItem(k)}catch(_){return null}},put=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v);return true}catch(_){return false}};
 // like the answer sheet in Recall: the page is always light paper with dark ink, in dark mode too. Only what is written on the
 // question itself follows the theme, since the question's own background does. Strokes keep the name of the ink, not the shade
@@ -111,7 +111,7 @@ function open(q,html,opt){opt=opt||{};
   const root=document.createElement('div');root.className='mx-pad'+(penNow?' pen':'');root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');root.setAttribute('aria-label','Try it: work out the question by hand');
   root.innerHTML=`<div class="mx-pad-bar" role="toolbar" aria-label="Pen tools">
     <span class="mx-pad-g" role="group" aria-label="Pen colour">${Object.keys(INKS).map(k=>`<button type="button" class="mx-pad-c" data-pad="ink" data-ink="${k}"><i></i></button>`).join('')}</span>
-    <button type="button" class="mx-pad-b" data-pad="wide">Thick</button><button type="button" class="mx-pad-b" data-pad="erase">Eraser</button>
+    <button type="button" class="mx-pad-b" data-pad="erase">Eraser</button>
     <span class="mx-pad-sep"></span><button type="button" class="mx-pad-b" data-pad="undo" aria-label="Undo" title="Undo" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5 4.5 9l4 4M4.5 9H14a5.2 5.2 0 0 1 0 10.4H9.5"/></svg></button><button type="button" class="mx-pad-b" data-pad="redo" aria-label="Redo" title="Redo" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15.5 5 4 4-4 4M19.5 9H10a5.2 5.2 0 0 0 0 10.4h4.5"/></svg></button><button type="button" class="mx-pad-b" data-pad="clear">Clear</button>
     <span class="mx-pad-sep mx-pad-gap" style="flex:1"></span><button type="button" class="mx-pad-b" data-pad="finger" aria-label="Draw with finger" title="On: a finger draws. Off: a finger scrolls" hidden>Finger</button>${opt.text?'<button type="button" class="mx-pad-b" data-pad="text" aria-pressed="false">Show text</button>':''}${opt.sol?'<button type="button" class="mx-pad-b" data-pad="sol" aria-pressed="false">Solution</button>':''}${opt.next?'<button type="button" class="mx-pad-b" data-pad="next">Next</button>':''}<button type="button" class="mx-pad-b mx-pad-done" data-pad="close">Done</button></div>
     <div class="mx-pad-q"><div class="mx-body mx-pad-qb">${html}</div><canvas class="mx-pad-cv" aria-hidden="true"></canvas></div>
@@ -203,7 +203,7 @@ function open(q,html,opt){opt=opt||{};
   requestAnimationFrame(fitAll);const ro=self.ResizeObserver&&new ResizeObserver(()=>requestAnimationFrame(()=>{if(ui&&ui.root===root)fitAll()}));if(ro){ro.observe(qb);ro.observe(pane)} // pictures arriving, turning the iPad
   let rub=false;const tools=()=>{for(const S of [qS,wS])S.erasing=rub;root.classList.toggle('rub',rub);const set=(b,on)=>{b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))};
     root.querySelectorAll('.mx-pad-c').forEach(b=>{const k=b.dataset.ink,n=INKS[k]+' pen';set(b,!rub&&k===inkNow);b.style.setProperty('--c',shade(k,false));b.setAttribute('aria-label',n);b.title=n});
-    set(root.querySelector('[data-pad="erase"]'),rub);set(root.querySelector('[data-pad="wide"]'),wide);const f=root.querySelector('[data-pad="finger"]');f.hidden=!penNow;set(f,finger);root.classList.toggle('pen',!finger)};tools();
+    set(root.querySelector('[data-pad="erase"]'),rub);wide=get(WIDE)==='1';const f=root.querySelector('[data-pad="finger"]');f.hidden=!penNow;set(f,finger);root.classList.toggle('pen',!finger)};tools();
   const setRub=v=>{rub=v;tools()};
   // Safari doesn't give websites the Pencil's double tap: a two-finger tap on the page switches pen and eraser instead
   {let t0=0,p0=null;root.addEventListener('touchstart',e=>{t0=0;const palm=performance.now()-penAt<700||qS.busy()||wS.busy(); // a hand resting while the pen writes is not a tap
@@ -225,7 +225,7 @@ function open(q,html,opt){opt=opt||{};
     if(a==='sol'){solOn=!solOn;b.classList.toggle('on',solOn);b.setAttribute('aria-pressed',solOn);root.classList.toggle('sol',solOn);if(!solOn){solB.remove();solB=null;pane.scrollTop=0;fitAll();return}
       solB=document.createElement('div');solB.className='mx-body mx-pad-sol';pane.append(solB);tall=true;if(where!=='top')set(true);if(ro)ro.observe(solB);opt.sol(solB).catch(()=>{if(solOn)b.click();if(self.toast)toast('Couldn’t load the solution. Check your connection')}).then(()=>{if(solB)requestAnimationFrame(()=>{fitAll();if(solB)pane.scrollTop=Math.max(0,solB.offsetTop-(side?90:12))})});fitAll();return}
     if(!/^(close|leave|goto|keep|clear|wipe)$/.test(a))hush();
-    if(a==='ink'){inkNow=b.dataset.ink;rub=false;tools()}else if(a==='erase'){setRub(!rub)}else if(a==='wide'){wide=!wide;tools()}else if(a==='finger'){finger=!finger;put(PEN,finger?'on':'off');tools()}
+    if(a==='ink'){inkNow=b.dataset.ink;rub=false;tools()}else if(a==='erase'){setRub(!rub)}else if(a==='finger'){finger=!finger;put(PEN,finger?'on':'off');tools()}
     else if(a==='close')ask();else if(a==='leave')close();else if(a==='goto'){const k=+warn.dataset.to;hush();turn(k)}
     else if(a==='keep'){hush();root.querySelector('[data-pad=clear]').focus({preventScroll:true})}
     else if(a==='clear'){if([...qS.strokes,...wS.strokes].some(s=>!own||s.p===part)){banner('<p>Clear your working'+(own?' for '+ps.children[part-1].textContent:'')+'?</p><div><button type="button" class="mx-pad-b" data-pad="wipe">Clear</button><button type="button" class="mx-pad-b" data-pad="keep">Cancel</button></div>');warn.querySelector('button').focus({preventScroll:true})}}
