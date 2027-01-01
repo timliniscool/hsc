@@ -11,7 +11,7 @@ const maths=[...J('maths/bank-adv.json'),...J('maths/bank-mx1.json'),...J('maths
 const n=x=>x.toLocaleString('en-AU');
 /* dir: its address; go: the page; big: the picture's title; hue: its colour; the picture is the subject's symbol (SYM below) */
 const PAGES=[
-  {dir:'',big:'HSC Question Bank',title:'HSC Question Bank',text:'',hue:205},
+  {dir:'',big:'HSC Question Bank',title:'HSC Question Bank | RecallHSC',text:'',hue:205},
   {dir:'maths',go:'maths',big:'Mathematics',title:'Mathematics · HSC Question Bank',text:`${n(maths.length)} questions for Advanced, Extension 1 and Extension 2, from HSC papers, school trials and textbooks. Pick a topic and a level from 1 to 6.`,hue:212},
   {dir:'maths/ib',go:'maths/ib',big:'Integration Bee',title:'Integration Bee · HSC Question Bank',text:`${n(ib.length)} integrals from MIT, Berkeley, UK, Caltech and other integration bees, from a first substitution to olympiad finals.`,hue:265},
   {dir:'maths/h3',go:'maths/h3',big:'H3 Mathematics',title:'H3 Mathematics · HSC Question Bank',text:`${n(h3.length)} Singapore H3 problems: proof, number theory, inequalities and functions, for students who want more than Extension 2.`,hue:345},
@@ -31,7 +31,9 @@ const PAGES=[
       ...['essays','library'].map(x=>({dir:k+'/'+x,go:k+'/'+x,big:name+(x==='essays'?' essays':' class notes'),title:name+(x==='essays'?' essays':' class notes')+' · HSC Question Bank',text:(x==='essays'?'Exemplar essays':'Class notes')+` for HSC ${name}, by topic.`,hue})),
       {dir:k+'/theory',go:k+'/theory',big:name+' theory',title:name+' theory · HSC Question Bank',text:`Notes for HSC ${name}, syllabus point by syllabus point.`,hue})}}
 // the home page counts every subject's questions, as the subjects' own pages do
-{const all={};for(const p of PAGES){const m=/^([\d,]+) /.exec(p.text);if(p.dir&&!p.dir.includes('/')&&m)all[p.dir]=+m[1].replace(/,/g,'')}const k=Object.keys(all).length;const all_=n(Object.values(all).reduce((a,b)=>a+b,0));PAGES[0].text=`${all_} practice questions for the HSC, by topic, in ${k} subjects, with worked solutions and theory notes.`;PAGES[0].card=`${all_} questions in ${k} subjects`}
+{const all={};for(const p of PAGES){const m=/^([\d,]+) /.exec(p.text);if(p.dir&&!p.dir.includes('/')&&m)all[p.dir]=+m[1].replace(/,/g,'')}const k=Object.keys(all).length;const all_=n(Object.values(all).reduce((a,b)=>a+b,0));
+  // (the quant interview problems aren't HSC questions)
+  PAGES[0].text=`${n(Math.floor((Object.values(all).reduce((a,b)=>a+b,0)-(all.quant||0))/1000)*1000)}+ HSC questions across many subjects for free, with worked solutions and theory notes.`;PAGES[0].card=`${all_} questions in ${k} subjects`}
 // Flagged and Ticked off have an address too (for a refresh), with their subject's picture
 for(const p of PAGES.filter(p=>/^(maths|physics|chem|bio|english|quant|legal|economics|business|history)$/.test(p.dir)))for(const[k,l]of[['flagged','Flagged'],['ticked','Ticked off']])PAGES.push({...p,dir:p.dir+'/'+k,go:p.dir+'/'+k,big:p.big+': '+l,title:l+' · '+p.title,img:p.dir});
 const esc=s=>s.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;'),pic=p=>'icons/share/'+((p.img||p.dir).replace(/\//g,'-')||'home')+'.png';
@@ -76,14 +78,14 @@ function pages(){const pagesOf=[];
 <meta property="og:image:alt" content="${esc(p.big)}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="${img}">`;
-    if(!p.dir){const I=path.join(R,'index.html');let t=fs.readFileSync(I,'utf8');const c=t.includes('\r\n');t=t.replace(/\r\n/g,'\n').replace(/<!-- share -->[\s\S]*?<!-- \/share -->/,()=>'<!-- share -->\n<link rel="canonical" href="'+url+'">\n'+meta+'\n<!-- /share -->');fs.writeFileSync(I,c?t.replace(/\n/g,'\r\n'):t);continue}
+    if(!p.dir){const I=path.join(R,'index.html');let t=fs.readFileSync(I,'utf8');const c=t.includes('\r\n');t=t.replace(/\r\n/g,'\n').replace(/<!-- share -->[\s\S]*?<!-- \/share -->/,()=>'<!-- share -->\n<link rel="canonical" href="'+url+'">\n'+meta+'\n<script type="application/ld+json">'+JSON.stringify({'@context':'https://schema.org','@type':'WebSite',name:'HSC Question Bank',alternateName:'RecallHSC',url})+'</script>\n<!-- /share -->');fs.writeFileSync(I,c?t.replace(/\n/g,'\r\n'):t);continue}
     pagesOf.push([p,meta,url])}
   // every page: the site's own index.html with this page's title, description, address and preview. A student's own lists stay out of search
   const T=fs.readFileSync(path.join(R,'index.html'),'utf8').replace(/\r\n/g,'\n'),swap=(t,a,b)=>{if(!t.includes(a))throw new Error('index.html has no '+a);return t.replace(a,()=>b)};
   for(const[p,meta,url]of pagesOf){const own=/(^|\/)(flagged|ticked)$/.test(p.dir);
     let t=T.replace(/<!-- share -->[\s\S]*?<!-- \/share -->/,()=>'<!-- share -->\n<!-- made from index.html by tools/share-cards.cjs: change that one -->\n'+(own?'<meta name="robots" content="noindex">':'<link rel="canonical" href="'+url+'">')+'\n'+meta+'\n<!-- /share -->');
     t=swap(t,'<meta charset="utf-8">','<meta charset="utf-8">\n<base href="'+'../'.repeat(p.dir.split('/').length)+'">'); // before the script below sets it, for what the browser fetches ahead
-    t=swap(t,'<title>HSC Question Bank</title>','<title>'+esc(p.title)+'</title>');
+    t=swap(t,'<title>HSC Question Bank | RecallHSC</title>','<title>'+esc(p.title)+'</title>');
     t=swap(t,'<h1>HSC Question Bank</h1>','<h1>'+esc(p.big)+'</h1>');fs.mkdirSync(path.join(R,p.dir),{recursive:true});fs.writeFileSync(path.join(R,p.dir,'index.html'),t)}
   // the map for search engines: every page but a student's own lists; the date is this version's (QBT, tools/stamp.cjs)
   const day=new Date((+(/QBT=(\d+)/.exec(fs.readFileSync(path.join(R,'index.html'),'utf8'))||[])[1]||0)*1000).toISOString().slice(0,10),map=PAGES.filter(p=>!/(^|\/)(flagged|ticked)$/.test(p.dir));
