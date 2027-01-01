@@ -37,7 +37,7 @@ const SC=CFG.years||null; // the sciences: years and modules (select.js sci)
 const kept=(key,fn)=>{let k=null,v;return()=>{const s=key();if(s!==k){v=fn();k=s}return v}};
 const sig=()=>JSON.stringify([pick.c,pick.t,pick.s,pick.l,pick.y,pick.none,srcSel,Q.length,SET.mq,self.QBFix?QBFix.v:0]);
 const tree=kept(()=>JSON.stringify([pick.c,Q.length,self.QBFix?QBFix.v:0]),()=>M.tree(Q,pick,SC));
-const savePick=()=>{try{localStorage.setItem(PICK,JSON.stringify(pick))}catch(_){}};
+const savePick=()=>{try{localStorage.setItem(PICK,JSON.stringify(pick))}catch(_){}if(at&&sets.has(at))putSet(at,{n:setName(at),...packed()})};
 let open=null,query='';const expanded=new Set(); // the dropdown open ('c', 't', 'l'), the topic search, topics opened
 
 function bank(){
@@ -96,6 +96,41 @@ function setMark(id,bit,v){if(!asked){asked=true;if(navigator.storage&&navigator
    An Integration Bee source is grouped by the part before its first comma (one entry for a contest's rounds). */
 const SRCK='hscqb.srcsel'+KEY;let srcSel=(()=>{try{const v=localStorage.getItem(SRCK)||'';return v[0]==='['?JSON.parse(v).map(String):v?[v]:[]}catch(_){return[]}})();
 const srcKeep=()=>{try{srcSel.length?localStorage.setItem(SRCK,JSON.stringify(srcSel)):localStorage.removeItem(SRCK)}catch(_){}},srcLabel=()=>{const l=CFG.firms?srcSel:srcSel.filter(k=>k[0]!=='-').map(k=>{if(!isT(k))return k;const h=halfOf(k),out=srcSel.filter(x=>x[0]==='-'&&halfOf(x)===h).length;return k===h?HNAME[h]+(out?` (${out} left out)`:''):k.slice(h.length+1)+(h===HALF[0]?' 2020-Present':' 2019 or Before')});return l.length>2?l.length+(CFG.firms?' firms':' sources'):l.join(', ')};
+/* Maths: sets, each a choice of courses, topics, levels and sources under a name, one tap apart. What is changed while one is open is
+   kept in it; "No set" is the choice made outside them. Each is an entry of its own, so it syncs by itself (js/sync/core.js); which one is
+   open, and the questions last on screen in each, stay on this device. A deleted one is '-' */
+const SETON=!KEY&&V==='maths',SP='hscqb.mset.',ATK='hscqb.msetat',LOOSE='hscqb.mset0',QSK='hscqb.msetq',SMAX=20;let sets=new Map(),at='';
+const jget=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(_){return null}},jput=(k,v)=>{try{localStorage.setItem(k,typeof v==='string'?v:JSON.stringify(v))}catch(_){}};
+const packed=()=>({c:pick.c,t:pick.t,s:pick.s,l:pick.l,...(pick.none?{none:1}:{}),src:srcSel});
+function readSets(){const m=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith(SP)){const r=localStorage.getItem(k),v=r==='-'?null:jget(k);if(v&&typeof v==='object')m.push([k.slice(SP.length),r])}}}catch(_){}sets=new Map(m.sort((a,b)=>a[0]<b[0]?-1:1))}
+function putSet(id,o){const r=o?JSON.stringify(o):'-';if(o&&sets.get(id)===r)return;jput(SP+id,r);if(!o)sets.delete(id);else{const had=sets.has(id);sets.set(id,r);if(!had)sets=new Map([...sets].sort((a,b)=>a[0]<b[0]?-1:1))}}
+const setName=id=>{let n='';try{n=JSON.parse(sets.get(id)).n}catch(_){}return String(n||'Set').slice(0,40)};
+// two made on different devices may share a name: the later one says (2)
+const setLabel=id=>{const n=setName(id);let i=1;for(const k of sets.keys()){if(k===id)break;if(setName(k)===n)i++}return n+(i>1?' ('+i+')':'')};
+const atKeep=()=>{try{at?localStorage.setItem(ATK,at):localStorage.removeItem(ATK)}catch(_){}};
+function usePick(o){o=o&&typeof o==='object'?o:{};const n=pick.n;pick=M.load({...o,n});srcSel=Array.isArray(o.src)?o.src.filter(x=>typeof x==='string'):[];
+  if(Q&&!later.length&&pick.t&&pick.t.length){const T=new Set(Q.map(M.topicKey));pick.t=pick.t.filter(k=>T.has(k));pick.s=pick.s.filter(k=>pick.t.includes(M.parentOf(k)));if(!pick.t.length)noneOf()}srcKeep()}
+if(SETON){readSets();at=localStorage.getItem(ATK)||'';if(sets.has(at))usePick(JSON.parse(sets.get(at)));else at=''}
+function setGo(id,o){
+  const qs=jget(QSK)||{};qs[at||'0']=set.map(q=>q.id);if(!at)jput(LOOSE,packed());
+  if(id&&o)putSet(id,o);at=id;atKeep();usePick(id?JSON.parse(sets.get(id)):jget(LOOSE));for(const k in qs)if(k!=='0'&&!sets.has(k))delete qs[k];
+  if(!o||!o.keep)set=(qs[id||'0']||[]).map(i=>byId.get(i)).filter(q=>q&&!gone(q)&&!done(q.id));delete qs[id||'0'];jput(QSK,qs);
+  keepSet();savePick();tab='pick';open=o?'s':null;query='';enter=!o;render();popFit();
+  const f=$('mxSName')&&!matchMedia('(pointer:coarse)').matches?$('mxSName'):$(at?'mxBs':'mxS0');if(f){f.focus({preventScroll:true});if(f.select)f.select()}
+  if(self.announce)announce(at?setLabel(at)+' open.':'No set.')}
+// a new one holds what is chosen now if that was narrowed down outside a set; otherwise it starts with nothing chosen
+function setNew(){if(sets.size>=SMAX)return;const keep=!at&&!pick.none&&!!(pick.c.length||pick.t||pick.l.length||srcSel.length),names=[...sets.keys()].map(setName);let k=1;while(names.includes('Set '+k))k++;
+  const o={n:'Set '+k,...(keep?packed():{c:[],t:[],s:[],l:[],none:1,src:[]})},id=Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+  if(keep)Object.defineProperty(o,'keep',{value:true});setGo(id,o)}
+function setDel(){const id=at,n=setLabel(id);putSet(id,null);at='';usePick(jget(LOOSE));const qs=jget(QSK)||{};set=(qs[0]||[]).map(i=>byId.get(i)).filter(q=>q&&!gone(q)&&!done(q.id));keepSet();atKeep();savePick();open=null;render();const f=$('mxS0')||$('mxSNew');if(f)f.focus({preventScroll:true});if(self.toast)toast('Deleted “'+n+'”. Undo brings it back')}
+// sets that came from another device or tab
+function setsCame(){const was=sets.get(at);readSets();if(at){const now=sets.get(at);if(!now){at='';atKeep();usePick(jget(LOOSE))}else if(now!==was)usePick(JSON.parse(now))}
+  if(!Q)return;if(base)base=standing();if(root&&SET.view===V&&tab==='pick'&&document.activeElement!==$('mxSName')&&!document.querySelector('.mx-type,.mx-pad'))redraw()}
+if(SETON){addEventListener('synced',e=>{if(Object.keys(e.detail||{}).some(k=>k.startsWith(SP)))setsCame()});addEventListener('storage',e=>{if(!e.key||e.key.startsWith(SP))setsCame()})}
+const PLUS='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4.5v11M4.5 10h11"/></svg>',setNewBtn=()=>sets.size<SMAX?`<button type="button" class="mx-set mx-setnew" id="mxSNew">${PLUS}New set</button>`:'';
+function setsHtml(){if(!SETON||!sets.size)return'';
+  return'<div class="mx-sets" role="group" aria-label="Sets">'+`<button type="button" class="mx-set" id="mxS0" data-set="" aria-pressed="${!at}">No set</button>`+[...sets.keys()].map(id=>{const l=esc(setLabel(id));return id!==at?`<button type="button" class="mx-set" id="mxS_${esc(id)}" data-set="${esc(id)}" aria-pressed="false"><span>${l}</span></button>`:
+    `<div class="mx-dd"><button type="button" class="mx-set on" id="mxBs" aria-haspopup="dialog" aria-expanded="${open==='s'}" aria-label="${l}, open. Rename or delete" title="Rename or delete"><span>${l}</span>${ICON.pen}</button>${open==='s'?popover('s','Edit set',`<div class="mx-sname"><input type="text" id="mxSName" maxlength="40" value="${esc(setName(id))}" aria-label="Name" autocomplete="off" enterkeyhint="done"></div>`,'<button type="button" class="btn small" id="mxSDel">Delete</button>'):''}</div>`}).join('')+setNewBtn()+'</div>'}
 const srcOf=q=>String(q.source||'').split(',')[0].trim();
 /* Advanced, Extension 1 and 2: every school's papers are one entry, Trials, in two halves by year (no year counts as the older), each opening to its schools, these five first. Books keep their names. */
 const TRIALS='Trials',OWN=['North Sydney Boys','James Ruse','Sydney Boys','Sydney Girls','Sydney Grammar'],ABBR={NSBHS:OWN[0],JRAHS:OWN[1],SBHS:OWN[2]};
@@ -161,7 +196,7 @@ const LVN=CFG.levels||null,LVS=LVN?LVN.map((_,i)=>i).slice(1):[1,2,3,4,5,6],lvNa
 function levelLabel(){if(!pick.l.length)return CFG.marks?'All marks':LVN?'All difficulties':'All levels';if(LVN)return pick.l.slice().sort().map(lvName).join(', ');const l=pick.l.slice().sort();return(l.length===1?'Level ':'Levels ')+l.join(', ')}
 const row=(attr,v,label,n,on,sub)=>`<label class="mx-opt${sub?' mx-sub':''}"><input type="checkbox" ${attr}="${esc(v)}"${on?' checked':''}><span class="mx-opt-l">${label}</span><span class="mx-n">${n}</span></label>`;
 function popover(kind,title,body,foot){
-  return `<div class="mx-pop${kind==='t'?' mx-pop-t':''}" id="mxPop" role="dialog" aria-label="${title}">`+
+  return `<div class="mx-pop${kind==='t'?' mx-pop-t':kind==='s'?' mx-pop-s':''}" id="mxPop" role="dialog" aria-label="${title}">`+
     `<div class="mx-pop-head"><span>${title}</span></div><div class="mx-pop-body">${body}</div>`+
     `<div class="mx-pop-foot">${foot||''}<button type="button" class="btn small primary" id="mxDone">Done</button></div></div>`;
 }
@@ -192,7 +227,7 @@ function modTree(T){
   return h}
 // what the menu's button says
 function topicLabel(T){
-  if(CFG.empty&&pick.none)return'Choose topics';
+  if((CFG.empty||at)&&pick.none)return'Choose topics';
   if(!SC)return M.topicSummary(pick,T);const X=sci(),only=[X.on('ws')?'Working Scientifically':'',X.on('old')?'Former syllabus':''].filter(Boolean).join(' + ');
   if(X.alone&&!(pick.t&&pick.t.length))return pick.t&&!X.on('ws')?'No topics':pick.t?'Working Scientifically':only;if(!pick.t)return'All topics';
   const ms=[...X.has.keys()].filter(m=>/^m/.test(m)&&X.whole(m)),n=ms.reduce((s,m)=>s+X.has.get(m).length,0);
@@ -228,12 +263,12 @@ function pickHtml(){
     (open===k?(k==='t'?topicPop():k==='f'?srcPop():levelPop()):'')+'</div>';
   const tc=CFG.topicChips,extOn=!tc||!pick.t||pick.t.some(k=>k.endsWith('|'+tc[tc.length-1].t));
   const step=`<div class="mx-step" role="group" aria-label="How many questions"><button type="button" class="mx-pm" id="mxMinus" aria-label="Fewer"${pick.n<=1?' disabled':''}>−</button><input id="mxN" type="text" inputmode="numeric" maxlength="2" autocomplete="off" aria-label="Number of questions, 1 to 50" value="${pick.n}"><button type="button" class="mx-pm" id="mxPlus" aria-label="More"${pick.n>=50?' disabled':''}>+</button></div>`;
-  const picks='<div class="mx-pick">'+(!extOn?'':dd('t',off.t?'No topics':tc?(()=>{const k=HSC[0]+'|'+tc[tc.length-1].t,m=pick.s.filter(x=>x.startsWith(k+'|'));return m.length?m.map(x=>x.split('|')[2]).join(', '):'All modules'})():topicLabel(T)))+(lv?dd('l',off.l?'No levels':levelLabel()):'')+(srcOn()?dd('f',srcLabel()||(CFG.firms?'All firms':'All sources')):'')+'</div>';
+  const picks='<div class="mx-pick">'+(!extOn?'':dd('t',off.t?'No topics':tc?(()=>{const k=HSC[0]+'|'+tc[tc.length-1].t,m=pick.s.filter(x=>x.startsWith(k+'|'));return m.length?m.map(x=>x.split('|')[2]).join(', '):'All modules'})():topicLabel(T)))+(lv?dd('l',off.l?'No levels':levelLabel()):'')+(srcOn()?dd('f',srcLabel()||(CFG.firms?'All firms':'All sources')):'')+(SETON&&!sets.size?setNewBtn():'')+'</div>';
   if(phone.matches){ // phones: one bar under the thumb; everything to choose is in a sheet that opens from it
-    const sum=CFG.empty&&pick.none?'Choose topics':[SC?(X=>X.alone||pick.t?'':CFG.label((pick.c.length?pick.c:allCourses()).filter(c=>c!=='ws')))(sci()):allCourses().length>1?courseLabel():'',off.t||tc||!pick.t&&!(SC&&sci().alone)?'':topicLabel(T),lv&&!off.l&&pick.l&&pick.l.length?levelLabel():'',srcLabel()].filter(Boolean).join(' · ')||'All questions';
-    return `<div class="mx-filt" id="mxFilt" role="dialog" aria-label="Choose questions"${fo?'':' hidden'}><div class="mx-filt-h"><b>Choose questions</b><button type="button" class="btn small" id="mxFx">Done</button></div>`+chipsHtml()+picks+`<div class="mx-row"><span>How many at a time</span>${step}</div>`+progressHtml()+'</div>'+
-      `<div class="mx-gen"><button type="button" class="mx-fbtn" id="mxF" aria-haspopup="dialog" aria-expanded="${fo}"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-gear"/></svg><span><b>${esc(sum)}</b><small role="status">${CFG.empty&&pick.none?'None chosen yet':n+' question'+(n===1?'':'s')}</small></span></button>${undoHtml()}<button type="button" class="btn primary" id="${CFG.empty&&pick.none?'mxPickT':'mxGo'}"${n||CFG.empty&&pick.none?'':' disabled'}>${CFG.empty&&pick.none?'Choose topics':set.length?'Next':'Start'}</button></div>`}
-  return chipsHtml()+picks+progressHtml()+
+    const nn=(CFG.empty||at)&&pick.none,sum=nn?at?setLabel(at):'Choose topics':[at?setLabel(at):'',SC?(X=>X.alone||pick.t?'':CFG.label((pick.c.length?pick.c:allCourses()).filter(c=>c!=='ws')))(sci()):allCourses().length>1?courseLabel():'',off.t||tc||!pick.t&&!(SC&&sci().alone)?'':topicLabel(T),lv&&!off.l&&pick.l&&pick.l.length?levelLabel():'',srcLabel()].filter(Boolean).join(' · ')||'All questions';
+    return `<div class="mx-filt" id="mxFilt" role="dialog" aria-label="Choose questions"${fo?'':' hidden'}><div class="mx-filt-h"><b>Choose questions</b><button type="button" class="btn small" id="mxFx">Done</button></div>`+setsHtml()+chipsHtml()+picks+`<div class="mx-row"><span>How many at a time</span>${step}</div>`+progressHtml()+'</div>'+
+      `<div class="mx-gen"><button type="button" class="mx-fbtn" id="mxF" aria-haspopup="dialog" aria-expanded="${fo}"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-gear"/></svg><span><b>${esc(sum)}</b><small role="status">${nn?'None chosen yet':n+' question'+(n===1?'':'s')}</small></span></button>${undoHtml()}<button type="button" class="btn primary" id="${nn?'mxPickT':'mxGo'}"${n||nn?'':' disabled'}>${nn?'Choose topics':set.length?'Next':'Start'}</button></div>`}
+  return setsHtml()+chipsHtml()+picks+progressHtml()+
     `<div class="mx-gen"><button type="button" class="mx-printb" id="mxPrint" aria-label="Print this set" title="${set.length?'Print this set':'Generate a set to print it'}"${set.length?'':' disabled'}><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-print"/></svg></button>${step}`+
     undoHtml()+`<button type="button" class="btn primary" id="mxGo"${n?'':' disabled'}>Generate</button><span class="mx-left" role="status">${n} available`+
     (pick.t||a||!Q.some(q=>q.oos)?'':' <span class="mx-infow"><button type="button" class="mx-info" id="mxInfo" aria-expanded="'+tip+'" aria-controls="mxTip" aria-label="About out-of-syllabus questions">i</button>'+
@@ -396,7 +431,7 @@ function render(keep){
   const st=moved&&r0&&stretch(r0);if(enter){enter=false;if(!st)fadeIn()}
 }
 // an open list ends above the bottom of the screen, so its buttons are always there
-function popFit(){const p=$('mxPop');if(!p||phone.matches)return;const b=p.querySelector('.mx-pop-body');b.style.maxHeight='';const over=p.getBoundingClientRect().bottom-innerHeight+12;if(over>0)b.style.maxHeight=Math.max(170,b.offsetHeight-over)+'px'}
+function popFit(){const p=$('mxPop');if(!p||phone.matches)return;const b=p.querySelector('.mx-pop-body');b.style.maxHeight='';p.style.left='';const out=p.getBoundingClientRect().right-document.documentElement.clientWidth+12;if(out>0)p.style.left=-out+'px';const over=p.getBoundingClientRect().bottom-innerHeight+12;if(over>0)b.style.maxHeight=Math.max(170,b.offsetHeight-over)+'px'}
 addEventListener('resize',()=>{if(open)popFit()});
 // draw again, keeping focus and the list's scroll where they were
 function redraw(){
@@ -538,6 +573,9 @@ function onClick(e){
   const thb=e.target.closest&&e.target.closest('.mx-th-jump [data-th]');if(thb){e.preventDefault();const m=$('mxTh'+thb.dataset.th);if(m)m.scrollIntoView({block:'start',behavior:still()?'auto':'smooth'});return}
   if(t.id==='mxSrc'){showSrc=!showSrc;try{localStorage.setItem(SRC,showSrc?'1':'0')}catch(_){}root.classList.toggle('mx-nosrc',!showSrc);t.setAttribute('aria-pressed',String(showSrc));return}
   if(t.dataset.group){group=t.dataset.group;try{localStorage.setItem(GRP,group)}catch(_){}redraw();return}
+  if(t.dataset.set!=null){if(t.dataset.set!==at)setGo(t.dataset.set);return}
+  if(t.id==='mxSNew'){setNew();return}if(t.id==='mxSDel'){setDel();return}
+  if(t.id==='mxBs'){if(open==='s'){close();return}open='s';redraw();const f=$('mxSName');if(f&&!matchMedia('(pointer:coarse)').matches){f.focus({preventScroll:true});f.select()}return}
   if(t.id==='mxInfo'){setTip(!tip);return}
   if(t.id==='mxLAll'){pick.l=[];redraw();return}
   if(/^mxB[tlf]$/.test(t.id)){const k=t.id.slice(3);if(open===k){close();return}open=k;query=findQ='';redraw();
@@ -588,6 +626,7 @@ function onChange(e){
 // the topic search: filters the tree as you type
 function onInput(e){
   if(e.target.id==='mxFind'){findQ=e.target.value;const l=root.querySelector('.mx-srcl');if(l){l.innerHTML=srcList();l.querySelectorAll('input[data-mixed]').forEach(x=>{x.indeterminate=true})}return}
+  if(e.target.id==='mxSName'){const n=e.target.value.trim();if(n&&at){putSet(at,{n,...packed()});const b=root.querySelector('#mxBs span');if(b)b.textContent=setLabel(at)}return}
   if(e.target.id!=='mxSearch')return;
   query=e.target.value;const pos=e.target.selectionStart;
   const body=root.querySelector('.mx-pop-body'),tree=root.querySelector('.mx-tree');if(!tree)return;
@@ -654,7 +693,7 @@ const APP={_inked:id=>{const b=root&&root.querySelector('.mx-q[data-id="'+id+'"]
   show(el){
     root=el;drawn=false;el._fit=relayout;
     if(!root._mx){root._mx=1;root.addEventListener('click',e=>{commit();onClick(e);if(!e.target.closest('#mxUndo,#mxRedo'))commit()});root.addEventListener('toggle',lessonOpen,true);root.addEventListener('change',e=>{onChange(e);commit()});root.addEventListener('input',onInput);
-      root.addEventListener('keydown',e=>{if(e.key==='Escape'&&tip){e.stopPropagation();setTip(false);const b=$('mxInfo');if(b)b.focus();return}if(e.key==='Escape'&&open){e.stopPropagation();close()}});
+      root.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='mxSName'){e.preventDefault();close();commit();return}if(e.key==='Escape'&&tip){e.stopPropagation();setTip(false);const b=$('mxInfo');if(b)b.focus();return}if(e.key==='Escape'&&open){e.stopPropagation();close()}});
       document.addEventListener('keydown',onKey);
       document.addEventListener('pointerdown',e=>{if(tip&&!e.target.closest('.mx-infow'))setTip(false)},true);
       addEventListener('route',()=>{if(SET.view===V&&Q){open=null;fromHash();render()}});
@@ -701,7 +740,7 @@ document.addEventListener('keydown',e=>{const i=e.target;if(i.id!=='mxN'||e.ctrl
    source and number, one step at a time. A step holds how things stood before and after, and the marks it changed. commit() is called
    once something has been done, and keeps a step if anything differs. Kept while the page is open */
 let steps=[],undone=[],base=null,marksNow=[],undoing=false;
-const standing=()=>({p:JSON.stringify(pick),src:srcSel.slice(),set:set.map(q=>q.id)}),alike=(a,b)=>a.p===b.p&&a.src.join('\n')===b.src.join('\n')&&a.set.join()===b.set.join();
+const standing=()=>({p:JSON.stringify(pick),src:srcSel.slice(),set:set.map(q=>q.id),g:at,G:Object.fromEntries(sets)}),alike=(a,b)=>a.p===b.p&&a.g===b.g&&JSON.stringify(a.G)===JSON.stringify(b.G)&&a.src.join('\n')===b.src.join('\n')&&a.set.join()===b.set.join();
 const noted=(id,bit,from,to)=>{if(!undoing&&from!==to)marksNow.push([id,bit,from,to])};
 function commit(join){if(!Q||undoing)return;const now=standing();if(!base){base=now;marksNow=[];return}if(alike(base,now)&&!marksNow.length)return;
   const l=steps[steps.length-1],count=x=>x.replace(/"n":\d+/,''),onlyN=!marksNow.length&&base.p!==now.p&&count(base.p)===count(now.p)&&alike({...base,p:''},{...now,p:''});
@@ -709,6 +748,7 @@ function commit(join){if(!Q||undoing)return;const now=standing();if(!base){base=
   undone=[];base=now;marksNow=[];undoBtns()}
 function step(back){commit();const s=(back?steps:undone).pop();if(!s)return;(back?undone:steps).push(s);const to=back?s.a:s.b,was=standing();
   undoing=true;try{for(const[id,bit,from,v]of back?s.m.slice().reverse():s.m)setMark(id,bit,back?from:v)}finally{undoing=false}
+  if(SETON){const fr=back?s.b:s.a;for(const k of new Set([...Object.keys(to.G),...Object.keys(fr.G)]))if(to.G[k]!==fr.G[k])putSet(k,to.G[k]?JSON.parse(to.G[k]):null);at=sets.has(to.g)?to.g:'';atKeep()}
   const old=JSON.stringify(pick.l);pick=M.load(JSON.parse(to.p));for(const k of['nat','v','y','none']){const v=JSON.parse(to.p)[k];if(v===undefined)delete pick[k];else pick[k]=v}
   srcSel=to.src.slice();srcKeep();set=to.set.map(i=>byId.get(i)).filter(q=>q&&!gone(q));keepSet();savePick();base=standing();
   const moved=was.set.join()!==to.set.join(),grew=to.set.find(i=>!was.set.includes(i));if(moved||was.p!==to.p)tab='pick';else tab=s.tab;

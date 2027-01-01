@@ -5,6 +5,9 @@
      highlights, terms known  what either side added is kept, what either side removed goes
      typed answers            both kept: the paragraphs they share once, then each side's own under a line that says so
      cleared here, edited there  the edited one
+     Maths sets               each is an entry of its own; one edited on both sides is merged part by part (name, courses, topics, levels,
+                              sources), topic by topic. Deleted is '-', never null: a page from before sets sends null for one it was
+                              sent, which means nothing
      the subjects chosen      the account's, always: this device's go up only if they were changed here since it last synced, and the
                               account's weren't. So a device with more subjects never adds them to the others
      anything else (a filled blank, a lesson marked done)  the later one
@@ -18,25 +21,25 @@
    The shadow is {note: [hash, time, text (lists only)], "hscqb.marks": {question: state}, "@hist": [how many, time cleared]}. */
 (function(root){
 'use strict';
-const NOTE=/^hscqb\.(fill|got|hl|terms|typed)\.[\w.-]{1,80}$/,DONE='hscqb.lessondone',HIST='essayRecall2.aural.hist',LIB='essayRecall2.aural.lib',MARKS='hscqb.marks',SUB='hscqb.subjects',SUBS='@subjects';
-const synced=k=>NOTE.test(k)||k===DONE||k===HIST||k===LIB||k===MARKS||k===SUB;
+const NOTE=/^hscqb\.(fill|got|hl|terms|typed)\.[\w.-]{1,80}$/,DONE='hscqb.lessondone',HIST='essayRecall2.aural.hist',LIB='essayRecall2.aural.lib',MARKS='hscqb.marks',SUB='hscqb.subjects',SUBS='@subjects',MSET=/^hscqb\.mset\.[\w-]{1,40}$/,ours=k=>NOTE.test(k)||MSET.test(k);
+const synced=k=>ours(k)||k===DONE||k===HIST||k===LIB||k===MARKS||k===SUB;
 const hash=s=>{let a=2166136261,b=5381;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,16777619);b=Math.imul(b,33)^c}return(a>>>0).toString(36)+(b>>>0).toString(36)};
 const obj=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:{},J=s=>{try{return JSON.parse(s)}catch(_){return null}},num=v=>Number.isFinite(v)?v:0;
 /* what this device holds, from its storage ({key: text}) and its shadow. first: it has never synced with this account, so nothing
    here has a known time: such notes get time 1, and fill gaps in the account without replacing what is there */
 function collect(all,shadow,now,first){
   shadow=obj(shadow);const sh={},notes={},put=(k,v)=>{const h=v==null?'':hash(v),o=shadow[k],t=o?(o[0]===h?o[1]:now):first?1:now;notes[k]=[v,t];sh[k]=shade(k,v,t)};
-  for(const k in all)if(NOTE.test(k))put(k,all[k]);
+  for(const k in all)if(ours(k))put(k,all[k]);
   for(const id of [].concat(J(all[DONE])||[]))if(/^[\w-]{1,20}$/.test(id))put('done#'+id,'1');
   // none chosen yet ('later') is not a choice: the account's come here
   const pick=J(all[SUB]);if(Array.isArray(pick)&&pick.length){const h=hash(all[SUB]),o=shadow[SUBS],t=o?(o[0]===h?o[1]:now):1;notes[SUB]=[all[SUB],t];sh[SUBS]=[h,t]}
-  for(const k in shadow)if(!(k in sh)&&k!=='@hist'&&k!==MARKS&&k!==SUB&&k!==SUBS)put(k,null); // held before, gone now: cleared
+  for(const k in shadow)if(!(k in sh)&&!MSET.test(k)&&k!=='@hist'&&k!==MARKS&&k!==SUB&&k!==SUBS)put(k,null); // held before, gone now: cleared
   const marks={};for(const[id,v]of Object.entries(obj(J(all[MARKS]))))if(Array.isArray(v))marks[id]=[v[0]&3,num(+v[1])];
   sh[MARKS]={};for(const id in marks)sh[MARKS][id]=marks[id][0];
   const hist=(J(all[HIST])||[]).filter(e=>e&&num(e.at)),o=shadow['@hist']||['0',0],cleared=!hist.length&&o[0]!=='0'?now:o[1];sh['@hist']=[String(hist.length),cleared];
   return{marks,notes,aural:{hist,lib:obj(J(all[LIB])),cleared},shadow:sh,base:shadow,first:!!first};
 }
-const LIST=/^hscqb\.(hl|terms)\./,TYPED=/^hscqb\.typed\./,shade=(k,v,t)=>LIST.test(k)?[v==null?'':hash(v),t,v]:[v==null?'':hash(v),t];
+const LIST=/^hscqb\.(hl|terms)\./,TYPED=/^hscqb\.typed\./,shade=(k,v,t)=>LIST.test(k)||MSET.test(k)?[v==null?'':hash(v),t,v]:[v==null?'':hash(v),t];
 const newer=(a,b)=>b[1]>a[1]||b[1]===a[1]&&String(b[0])>String(a[0]);
 // entry by entry; rule settles the ones that differ. up: the account needs the result, down: this device does
 function entries(L,R,rule){
@@ -61,10 +64,27 @@ function lists(l,r,o){
   const A=J(l),B=J(r),O=J(o);if(!Array.isArray(A)||!Array.isArray(B))return null;const s=x=>JSON.stringify(x),a=new Set(A.map(s)),b=new Set(B.map(s)),was=new Set((Array.isArray(O)?O:[]).map(s));
   const z=[...B.filter(x=>a.has(s(x))||!was.has(s(x))),...A.filter(x=>!b.has(s(x))&&!was.has(s(x)))];return z.length?s(z):null;
 }
+/* one set edited on both sides since they last met (o: as it was then). A part only one side changed is that side's. Changed on both:
+   topics, courses, levels and sources keep what either added and lose what either took off; where "all" ([] or null) is involved, or
+   for the name, the later side's. A topic is none, whole, or some of its subtopics, and is settled by itself */
+function sets(l,r,o,mine){
+  const A=J(l),B=J(r),O=J(o);if(!A||!B||!O)return mine?l:r;
+  const s=JSON.stringify,ar=v=>Array.isArray(v)?v:[],win=mine?A:B,pick=(a,b,z,f)=>s(a)===s(z)?b:s(b)===s(z)||s(a)===s(b)?a:f();
+  const list=k=>{const a=ar(A[k]),b=ar(B[k]),z=ar(O[k]);return pick(a,b,z,()=>{if(!a.length||!b.length||!z.length)return ar(win[k]);const v=[...b.filter(x=>a.includes(x)||!z.includes(x)),...a.filter(x=>!b.includes(x)&&!z.includes(x))];return v.length?v:ar(win[k])})};
+  const top=x=>x.split('|').slice(0,2).join('|'),sel=X=>[X.none?1:0,X.t,ar(X.s)],[none,t,sub]=pick(sel(A),sel(B),sel(O),()=>{
+    if(![A,B,O].every(X=>Array.isArray(X.t)))return sel(win);
+    const st=(X,k)=>X.t.includes(k)?ar(X.s).filter(x=>top(x)===k).sort():null,T=[],S=[];
+    for(const k of new Set([...B.t,...A.t])){const a=st(A,k),b=st(B,k),v=pick(a,b,st(O,k),()=>!a||!b?a||b:!a.length||!b.length?[]:[...new Set([...b,...a])].sort());if(v){T.push(k);S.push(...v)}}
+    return[T.length||!A.none&&!B.none?0:1,T,S]});
+  let c=list('c');if(c.length&&t)for(const k of t){const x=k.split('|')[0];if(!c.includes(x))c=c.concat(x)}
+  return s({n:pick(A.n,B.n,O.n,()=>win.n),c,t,s:sub,l:list('l'),...(none?{none:1}:{}),src:list('src')});
+}
 const noteRule=(base,kept)=>(k,l,r)=>{
   const o=base[k===SUB?SUBS:k],h=v=>v==null?'':hash(v);
   if(k===SUB)return r[0]==null||o&&h(r[0])===o[0]?over(l[0],l,r):r;
+  if(MSET.test(k)&&r[0]==null)return over(l[0],l,r);
   if(o){if(h(r[0])===o[0]||r[1]<o[1])return over(l[0],l,r);if(h(l[0])===o[0])return r}
+  if(MSET.test(k))return l[0]==='-'?r:r[0]==='-'?over(l[0],l,r):over(sets(l[0],r[0],o&&o[2],newer(l,r)),l,r);
   if(LIST.test(k)){if(l[0]!=null&&r[0]!=null){const v=lists(l[0],r[0],o&&o[2]);return over(v,l,r)}}
   if(LIST.test(k)||NOTE.test(k)&&!/^hscqb\.got\./.test(k)){if(l[0]==null)return r;if(r[0]==null)return over(l[0],l,r)}
   if(TYPED.test(k)){const v=joined(l[0],r[0]);if(v!==l[0]&&v!==r[0])kept.push(k);return over(v,l,r)}
@@ -84,7 +104,7 @@ function writes(all,m,shadow){
   const w={},sh=Object.assign({},shadow);
   if(m.marks.down)w[MARKS]=JSON.stringify(m.marks.out);
   sh[MARKS]={};for(const id in m.marks.out)sh[MARKS][id]=m.marks.out[id][0]&3;
-  const done=[];for(const[k,v]of Object.entries(m.notes.out)){if(k===SUB){delete sh[SUB];if(v[0]!=null){sh[SUBS]=[hash(v[0]),v[1]];if(all[k]!==v[0])w[k]=v[0]}continue}sh[k]=shade(k,v[0],v[1]);if(k.startsWith('done#')){if(v[0]!=null)done.push(k.slice(5));continue}if(!NOTE.test(k))continue;if((all[k]==null?null:all[k])!==v[0])w[k]=v[0]}
+  const done=[];for(const[k,v]of Object.entries(m.notes.out)){if(k===SUB){delete sh[SUB];if(v[0]!=null){sh[SUBS]=[hash(v[0]),v[1]];if(all[k]!==v[0])w[k]=v[0]}continue}if(MSET.test(k)&&v[0]==null){delete sh[k];continue}sh[k]=shade(k,v[0],v[1]);if(k.startsWith('done#')){if(v[0]!=null)done.push(k.slice(5));continue}if(!ours(k))continue;if((all[k]==null?null:all[k])!==v[0])w[k]=v[0]}
   const was=[].concat(J(all[DONE])||[]);if(JSON.stringify(was.slice().sort())!==JSON.stringify(done.slice().sort()))w[DONE]=JSON.stringify(done);
   if(m.aural.down){w[HIST]=JSON.stringify(m.aural.out.hist);w[LIB]=JSON.stringify(m.aural.out.lib)}sh['@hist']=[String(m.aural.out.hist.length),m.aural.out.cleared];
   return{w,shadow:sh};
