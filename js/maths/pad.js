@@ -180,14 +180,14 @@ function open(q,html,opt){opt=opt||{};
     bar.addEventListener('touchstart',e=>{if(!e.target.closest('.mx-pad-p')&&e.cancelable)e.preventDefault()},{passive:false});
     grip.addEventListener('keydown',e=>{if(side){const k=e.key==='ArrowLeft'?-40:e.key==='ArrowRight'?40:0;if(k){e.preventDefault();keepW(across_(pane.offsetWidth+k))}return}const k=e.key==='ArrowUp'?-40:e.key==='ArrowDown'?40:0;if(k){e.preventDefault();small();keepIt(split(pane.offsetHeight+k))}})}
   /* beside: the question on the left and the page on the right, when the screen is wide and the question (with all its parts) would take more
-     than a quarter of the height, or its solution is open. Writing already there decides how much room the page and the question need */
-  let side=false,tall=false,seen='',solOn=false;
+     than a quarter of the height, or its solution is open; or always, or never, as Settings says (hscqb.padq). Writing already there decides how much room the page and the question need */
+  const where=get('hscqb.padq');let side=false,tall=false,seen='',solOn=false;
   const inkX=()=>{let x=0;for(const s of wS.strokes)for(const p of s.pts)if(p[0]>x)x=p[0];return x},
     across_=w=>{w=Math.round(Math.max(280,Math.min(root.clientWidth*.68,w)));root.style.setProperty('--pw',w+'px');grip.setAttribute('aria-valuenow',Math.round(w/root.clientWidth*100));return w},
     keepW=w=>{put(SIDE,(w/root.clientWidth).toFixed(3));fitAll()},
     beside=()=>{const W=root.clientWidth,H=root.clientHeight;if(W<940||W<H*1.1)return 0;const x=inkX(),most=W-28-(x?Math.max(x+24,420):420),v=+get(SIDE),w=Math.min((v>0&&v<1?v:.42)*W,most),need=qw&&qS.strokes.length?qw[1]+36:0;return Math.max(w,need)>most||most<300?0:Math.max(w,need,300)},
-    lay=()=>{const at=root.clientWidth+'x'+root.clientHeight,turned=at!==seen;if(!turned&&(hist.length||tall))return;if(turned)tall=false;seen=at;
-      if(!solOn&&!side||turned){const was=side;if(was)set(false);items.forEach(li=>li.hidden=false);const h=qb.offsetHeight;items.forEach((li,i)=>li.hidden=i!==part-1);tall=solOn||h>.26*(root.clientHeight-root.querySelector('.mx-pad-bar').offsetHeight)}else tall=true;set(tall)},
+    lay=()=>{const at=root.clientWidth+'x'+root.clientHeight,turned=at!==seen;if(!turned&&(hist.length||tall))return;if(turned)tall=false;seen=at;if(where==='top'){set(false);return}
+      if(!solOn&&!side||turned){const was=side;if(was)set(false);items.forEach(li=>li.hidden=false);const h=qb.offsetHeight;items.forEach((li,i)=>li.hidden=i!==part-1);tall=where==='side'||solOn||h>.26*(root.clientHeight-root.querySelector('.mx-pad-bar').offsetHeight)}else tall=true;set(tall)},
     set=on=>{const w=on?beside():0;on=!!w;if(on)across_(w);if(on===side)return;side=on;root.classList.toggle('beside',on);grip.setAttribute('aria-orientation',on?'vertical':'horizontal');grip.setAttribute('aria-label',on?'Question width':'Question height');
       // the parts go in the bar at the top, where there is room for them
       if(on)root.querySelector('.mx-pad-gap').before(ps,ownB);else{bar.prepend(ps);bar.append(ownB);const v=+get(SPLIT);if(v>0&&v<1)split(v*room())}};
@@ -213,7 +213,7 @@ function open(q,html,opt){opt=opt||{};
   root.addEventListener('click',e=>{const b=e.target.closest('[data-pad]');if(!b)return;const a=b.dataset.pad;if(a==='text'){const qa=root.querySelector('.mx-pad-q'),on=qa.classList.toggle('big');b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);b.textContent=on?'Back to writing':'Show text';qa.scrollTop=0;window.dispatchEvent(new Event('resize'));return}
     if(a==='next'){if(opt.next)opt.next();return}
     if(a==='sol'){solOn=!solOn;b.classList.toggle('on',solOn);b.setAttribute('aria-pressed',solOn);root.classList.toggle('sol',solOn);if(!solOn){solB.remove();solB=null;pane.scrollTop=0;fitAll();return}
-      solB=document.createElement('div');solB.className='mx-body mx-pad-sol';pane.append(solB);tall=true;set(true);if(ro)ro.observe(solB);opt.sol(solB).catch(()=>{if(solOn)b.click();if(self.toast)toast('Couldn’t load the solution. Check your connection')}).then(()=>{if(solB)requestAnimationFrame(()=>{fitAll();if(solB)pane.scrollTop=Math.max(0,solB.offsetTop-(side?90:12))})});fitAll();return}
+      solB=document.createElement('div');solB.className='mx-body mx-pad-sol';pane.append(solB);tall=true;if(where!=='top')set(true);if(ro)ro.observe(solB);opt.sol(solB).catch(()=>{if(solOn)b.click();if(self.toast)toast('Couldn’t load the solution. Check your connection')}).then(()=>{if(solB)requestAnimationFrame(()=>{fitAll();if(solB)pane.scrollTop=Math.max(0,solB.offsetTop-(side?90:12))})});fitAll();return}
     if(a==='ink'){inkNow=b.dataset.ink;rub=false;tools()}else if(a==='erase'){setRub(!rub)}else if(a==='wide'){wide=!wide;tools()}else if(a==='finger'){finger=!finger;put(PEN,finger?'on':'off');tools()}
     else if(a==='close')close();
     else if(a==='own'){if(wS.busy()||qS.busy())return;const was=sorted();if(own){together();own=false}else{apart();own=true}put(OWN,own?'on':'off');const now=sorted();if(was[0].length||hist.length)changed({sort:[was,now]});sort(now)}

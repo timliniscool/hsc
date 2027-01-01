@@ -112,6 +112,8 @@ function writes(all,m,shadow){
 /* something was saved here while the account was being written: what was read (then) stays the base for that key, so the next sync
    merges it like any other change */
 function skip(k,shadow,then){for(const x of k===DONE?Object.keys(Object.assign({},shadow,then)).filter(x=>x.startsWith('done#')):[k===HIST||k===LIB?'@hist':k===SUB?SUBS:k])if(then[x])shadow[x]=then[x];else delete shadow[x]}
-const api={synced,collect,merge,writes,skip,MARKS,SUB,SUBS};
+// everything kept, as one short code: the same only when nothing at all differs
+const digest=all=>{const k=Object.keys(all).filter(x=>all[x]!=null).sort();return k.length+'.'+hash(JSON.stringify(k.map(x=>[x,all[x]])))};
+const api={synced,digest,collect,merge,writes,skip,MARKS,SUB,SUBS};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.QBSyncCore=api;
 })(typeof self!=='undefined'?self:this);

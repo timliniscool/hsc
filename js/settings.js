@@ -28,6 +28,7 @@ const SRC='essayRecall2.mathsSrc'; // the one switch, for every subject
 $('sSrc').onchange=e=>{put(SRC,e.target.checked?'1':'0');dispatchEvent(new Event('prefs'))};
 $('sHc').onchange=e=>{put('hscqb.contrast',e.target.checked?'1':'0');doc.classList.toggle('hc',e.target.checked)};
 $('buzzSet').hidden=!matchMedia('(pointer:coarse)').matches;$('sBuzz').checked=get('hscqb.buzz')!=='0';$('sBuzz').onchange=e=>{put('hscqb.buzz',e.target.checked?null:'0');if(e.target.checked&&self.buzz)buzz('done')};
+seg('sPadq',()=>get('hscqb.padq')||'auto',v=>put('hscqb.padq',v==='auto'?null:v));
 $('sNext').onchange=e=>put('hscqb.nextq',e.target.checked?'1':null);
 $('sKeys').onchange=e=>{put('hscqb.nokeys',e.target.checked?null:'1');paint()};
 // installing: the browser's own prompt where it offers one; iPhones and iPads do it from the Share menu
@@ -38,7 +39,7 @@ $('sUpd').onclick=async e=>{const b=e.currentTarget;b.disabled=true;try{if(!awai
 $('sPriv').onclick=()=>{tab('sync',true);const d=box.querySelector('details');if(d)d.open=true};
 const sure=(b,ask,fn)=>{b.onclick=()=>{if(!b._sure){b._sure=b.textContent;b.textContent=ask;setTimeout(()=>{if(b._sure){b.textContent=b._sure;b._sure=null}},4000);return}b.textContent=b._sure;b._sure=null;fn()}};
 sure($('sClear'),'Tap again to clear',()=>{const t=Date.now();let n=0;for(const id in SET.mq)if(SET.mq[id][0]){SET.mq[id]=[0,t];n++}saveSettings();dispatchEvent(new Event('route'));toast(n?n+' cleared':'Nothing was ticked or flagged')});
-function paint(){['sTheme','sGfx','sReduce'].forEach(k=>$(k)._show());showFs();$('offNote').textContent=ios&&!mine?'Add the site to your home screen first, then save from there':'Subjects saved here work without a connection';$('verLine').textContent='Version '+String(self.QBV||'').slice(0,6);$('sSrc').checked=get(SRC)!=='0';$('sNext').checked=get('hscqb.nextq')==='1';$('sHc').checked=doc.classList.contains('hc');$('sKeys').checked=get('hscqb.nokeys')!=='1';$('keyList').classList.toggle('off',!$('sKeys').checked);document.body.classList.toggle('nokeys',!$('sKeys').checked)}
+function paint(){['sTheme','sGfx','sReduce','sPadq'].forEach(k=>$(k)._show());showFs();$('offNote').textContent=ios&&!mine?'Add the site to your home screen first, then save from there':'Subjects saved here work without a connection';$('verLine').textContent='Version '+String(self.QBV||'').slice(0,6);$('sSrc').checked=get(SRC)!=='0';$('sNext').checked=get('hscqb.nextq')==='1';$('sHc').checked=doc.classList.contains('hc');$('sKeys').checked=get('hscqb.nokeys')!=='1';$('keyList').classList.toggle('off',!$('sKeys').checked);document.body.classList.toggle('nokeys',!$('sKeys').checked)}
 
 /* ---------- account and sync ---------- */
 const box=$('syncBox'),Y=self.QBSync,PEND='hscqb.pending';box.className='sy';let busy='',msg='',asked=false;
