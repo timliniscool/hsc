@@ -25,8 +25,8 @@ const AB='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_',AT=O
 function pack(p){let x=0,y=0,z='';for(const q of p){let X=Math.round(q[0]*4),Y=Math.round(q[1]*4);if(!z){z=two(X+131072>>12)+two(X+131072&4095)+two(Y+131072>>12)+two(Y+131072&4095)+AB[Math.round(q[2]*63)];x=X;y=Y;continue}
   const n=Math.ceil(Math.max(Math.abs(X-x),Math.abs(Y-y),1)/2000),x0=x,y0=y;for(let i=1;i<=n;i++){const a=Math.round(x0+(X-x0)*i/n),b=Math.round(y0+(Y-y0)*i/n);z+=two(a-x+2048)+two(b-y+2048)+AB[Math.round(q[2]*63)];x=a;y=b}}return z}
 function unpack(z){const v=i=>AT[z[i]]*64+AT[z[i+1]],p=[];if(typeof z!=='string'||z.length<9||/[^\w-]/.test(z))return p;let x=(v(0)<<12)+v(2)-131072,y=(v(4)>>0)*4096+v(6)-131072;p.push([x/4,y/4,AT[z[8]]/63]);for(let i=9;i+4<z.length;i+=5){x+=v(i)-2048;y+=v(i+2)-2048;p.push([x/4,y/4,AT[z[i+4]]/63])}return p}
-const bare=s=>{const o={z:s.z||(s.z=pack(s.pts))};if(s.p!=null)o.p=s.p;if(INKS[s.c]&&s.c!=='ink')o.c=s.c;if(s.w)o.w=1;return o},
-  back_=s=>{const o={pts:Array.isArray(s.pts)?s.pts:unpack(s.z)};if(s.z)o.z=s.z;if(Number.isInteger(s.p))o.p=s.p;if(INKS[s.c]&&s.c!=='ink')o.c=s.c;if(s.w)o.w=1;return o};
+const bare=s=>{const o={z:s.z||(s.z=pack(s.pts))};if(s.p!=null)o.p=s.p;if(s.on)o.on=s.on;if(INKS[s.c]&&s.c!=='ink')o.c=s.c;if(s.w)o.w=1;return o},
+  back_=s=>{const o={pts:Array.isArray(s.pts)?s.pts:unpack(s.z)};if(s.z)o.z=s.z;if(Number.isInteger(s.p))o.p=s.p;if(s.on>0&&Number.isInteger(s.on))o.on=s.on;if(INKS[s.c]&&s.c!=='ink')o.c=s.c;if(s.w)o.w=1;return o};
 
 /* what a stroke keeps: an Apple Pencil gives 240 points a second, far more than its line needs, and this browser's storage is
    small. Points that lie on the line between the ones kept (within a third of a pixel, with the same pressure) are left out */
@@ -115,7 +115,7 @@ function open(q,html,opt){opt=opt||{};
     <span class="mx-pad-sep"></span><button type="button" class="mx-pad-b" data-pad="undo" aria-label="Undo" title="Undo" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5 4.5 9l4 4M4.5 9H14a5.2 5.2 0 0 1 0 10.4H9.5"/></svg></button><button type="button" class="mx-pad-b" data-pad="redo" aria-label="Redo" title="Redo" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15.5 5 4 4-4 4M19.5 9H10a5.2 5.2 0 0 0 0 10.4h4.5"/></svg></button><button type="button" class="mx-pad-b" data-pad="clear">Clear</button>
     <span class="mx-pad-sep mx-pad-gap" style="flex:1"></span><button type="button" class="mx-pad-b" data-pad="finger" aria-label="Draw with finger" title="On: a finger draws. Off: a finger scrolls" hidden>Finger</button>${opt.text?'<button type="button" class="mx-pad-b" data-pad="text" aria-pressed="false">Show text</button>':''}${opt.sol?'<button type="button" class="mx-pad-b" data-pad="sol" aria-pressed="false">Solution</button>':''}${opt.next?'<button type="button" class="mx-pad-b" data-pad="next">Next</button>':''}<button type="button" class="mx-pad-b mx-pad-done" data-pad="close">Done</button></div>
     <div class="mx-pad-q"><div class="mx-body mx-pad-qb">${html}</div><canvas class="mx-pad-cv" aria-hidden="true"></canvas></div>
-    <div class="mx-pad-div"><span class="mx-pad-ps" role="group" aria-label="Parts" hidden></span><button type="button" class="mx-pad-grip" role="separator" aria-orientation="horizontal" aria-label="Question height"></button><button type="button" class="mx-pad-p mx-pad-own" data-pad="own" aria-pressed="false" hidden>Separate pages</button></div>
+    <div class="mx-pad-div"><span class="mx-pad-ps" role="group" aria-label="Parts" hidden></span><button type="button" class="mx-pad-grip" role="separator" aria-orientation="horizontal" aria-label="Question height"></button></div>
     <div class="mx-pad-page"><div class="mx-pad-sheet"><canvas class="mx-pad-cv" aria-hidden="true"></canvas></div></div>`;
   document.body.appendChild(root);document.body.classList.add('mx-padding','mx-inking');try{getSelection().removeAllRanges()}catch(_){}
   for(const t of ['selectstart','contextmenu','dragstart'])root.addEventListener(t,e=>e.preventDefault());
@@ -146,20 +146,20 @@ function open(q,html,opt){opt=opt||{};
       if(was){const t=topOf()-10;if(pane.scrollTop>t||t>pane.scrollTop+pane.clientHeight*.6)pane.scrollTop=t;qS.fit();settle((dir||Math.sign(k-was))*Math.min(220,pane.clientWidth*.35))}return true};
   /* separate pages: what is written on the page carries its part too (p), and only the part on screen is shown. Put back on one page, the
      parts go under one another, (a) first; bands says where each begins, so that separating them again gives every part its own back */
-  const tops={},ownB=root.querySelector('.mx-pad-own'),low=s=>{let y=0;for(const p of s.pts)if(p[1]>y)y=p[1];return y},high=s=>{let y=1e9;for(const p of s.pts)if(p[1]<y)y=p[1];return y},
-    moved=(s,dy,p)=>{const o=back_(bare(s));if(dy){o.pts=o.pts.map(q=>[q[0],q[1]+dy,q[2]]);delete o.z}delete o.p;if(p)o.p=p;return o},
+  const tops={},low=s=>{let y=0;for(const p of s.pts)if(p[1]>y)y=p[1];return y},high=s=>{let y=1e9;for(const p of s.pts)if(p[1]<y)y=p[1];return y},
+    moved=(s,dy,p)=>{const o=back_(bare(s));if(dy){o.pts=o.pts.map(q=>[q[0],q[1]+dy,q[2]]);delete o.z}delete o.p;delete o.on;if(p)o.p=p;else if(s.on||s.p)o.on=s.on||s.p;return o},
     height=()=>{let y=0;for(const s of wS.strokes)if(wS.shows(s))y=Math.max(y,low(s));return Math.max(page.clientHeight+GROW/2,y?y+GROW/2+300:0)},
     leaf=()=>{sheet.style.height=height()+'px';across();wS.fit();page.scrollTop=own?tops[part]||0:bands&&bands[part]||0;wS.fit()},
-    show=()=>{ownB.classList.toggle('on',own);ownB.setAttribute('aria-pressed',own)},
     apart=()=>{const at=bands&&Object.entries(bands).map(([k,y])=>[Math.min(+k,items.length),y]).sort((a,b)=>a[1]-b[1]);
-      wS.strokes=wS.strokes.map(s=>{let k=part,y0=0;if(at){[k,y0]=at[0];const m=(low(s)+high(s))/2;for(const[p,y]of at)if(m>=y)[k,y0]=[p,y]}return moved(s,-y0,k)});bands=null},
+      // never apart before: each line goes to the part that was on screen as it was written, near the top of its page
+      const tp={};for(const s of wS.strokes){const k=Math.min(s.on||part,items.length);if(k>1)tp[k]=Math.min(tp[k]??1e9,Math.max(0,Math.floor((high(s)-30)/52)*52))}
+      wS.strokes=wS.strokes.map(s=>{let k=Math.min(s.on||part,items.length),y0=tp[k]||0;if(at){[k,y0]=at[0];const m=(low(s)+high(s))/2;for(const[p,y]of at)if(m>=y)[k,y0]=[p,y]}return moved(s,-y0,k)});bands=null},
     together=()=>{const by={};for(const s of wS.strokes)(by[s.p||1]=by[s.p||1]||[]).push(s);let y=0;bands={};const out=[];
-      for(const k of Object.keys(by).map(Number).sort((a,b)=>a-b)){let end=0;bands[k]=y;for(const s of by[k]){out.push(moved(s,y));end=Math.max(end,low(s))}y=Math.ceil((y+end+40)/52)*52}wS.strokes=out;if(!out.length)bands=null},
-    sorted=()=>[wS.strokes,own,bands],sort=([st,o,b])=>{wS.strokes=st;own=o;bands=b;show();leaf();save()};
+      for(const k of Object.keys(by).map(Number).sort((a,b)=>a-b)){let end=0;bands[k]=y;for(const s of by[k]){out.push(moved(s,y));end=Math.max(end,low(s))}y=Math.ceil((y+end+40)/52)*52}wS.strokes=out;if(!out.length)bands=null};
   if(ol){const name=ol.classList.contains('mq-sub')?i=>['i','ii','iii','iv','v','vi','vii','viii','ix','x','xi','xii'][i]||i+1:i=>String.fromCharCode(97+i);
-    ownB.hidden=false;ps.hidden=false;ps.innerHTML=items.map((_,i)=>`<button type="button" class="mx-pad-p" data-part="${i+1}" aria-label="Part ${name(i)}">(${name(i)})</button>`).join('');ps.onclick=e=>{const b=e.target.closest('button');if(b&&+b.dataset.part!==part)turn(+b.dataset.part)};
+    ps.hidden=false;ps.innerHTML=items.map((_,i)=>`<button type="button" class="mx-pad-p" data-part="${i+1}" aria-label="Part ${name(i)}">(${name(i)})</button>`).join('');ps.onclick=e=>{const b=e.target.closest('button');if(b&&+b.dataset.part!==part)turn(+b.dataset.part)};
     root.classList.add('parts');qS.shows=s=>!s.p||s.p===part;qS.onSwipe=d=>turn(part+d);turn(1);
-    wS.shows=s=>!own||s.p===part;wS.onStart=s=>{if(own)s.p=part};bands=!wS.strokes.some(s=>s.p)&&saved.of&&typeof saved.of==='object'&&Object.keys(saved.of).length?saved.of:null;
+    wS.shows=s=>!own||s.p===part;wS.onStart=s=>{if(!s)return;if(own)s.p=part;else s.on=part};bands=!wS.strokes.some(s=>s.p)&&saved.of&&typeof saved.of==='object'&&Object.keys(saved.of).length?saved.of:null;
     // a finger's swipe on the question, when the finger isn't the pen (with Finger on, two fingers do it)
     let g=null;const over=e=>(+e.width||0)>PALM||(+e.height||0)>PALM;
     qcv.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch'||finger||qS.busy()||wS.busy()||over(e)||!e.isPrimary){g=null;return}g={id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now(),on:false,wide:pane.scrollWidth>pane.clientWidth+2}});
@@ -168,7 +168,8 @@ function open(q,html,opt){opt=opt||{};
       const end=x<0?part===items.length:part===1;if(!calm())slide(Math.round(end?x*.25:x))});
     const done=e=>{if(!g||e.pointerId!==g.id)return;const x=e.clientX-g.x,f=Math.abs(x)/Math.max(1,performance.now()-g.t),on=g.on;g=null;if(!on)return;const d=x<0?1:-1;if(e.type==='pointerup'&&(Math.abs(x)>Math.min(110,pane.clientWidth*.2)||f>.45&&Math.abs(x)>28)&&turn(part+d,d))return;settle(qS.slide)};
     qcv.addEventListener('pointerup',done);qcv.addEventListener('pointercancel',done)}
-  own=!!ol&&(wS.strokes.length?wS.strokes.some(s=>s.p):get(OWN)==='on');if(own&&wS.strokes.some(s=>!s.p||s.p>items.length)||!ol&&wS.strokes.some(s=>s.p)){own=false;together()}show(); // the question's parts have changed since: one page, nothing lost
+  // Settings says whether each part has its own page; working kept the other way is put that way as it opens, nothing lost (also when the question's parts have changed since)
+  {const want=!!ol&&get(OWN)==='on';if(wS.strokes.some(s=>s.p)&&(!want||wS.strokes.some(s=>!s.p||s.p>items.length)))together();if(want){if(wS.strokes.some(s=>!s.p))apart();bands=null;own=true}}
   // the bar between the question and the page: dragged like a split screen. It sets the most the question may take (kept for the next one); the text keeps its size
   const grip=root.querySelector('.mx-pad-grip'),bar=root.querySelector('.mx-pad-div'),room=()=>pane.offsetHeight+page.offsetHeight,most=()=>room()-Math.min(140,room()*.3),
     small=()=>{if(!pane.classList.contains('big'))return;const h=pane.offsetHeight,b=root.querySelector('[data-pad="text"]');pane.classList.remove('big');if(b){b.classList.remove('on');b.setAttribute('aria-pressed',false);b.textContent='Show text'}split(h)},
@@ -190,7 +191,7 @@ function open(q,html,opt){opt=opt||{};
       if(!solOn&&!side||turned){const was=side;if(was)set(false);items.forEach(li=>li.hidden=false);const h=qb.offsetHeight;items.forEach((li,i)=>li.hidden=i!==part-1);tall=where==='side'||solOn||h>.26*(root.clientHeight-root.querySelector('.mx-pad-bar').offsetHeight)}else tall=true;set(tall)},
     set=on=>{const w=on?beside():0;on=!!w;if(on)across_(w);if(on===side)return;side=on;root.classList.toggle('beside',on);grip.setAttribute('aria-orientation',on?'vertical':'horizontal');grip.setAttribute('aria-label',on?'Question width':'Question height');
       // the parts go in the bar at the top, where there is room for them
-      if(on)root.querySelector('.mx-pad-gap').before(ps,ownB);else{bar.prepend(ps);bar.append(ownB);const v=+get(SPLIT);if(v>0&&v<1)split(v*room())}};
+      if(on)root.querySelector('.mx-pad-gap').before(ps);else{bar.prepend(ps);const v=+get(SPLIT);if(v>0&&v<1)split(v*room())}};
   qS.onStart=s=>{if(ol&&s)s.p=s.pts[0][1]<topOf()-4?0:part;if(!qw||!qS.strokes.filter(x=>x!==s).length){qw=[qb.offsetLeft,qb.offsetWidth];hold();qS.ox=0}};
   const minH=()=>own||bands?height():Math.max(page.clientHeight+GROW/2,+saved.h||0);
   sheet.style.height=minH()+'px';
@@ -208,6 +209,15 @@ function open(q,html,opt){opt=opt||{};
       if(e.touches.length===2&&!palm&&e.target.closest('.mx-pad-cv')&&[...e.touches].every(t=>t.touchType!=='stylus'&&!(t.radiusX>PALM/2||t.radiusY>PALM/2))){t0=performance.now();p0=[...e.touches].map(t=>[t.clientX,t.clientY])}},{passive:true});
     root.addEventListener('touchmove',e=>{if(t0&&[...e.touches].some((t,i)=>p0[i]&&Math.hypot(t.clientX-p0[i][0],t.clientY-p0[i][1])>10))t0=0},{passive:true});
     root.addEventListener('touchend',e=>{if(t0&&!e.touches.length){if(performance.now()-t0<350)setRub(!rub);t0=0}},{passive:true})}
+  /* Done with a part not written for: a banner says so, once (someone may not have seen there are more parts). Done again, or its button, leaves.
+     A part counts as written for if something was written while it was on screen (s.on on one page); ink kept from before that was noted says nothing */
+  const answered=()=>{const a=new Set();for(const s of qS.strokes)if(s.p)a.add(s.p);for(const s of wS.strokes){if(!s.p&&!s.on)return null;a.add(s.p||s.on)}return a};
+  let warn=null;const hush=()=>{if(warn){warn.remove();warn=null}},ask=()=>{
+    const a=ol&&!warn&&(qS.strokes.length||wS.strokes.length)?answered():null,left=a?items.map((_,i)=>i+1).filter(k=>!a.has(k)):[];if(!left.length){close();return}
+    const nm=k=>ps.children[k-1].textContent;warn=document.createElement('div');warn.className='mx-pad-warn';warn.setAttribute('role','alert');
+    warn.innerHTML='<p>You haven’t finished '+(left.length>1?left.length+' subparts':'a subpart')+': '+left.map(nm).join(', ')+'</p><div><button type="button" class="mx-pad-b" data-pad="goto">Go to '+nm(left[0])+'</button><button type="button" class="mx-pad-b" data-pad="leave">Leave anyway</button></div>';
+    warn.dataset.to=left[0];warn.style.top=root.querySelector('.mx-pad-bar').offsetHeight+10+'px';root.append(warn)};
+  for(const c of[qcv,wcv])c.addEventListener('pointerdown',hush);
   const see=h=>{const s=h.surface&&(h.add||h.erase&&h.erase[0]),p=s?s.p:h.part;if(p&&p!==part)turn(p)}; // undoing something written on another part shows that part
   const look=new MutationObserver(()=>{qS.redraw()});look.observe(document.documentElement,{attributes:true,attributeFilter:['class']});
   root.addEventListener('click',e=>{const b=e.target.closest('[data-pad]');if(!b)return;const a=b.dataset.pad;if(a==='text'){const qa=root.querySelector('.mx-pad-q'),on=qa.classList.toggle('big');b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);b.textContent=on?'Back to writing':'Show text';qa.scrollTop=0;window.dispatchEvent(new Event('resize'));return}
@@ -215,14 +225,13 @@ function open(q,html,opt){opt=opt||{};
     if(a==='sol'){solOn=!solOn;b.classList.toggle('on',solOn);b.setAttribute('aria-pressed',solOn);root.classList.toggle('sol',solOn);if(!solOn){solB.remove();solB=null;pane.scrollTop=0;fitAll();return}
       solB=document.createElement('div');solB.className='mx-body mx-pad-sol';pane.append(solB);tall=true;if(where!=='top')set(true);if(ro)ro.observe(solB);opt.sol(solB).catch(()=>{if(solOn)b.click();if(self.toast)toast('Couldn’t load the solution. Check your connection')}).then(()=>{if(solB)requestAnimationFrame(()=>{fitAll();if(solB)pane.scrollTop=Math.max(0,solB.offsetTop-(side?90:12))})});fitAll();return}
     if(a==='ink'){inkNow=b.dataset.ink;rub=false;tools()}else if(a==='erase'){setRub(!rub)}else if(a==='wide'){wide=!wide;tools()}else if(a==='finger'){finger=!finger;put(PEN,finger?'on':'off');tools()}
-    else if(a==='close')close();
-    else if(a==='own'){if(wS.busy()||qS.busy())return;const was=sorted();if(own){together();own=false}else{apart();own=true}put(OWN,own?'on':'off');const now=sorted();if(was[0].length||hist.length)changed({sort:[was,now]});sort(now)}
+    else if(a==='close')ask();else if(a==='leave')close();else if(a==='goto'){const k=+warn.dataset.to;hush();turn(k)}
     else if(a==='clear'){const left=s=>own&&s.p!==part,q=qS.strokes.filter(left),w=wS.strokes.filter(left);if(q.length===qS.strokes.length&&w.length===wS.strokes.length)return;changed({clear:[[qS,qS.strokes,q],[wS,wS.strokes,w]],part:own?part:0,bands});if(!own)bands=null;qS.strokes=q;wS.strokes=w;qS.redraw();wS.redraw()}
     else if(a==='undo'){const h=hist.pop();if(!h)return;fut.push(h);see(h);
-      if(h.add)h.surface.strokes=h.surface.strokes.filter(s=>s!==h.add);else if(h.erase)h.surface.strokes=h.surface.strokes.concat(h.erase);else if(h.sort)sort(h.sort[0]);else{bands=h.bands;for(const[S,st]of h.clear)S.strokes=st}
+      if(h.add)h.surface.strokes=h.surface.strokes.filter(s=>s!==h.add);else if(h.erase)h.surface.strokes=h.surface.strokes.concat(h.erase);else{bands=h.bands;for(const[S,st]of h.clear)S.strokes=st}
       qS.redraw();wS.redraw();btns();save()}
     else if(a==='redo'){const h=fut.pop();if(!h)return;hist.push(h);see(h);
-      if(h.add)h.surface.strokes=h.surface.strokes.concat([h.add]);else if(h.erase)h.surface.strokes=h.surface.strokes.filter(s=>!h.erase.includes(s));else if(h.sort)sort(h.sort[1]);else{if(!own)bands=null;for(const[S,,st]of h.clear)S.strokes=st}
+      if(h.add)h.surface.strokes=h.surface.strokes.concat([h.add]);else if(h.erase)h.surface.strokes=h.surface.strokes.filter(s=>!h.erase.includes(s));else{if(!own)bands=null;for(const[S,,st]of h.clear)S.strokes=st}
       qS.redraw();wS.redraw();btns();save()}});
   const onKey=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close()}
     else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();(e.shiftKey?redoB:undoB).click()}else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='y'){e.preventDefault();redoB.click()}

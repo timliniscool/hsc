@@ -1167,3 +1167,7 @@ body.mx-padding .updbar,body:has(dialog[open],.modal:not([hidden])) .updbar{disp
 @media (max-width:640px){.mx-filt .mx-wset{flex-direction:row;flex-wrap:wrap}.mx-filt .mx-wset .mx-dd{flex:1 0 100%}.mx-filt .mx-wset .mx-sdd{flex:0 0 46px;width:46px}.mx-filt .mx-wset .mx-sdd+.mx-dd{flex:1 0 0;width:auto;min-width:0}}
 /* a typed answer with the question on top (Settings) */
 .mx-type.qtop:not(.essay,.popped) .mx-type-cols{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,38%) minmax(0,1fr)}.mx-type.qtop:not(.essay) .mx-type-q{border-right:0;border-bottom:1px solid var(--line)}
+/* Try it: Done with a part left */
+.mx-pad-warn{position:absolute;right:max(12px,env(safe-area-inset-right));z-index:6;display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;max-width:calc(100% - 24px);box-sizing:border-box;padding:12px 14px 12px 18px;border:1px solid var(--line-2);border-radius:16px;background:var(--surface);color:var(--ink);box-shadow:0 12px 32px rgba(15,23,42,.18)}
+.mx-pad-warn p{margin:0;font:600 var(--t4)/1.35 var(--sans)}.mx-pad-warn div{display:flex;gap:8px}.mx-pad-warn .mx-pad-b{min-height:44px;white-space:nowrap}.mx-pad-warn [data-pad=goto]{border-color:transparent;background:var(--accent-strong);color:var(--on-accent)}
+@media (max-width:640px){.mx-pad-warn{left:12px}.mx-pad-warn div{width:100%}.mx-pad-warn .mx-pad-b{flex:1}}
