@@ -142,7 +142,7 @@ const srcOf=q=>String(q.source||'').split(',')[0].trim();
 /* Advanced, Extension 1 and 2: every school's papers are one entry, Trials, in two halves by year (no year counts as the older), each opening to its schools, these five first. Books keep their names. */
 const TRIALS='Trials',OWN=['North Sydney Boys','James Ruse','Sydney Boys','Sydney Girls','Sydney Grammar'],ABBR={NSBHS:OWN[0],JRAHS:OWN[1],SBHS:OWN[2]};
 // two more groups of one entry each, whose members aren't listed by themselves
-const GRP2={Textbooks:['Cambridge','Mastering','Jomaa'],'Online Resources':['Online Resources','Online Resources','Online Resources','Online Resources','Online Resources','Online Resources'],Tutoring:['Tutoring','Tutoring','Tutoring']},IN=new Map(Object.entries(GRP2).flatMap(([g,l])=>l.map(s=>[s,g])));
+const GRP2={Textbooks:['Cambridge','Mastering','Jomaa'],'Online Resources':[],Tutoring:[]},IN=new Map(Object.entries(GRP2).flatMap(([g,l])=>l.map(s=>[s,g])));
 const THEN=['Normanhurst Boys','Baulkham Hills','Girraween','Killara','North Sydney Girls'];const HALF=[TRIALS+'|new',TRIALS+'|old'],HNAME={[HALF[0]]:'Trials 2020-Present',[HALF[1]]:'Trials 2019 or Before'},isT=k=>/^-?Trials\|/.test(k),halfOf=k=>k.replace(/^-/,'').split('|',2).join('|');
 srcSel=[...new Set(srcSel.flatMap(s=>s==='CSSA'||s===TRIALS?HALF:OWN.includes(s)?HALF.map(h=>h+'|'+s):[!KEY&&IN.get(s)||s]))]; // a choice kept from when they were
 // the other subjects: tools/sources.cjs has made tutoring centres and websites one name each already; what is left is the HSC, books and banks, and trials
@@ -687,11 +687,11 @@ function plainTex(h){
     .replace(/\\([a-zA-Z]+)/g,(m,w)=>TEXCH[w]||(/^(sin|cos|tan|sec|cosec|cot|ln|log|arg|Arg|lim|cis)$/.test(w)?w:'')).replace(/\\[^a-zA-Z]/g,' ').replace(/[{}$]/g,'').replace(/\s+/g,' ').trim()}
 const noOrig=h=>h.replace(/<details class="mx-sol eq-orig"[\s\S]*?<\/details>/g,'');
 const hasInk=id=>{try{return !!localStorage.getItem('essayRecall2.mathsInk.'+id)}catch(_){return false}};
-function tryIt(id){const q=byId.get(id);if(!q)return;if(CFG.typed&&fine){const b=root&&root.querySelector('.mx-q[data-id="'+id+'"] .mx-body');typeIt(q,noOrig(b?flatHtml(b):pics(q.body)));return}padIt(q)}
+function tryIt(id){const q=byId.get(id);if(!q)return;tried.add(id);if(CFG.typed&&fine){const b=root&&root.querySelector('.mx-q[data-id="'+id+'"] .mx-body');typeIt(q,noOrig(b?flatHtml(b):pics(q.body)));return}padIt(q)}
 // the pad's question area: a long one gets a longer line than usual, so more of it shows at once
 function padWide(qb,pane,w){
   const W=Math.min(w||WIDEST,WIDEST,pane.clientWidth-48);if(W<900||phone.matches)return 0;sizeFigures(qb);if(!w&&(qb.offsetHeight<pane.clientHeight*1.25||words(qb.querySelector(':scope>.eq')||qb)<700))return 0;qb.style.maxWidth=W+'px';return W}
-function padIt(q){const id=q.id;
+function padIt(q){const id=q.id;tried.add(id);
   const b=root&&root.querySelector('.mx-q[data-id="'+id+'"] .mx-body');
   // the next question in the set, and this one's solution, without leaving the pad
   const card=b&&b.closest('.mx-q'),all=card?[...root.querySelectorAll('.mx-q')]:[],nx=all[all.indexOf(card)+1],
@@ -705,7 +705,7 @@ const APP={_inked:id=>{const b=root&&root.querySelector('.mx-q[data-id="'+id+'"]
       root.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='mxSName'){e.preventDefault();close();commit();return}if(e.key==='Escape'&&tip){e.stopPropagation();setTip(false);const b=$('mxInfo');if(b)b.focus();return}if(e.key==='Escape'&&open){e.stopPropagation();close()}});
       document.addEventListener('keydown',onKey);
       document.addEventListener('pointerdown',e=>{if(tip&&!e.target.closest('.mx-infow'))setTip(false)},true);
-      addEventListener('route',()=>{if(SET.view===V&&Q){open=null;fromHash();render()}});
+      addEventListener('route',()=>{if(SET.view!==V||tab!=='pick')unremind();if(SET.view===V&&Q){open=null;fromHash();render()}});
       phone.addEventListener('change',()=>{if(SET.view===V&&Q){fo=false;open=null;render()}});
       document.addEventListener('keydown',e=>{if(e.key==='Escape'&&fo&&!open&&SET.view===V)shut()});
       document.addEventListener('pointerdown',e=>{if(fo&&!open&&SET.view===V&&root&&!e.target.closest('.mx-filt,.mx-gen')){fo=false;const s=$('mxFilt'),b=$('mxF');if(s)s.hidden=true;if(b)b.setAttribute('aria-expanded','false');document.body.classList.remove('mx-sheet')}},true);
@@ -766,7 +766,14 @@ function step(back){commit();const s=(back?steps:undone).pop();if(!s)return;(bac
 const undoAttr=n=>n?'':phone.matches?' hidden':' disabled';
 const undoHtml=()=>`<span class="mx-undo"><button type="button" class="mx-printb" id="mxUndo" aria-label="Undo" title="Undo (Ctrl Z)"${undoAttr(steps.length)}><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-back"/></svg></button><button type="button" class="mx-printb" id="mxRedo" aria-label="Redo" title="Redo (Ctrl Shift Z)"${undoAttr(undone.length)}><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-redo"/></svg></button></span>`;
 function undoBtns(){for(const[id,n]of[['mxUndo',steps.length],['mxRedo',undone.length]]){const b=root&&root.querySelector('#'+id);if(b){b.hidden=phone.matches&&!n;b.disabled=!n}}}
-function gen(join){commit();open=null;fo=false;set=nextSet();saw(set);keepSet();commit(join===true);if(self.QBStats)QBStats.event('generate-'+V);enter=true;preload(set).then(()=>{render();
+/* a new set while a question opened in Try it was not ticked off: a banner says so, once for each, and can tick it. The new set comes anyway */
+const tried=new Set();let remT=0;
+function unremind(){clearTimeout(remT);const e=$('mxRem');if(e)e.remove()}
+function remind(ids){unremind();if(!ids.length)return;ids.forEach(i=>tried.delete(i));const n=ids.length,e=document.createElement('div');e.id='mxRem';e.className='mx-rem';e.setAttribute('role','status');
+  e.innerHTML='<p>You haven’t ticked off '+(n>1?'the last '+n+' questions you tried':'the last question you tried')+'</p><button type="button" class="btn small">Tick '+(n>1?'them':'it')+' off</button>';
+  e.querySelector('button').onclick=()=>{unremind();commit();for(const i of ids)if(!done(i))setMark(i,1,true);const was=set.length;set=set.filter(q=>!done(q.id));if(set.length!==was)keepSet();commit();if(root&&SET.view===V)redraw();if(self.announce)announce('Ticked off.')};
+  document.body.append(e);const go=()=>{remT=setTimeout(()=>e.matches(':hover,:focus-within')?go():unremind(),8000)};go()}
+function gen(join){commit();remind(set.filter(q=>tried.has(q.id)&&!done(q.id)&&!gone(q)).map(q=>q.id));open=null;fo=false;set=nextSet();saw(set);keepSet();commit(join===true);if(self.QBStats)QBStats.event('generate-'+V);enter=true;preload(set).then(()=>{render();
     const f=root.querySelector('.mx-q');if(f)f.scrollIntoView({block:'start',behavior:still()?'auto':'smooth'});
     if(self.announce)announce(set.length+' question'+(set.length===1?'':'s')+' generated.');lookAhead()})}
 // Settings, Practice: with sets of 1 question, a tick brings up the next one (until every question picked is ticked off)

@@ -140,12 +140,13 @@ function open(q,html,opt){opt=opt||{};
   const topOf=()=>ol.getBoundingClientRect().top-pane.getBoundingClientRect().top+pane.scrollTop,
     slide=x=>{qS.slide=x;pane.classList.toggle('sliding',!!x);ol.style.transform=x?'translateX('+x+'px)':'';qS.redraw()},
     settle=(x,then)=>{if(sw)cancelAnimationFrame(sw);if(calm()||!x){sw=null;slide(0);return}const t0=performance.now();const go=n=>{const k=Math.min(1,(n-t0)/190),z=Math.round(x*Math.pow(1-k,3));slide(z);sw=k<1?requestAnimationFrame(go):null};slide(x);sw=requestAnimationFrame(go)},
-    turn=(k,dir)=>{if(!ol||k<1||k>items.length||part&&own&&wS.busy())return false;const was=part;if(was&&own)tops[was]=page.scrollTop;part=k;items.forEach((li,i)=>li.hidden=i!==k-1);ol.style.counterReset=(ol.classList.contains('mq-sub')?'pr ':'pa ')+(k-1);
+    turn=(k,dir)=>{if(!ol||k<1||k>items.length||part&&own&&wS.busy())return false;hush();const was=part;if(was&&own)tops[was]=page.scrollTop;part=k;items.forEach((li,i)=>li.hidden=i!==k-1);ol.style.counterReset=(ol.classList.contains('mq-sub')?'pr ':'pa ')+(k-1);
       ps.querySelectorAll('button').forEach((b,i)=>{const on=i===k-1;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});const b=ps.children[k-1],l=b.offsetLeft-ps.offsetLeft;if(l<ps.scrollLeft||l+b.offsetWidth>ps.scrollLeft+ps.clientWidth)ps.scrollLeft=l-40;
       if(was&&own&&was!==k)leaf();
       if(was){const t=topOf()-10;if(pane.scrollTop>t||t>pane.scrollTop+pane.clientHeight*.6)pane.scrollTop=t;qS.fit();settle((dir||Math.sign(k-was))*Math.min(220,pane.clientWidth*.35))}return true};
   /* separate pages: what is written on the page carries its part too (p), and only the part on screen is shown. Put back on one page, the
      parts go under one another, (a) first; bands says where each begins, so that separating them again gives every part its own back */
+  let warn=null;const hush=()=>{if(warn){warn.remove();warn=null}}; // the banner at the top (below): gone as soon as anything else is done
   const tops={},low=s=>{let y=0;for(const p of s.pts)if(p[1]>y)y=p[1];return y},high=s=>{let y=1e9;for(const p of s.pts)if(p[1]<y)y=p[1];return y},
     moved=(s,dy,p)=>{const o=back_(bare(s));if(dy){o.pts=o.pts.map(q=>[q[0],q[1]+dy,q[2]]);delete o.z}delete o.p;delete o.on;if(p)o.p=p;else if(s.on||s.p)o.on=s.on||s.p;return o},
     height=()=>{let y=0;for(const s of wS.strokes)if(wS.shows(s))y=Math.max(y,low(s));return Math.max(page.clientHeight+GROW/2,y?y+GROW/2+300:0)},
@@ -212,11 +213,10 @@ function open(q,html,opt){opt=opt||{};
   /* Done with a part not written for: a banner says so, once (someone may not have seen there are more parts). Done again, or its button, leaves.
      A part counts as written for if something was written while it was on screen (s.on on one page); ink kept from before that was noted says nothing */
   const answered=()=>{const a=new Set();for(const s of qS.strokes)if(s.p)a.add(s.p);for(const s of wS.strokes){if(!s.p&&!s.on)return null;a.add(s.p||s.on)}return a};
-  let warn=null;const hush=()=>{if(warn){warn.remove();warn=null}},ask=()=>{
-    const a=ol&&!warn&&(qS.strokes.length||wS.strokes.length)?answered():null,left=a?items.map((_,i)=>i+1).filter(k=>!a.has(k)):[];if(!left.length){close();return}
-    const nm=k=>ps.children[k-1].textContent;warn=document.createElement('div');warn.className='mx-pad-warn';warn.setAttribute('role','alert');
-    warn.innerHTML='<p>You haven’t finished '+(left.length>1?left.length+' subparts':'a subpart')+': '+left.map(nm).join(', ')+'</p><div><button type="button" class="mx-pad-b" data-pad="goto">Go to '+nm(left[0])+'</button><button type="button" class="mx-pad-b" data-pad="leave">Leave anyway</button></div>';
-    warn.dataset.to=left[0];warn.style.top=root.querySelector('.mx-pad-bar').offsetHeight+10+'px';root.append(warn)};
+  const banner=h=>{hush();warn=document.createElement('div');warn.className='mx-pad-warn';warn.setAttribute('role','alert');warn.innerHTML=h;warn.style.top=root.querySelector('.mx-pad-bar').offsetHeight+10+'px';root.append(warn)},ask=()=>{
+    const again=warn&&warn.dataset.to;hush();const a=ol&&!again&&(qS.strokes.length||wS.strokes.length)?answered():null,left=a?items.map((_,i)=>i+1).filter(k=>!a.has(k)):[];if(!left.length){close();return}
+    const nm=k=>ps.children[k-1].textContent;banner('<p>You haven’t finished '+(left.length>1?left.length+' subparts':'a subpart')+': '+left.map(nm).join(', ')+'</p><div><button type="button" class="mx-pad-b" data-pad="goto">Go to '+nm(left[0])+'</button><button type="button" class="mx-pad-b" data-pad="leave">Leave anyway</button></div>');
+    warn.dataset.to=left[0]};
   for(const c of[qcv,wcv])c.addEventListener('pointerdown',hush);
   const see=h=>{const s=h.surface&&(h.add||h.erase&&h.erase[0]),p=s?s.p:h.part;if(p&&p!==part)turn(p)}; // undoing something written on another part shows that part
   const look=new MutationObserver(()=>{qS.redraw()});look.observe(document.documentElement,{attributes:true,attributeFilter:['class']});
@@ -224,16 +224,19 @@ function open(q,html,opt){opt=opt||{};
     if(a==='next'){if(opt.next)opt.next();return}
     if(a==='sol'){solOn=!solOn;b.classList.toggle('on',solOn);b.setAttribute('aria-pressed',solOn);root.classList.toggle('sol',solOn);if(!solOn){solB.remove();solB=null;pane.scrollTop=0;fitAll();return}
       solB=document.createElement('div');solB.className='mx-body mx-pad-sol';pane.append(solB);tall=true;if(where!=='top')set(true);if(ro)ro.observe(solB);opt.sol(solB).catch(()=>{if(solOn)b.click();if(self.toast)toast('Couldn’t load the solution. Check your connection')}).then(()=>{if(solB)requestAnimationFrame(()=>{fitAll();if(solB)pane.scrollTop=Math.max(0,solB.offsetTop-(side?90:12))})});fitAll();return}
+    if(!/^(close|leave|goto|keep|clear|wipe)$/.test(a))hush();
     if(a==='ink'){inkNow=b.dataset.ink;rub=false;tools()}else if(a==='erase'){setRub(!rub)}else if(a==='wide'){wide=!wide;tools()}else if(a==='finger'){finger=!finger;put(PEN,finger?'on':'off');tools()}
     else if(a==='close')ask();else if(a==='leave')close();else if(a==='goto'){const k=+warn.dataset.to;hush();turn(k)}
-    else if(a==='clear'){const left=s=>own&&s.p!==part,q=qS.strokes.filter(left),w=wS.strokes.filter(left);if(q.length===qS.strokes.length&&w.length===wS.strokes.length)return;changed({clear:[[qS,qS.strokes,q],[wS,wS.strokes,w]],part:own?part:0,bands});if(!own)bands=null;qS.strokes=q;wS.strokes=w;qS.redraw();wS.redraw()}
+    else if(a==='keep'){hush();root.querySelector('[data-pad=clear]').focus({preventScroll:true})}
+    else if(a==='clear'){if([...qS.strokes,...wS.strokes].some(s=>!own||s.p===part)){banner('<p>Clear your working'+(own?' for '+ps.children[part-1].textContent:'')+'?</p><div><button type="button" class="mx-pad-b" data-pad="wipe">Clear</button><button type="button" class="mx-pad-b" data-pad="keep">Cancel</button></div>');warn.querySelector('button').focus({preventScroll:true})}}
+    else if(a==='wipe'){hush();const left=s=>own&&s.p!==part,q=qS.strokes.filter(left),w=wS.strokes.filter(left);if(q.length===qS.strokes.length&&w.length===wS.strokes.length)return;changed({clear:[[qS,qS.strokes,q],[wS,wS.strokes,w]],part:own?part:0,bands});if(!own)bands=null;qS.strokes=q;wS.strokes=w;qS.redraw();wS.redraw()}
     else if(a==='undo'){const h=hist.pop();if(!h)return;fut.push(h);see(h);
       if(h.add)h.surface.strokes=h.surface.strokes.filter(s=>s!==h.add);else if(h.erase)h.surface.strokes=h.surface.strokes.concat(h.erase);else{bands=h.bands;for(const[S,st]of h.clear)S.strokes=st}
       qS.redraw();wS.redraw();btns();save()}
     else if(a==='redo'){const h=fut.pop();if(!h)return;hist.push(h);see(h);
       if(h.add)h.surface.strokes=h.surface.strokes.concat([h.add]);else if(h.erase)h.surface.strokes=h.surface.strokes.filter(s=>!h.erase.includes(s));else{if(!own)bands=null;for(const[S,,st]of h.clear)S.strokes=st}
       qS.redraw();wS.redraw();btns();save()}});
-  const onKey=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close()}
+  const onKey=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();if(warn&&!warn.dataset.to)hush();else close()}
     else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();(e.shiftKey?redoB:undoB).click()}else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='y'){e.preventDefault();redoB.click()}
     else if(ol&&e.target!==grip&&/^Arrow(Left|Right)$/.test(e.key)&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)){if(turn(part+(e.key==='ArrowRight'?1:-1)))e.preventDefault()}};
   const onResize=()=>requestAnimationFrame(fitAll);
