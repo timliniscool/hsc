@@ -21,3 +21,5 @@
 | 30 | 2026-12-29 09:26:20 | put back | maths | 4fc3dd5aca36 |  |
 | 31 | 2026-12-29 11:44:58 | signed in |  |  |  |
 | 32 | 2026-12-29 11:45:39 | taken down | physics | 59f04b4ff6d5 |  |
+| 33 | 2027-01-02 01:16:07 | signed in |  |  |  |
+| 34 | 2027-01-02 01:16:12 | in syllabus | maths | ffa91a42242a |  |
